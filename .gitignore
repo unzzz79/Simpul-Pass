@@ -1,0 +1,9 @@
+/target
+**/target
+Cargo.lock.bak
+*.vault
+simpul.vault
+.DS_Store
+Thumbs.db
+node_modules
+dist
