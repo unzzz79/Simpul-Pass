@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  uji:
+    name: format + clippy + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Cek format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (peringatan dianggap gagal)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Uji
+        run: cargo test --all --verbose

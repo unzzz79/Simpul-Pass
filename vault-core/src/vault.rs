@@ -249,8 +249,7 @@ impl Vault {
         item_key.zeroize();
         let isi = isi?;
 
-        serde_json::from_slice(&isi)
-            .map_err(|e| VaultError::Format(format!("item rusak: {e}")))
+        serde_json::from_slice(&isi).map_err(|e| VaultError::Format(format!("item rusak: {e}")))
     }
 
     /// Semua item, sudah didekripsi. Dipakai untuk daftar dan graf.

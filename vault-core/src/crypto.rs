@@ -38,7 +38,10 @@ pub fn seal(key: &Key, plaintext: &[u8], aad: &[u8]) -> Result<(Vec<u8>, [u8; NO
     let ct = cipher
         .encrypt(
             XNonce::from_slice(&nonce),
-            Payload { msg: plaintext, aad },
+            Payload {
+                msg: plaintext,
+                aad,
+            },
         )
         .map_err(|_| VaultError::Crypto("enkripsi gagal".into()))?;
     Ok((ct, nonce))
@@ -46,17 +49,15 @@ pub fn seal(key: &Key, plaintext: &[u8], aad: &[u8]) -> Result<(Vec<u8>, [u8; NO
 
 /// Dekripsi + verifikasi. Kegagalan autentikasi dilaporkan sebagai
 /// `WrongPassword` supaya tidak membocorkan penyebab sebenarnya.
-pub fn open(
-    key: &Key,
-    nonce: &[u8; NONCE_LEN],
-    ciphertext: &[u8],
-    aad: &[u8],
-) -> Result<Vec<u8>> {
+pub fn open(key: &Key, nonce: &[u8; NONCE_LEN], ciphertext: &[u8], aad: &[u8]) -> Result<Vec<u8>> {
     let cipher = XChaCha20Poly1305::new(key.into());
     cipher
         .decrypt(
             XNonce::from_slice(nonce),
-            Payload { msg: ciphertext, aad },
+            Payload {
+                msg: ciphertext,
+                aad,
+            },
         )
         .map_err(|_| VaultError::WrongPassword)
 }
