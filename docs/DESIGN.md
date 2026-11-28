@@ -303,6 +303,33 @@ Navigasi bawah tiga tab: **Akun · Monitor · Setelan**. Tab "Password" (generat
 
 **Keputusan:** generator jadi tombol di header Akun. Tiga tab tetap.
 
+### 4.5 Splash screen
+
+Muncul **hanya saat aplikasi dibuka dari keadaan mati** (cold start). Kalau aplikasi cuma dipindah ke belakang lalu dibuka lagi, splash dilewati — animasi yang muncul berulang justru jadi gangguan.
+
+```
+┌──────────────────┐
+│                  │
+│        ◉         │   ikon simpul 48 px, biru
+│      SIMPUL      │   nama, 18 px, 600
+│                  │
+└──────────────────┘
+```
+
+**Aturan**
+- Latar `--bg` penuh, tanpa gradient, tanpa ilustrasi, tanpa slogan
+- Isi hanya dua: ikon simpul dan tulisan `SIMPUL`
+- **Durasi 400–600 ms**, atau sampai vault siap dibaca — mana yang lebih lama, maksimal 1.200 ms
+- Tidak ada progress bar dan tidak ada teks "memuat…" — kalau terasa perlu progress bar, berarti ada yang lambat dan harus diperbaiki, bukan ditutupi
+- Tidak ada tombol, tidak ada apa pun yang bisa ditekan
+
+**Gerak**
+- Masuk: opacity 0 → 1 dan skala 0,96 → 1 dalam **120 ms**, ease-out
+- Keluar: fade 160 ms bersamaan dengan layar buka vault muncul
+- `prefers-reduced-motion` → tanpa skala, hanya fade 0 ms
+
+**Android**: pakai `windowBackground` bertema sama supaya tidak ada kilatan putih sebelum aplikasi siap. Tanpa itu, pengguna melihat layar putih sebentar — lebih buruk daripada tidak ada splash.
+
 ---
 
 ## 5. Gerak
@@ -317,7 +344,7 @@ Navigasi bawah tiga tab: **Akun · Monitor · Setelan**. Tab "Password" (generat
 
 Dilarang: memantul (bounce), memutar tanpa akhir, animasi lebih dari 300 ms, gerak yang menunda aksi pengguna.
 
-**Keputusan:** tanpa splash. Aplikasi langsung ke layar buka vault.
+**Keputusan:** ada splash singkat (lihat 4.5), hanya saat aplikasi dibuka dari keadaan mati.
 
 ---
 
