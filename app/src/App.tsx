@@ -927,11 +927,6 @@ export default function App() {
               </button>
             ))}
 
-            {brankasList.length === 0 && (
-              <div className="kosong" style={{ padding: '10px 8px', fontSize: 12 }}>
-                Belum ada brankas. Tekan + di atas untuk membuat yang pertama.
-              </div>
-            )}
           </div>
 
           <div className="kaki-sidebar">
