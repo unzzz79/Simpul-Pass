@@ -1,0 +1,317 @@
+# DESIGN.md — SIMPUL
+
+> Sumber kebenaran untuk tampilan. Kalau kode dan file ini berbeda, **file ini yang benar** — kode yang salah, bukan dokumennya.
+>
+> Bagian yang ditandai `TODO(Kaka)` sengaja kosong: Aca tidak mengarang selera Kaka.
+
+---
+
+## 1. Prinsip
+
+Tiga kalimat yang menentukan semua keputusan di bawah:
+
+1. **Tenang, bukan ramai.** Aplikasi keamanan harus terasa seperti ruang rapi, bukan ruang kendali. Tidak ada yang berkedip, memantul, atau berteriak minta perhatian.
+2. **Hierarki lewat huruf, bukan kotak.** Ukuran dan berat teks yang memisahkan hal penting — bukan bayangan, gradient, atau bingkai.
+3. **Warna hanya untuk arti.** Satu aksen (biru) untuk tindakan. Merah, kuning, hijau khusus status risiko. Tidak ada warna dekoratif.
+
+---
+
+## 2. Token
+
+### 2.1 Warna
+
+```css
+:root {
+  /* permukaan */
+  --bg:            #FFFFFF;
+  --surface:       #F7F9FC;
+  --surface-2:     #EEF2F8;
+  --border:        #E2E8F2;
+  --border-kuat:   #C9D3E4;
+
+  /* teks */
+  --teks:          #111622;
+  --teks-2:        #4A5468;
+  --teks-3:        #6B7385;
+  --teks-di-aksen: #FFFFFF;
+
+  /* aksen — biru: kejujuran & keamanan */
+  --aksen:         #1F4FD8;
+  --aksen-hover:   #1A44B8;
+  --aksen-tekan:   #16389A;
+  --aksen-lembut:  #EAF0FE;
+
+  /* status */
+  --aman:          #2E7D5B;
+  --lemah:         #B4762A;
+  --bahaya:        #A33A34;
+  --aman-lembut:   #E9F4EF;
+  --lemah-lembut:  #FAF1E4;
+  --bahaya-lembut: #F8EAE9;
+
+  /* kanvas graf */
+  --grid-titik:    #E2E7F0;
+  --node-akun:     #1F4FD8;
+  --node-domain:   #8A94A6;
+  --node-tag:      #FFFFFF;
+  --node-bahaya:   #A33A34;
+}
+
+[data-tema="gelap"] {
+  --bg:            #0F1219;
+  --surface:       #161A23;
+  --surface-2:     #1D222D;
+  --border:        #262D3B;
+  --border-kuat:   #364052;
+
+  --teks:          #EDEFF4;
+  --teks-2:        #B4BCCB;
+  --teks-3:        #8A94A6;
+
+  --aksen:         #4F79F0;
+  --aksen-hover:   #6A8FF5;
+  --aksen-tekan:   #3E63CC;
+  --aksen-lembut:  #1A2340;
+
+  --aman:          #4CAF87;
+  --lemah:         #D9A05B;
+  --bahaya:        #D9695F;
+  --aman-lembut:   #14251D;
+  --lemah-lembut:  #2A2114;
+  --bahaya-lembut: #2A1715;
+
+  --grid-titik:    #232A36;
+  --node-domain:   #6E7789;
+  --node-tag:      #0F1219;
+}
+```
+
+**Kontras minimum**: teks utama di atas latar ≥ 7:1, teks sekunder ≥ 4,5:1, teks di atas aksen ≥ 4,5:1.
+
+### 2.2 Tipografi
+
+| Peran | Font | Ukuran | Berat | Line-height |
+|---|---|---|---|---|
+| Judul layar | Instrument Sans | 24 px | 600 | 1.25 |
+| Judul bagian | Instrument Sans | 18 px | 600 | 1.3 |
+| Isi | Instrument Sans | 14 px | 400 | 1.55 |
+| Label kecil | Instrument Sans | 12 px | 500 | 1.4 |
+| **Angka & password** | JetBrains Mono | 14 px | 500 | 1.5 |
+| Kode 2FA | JetBrains Mono | 28 px | 600 | 1.2 |
+
+Alasan mono untuk angka dan password: `l` dan `1`, `O` dan `0` tidak boleh tertukar saat dibaca cepat.
+
+Skala ukuran: `12 · 14 · 16 · 18 · 24 · 32`. Tidak ada 13, 15, atau 17.
+
+### 2.3 Spasi
+
+Kelipatan 4 px saja.
+
+```css
+--sp-1: 4px;  --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
+--sp-5: 24px; --sp-6: 32px;  --sp-7: 48px;  --sp-8: 64px;
+```
+
+### 2.4 Radius, border, bayangan
+
+```css
+--r-kecil: 6px;    /* input, tombol kecil */
+--r-sedang: 10px;  /* kartu, panel */
+--r-penuh: 999px;  /* pil, node */
+
+--border-w: 1px;
+--bayang-1: 0 1px 2px rgba(17, 22, 34, 0.06);
+--bayang-2: 0 8px 24px rgba(17, 22, 34, 0.10);
+```
+
+Bayangan hanya untuk elemen yang benar-benar melayang (popup, menu). Bukan untuk kartu di dalam halaman.
+
+---
+
+## 3. Komponen
+
+Isi kolom "Keputusan" saat Kaka sudah menentukan. Kolom "Bawaan Aca" adalah usulan — boleh ditimpa.
+
+### 3.1 Tombol
+
+| Varian | Latar | Teks | Border | Pemakaian |
+|---|---|---|---|---|
+| Utama | `--aksen` | `--teks-di-aksen` | – | satu per layar, aksi paling penting |
+| Sekunder | transparan | `--teks` | `--border-kuat` | aksi pendukung |
+| Bahaya | `--bahaya` | putih | – | hapus vault, hapus item permanen |
+| Teks | transparan | `--aksen` | – | aksi ringan di dalam baris |
+
+- Tinggi 36 px (kecil 28 px), padding horizontal 16 px, radius `--r-kecil`
+- Keadaan: normal · hover (gelap 8%) · aktif (gelap 16%) · fokus (cincin 2 px `--aksen` + offset 2 px) · nonaktif (opasitas 40%) · memuat (teks diganti, lebar tetap)
+- `TODO(Kaka)`: ada tombol dengan ikon saja? ____
+
+### 3.2 Input
+
+- Tinggi 36 px, radius `--r-kecil`, border `--border`, latar `--bg`
+- Fokus: border `--aksen` + cincin 2 px `--aksen-lembut`
+- Error: border `--bahaya`, pesan 12 px di bawah
+- Field rahasia: teks tampil sebagai `••••••••`, tombol mata di kanan
+- `TODO(Kaka)`: field rahasia otomatis tersembunyi lagi setelah berapa detik? ____
+
+### 3.3 Baris item (daftar akun)
+
+```
+[ikon 20]  Judul akun                     ●
+           email@domain.com
+```
+
+- Tinggi 56 px (padat: 44 px)
+- Titik status di kanan: hijau aman, oranye lemah, merah dipakai ulang
+- Hover: latar `--surface`, tanpa border
+- `TODO(Kaka)`: email ditampilkan penuh atau dipotong? ____
+
+### 3.4 Panel detail
+
+- Judul + ikon domain di atas, aksi (salin, ubah, hapus) di kanan atas
+- Field disusun vertikal, label 12 px `--teks-3` di atas nilai
+- Field rahasia: nilai `••••••••` + tombol mata + tombol salin
+- `TODO(Kaka)`: urutan field mengikuti template atau bisa diatur sendiri? ____
+
+### 3.5 Pemilih kategori (setelah menekan `+`)
+
+- Grid 3 kolom (desktop) / 2 kolom (mobile), 13 kategori
+- Tiap sel: ikon 24 px + nama, tinggi 88 px
+- Kotak pencarian di atas grid
+- `TODO(Kaka)`: ikon per kategori pakai set apa? (Lucide / Tabler / buatan sendiri) ____
+
+### 3.6 Popup node graf
+
+- Lebar 260 px, latar `--bg`, `--bayang-2`, radius `--r-sedang`
+- Isi: ikon domain, judul, email, password (masked + mata), kode 2FA kalau ada, daftar domain
+- Tombol: "Buka detail", "Salin password"
+- `TODO(Kaka)`: popup muncul di dekat node atau di panel kanan tetap? ____
+
+---
+
+## 4. Layar
+
+ASCII cukup. Kalau Kaka punya sketsa tangan, foto saja dan taruh di `docs/sketsa/`.
+
+### 4.1 Buka vault
+
+```
+┌────────────────────────────────────────┐
+│                                        │
+│                  ◉                     │
+│                SIMPUL                  │
+│                                        │
+│        ┌──────────────────────┐        │
+│        │ Password             │        │
+│        └──────────────────────┘        │
+│              [ Buka ]                  │
+│                                        │
+│        Pakai sidik jari  ·  Recovery   │
+└────────────────────────────────────────┘
+```
+
+`TODO(Kaka)`: ilustrasi/logo di atas, atau teks saja? ____
+
+### 4.2 Utama — tiga kolom
+
+```
+┌──────────┬─────────────────┬───────────────────────────┐
+│ Kategori │ Cari…      [+]  │  GitHub              ⋯    │
+│          │                 │  github.com               │
+│ Semua 41 │ ● GitHub        │                           │
+│ Login 22 │ ● Gmail         │  Email                    │
+│ Bank   4 │ ○ Jago          │  rizky@contoh.id          │
+│ Kartu  2 │ ○ SeaBank       │                           │
+│ WiFi   3 │ ○ WiFi Rumah    │  Password                 │
+│ Crypto 2 │ ● Binance       │  ••••••••  👁  ⧉          │
+│ …        │                 │                           │
+│          │                 │  2FA   123 456            │
+│ Pengatur │                 │                           │
+└──────────┴─────────────────┴───────────────────────────┘
+```
+
+- Kolom 1: 220 px, kolom 2: 360 px, kolom 3: sisa
+- `TODO(Kaka)`: kategori di kiri atau jadi filter di atas daftar? ____
+
+### 4.3 Graf
+
+```
+┌────────────────────────────────────────────────────────┐
+│  ← Akun    Graf                     [semua] [risiko]   │
+│  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
+│      ·  ·  ·  ·  ·●·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
+│  ·  ·  ·  ·  ·╱   ╲·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
+│  ·  ·  ·  · ●      ●─●  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
+│  ·  ·  ·  ·  ╲    ╱  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
+│  ·  ·  ·  ·  ·●·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
+└────────────────────────────────────────────────────────┘
+```
+
+- Latar: dot grid 24 px, radius titik 1 px
+- Node akun biru, domain abu, tag putih bergaris, bahaya merah
+- Label hanya saat hover atau zoom > 1.2
+- `TODO(Kaka)`: node tag ditampilkan sebagai bola atau digabung jadi cincin di sekeliling akun? ____
+
+### 4.4 Mobile
+
+```
+┌──────────────────┐
+│  Akun        [+] │
+│  Cari…           │
+│  ● GitHub        │
+│  ● Gmail         │
+│  ○ Jago          │
+│                  │
+│ ──────────────── │
+│ Akun  Graf  ⚙    │
+└──────────────────┘
+```
+
+`TODO(Kaka)`: pengaturan di tab bawah atau di pojok atas? ____
+
+---
+
+## 5. Gerak
+
+| Kejadian | Durasi | Kurva | Catatan |
+|---|---|---|---|
+| Buka/tutup panel | 160 ms | ease-out | transform + opacity |
+| Salin berhasil | 120 ms | ease-out | ikon berubah, tanpa toast besar |
+| Hover node | 140 ms | ease-out | radius dan glow |
+| Item masuk daftar | 180 ms | ease-out | geser 4 px + fade |
+| Ganti tema | 200 ms | linear | hanya warna |
+
+Dilarang: memantul (bounce), memutar tanpa akhir, animasi lebih dari 300 ms, gerak yang menunda aksi pengguna.
+
+`TODO(Kaka)`: ada animasi pembuka aplikasi, atau langsung tampil? ____
+
+---
+
+## 6. Aksesibilitas
+
+- Fokus keyboard selalu terlihat (cincin 2 px, bukan menghapus outline)
+- Semua aksi bisa dicapai tanpa mouse
+- Kontras minimum AA, teks utama AAA
+- Ukuran sentuh minimum 44×44 px di mobile
+- `prefers-reduced-motion` → semua animasi jadi 0 ms
+
+---
+
+## 7. Yang dilarang
+
+- Gradien sebagai latar utama
+- Glassmorphism, blur dekoratif
+- Ikon emoji sebagai ikon UI
+- Ilustrasi maskot di keadaan kosong
+- Hero besar dengan tagline
+- Kartu besar berisi 4 item per layar
+- Warna dekoratif selain aksen dan status
+
+---
+
+## 8. Cara memakai file ini
+
+- Setiap warna di kode **wajib** memakai variabel dari bagian 2, bukan nilai hex langsung
+- Komponen baru → tambahkan ke bagian 3 dulu, baru tulis kodenya
+- Kalau ada yang tidak tercakup, tanya — jangan mengarang lalu diam-diam menyimpang
+
+Status: **kerangka** — token sudah final, komponen dan layar menunggu keputusan Kaka (`TODO(Kaka)`).
