@@ -1,0 +1,68 @@
+/* Token dari docs/DESIGN.md — jangan mengarang nilai baru di komponen. */
+
+:root {
+  --bg: #ffffff;
+  --surface: #f7f9fc;
+  --surface-2: #eef2f8;
+  --border: #e2e8f2;
+  --border-kuat: #c9d3e4;
+
+  --teks: #111622;
+  --teks-2: #4a5468;
+  --teks-3: #6b7385;
+  --teks-di-aksen: #ffffff;
+
+  --aksen: #1f4fd8;
+  --aksen-hover: #1a44b8;
+  --aksen-tekan: #16389a;
+  --aksen-lembut: #eaf0fe;
+
+  --aman: #2e7d5b;
+  --lemah: #b4762a;
+  --bahaya: #a33a34;
+  --aman-lembut: #e9f4ef;
+  --lemah-lembut: #faf1e4;
+  --bahaya-lembut: #f8eae9;
+
+  --grid-titik: #e2e7f0;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --r-kecil: 6px;
+  --r-sedang: 10px;
+  --r-penuh: 999px;
+
+  --bayang-1: 0 1px 2px rgba(17, 22, 34, 0.06);
+  --bayang-2: 0 8px 24px rgba(17, 22, 34, 0.1);
+
+  --font-ui: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', ui-monospace, monospace;
+}
+
+[data-tema='gelap'] {
+  --bg: #0f1219;
+  --surface: #161a23;
+  --surface-2: #1d222d;
+  --border: #262d3b;
+  --border-kuat: #364052;
+  --teks: #edeff4;
+  --teks-2: #b4bccb;
+  --teks-3: #8a94a6;
+  --aksen: #4f79f0;
+  --aksen-hover: #6a8ff5;
+  --aksen-tekan: #3e63cc;
+  --aksen-lembut: #1a2340;
+  --aman: #4caf87;
+  --lemah: #d9a05b;
+  --bahaya: #d9695f;
+  --aman-lembut: #14251d;
+  --lemah-lembut: #2a2114;
+  --bahaya-lembut: #2a1715;
+  --grid-titik: #232a36;
+}
