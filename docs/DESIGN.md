@@ -194,6 +194,8 @@ ASCII cukup. Kalau Kaka punya sketsa tangan, foto saja dan taruh di `docs/sketsa
 
 ### 4.0 Mode tampilan — Daftar dan Node
 
+**Keputusan 28 Nov 2026:** mode Node **hanya di desktop**. Android cukup mode Daftar; node menyusul di pembaruan berikutnya kalau memang terbukti dipakai.
+
 Satu data, dua cara memandang. Bukan dua aplikasi.
 
 ```
@@ -282,6 +284,8 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 
 ### 4.4 Mobile
 
+Hanya mode Daftar. Tidak ada toggle Daftar/Node, tidak ada kanvas graf.
+
 ```
 ┌──────────────────┐
 │  Akun        [+] │
@@ -291,11 +295,13 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 │  ○ Jago          │
 │                  │
 │ ──────────────── │
-│ Akun  Graf  ⚙    │
+│ Akun  Monitor  ⚙ │
 └──────────────────┘
 ```
 
-`TODO(Kaka)`: pengaturan di tab bawah atau di pojok atas? ____
+Navigasi bawah tiga tab: **Akun · Monitor · Setelan**. Tab "Password" (generator) dipindah ke dalam layar Akun sebagai tombol, karena generator dipakai *saat* menambah atau mengganti sandi — bukan tujuan tersendiri.
+
+`TODO(Kaka)`: generator jadi tombol di header Akun, atau tetap tab keempat? ____
 
 ---
 
