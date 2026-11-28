@@ -944,16 +944,15 @@ select.input {
 }
 
 .ringkas-isi {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
 }
 
 .ringkas-isi .label {
-  margin: 0;
+  margin: 0 0 3px;
 }
 
+/* "Tidak ada" di bawah label, rata kiri seperti keterangan biasa */
 .ringkas-nilai {
-  margin-left: auto;
-  font-size: 13px !important;
+  margin-left: 0;
+  font-size: 14px !important;
 }
