@@ -304,7 +304,7 @@ input {
 /* ---------- sidebar ---------- */
 
 .sidebar {
-  background: var(--surface);
+  background: var(--sidebar);
   border-right: 1px solid var(--garis);
   display: flex;
   flex-direction: column;
