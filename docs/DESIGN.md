@@ -2,7 +2,7 @@
 
 > Sumber kebenaran untuk tampilan. Kalau kode dan file ini berbeda, **file ini yang benar** — kode yang salah, bukan dokumennya.
 >
-> Bagian yang ditandai `TODO(Kaka)` sengaja kosong: Aca tidak mengarang selera Kaka.
+> Semua keputusan di file ini sudah ditetapkan. Kalau ingin mengubah, ubah **di sini dulu** — kode mengikuti dokumen, bukan sebaliknya.
 
 ---
 
@@ -143,7 +143,7 @@ Isi kolom "Keputusan" saat Kaka sudah menentukan. Kolom "Bawaan Aca" adalah usul
 
 - Tinggi 36 px (kecil 28 px), padding horizontal 16 px, radius `--r-kecil`
 - Keadaan: normal · hover (gelap 8%) · aktif (gelap 16%) · fokus (cincin 2 px `--aksen` + offset 2 px) · nonaktif (opasitas 40%) · memuat (teks diganti, lebar tetap)
-- `TODO(Kaka)`: ada tombol dengan ikon saja? ____
+- **Keputusan:** tombol ikon saja hanya untuk aksi sekunder (salin, mata, menu). Aksi utama selalu bertulisan.
 
 ### 3.2 Input
 
@@ -151,7 +151,7 @@ Isi kolom "Keputusan" saat Kaka sudah menentukan. Kolom "Bawaan Aca" adalah usul
 - Fokus: border `--aksen` + cincin 2 px `--aksen-lembut`
 - Error: border `--bahaya`, pesan 12 px di bawah
 - Field rahasia: teks tampil sebagai `••••••••`, tombol mata di kanan
-- `TODO(Kaka)`: field rahasia otomatis tersembunyi lagi setelah berapa detik? ____
+- **Keputusan:** field rahasia tersembunyi lagi setelah **30 detik**, atau segera saat fokus pindah.
 
 ### 3.3 Baris item (daftar akun)
 
@@ -163,28 +163,28 @@ Isi kolom "Keputusan" saat Kaka sudah menentukan. Kolom "Bawaan Aca" adalah usul
 - Tinggi 56 px (padat: 44 px)
 - Titik status di kanan: hijau aman, oranye lemah, merah dipakai ulang
 - Hover: latar `--surface`, tanpa border
-- `TODO(Kaka)`: email ditampilkan penuh atau dipotong? ____
+- **Keputusan:** email dipotong di tengah dengan `…` kalau lebih dari 32 karakter.
 
 ### 3.4 Panel detail
 
 - Judul + ikon domain di atas, aksi (salin, ubah, hapus) di kanan atas
 - Field disusun vertikal, label 12 px `--teks-3` di atas nilai
 - Field rahasia: nilai `••••••••` + tombol mata + tombol salin
-- `TODO(Kaka)`: urutan field mengikuti template atau bisa diatur sendiri? ____
+- **Keputusan:** urutan field mengikuti template dan tetap. Field tambahan selalu di bawah.
 
 ### 3.5 Pemilih kategori (setelah menekan `+`)
 
 - Grid 3 kolom (desktop) / 2 kolom (mobile), 13 kategori
 - Tiap sel: ikon 24 px + nama, tinggi 88 px
 - Kotak pencarian di atas grid
-- `TODO(Kaka)`: ikon per kategori pakai set apa? (Lucide / Tabler / buatan sendiri) ____
+- **Keputusan:** ikon **Lucide**, stroke 1,5 px, konsisten dan sumber terbuka.
 
 ### 3.6 Popup node graf
 
 - Lebar 260 px, latar `--bg`, `--bayang-2`, radius `--r-sedang`
 - Isi: ikon domain, judul, email, password (masked + mata), kode 2FA kalau ada, daftar domain
 - Tombol: "Buka detail", "Salin password"
-- `TODO(Kaka)`: popup muncul di dekat node atau di panel kanan tetap? ____
+- **Keputusan:** panel kanan tetap. Popup hanya ringkasan saat kursor berhenti 400 ms di node.
 
 ---
 
@@ -221,7 +221,7 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 
 **Saling mengikuti, bukan terpisah.** Kalau satu akun dipilih di daftar lalu mode diganti ke Node, node akun itu langsung **bercahaya dan terpusat**. Sebaliknya, node yang diklik lalu pindah ke Daftar akan membuka baris akun itu. Tanpa ini, dua mode terasa seperti dua aplikasi berbeda.
 
-`TODO(Kaka)`: saat pindah mode, kamera graf mengikuti akun terpilih, atau selalu mulai dari tampilan penuh? ____
+**Keputusan:** kamera mengikuti akun terpilih. Kalau tidak ada yang dipilih, tampil penuh.
 
 ### 4.1 Buka vault
 
@@ -240,7 +240,7 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 └────────────────────────────────────────┘
 ```
 
-`TODO(Kaka)`: ilustrasi/logo di atas, atau teks saja? ____
+**Keputusan:** teks saja + satu ikon simpul kecil. Tanpa ilustrasi.
 
 ### 4.2 Mode Daftar — tiga kolom
 
@@ -261,7 +261,7 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 ```
 
 - Di bawah header bersama (lihat 4.0). Kolom 1: 220 px, kolom 2: 360 px, kolom 3: sisa
-- `TODO(Kaka)`: kategori di kiri atau jadi filter di atas daftar? ____
+- **Keputusan:** kategori di kolom kiri; susunan tiga kolom dipertahankan.
 
 ### 4.3 Mode Node — kanvas
 
@@ -280,7 +280,7 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 - Latar: dot grid 24 px, radius titik 1 px
 - Node akun biru, domain abu, tag putih bergaris, bahaya merah
 - Label hanya saat hover atau zoom > 1.2
-- `TODO(Kaka)`: node tag ditampilkan sebagai bola atau digabung jadi cincin di sekeliling akun? ____
+- **Keputusan:** tag tampil sebagai bola kecil bergaris, lebih kecil dari bola akun. Bukan cincin — cincin akan menyamarkan tepi password-reuse yang justru paling penting.
 
 ### 4.4 Mobile
 
@@ -301,7 +301,7 @@ Hanya mode Daftar. Tidak ada toggle Daftar/Node, tidak ada kanvas graf.
 
 Navigasi bawah tiga tab: **Akun · Monitor · Setelan**. Tab "Password" (generator) dipindah ke dalam layar Akun sebagai tombol, karena generator dipakai *saat* menambah atau mengganti sandi — bukan tujuan tersendiri.
 
-`TODO(Kaka)`: generator jadi tombol di header Akun, atau tetap tab keempat? ____
+**Keputusan:** generator jadi tombol di header Akun. Tiga tab tetap.
 
 ---
 
@@ -317,7 +317,7 @@ Navigasi bawah tiga tab: **Akun · Monitor · Setelan**. Tab "Password" (generat
 
 Dilarang: memantul (bounce), memutar tanpa akhir, animasi lebih dari 300 ms, gerak yang menunda aksi pengguna.
 
-`TODO(Kaka)`: ada animasi pembuka aplikasi, atau langsung tampil? ____
+**Keputusan:** tanpa splash. Aplikasi langsung ke layar buka vault.
 
 ---
 
@@ -349,4 +349,4 @@ Dilarang: memantul (bounce), memutar tanpa akhir, animasi lebih dari 300 ms, ger
 - Komponen baru → tambahkan ke bagian 3 dulu, baru tulis kodenya
 - Kalau ada yang tidak tercakup, tanya — jangan mengarang lalu diam-diam menyimpang
 
-Status: **kerangka** — token sudah final, komponen dan layar menunggu keputusan Kaka (`TODO(Kaka)`).
+Status: **ditetapkan 28 Nov 2026** — token, komponen, dan layar sudah final.
