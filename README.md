@@ -21,9 +21,13 @@ XChaCha20-Poly1305. Tidak ada akun, tidak ada server, tidak ada data yang dikiri
 cd app && npm install && npm run dev      # http://localhost:5178
 
 # Aplikasi desktop lengkap (vault sungguhan)
-cargo build -p simpul --release
+cargo build -p simpul --release --features custom-protocol
 ./target/release/simpul.exe
 ```
+
+`--features custom-protocol` wajib. Tanpa itu, `.exe` dibuat tanpa aset UI di
+dalamnya dan mencoba memuat dari server dev `http://localhost:5178` — jalan
+hanya kalau `npm run dev` sedang hidup, dan itu bukan aplikasi mandiri.
 
 Vault pertama dibuat dari layar awal: masukkan kata sandi utama minimal 10
 karakter, ulangi, lalu **Buat vault**.
