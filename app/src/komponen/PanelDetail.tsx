@@ -244,19 +244,27 @@ export function PanelDetail({
           </div>
         )}
 
-        <div className="field">
-          <span className="ikon-field">
-            <Ikon path={IKON.dokumen} size={17} />
-          </span>
-          <div className="isi-field">
-            <div className="label">Catatan</div>
-            {item.catatan ? (
+        {item.catatan ? (
+          <div className="field">
+            <span className="ikon-field">
+              <Ikon path={IKON.dokumen} size={17} />
+            </span>
+            <div className="isi-field">
+              <div className="label">Catatan</div>
               <div className="kotak-catatan">{item.catatan}</div>
-            ) : (
-              <div className="nilai kosong">Tidak ada</div>
-            )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="field ringkas">
+            <span className="ikon-field">
+              <Ikon path={IKON.dokumen} size={17} />
+            </span>
+            <div className="isi-field ringkas-isi">
+              <span className="label">Catatan</span>
+              <span className="nilai kosong ringkas-nilai">Tidak ada</span>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="kartu">

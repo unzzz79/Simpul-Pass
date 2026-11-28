@@ -70,7 +70,7 @@ export function DaftarItem({
         ))}
 
         {daftar.length === 0 && (
-          <div className="kosong">
+          <div className="kosong-daftar">
             {totalItem === 0
               ? 'Brankas masih kosong. Tekan Buat untuk menambah item pertama.'
               : 'Tidak ada item yang cocok dengan pencarian.'}
