@@ -1,0 +1,135 @@
+//! Uji alur penuh tanpa jendela: buat vault → isi item → kunci → buka lagi.
+//!
+//! Ini yang membuktikan aplikasi benar-benar menyimpan dan membaca dari disk,
+//! bukan cuma menampilkan data contoh.
+
+use simpul_lib::perintah::{self, ItemUi};
+use simpul_lib::Kondisi;
+
+fn lokasi_uji(nama: &str) -> std::path::PathBuf {
+    let unik = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    std::env::temp_dir()
+        .join(format!("simpul-uji-{nama}-{unik}"))
+        .join("vault.simpul")
+}
+
+fn item_contoh() -> ItemUi {
+    ItemUi {
+        id: String::new(),
+        kategori: "login".into(),
+        judul: "GitHub".into(),
+        email: Some("contoh@example.com".into()),
+        sandi: Some("rahasia-sekali-2026".into()),
+        domain: vec!["github.com".into(), "gist.github.com".into()],
+        catatan: Some("akun kerja".into()),
+        tags: vec!["kerja".into(), "kode".into()],
+        totp: Some("JBSWY3DPEHPK3PXP".into()),
+        diubah: String::new(),
+    }
+}
+
+#[test]
+fn alur_lengkap_vault() {
+    let lokasi = lokasi_uji("alur");
+    let k = Kondisi::di(lokasi.clone());
+    let sandi = "kuda biru makan rumput";
+
+    // 1. belum ada apa-apa
+    let s = perintah::status_inti(&k);
+    assert!(!s.ada_file && !s.terbuka, "vault baru tidak boleh ada");
+
+    // 2. buat vault
+    let s = perintah::buat_inti(&k, sandi).expect("buat vault");
+    assert!(s.ada_file && s.terbuka && s.jumlah == 0);
+
+    // 3. simpan satu item
+    let id = perintah::tambah_inti(&k, item_contoh()).expect("tambah item");
+    assert_eq!(id.len(), 36, "id harus uuid");
+
+    // 4. baca balik
+    let isi = perintah::daftar_inti(&k).expect("daftar");
+    assert_eq!(isi.len(), 1);
+    assert_eq!(isi[0].judul, "GitHub");
+    assert_eq!(isi[0].sandi.as_deref(), Some("rahasia-sekali-2026"));
+    assert_eq!(isi[0].domain.len(), 2);
+    assert_eq!(isi[0].tags, vec!["kerja".to_string(), "kode".to_string()]);
+    assert!(!isi[0].diubah.is_empty(), "tanggal ubah harus terisi");
+
+    // 5. berkas di disk tidak boleh memuat sandi mentah
+    let mentah = std::fs::read_to_string(&lokasi).expect("baca berkas");
+    assert!(
+        !mentah.contains("rahasia-sekali-2026"),
+        "sandi tidak boleh tersimpan sebagai teks biasa"
+    );
+    assert!(!mentah.contains("github.com"), "domain pun terenkripsi");
+
+    // 6. kunci → perintah lain harus menolak
+    perintah::kunci_inti(&k).expect("kunci");
+    assert!(!perintah::status_inti(&k).terbuka);
+    assert!(perintah::daftar_inti(&k).is_err(), "terkunci harus menolak");
+
+    // 7. sandi salah ditolak
+    assert!(
+        perintah::buka_inti(&k, "sandi keliru sekali").is_err(),
+        "sandi salah harus gagal"
+    );
+
+    // 8. sandi benar membuka, data utuh
+    let s = perintah::buka_inti(&k, sandi).expect("buka lagi");
+    assert_eq!(s.jumlah, 1);
+    assert_eq!(perintah::daftar_inti(&k).unwrap()[0].judul, "GitHub");
+
+    // 9. ganti kata sandi utama
+    let baru = "sungai hijau mengalir pelan";
+    perintah::ganti_inti(&k, sandi, baru).expect("ganti sandi");
+    perintah::kunci_inti(&k).unwrap();
+    assert!(
+        perintah::buka_inti(&k, sandi).is_err(),
+        "sandi lama harus mati"
+    );
+    perintah::buka_inti(&k, baru).expect("sandi baru harus jalan");
+
+    // 10. hapus item
+    perintah::hapus_inti(&k, &id).expect("hapus");
+    assert!(perintah::daftar_inti(&k).unwrap().is_empty());
+
+    // 11. buat vault dua kali harus ditolak
+    assert!(perintah::buat_inti(&k, "sandi lain lagi ya").is_err());
+
+    let _ = std::fs::remove_dir_all(lokasi.parent().unwrap());
+}
+
+#[test]
+fn sandi_utama_terlalu_pendek_ditolak() {
+    let k = Kondisi::di(lokasi_uji("pendek"));
+    assert!(perintah::buat_inti(&k, "pendek").is_err());
+}
+
+#[test]
+fn item_tanpa_judul_ditolak() {
+    let k = Kondisi::di(lokasi_uji("judul"));
+    perintah::buat_inti(&k, "kata sandi yang cukup panjang").unwrap();
+    let mut item = item_contoh();
+    item.judul = "   ".into();
+    assert!(perintah::tambah_inti(&k, item).is_err());
+}
+
+#[test]
+fn kode_2fa_berjalan_di_luar_tauri() {
+    // seed dari RFC 6238; yang diuji di sini hanya bahwa jalur perintah utuh
+    let r = perintah::kode_inti("JBSWY3DPEHPK3PXP").expect("kode");
+    assert_eq!(r.kode.len(), 6);
+    assert!(r.kode.chars().all(|c| c.is_ascii_digit()));
+    assert!((1..=30).contains(&r.sisa));
+    assert!(perintah::kode_inti("bukan base32 !!").is_err());
+}
+
+#[test]
+fn tanggal_format_benar() {
+    // 2026-11-28 00:00:00 UTC = 1795824000 (dihitung, bukan dikira)
+    assert_eq!(perintah::tanggal_dari_detik(1_795_824_000), "2026-11-28");
+    assert_eq!(perintah::tanggal_dari_detik(0), "1970-01-01");
+}

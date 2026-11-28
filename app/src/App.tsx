@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Ikon, IKON } from './components/Ikon'
 import { KATEGORI, cariKategori } from './data/kategori'
-import { ITEM, sisaDetik, totpTiruan, type Item } from './data/contoh'
+import { ITEM as ITEM_DEMO, sisaDetik, totpTiruan } from './data/contoh'
+import * as jb from './jembatan'
+
+type Item = jb.Item
 
 /* ---------- splash ---------- */
 
@@ -16,19 +19,35 @@ function Splash({ keluar }: { keluar: boolean }) {
   )
 }
 
-/* ---------- buka vault ---------- */
+/* ---------- gerbang: buat / buka vault ---------- */
 
-function BukaVault({ onBuka }: { onBuka: () => void }) {
+function Gerbang({
+  mode,
+  onKirim,
+  galat,
+  sibuk,
+}: {
+  mode: 'buat' | 'buka'
+  onKirim: (sandi: string) => void
+  galat: string
+  sibuk: boolean
+}) {
   const [sandi, setSandi] = useState('')
+  const [ulang, setUlang] = useState('')
+  const cocok = mode === 'buat' ? sandi.length >= 10 && sandi === ulang : sandi.length > 0
 
   return (
     <div className="buka">
       <h1>SIMPUL</h1>
-      <p className="sub">Terenkripsi ujung ke ujung · tidak ada data yang dikirim</p>
+      <p className="sub">
+        {mode === 'buat'
+          ? 'Buat vault baru. Kata sandi ini tidak bisa dipulihkan siapa pun.'
+          : 'Terenkripsi ujung ke ujung · tidak ada data yang dikirim'}
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (sandi.trim()) onBuka()
+          if (cocok && !sibuk) onKirim(sandi)
         }}
       >
         <input
@@ -39,30 +58,147 @@ function BukaVault({ onBuka }: { onBuka: () => void }) {
           value={sandi}
           onChange={(e) => setSandi(e.target.value)}
         />
-        <button className="btn btn-utama" type="submit" disabled={!sandi.trim()}>
-          Buka vault
+        {mode === 'buat' && (
+          <input
+            className="input mono"
+            type="password"
+            placeholder="Ulangi kata sandi"
+            value={ulang}
+            onChange={(e) => setUlang(e.target.value)}
+          />
+        )}
+        <button className="btn btn-utama" type="submit" disabled={!cocok || sibuk}>
+          {sibuk ? 'Memproses…' : mode === 'buat' ? 'Buat vault' : 'Buka vault'}
         </button>
       </form>
-      <p className="sub">Mode demo: kata sandi apa pun akan membuka</p>
+      {mode === 'buat' && (
+        <p className="sub">
+          Minimal 10 karakter. Passphrase 4–6 kata lebih baik daripada satu kata rumit.
+        </p>
+      )}
+      {galat && (
+        <p className="sub" style={{ color: 'var(--bahaya)' }}>
+          {galat}
+        </p>
+      )}
+      {!jb.DI_TAURI && <p className="sub">Mode demo di browser — data contoh, tidak disimpan.</p>}
     </div>
   )
 }
 
-/* ---------- pemilih kategori ---------- */
+/* ---------- modal: pilih kategori lalu isi form ---------- */
 
-function PilihKategori({ onTutup }: { onTutup: () => void }) {
+const KOSONG = { judul: '', email: '', sandi: '', domain: '', catatan: '', totp: '', tags: '' }
+
+function TambahItem({
+  onTutup,
+  onSimpan,
+}: {
+  onTutup: () => void
+  onSimpan: (item: Item) => Promise<void>
+}) {
+  const [kategori, setKategori] = useState<string | null>(null)
+  const [f, setF] = useState({ ...KOSONG })
+  const [sibuk, setSibuk] = useState(false)
+  const [galat, setGalat] = useState('')
+
+  const ubah = (k: keyof typeof KOSONG) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setF((p) => ({ ...p, [k]: e.target.value }))
+
+  if (!kategori) {
+    return (
+      <div className="tirai" onClick={onTutup}>
+        <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <h3>Pilih kategori</h3>
+          <div className="grid-kategori">
+            {KATEGORI.map((k) => (
+              <button key={k.id} className="kartu-kategori" onClick={() => setKategori(k.id)}>
+                <Ikon path={k.ikon} size={22} />
+                {k.nama}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const kategoriNama = cariKategori(kategori)?.nama ?? kategori
+
   return (
     <div className="tirai" onClick={onTutup}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>Pilih kategori</h3>
-        <div className="grid-kategori">
-          {KATEGORI.map((k) => (
-            <button key={k.id} className="kartu-kategori" onClick={onTutup}>
-              <Ikon path={k.ikon} size={22} />
-              {k.nama}
+      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
+        <h3>Item baru · {kategoriNama}</h3>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (!f.judul.trim()) return
+            setSibuk(true)
+            setGalat('')
+            try {
+              await onSimpan({
+                id: '',
+                kategori,
+                judul: f.judul.trim(),
+                email: f.email.trim() || null,
+                sandi: f.sandi || null,
+                domain: f.domain
+                  .split(',')
+                  .map((d) => d.trim())
+                  .filter(Boolean),
+                catatan: f.catatan.trim() || null,
+                tags: f.tags
+                  .split(',')
+                  .map((t) => t.trim())
+                  .filter(Boolean),
+                totp: f.totp.trim() || null,
+                diubah: '',
+              })
+            } catch (err) {
+              setGalat(jb.pesanError(err))
+            } finally {
+              setSibuk(false)
+            }
+          }}
+          style={{ display: 'grid', gap: 10 }}
+        >
+          <label className="label">Judul</label>
+          <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
+
+          <label className="label">Email</label>
+          <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
+
+          <label className="label">Kata sandi</label>
+          <input className="input mono" value={f.sandi} onChange={ubah('sandi')} placeholder="boleh dikosongkan" />
+
+          <label className="label">Domain (pisahkan dengan koma)</label>
+          <input
+            className="input"
+            value={f.domain}
+            onChange={ubah('domain')}
+            placeholder="github.com, gist.github.com"
+          />
+
+          <label className="label">Seed 2FA (base32, opsional)</label>
+          <input className="input mono" value={f.totp} onChange={ubah('totp')} placeholder="JBSWY3DPEHPK3PXP" />
+
+          <label className="label">Catatan</label>
+          <input className="input" value={f.catatan} onChange={ubah('catatan')} />
+
+          <label className="label">Tag (pisahkan dengan koma)</label>
+          <input className="input" value={f.tags} onChange={ubah('tags')} placeholder="kerja, kode" />
+
+          {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12, margin: 0 }}>{galat}</p>}
+
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+            <button type="button" className="btn btn-sekunder" onClick={() => setKategori(null)}>
+              Kembali
             </button>
-          ))}
-        </div>
+            <button className="btn btn-utama" type="submit" disabled={sibuk || !f.judul.trim()}>
+              {sibuk ? 'Menyimpan…' : 'Simpan'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   )
@@ -70,14 +206,11 @@ function PilihKategori({ onTutup }: { onTutup: () => void }) {
 
 /* ---------- detail ---------- */
 
-function Detail({ item }: { item: Item | null }) {
-  const [detik, setDetik] = useState(sisaDetik())
+function Detail({ item, kode, sisa }: { item: Item | null; kode: string | null; sisa: number }) {
   const [tampilSandi, setTampilSandi] = useState(false)
 
   useEffect(() => {
     setTampilSandi(false)
-    const t = setInterval(() => setDetik(sisaDetik()), 1000)
-    return () => clearInterval(t)
   }, [item?.id])
 
   // sandi tersembunyi lagi setelah 30 detik (DESIGN.md 3.2)
@@ -87,20 +220,25 @@ function Detail({ item }: { item: Item | null }) {
     return () => clearTimeout(t)
   }, [tampilSandi])
 
-  if (!item) {
-    return <div className="kosong-panel">Pilih satu akun untuk melihat detail</div>
-  }
+  if (!item) return <div className="kosong-panel">Pilih satu akun untuk melihat detail</div>
 
   const kategori = cariKategori(item.kategori)
-  const kode = item.totp ? totpTiruan(item.totp) : null
-
   const salin = (teks: string) => navigator.clipboard?.writeText(teks)
 
   return (
     <div className="detail">
       <div className="isi-detail">
         <div className="kepala">
-          <div className="ikon" style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', background: 'var(--surface-2)', borderRadius: 10 }}>
+          <div
+            style={{
+              width: 40,
+              height: 40,
+              display: 'grid',
+              placeItems: 'center',
+              background: 'var(--surface-2)',
+              borderRadius: 10,
+            }}
+          >
             <Ikon path={kategori?.ikon ?? IKON.simpul} size={20} />
           </div>
           <div>
@@ -134,7 +272,7 @@ function Detail({ item }: { item: Item | null }) {
               </button>
             </div>
           ) : (
-            <div className="nilai kosong">Item passkey tidak menyimpan kata sandi</div>
+            <div className="nilai kosong">Item ini tidak menyimpan kata sandi</div>
           )}
         </div>
 
@@ -145,14 +283,14 @@ function Detail({ item }: { item: Item | null }) {
           </div>
         )}
 
-        {kode && (
+        {item.totp && kode && (
           <div className="field">
             <div className="label">2FA / TOTP</div>
             <div className="nilai">
               <span className="totp">
                 {kode.slice(0, 3)} {kode.slice(3)}
               </span>
-              <span className="sisa">{detik}s</span>
+              <span className="sisa">{sisa}s</span>
               <button className="btn-ikon" onClick={() => salin(kode)} aria-label="Salin kode 2FA">
                 <Ikon path={IKON.salin} />
               </button>
@@ -180,12 +318,14 @@ function Detail({ item }: { item: Item | null }) {
           </div>
         )}
 
-        <div className="field">
-          <div className="label">Terakhir diubah</div>
-          <div className="nilai" style={{ color: 'var(--teks-3)' }}>
-            {item.diubah}
+        {item.diubah && (
+          <div className="field">
+            <div className="label">Terakhir diubah</div>
+            <div className="nilai" style={{ color: 'var(--teks-3)' }}>
+              {item.diubah}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )
@@ -195,11 +335,16 @@ function Detail({ item }: { item: Item | null }) {
 
 export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
-  const [terbuka, setTerbuka] = useState(false)
+  const [gerbang, setGerbang] = useState<'buat' | 'buka' | null>('buka')
+  const [items, setItems] = useState<Item[]>([])
   const [kategoriAktif, setKategoriAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
   const [modal, setModal] = useState(false)
+  const [galat, setGalat] = useState('')
+  const [sibuk, setSibuk] = useState(false)
+  const [kode, setKode] = useState<string | null>(null)
+  const [sisa, setSisa] = useState(sisaDetik())
 
   // splash 600 ms lalu fade 160 ms (DESIGN.md 4.5)
   useEffect(() => {
@@ -211,9 +356,83 @@ export default function App() {
     }
   }, [])
 
+  // tentukan gerbang: buat vault baru, buka, atau langsung masuk
+  useEffect(() => {
+    if (!jb.DI_TAURI) return
+    jb.statusVault()
+      .then((s) => setGerbang(s.terbuka ? null : s.ada_file ? 'buka' : 'buat'))
+      .catch(() => setGerbang('buat'))
+  }, [])
+
+  const muat = useCallback(async () => {
+    if (jb.DI_TAURI) setItems(await jb.daftarItem())
+    else setItems(ITEM_DEMO as Item[])
+  }, [])
+
+  useEffect(() => {
+    if (gerbang === null) void muat()
+  }, [gerbang, muat])
+
+  const kirimGerbang = async (sandi: string) => {
+    setSibuk(true)
+    setGalat('')
+    try {
+      if (jb.DI_TAURI) {
+        if (gerbang === 'buat') await jb.buatVault(sandi)
+        else await jb.bukaVault(sandi)
+      }
+      setGerbang(null)
+    } catch (e) {
+      setGalat(jb.pesanError(e))
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  const itemAktif = items.find((i) => i.id === dipilih) ?? items[0] ?? null
+
+  // kode 2FA: dari Rust kalau di Tauri, tiruan kalau di browser
+  useEffect(() => {
+    let hidup = true
+    const seed = itemAktif?.totp
+    if (!seed) {
+      setKode(null)
+      return
+    }
+    const ambil = async () => {
+      if (jb.DI_TAURI) {
+        try {
+          const r = await jb.kode2fa(seed)
+          if (!hidup) return
+          setKode(r.kode)
+          setSisa(Number(r.sisa))
+        } catch {
+          if (hidup) setKode(null)
+        }
+      } else {
+        setKode(totpTiruan(seed))
+        setSisa(sisaDetik())
+      }
+    }
+    void ambil()
+    const t = setInterval(() => {
+      setSisa((s) => {
+        if (s <= 1) {
+          void ambil()
+          return 30
+        }
+        return s - 1
+      })
+    }, 1000)
+    return () => {
+      hidup = false
+      clearInterval(t)
+    }
+  }, [itemAktif?.id, itemAktif?.totp])
+
   const daftar = useMemo(() => {
     const q = cari.trim().toLowerCase()
-    return ITEM.filter((i) => {
+    return items.filter((i) => {
       if (kategoriAktif && i.kategori !== kategoriAktif) return false
       if (!q) return true
       return (
@@ -222,14 +441,13 @@ export default function App() {
         i.domain.some((d) => d.toLowerCase().includes(q))
       )
     })
-  }, [kategoriAktif, cari])
+  }, [items, kategoriAktif, cari])
 
-  const itemAktif = daftar.find((i) => i.id === dipilih) ?? daftar[0] ?? null
-
-  const jumlah = (id: string) => ITEM.filter((i) => i.kategori === id).length
+  const jumlah = (id: string) => items.filter((i) => i.kategori === id).length
 
   if (splash !== 'selesai') return <Splash keluar={splash === 'keluar'} />
-  if (!terbuka) return <BukaVault onBuka={() => setTerbuka(true)} />
+  if (gerbang !== null)
+    return <Gerbang mode={gerbang} onKirim={kirimGerbang} galat={galat} sibuk={sibuk} key={gerbang} />
 
   return (
     <div className="jendela">
@@ -263,7 +481,7 @@ export default function App() {
         <nav className="kategori">
           <div className="judul">Brankas</div>
           <button className={kategoriAktif === null ? 'aktif' : ''} onClick={() => setKategoriAktif(null)}>
-            <Ikon path={IKON.simpul} /> Semua item <span className="jumlah">{ITEM.length}</span>
+            <Ikon path={IKON.simpul} /> Semua item <span className="jumlah">{items.length}</span>
           </button>
           <div className="judul">Kategori</div>
           {KATEGORI.map((k) => (
@@ -296,18 +514,33 @@ export default function App() {
                 <div className="nama">{i.judul}</div>
                 <div className="meta">{i.email ?? i.domain[0] ?? cariKategori(i.kategori)?.nama}</div>
               </span>
-              <span className={'titik ' + i.risiko} title={'Risiko: ' + i.risiko} />
+              <span className="titik aman" style={{ opacity: 0.3 }} />
             </button>
           ))}
           {daftar.length === 0 && (
-            <div style={{ padding: 24, color: 'var(--teks-3)', fontSize: 13 }}>Tidak ada yang cocok.</div>
+            <div style={{ padding: 24, color: 'var(--teks-3)', fontSize: 13 }}>
+              {items.length === 0 ? 'Belum ada item. Tekan Buat untuk menambah.' : 'Tidak ada yang cocok.'}
+            </div>
           )}
         </section>
 
-        <Detail item={itemAktif} />
+        <Detail item={itemAktif} kode={kode} sisa={sisa} />
       </div>
 
-      {modal && <PilihKategori onTutup={() => setModal(false)} />}
+      {modal && (
+        <TambahItem
+          onTutup={() => setModal(false)}
+          onSimpan={async (item) => {
+            if (jb.DI_TAURI) {
+              await jb.tambahItem(item)
+              await muat()
+            } else {
+              setItems((p) => [...p, { ...item, id: String(Date.now()), diubah: '2026-11-28' }])
+            }
+            setModal(false)
+          }}
+        />
+      )}
     </div>
   )
 }

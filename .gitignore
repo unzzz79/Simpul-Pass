@@ -6,4 +6,5 @@ simpul.vault
 .DS_Store
 Thumbs.db
 node_modules
-dist
+dist*.tsbuildinfo
+src-tauri/gen

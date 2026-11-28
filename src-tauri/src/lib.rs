@@ -1,0 +1,25 @@
+//! SIMPUL — lapisan aplikasi.
+
+pub mod perintah;
+pub use perintah::*;
+
+/// Titik masuk aplikasi. Dipakai oleh `main.rs` desktop dan oleh
+/// `tauri::mobile_entry_point` saat dibangun untuk Android.
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .manage(Kondisi::default())
+        .invoke_handler(tauri::generate_handler![
+            status_vault,
+            buat_vault,
+            buka_vault,
+            kunci_vault,
+            daftar_item,
+            tambah_item,
+            hapus_item,
+            ganti_sandi,
+            kode_2fa
+        ])
+        .run(tauri::generate_context!())
+        .expect("gagal menjalankan SIMPUL");
+}

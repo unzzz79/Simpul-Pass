@@ -25,6 +25,7 @@
 pub mod crypto;
 pub mod error;
 pub mod kdf;
+pub mod totp;
 pub mod vault;
 
 pub use error::{Result, VaultError};
