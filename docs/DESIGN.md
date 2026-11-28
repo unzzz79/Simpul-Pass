@@ -192,6 +192,35 @@ Isi kolom "Keputusan" saat Kaka sudah menentukan. Kolom "Bawaan Aca" adalah usul
 
 ASCII cukup. Kalau Kaka punya sketsa tangan, foto saja dan taruh di `docs/sketsa/`.
 
+### 4.0 Mode tampilan — Daftar dan Node
+
+Satu data, dua cara memandang. Bukan dua aplikasi.
+
+```
+┌──────────────────────────────────────────────┐
+│  SIMPUL          [ Daftar | Node ]      ⋯    │  ← header bersama
+└──────────────────────────────────────────────┘
+```
+
+- **Pemilih mode** ada di header, bentuk segmented control dua tombol. Bukan menu di dalam menu.
+- **Pilihan disimpan per perangkat** — kalau Kaka terakhir memakai mode Node, aplikasi terbuka di mode Node.
+- **Bawaan: Daftar.** Alasan: tugas harian adalah mencari dan menyalin password, dan daftar lebih cepat untuk itu. Node untuk melihat hubungan, bukan untuk menggali akun.
+- **Pintasan**: `Ctrl+1` Daftar, `Ctrl+2` Node. Di mobile cukup sentuh tombolnya.
+
+**Yang dibagi kedua mode**
+
+| Bagian | Mode Daftar | Mode Node |
+|---|---|---|
+| Header + pencarian | ada | ada |
+| Panel detail | kolom kanan tetap | panel kanan yang bisa ditutup |
+| Tombol `+` tambah | ada | ada |
+| Pilihan item | baris tersorot | node bercahaya |
+| Filter risiko | di kolom kategori | di atas kanvas |
+
+**Saling mengikuti, bukan terpisah.** Kalau satu akun dipilih di daftar lalu mode diganti ke Node, node akun itu langsung **bercahaya dan terpusat**. Sebaliknya, node yang diklik lalu pindah ke Daftar akan membuka baris akun itu. Tanpa ini, dua mode terasa seperti dua aplikasi berbeda.
+
+`TODO(Kaka)`: saat pindah mode, kamera graf mengikuti akun terpilih, atau selalu mulai dari tampilan penuh? ____
+
 ### 4.1 Buka vault
 
 ```
@@ -211,7 +240,7 @@ ASCII cukup. Kalau Kaka punya sketsa tangan, foto saja dan taruh di `docs/sketsa
 
 `TODO(Kaka)`: ilustrasi/logo di atas, atau teks saja? ____
 
-### 4.2 Utama — tiga kolom
+### 4.2 Mode Daftar — tiga kolom
 
 ```
 ┌──────────┬─────────────────┬───────────────────────────┐
@@ -229,10 +258,10 @@ ASCII cukup. Kalau Kaka punya sketsa tangan, foto saja dan taruh di `docs/sketsa
 └──────────┴─────────────────┴───────────────────────────┘
 ```
 
-- Kolom 1: 220 px, kolom 2: 360 px, kolom 3: sisa
+- Di bawah header bersama (lihat 4.0). Kolom 1: 220 px, kolom 2: 360 px, kolom 3: sisa
 - `TODO(Kaka)`: kategori di kiri atau jadi filter di atas daftar? ____
 
-### 4.3 Graf
+### 4.3 Mode Node — kanvas
 
 ```
 ┌────────────────────────────────────────────────────────┐
