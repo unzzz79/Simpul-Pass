@@ -28,6 +28,9 @@ fn item_contoh() -> ItemUi {
         tags: vec!["kerja".into(), "kode".into()],
         totp: Some("JBSWY3DPEHPK3PXP".into()),
         diubah: String::new(),
+        dibuat: String::new(),
+        ubah_kali: 0,
+        semat: false,
     }
 }
 
@@ -98,6 +101,45 @@ fn alur_lengkap_vault() {
 
     // 11. buat vault dua kali harus ditolak
     assert!(perintah::buat_inti(&k, "sandi lain lagi ya").is_err());
+
+    let _ = std::fs::remove_dir_all(lokasi.parent().unwrap());
+}
+
+#[test]
+fn ubah_item_menyimpan_perubahan() {
+    let lokasi = lokasi_uji("ubah");
+    let k = Kondisi::di(lokasi.clone());
+    let sandi = "kuda biru makan rumput";
+    perintah::buat_inti(&k, sandi).unwrap();
+    let id = perintah::tambah_inti(&k, item_contoh()).unwrap();
+
+    let mut baru = perintah::daftar_inti(&k).unwrap()[0].clone();
+    let dibuat_awal = baru.dibuat.clone();
+    baru.judul = "GitHub Kerja".into();
+    baru.email = Some("kerja@contoh.id".into());
+    baru.tags = vec!["kerja".into(), "kode".into(), "utama".into()];
+    baru.semat = true;
+    perintah::ubah_inti(&k, &id, baru).unwrap();
+
+    let sesudah = perintah::daftar_inti(&k).unwrap();
+    assert_eq!(sesudah.len(), 1, "ubah tidak boleh menambah item");
+    assert_eq!(sesudah[0].judul, "GitHub Kerja");
+    assert_eq!(sesudah[0].email.as_deref(), Some("kerja@contoh.id"));
+    assert_eq!(sesudah[0].tags.len(), 3);
+    assert!(sesudah[0].semat, "semat harus tersimpan");
+    assert_eq!(sesudah[0].ubah_kali, 1, "hitung perubahan naik satu");
+    assert_eq!(
+        sesudah[0].dibuat, dibuat_awal,
+        "tanggal dibuat tidak berubah"
+    );
+    assert_eq!(sesudah[0].id, id, "id item tidak berubah");
+
+    // perubahan harus ikut tersimpan ke disk
+    perintah::kunci_inti(&k).unwrap();
+    perintah::buka_inti(&k, sandi).unwrap();
+    let lagi = perintah::daftar_inti(&k).unwrap();
+    assert_eq!(lagi[0].judul, "GitHub Kerja");
+    assert!(lagi[0].semat);
 
     let _ = std::fs::remove_dir_all(lokasi.parent().unwrap());
 }

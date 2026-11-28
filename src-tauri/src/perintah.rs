@@ -60,6 +60,12 @@ pub struct ItemUi {
     pub totp: Option<String>,
     #[serde(default)]
     pub diubah: String,
+    #[serde(default)]
+    pub dibuat: String,
+    #[serde(default)]
+    pub ubah_kali: u32,
+    #[serde(default)]
+    pub semat: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -68,6 +74,7 @@ pub struct Status {
     pub terbuka: bool,
     pub lokasi: String,
     pub jumlah: usize,
+    pub id_brankas: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -116,14 +123,30 @@ fn ke_item(ui: &ItemUi) -> Item {
             }
         }
     }
+    let hari = hari_ini();
     fields.insert(
         "diubah".into(),
         serde_json::Value::String(if ui.diubah.is_empty() {
-            hari_ini()
+            hari.clone()
         } else {
             ui.diubah.clone()
         }),
     );
+    fields.insert(
+        "dibuat".into(),
+        serde_json::Value::String(if ui.dibuat.is_empty() {
+            hari
+        } else {
+            ui.dibuat.clone()
+        }),
+    );
+    fields.insert(
+        "ubah_kali".into(),
+        serde_json::Value::Number(ui.ubah_kali.into()),
+    );
+    if ui.semat {
+        fields.insert("semat".into(), serde_json::Value::Bool(true));
+    }
 
     Item {
         kategori: ui.kategori.clone(),
@@ -153,6 +176,17 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
         totp: ambil("totp"),
         tags: item.tags.clone(),
         diubah: ambil("diubah").unwrap_or_default(),
+        dibuat: ambil("dibuat").unwrap_or_default(),
+        ubah_kali: item
+            .fields
+            .get("ubah_kali")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0) as u32,
+        semat: item
+            .fields
+            .get("semat")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
     }
 }
 
@@ -165,16 +199,17 @@ fn simpan(kondisi: &Kondisi, vault: &Vault) -> Result<(), String> {
 }
 
 fn status_dari(kondisi: &Kondisi) -> Status {
-    let isi = kondisi
-        .vault
-        .lock()
-        .ok()
-        .and_then(|v| v.as_ref().map(|x| x.file.items.len()));
+    let slot = kondisi.vault.lock().ok();
+    let (isi, id) = match slot.as_ref().and_then(|v| v.as_ref()) {
+        Some(v) => (Some(v.file.items.len()), v.file.id.clone()),
+        None => (None, String::new()),
+    };
     Status {
         ada_file: kondisi.lokasi.exists(),
         terbuka: isi.is_some(),
         lokasi: kondisi.lokasi.display().to_string(),
         jumlah: isi.unwrap_or(0),
+        id_brankas: id,
     }
 }
 
@@ -225,9 +260,48 @@ pub fn tambah_inti(kondisi: &Kondisi, item: ItemUi) -> Result<String, String> {
     }
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
+    let mut item = item;
+    item.diubah = hari_ini();
+    item.dibuat = item.diubah.clone();
     let id = vault.add_item(&ke_item(&item)).map_err(|e| e.to_string())?;
     simpan(kondisi, vault)?;
     Ok(id)
+}
+
+pub fn ubah_inti(kondisi: &Kondisi, id: &str, item: ItemUi) -> Result<(), String> {
+    if item.judul.trim().is_empty() {
+        return Err("judul tidak boleh kosong".into());
+    }
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+
+    // tanggal dibuat dan jumlah perubahan tidak boleh diubah dari UI
+    let lama = vault.get_item(id).map_err(|e| e.to_string())?;
+    let dibuat = lama
+        .fields
+        .get("dibuat")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+    let kali = lama
+        .fields
+        .get("ubah_kali")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
+
+    let mut item = item;
+    item.dibuat = if dibuat.is_empty() {
+        hari_ini()
+    } else {
+        dibuat
+    };
+    item.diubah = hari_ini();
+    item.ubah_kali = (kali + 1) as u32;
+
+    vault
+        .update_item(id, &ke_item(&item))
+        .map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)
 }
 
 pub fn hapus_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
@@ -291,6 +365,11 @@ pub fn daftar_item(kondisi: tauri::State<Kondisi>) -> Result<Vec<ItemUi>, String
 #[tauri::command]
 pub fn tambah_item(kondisi: tauri::State<Kondisi>, item: ItemUi) -> Result<String, String> {
     tambah_inti(&kondisi, item)
+}
+
+#[tauri::command]
+pub fn ubah_item(kondisi: tauri::State<Kondisi>, id: String, item: ItemUi) -> Result<(), String> {
+    ubah_inti(&kondisi, &id, item)
 }
 
 #[tauri::command]

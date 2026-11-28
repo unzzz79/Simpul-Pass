@@ -84,6 +84,9 @@ pub struct ItemRecord {
 pub struct VaultFile {
     pub format: String,
     pub version: u32,
+    /// Identitas brankas ini. Dipakai di panel info dan nanti untuk sinkronisasi.
+    #[serde(default)]
+    pub id: String,
     pub kdf_salt: String,
     pub kdf_m_kib: u32,
     pub kdf_t: u32,
@@ -126,6 +129,7 @@ impl Vault {
             file: VaultFile {
                 format: FORMAT.to_string(),
                 version: VERSION,
+                id: uuid::Uuid::new_v4().to_string(),
                 kdf_salt: B64.encode(salt),
                 kdf_m_kib: kdf::DEFAULT_M_KIB,
                 kdf_t: kdf::DEFAULT_T,
@@ -164,6 +168,11 @@ impl Vault {
         let vault_key_mentah = file.wrapped_vault_key.buka(&user_key, AAD_VAULT_KEY);
         user_key.zeroize();
         let vault_key_mentah = vault_key_mentah?;
+
+        let mut file = file;
+        if file.id.is_empty() {
+            file.id = uuid::Uuid::new_v4().to_string();
+        }
 
         let mut vault_key = [0u8; 32];
         vault_key.copy_from_slice(&vault_key_mentah[..32]);
@@ -230,6 +239,31 @@ impl Vault {
             payload,
         });
         Ok(id)
+    }
+
+    /// Ganti isi item tanpa membuat kunci baru.
+    ///
+    /// Kunci item tetap, hanya payload yang dienkripsi ulang — jadi id item
+    /// dan tautan ke item ini tidak berubah.
+    pub fn update_item(&mut self, id: &str, item: &Item) -> Result<()> {
+        let vault_key = self.vault_key;
+        let rec = self
+            .file
+            .items
+            .iter_mut()
+            .find(|r| r.id == id)
+            .ok_or(VaultError::NotFound)?;
+
+        let kunci_mentah = rec.wrapped_item_key.buka(&vault_key, id.as_bytes())?;
+        let mut item_key = [0u8; 32];
+        item_key.copy_from_slice(&kunci_mentah[..32]);
+
+        let isi = serde_json::to_vec(item)
+            .map_err(|e| VaultError::Format(format!("item tidak bisa diserialisasi: {e}")));
+        let hasil = isi.and_then(|b| Sealed::buat(&item_key, &b, id.as_bytes()));
+        item_key.zeroize();
+        rec.payload = hasil?;
+        Ok(())
     }
 
     /// Ambil satu item berdasarkan id.

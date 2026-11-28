@@ -11,6 +11,9 @@ export type Item = {
   tags: string[]
   totp?: string | null
   diubah: string
+  dibuat: string
+  ubah_kali: number
+  semat: boolean
 }
 
 export type Status = {
@@ -18,6 +21,7 @@ export type Status = {
   terbuka: boolean
   lokasi: string
   jumlah: number
+  id_brankas: string
 }
 
 export type Kode2fa = { kode: string; sisa: number }
@@ -31,6 +35,7 @@ export const bukaVault = (password: string) => invoke<Status>('buka_vault', { pa
 export const kunciVault = () => invoke<void>('kunci_vault')
 export const daftarItem = () => invoke<Item[]>('daftar_item')
 export const tambahItem = (item: Item) => invoke<string>('tambah_item', { item })
+export const ubahItem = (id: string, item: Item) => invoke<void>('ubah_item', { id, item })
 export const hapusItem = (id: string) => invoke<void>('hapus_item', { id })
 export const gantiSandi = (lama: string, baru: string) =>
   invoke<void>('ganti_sandi', { lama, baru })
@@ -44,5 +49,24 @@ export function pesanError(e: unknown): string {
   }
   if (teks.includes('vault belum ada')) return 'Belum ada vault di perangkat ini.'
   if (teks.includes('vault terkunci')) return 'Vault terkunci. Buka dulu dengan kata sandi.'
+  if (teks.includes('judul tidak boleh kosong')) return 'Judul tidak boleh kosong.'
   return teks
+}
+
+export function itemKosong(kategori: string): Item {
+  return {
+    id: '',
+    kategori,
+    judul: '',
+    email: '',
+    sandi: '',
+    domain: [],
+    catatan: '',
+    tags: [],
+    totp: '',
+    diubah: '',
+    dibuat: '',
+    ubah_kali: 0,
+    semat: false,
+  }
 }

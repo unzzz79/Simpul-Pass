@@ -1,10 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Ikon, IKON } from './components/Ikon'
 import { KATEGORI, cariKategori } from './data/kategori'
-import { ITEM as ITEM_DEMO, sisaDetik, totpTiruan } from './data/contoh'
+import { ITEM_DEMO, sisaDetik, totpTiruan } from './data/contoh'
 import * as jb from './jembatan'
 
 type Item = jb.Item
+
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+/** "2026-11-28" → "28 Nov 2026" (tanggal dari Rust selalu ISO). */
+function tanggalIndo(iso: string): string {
+  const bagian = iso.trim().split('-')
+  if (bagian.length !== 3) return iso || "—"
+  const [y, m, d] = bagian
+  const bulan = BULAN[Number(m) - 1]
+  if (!bulan) return iso || "—"
+  return `${Number(d)} ${bulan} ${y}`
+}
+
+const WARNA_PIL = [
+  { bg: '#E0F2FE', fg: '#1D4ED8', dot: '#2563EB' },
+  { bg: '#EDE9FE', fg: '#6D28D9', dot: '#7C3AED' },
+  { bg: '#DCFCE7', fg: '#047857', dot: '#059669' },
+  { bg: '#FEF3C7', fg: '#B45309', dot: '#D97706' },
+]
 
 /* ---------- splash ---------- */
 
@@ -19,7 +38,7 @@ function Splash({ keluar }: { keluar: boolean }) {
   )
 }
 
-/* ---------- gerbang: buat / buka vault ---------- */
+/* ---------- gerbang ---------- */
 
 function Gerbang({
   mode,
@@ -38,10 +57,15 @@ function Gerbang({
 
   return (
     <div className="buka">
-      <h1>SIMPUL</h1>
+      <div className="merek" style={{ marginBottom: 6 }}>
+        <span className="tanda">
+          <Ikon path={IKON.simpul} size={16} />
+        </span>
+        SIMPUL
+      </div>
       <p className="sub">
         {mode === 'buat'
-          ? 'Buat vault baru. Kata sandi ini tidak bisa dipulihkan siapa pun.'
+          ? 'Buat brankas baru. Kata sandi ini tidak bisa dipulihkan siapa pun.'
           : 'Terenkripsi ujung ke ujung · tidak ada data yang dikirim'}
       </p>
       <form
@@ -51,7 +75,7 @@ function Gerbang({
         }}
       >
         <input
-          className="input mono"
+          className="input"
           type="password"
           autoFocus
           placeholder="Kata sandi utama"
@@ -60,7 +84,7 @@ function Gerbang({
         />
         {mode === 'buat' && (
           <input
-            className="input mono"
+            className="input"
             type="password"
             placeholder="Ulangi kata sandi"
             value={ulang}
@@ -68,68 +92,56 @@ function Gerbang({
           />
         )}
         <button className="btn btn-utama" type="submit" disabled={!cocok || sibuk}>
-          {sibuk ? 'Memproses…' : mode === 'buat' ? 'Buat vault' : 'Buka vault'}
+          {sibuk ? 'Memproses…' : mode === 'buat' ? 'Buat brankas' : 'Buka brankas'}
         </button>
       </form>
       {mode === 'buat' && (
-        <p className="sub">
-          Minimal 10 karakter. Passphrase 4–6 kata lebih baik daripada satu kata rumit.
-        </p>
+        <p className="sub">Minimal 10 karakter. Empat sampai enam kata lebih kuat daripada satu kata rumit.</p>
       )}
       {galat && (
         <p className="sub" style={{ color: 'var(--bahaya)' }}>
           {galat}
         </p>
       )}
-      {!jb.DI_TAURI && <p className="sub">Mode demo di browser — data contoh, tidak disimpan.</p>}
+      {!jb.DI_TAURI && <p className="sub">Mode contoh di browser — data tidak disimpan.</p>}
     </div>
   )
 }
 
-/* ---------- modal: pilih kategori lalu isi form ---------- */
+/* ---------- form item ---------- */
 
-const KOSONG = { judul: '', email: '', sandi: '', domain: '', catatan: '', totp: '', tags: '' }
-
-function TambahItem({
+function FormItem({
+  awal,
   onTutup,
   onSimpan,
 }: {
+  awal: Item
   onTutup: () => void
   onSimpan: (item: Item) => Promise<void>
 }) {
-  const [kategori, setKategori] = useState<string | null>(null)
-  const [f, setF] = useState({ ...KOSONG })
+  const [f, setF] = useState({
+    judul: awal.judul,
+    email: awal.email ?? '',
+    sandi: awal.sandi ?? '',
+    domain: awal.domain.join(', '),
+    catatan: awal.catatan ?? '',
+    totp: awal.totp ?? '',
+    tags: awal.tags.join(', '),
+  })
   const [sibuk, setSibuk] = useState(false)
   const [galat, setGalat] = useState('')
 
-  const ubah = (k: keyof typeof KOSONG) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const ubah = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }))
 
-  if (!kategori) {
-    return (
-      <div className="tirai" onClick={onTutup}>
-        <div className="modal" onClick={(e) => e.stopPropagation()}>
-          <h3>Pilih kategori</h3>
-          <div className="grid-kategori">
-            {KATEGORI.map((k) => (
-              <button key={k.id} className="kartu-kategori" onClick={() => setKategori(k.id)}>
-                <Ikon path={k.ikon} size={22} />
-                {k.nama}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const kategoriNama = cariKategori(kategori)?.nama ?? kategori
+  const kategoriNama = cariKategori(awal.kategori)?.nama ?? awal.kategori
 
   return (
     <div className="tirai" onClick={onTutup}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
-        <h3>Item baru · {kategoriNama}</h3>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h3>{awal.id ? 'Sunting item' : `Item baru · ${kategoriNama}`}</h3>
         <form
+          className="form-grid"
           onSubmit={async (e) => {
             e.preventDefault()
             if (!f.judul.trim()) return
@@ -137,8 +149,7 @@ function TambahItem({
             setGalat('')
             try {
               await onSimpan({
-                id: '',
-                kategori,
+                ...awal,
                 judul: f.judul.trim(),
                 email: f.email.trim() || null,
                 sandi: f.sandi || null,
@@ -147,12 +158,11 @@ function TambahItem({
                   .map((d) => d.trim())
                   .filter(Boolean),
                 catatan: f.catatan.trim() || null,
+                totp: f.totp.trim() || null,
                 tags: f.tags
                   .split(',')
                   .map((t) => t.trim())
                   .filter(Boolean),
-                totp: f.totp.trim() || null,
-                diubah: '',
               })
             } catch (err) {
               setGalat(jb.pesanError(err))
@@ -160,18 +170,17 @@ function TambahItem({
               setSibuk(false)
             }
           }}
-          style={{ display: 'grid', gap: 10 }}
         >
           <label className="label">Judul</label>
           <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
 
-          <label className="label">Email</label>
+          <label className="label">Email / pengguna</label>
           <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
 
           <label className="label">Kata sandi</label>
           <input className="input mono" value={f.sandi} onChange={ubah('sandi')} placeholder="boleh dikosongkan" />
 
-          <label className="label">Domain (pisahkan dengan koma)</label>
+          <label className="label">Situs web (pisahkan dengan koma)</label>
           <input
             className="input"
             value={f.domain}
@@ -190,9 +199,9 @@ function TambahItem({
 
           {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12, margin: 0 }}>{galat}</p>}
 
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-            <button type="button" className="btn btn-sekunder" onClick={() => setKategori(null)}>
-              Kembali
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 6 }}>
+            <button type="button" className="btn btn-sekunder" onClick={onTutup}>
+              Batal
             </button>
             <button className="btn btn-utama" type="submit" disabled={sibuk || !f.judul.trim()}>
               {sibuk ? 'Menyimpan…' : 'Simpan'}
@@ -204,152 +213,364 @@ function TambahItem({
   )
 }
 
-/* ---------- detail ---------- */
+/* ---------- pilih kategori ---------- */
+
+function PilihKategori({
+  judul,
+  onTutup,
+  onPilih,
+}: {
+  judul: string
+  onTutup: () => void
+  onPilih: (id: string) => void
+}) {
+  return (
+    <div className="tirai" onClick={onTutup}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h3>{judul}</h3>
+        <div className="grid-kategori">
+          {KATEGORI.map((k) => (
+            <button key={k.id} className="kartu-kategori" onClick={() => onPilih(k.id)}>
+              <span className="tile" style={{ background: k.latar, color: k.warna }}>
+                <Ikon path={k.ikon} size={16} />
+              </span>
+              {k.nama}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- panel detail ---------- */
+
+function Tile({ kategori, judul, besar }: { kategori: string; judul: string; besar?: boolean }) {
+  const k = cariKategori(kategori)
+  return (
+    <span
+      className={besar ? 'tile-besar' : 'tile'}
+      style={{
+        background: k?.latar ?? '#EFF6FF',
+        color: k?.warna ?? '#2563EB',
+        width: besar ? 44 : undefined,
+        height: besar ? 44 : undefined,
+      }}
+    >
+      <Ikon path={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
+    </span>
+  )
+}
 
 function Detail({
   item,
   kode,
   sisa,
+  idBrankas,
+  onSunting,
   onHapus,
+  onSemat,
+  onGandakan,
+  onPindah,
+  onTag,
 }: {
   item: Item | null
   kode: string | null
   sisa: number
-  onHapus: (item: Item) => Promise<void>
+  idBrankas: string
+  onSunting: () => void
+  onHapus: () => void
+  onSemat: () => void
+  onGandakan: () => void
+  onPindah: () => void
+  onTag: () => void
 }) {
+  const [menu, setMenu] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
+  const [infoBuka, setInfoBuka] = useState(true)
 
   useEffect(() => {
     setTampilSandi(false)
+    setMenu(false)
   }, [item?.id])
 
-  // sandi tersembunyi lagi setelah 30 detik (DESIGN.md 3.2)
   useEffect(() => {
     if (!tampilSandi) return
     const t = setTimeout(() => setTampilSandi(false), 30000)
     return () => clearTimeout(t)
   }, [tampilSandi])
 
-  if (!item) return <div className="kosong-panel">Pilih satu akun untuk melihat detail</div>
+  if (!item) {
+    return <div className="kosong-panel">Pilih satu item untuk melihat detail</div>
+  }
 
-  const kategori = cariKategori(item.kategori)
   const salin = (teks: string) => navigator.clipboard?.writeText(teks)
+  const domainUtama = item.domain[0] ?? ''
 
   return (
     <div className="detail">
-      <div className="isi-detail">
-        <div className="kepala">
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              display: 'grid',
-              placeItems: 'center',
-              background: 'var(--surface-2)',
-              borderRadius: 10,
-            }}
-          >
-            <Ikon path={kategori?.ikon ?? IKON.simpul} size={20} />
-          </div>
-          <div>
-            <h2>{item.judul}</h2>
-            <div className="jenis">{kategori?.nama}</div>
+      <div className="detail-kepala">
+        <Tile kategori={item.kategori} judul={item.judul} besar />
+        <div style={{ minWidth: 0 }}>
+          <h2>{item.judul}</h2>
+          <div className="sub-baris">
+            <span>
+              <Ikon path={IKON.dunia} size={13} />
+              {domainUtama || cariKategori(item.kategori)?.nama}
+            </span>
+            <span>
+              <Ikon path={IKON.kunci} size={13} />
+              Lokal · terenkripsi
+            </span>
+            {item.semat && (
+              <span style={{ color: 'var(--aksen)' }}>
+                <Ikon path={IKON.bintang} size={13} />
+                Disematkan
+              </span>
+            )}
           </div>
         </div>
 
-        {item.email && (
-          <div className="field">
-            <div className="label">Email</div>
-            <div className="nilai">
-              {item.email}
-              <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label="Salin email">
-                <Ikon path={IKON.salin} />
+        <div className="tombol-baris">
+          <button className="btn btn-sekunder" onClick={onSunting}>
+            <Ikon path={IKON.pensil} size={14} /> Sunting
+          </button>
+          <button
+            className="btn-ikon"
+            title="Bagikan — belum ada di versi ini"
+            disabled
+            style={{ opacity: 0.45 }}
+          >
+            <Ikon path={IKON.bagikan} size={16} />
+          </button>
+          <button className="btn-ikon" onClick={() => setMenu((v) => !v)} aria-label="Menu lain">
+            <Ikon path={IKON.titik3} size={16} tebal={2.5} />
+          </button>
+
+          {menu && (
+            <div className="menu">
+              <button onClick={() => { setMenu(false); onPindah() }}>
+                <Ikon path={IKON.pindah} size={15} /> Pindahkan ke brankas lain
               </button>
+              <button onClick={() => { setMenu(false); onGandakan() }}>
+                <Ikon path={IKON.duplikat} size={15} /> Gandakan
+              </button>
+              <button disabled title="Butuh ekstensi peramban — belum ada">
+                <Ikon path={IKON.tautan} size={15} /> Tulis otomatis
+              </button>
+              <button onClick={() => { setMenu(false); onSemat() }}>
+                <Ikon path={IKON.bintang} size={15} /> {item.semat ? 'Lepas sematan' : 'Sematkan item'}
+              </button>
+              <hr />
+              <button className="bahaya" onClick={() => { setMenu(false); onHapus() }}>
+                <Ikon path={IKON.sampah} size={15} /> Pindahkan ke Sampah
+              </button>
+              <button disabled title="Pemantauan kebocoran belum ada">
+                <Ikon path={IKON.mata} size={15} /> Kecualikan dari pemantauan
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="kartu">
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.perisai} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Kunci sandi{domainUtama ? ` • ${domainUtama}` : ''}</div>
+            <div className="nilai" style={{ color: 'var(--teks-2)', fontSize: 14 }}>
+              {item.email || 'Tidak ada email'}
+            </div>
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.surat} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Email</div>
+            {item.email ? (
+              <div className="nilai">
+                {item.email}
+                <span className="aksi-field">
+                  <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label="Salin email">
+                    <Ikon path={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.kunciKecil} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Kata sandi</div>
+            {item.sandi ? (
+              <div className="nilai mono">
+                {tampilSandi ? item.sandi : '••••••••••'}
+                <span className="aksi-field">
+                  <button
+                    className="btn-ikon"
+                    onClick={() => setTampilSandi((v) => !v)}
+                    aria-label="Tampilkan sandi"
+                  >
+                    <Ikon path={IKON.mata} size={15} />
+                  </button>
+                  <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label="Salin sandi">
+                    <Ikon path={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.dunia} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Situs web</div>
+            {item.domain.length ? (
+              <div className="nilai">
+                {item.domain.map((d) => (
+                  <span key={d} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    {d.includes('://') ? d : `https://${d}`}
+                    <Ikon path={IKON.tautan} size={13} />
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+
+        {item.totp && (
+          <div className="field">
+            <span className="ikon-field">
+              <Ikon path={IKON.jam} size={17} />
+            </span>
+            <div className="isi-field">
+              <div className="label">2FA / TOTP</div>
+              <div className="nilai">
+                <span className="mono" style={{ fontSize: 17, letterSpacing: '0.06em' }}>
+                  {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '— — —'}
+                </span>
+                <span style={{ fontSize: 11.5, color: 'var(--teks-3)' }}>{sisa}s</span>
+                <span className="aksi-field">
+                  <button
+                    className="btn-ikon"
+                    onClick={() => kode && salin(kode)}
+                    aria-label="Salin kode 2FA"
+                  >
+                    <Ikon path={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
             </div>
           </div>
         )}
 
         <div className="field">
-          <div className="label">Kata sandi</div>
-          {item.sandi ? (
-            <div className="nilai mono">
-              {tampilSandi ? item.sandi : '••••••••'}
-              <button className="btn-ikon" onClick={() => setTampilSandi((v) => !v)} aria-label="Tampilkan sandi">
-                <Ikon path={IKON.mata} />
-              </button>
-              <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label="Salin sandi">
-                <Ikon path={IKON.salin} />
-              </button>
-            </div>
-          ) : (
-            <div className="nilai kosong">Item ini tidak menyimpan kata sandi</div>
-          )}
-        </div>
-
-        {item.domain.length > 0 && (
-          <div className="field">
-            <div className="label">Domain</div>
-            <div className="nilai">{item.domain.join(' · ')}</div>
-          </div>
-        )}
-
-        {item.totp && kode && (
-          <div className="field">
-            <div className="label">2FA / TOTP</div>
-            <div className="nilai">
-              <span className="totp">
-                {kode.slice(0, 3)} {kode.slice(3)}
-              </span>
-              <span className="sisa">{sisa}s</span>
-              <button className="btn-ikon" onClick={() => salin(kode)} aria-label="Salin kode 2FA">
-                <Ikon path={IKON.salin} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {item.catatan && (
-          <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.dokumen} size={17} />
+          </span>
+          <div className="isi-field">
             <div className="label">Catatan</div>
-            <div className="nilai">{item.catatan}</div>
+            {item.catatan ? (
+              <div className="kotak-catatan">{item.catatan}</div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
           </div>
-        )}
+        </div>
+      </div>
 
-        {item.tags.length > 0 && (
-          <div className="field">
-            <div className="label">Tag node</div>
-            <div className="nilai" style={{ gap: 8, flexWrap: 'wrap' }}>
-              {item.tags.map((t) => (
-                <span key={t} className="chip">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+      <div className="kartu">
+        <div className="baris-meta">
+          <span className="label-meta">
+            <Ikon path={IKON.tautan} size={14} /> Pengisian otomatis terakhir
+          </span>
+          <span className="nilai-meta">Tidak pernah</span>
+        </div>
+        <div className="baris-meta">
+          <span className="label-meta">
+            <Ikon path={IKON.pensil} size={14} /> Terakhir diubah
+          </span>
+          <span className="nilai-meta ada">{tanggalIndo(item.diubah)}</span>
+        </div>
+        <div className="baris-meta">
+          <span className="label-meta">
+            <Ikon path={IKON.kilat} size={14} /> Dibuat
+          </span>
+          <span className="nilai-meta ada">{tanggalIndo(item.dibuat)}</span>
+        </div>
+      </div>
 
-        {item.diubah && (
-          <div className="field">
-            <div className="label">Terakhir diubah</div>
-            <div className="nilai" style={{ color: 'var(--teks-3)' }}>
-              {item.diubah}
-            </div>
-          </div>
-        )}
-
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
-          <button
-            className="btn btn-sekunder"
-            style={{ color: 'var(--bahaya)' }}
-            onClick={async () => {
-              if (window.confirm(`Hapus "${item.judul}"? Tindakan ini tidak bisa dibatalkan.`)) {
-                await onHapus(item)
-              }
-            }}
-          >
-            Hapus item
+      <div className="kartu">
+        <h4>
+          <Ikon path={IKON.tag} size={15} /> Tag Node
+          <span className="kanan">{item.tags.length} Terhubung</span>
+        </h4>
+        <div className="pil-baris">
+          {item.tags.map((t, i) => {
+            const w = WARNA_PIL[i % WARNA_PIL.length]
+            return (
+              <span key={t} className="pil" style={{ background: w.bg, color: w.fg }}>
+                <span className="dot" style={{ background: w.dot }} />
+                {t}
+              </span>
+            )
+          })}
+          <button className="pil pil-tambah" onClick={onTag}>
+            <Ikon path={IKON.tambah} size={12} /> Tambah Tag
           </button>
         </div>
+      </div>
+
+      <div className="kartu">
+        <h4>
+          <Ikon path={IKON.info} size={15} /> Info selengkapnya
+          <button
+            className="kanan"
+            onClick={() => setInfoBuka((v) => !v)}
+            style={{ background: 'none' }}
+            aria-label={infoBuka ? 'Tutup info' : 'Buka info'}
+          >
+            <Ikon path={IKON.panah} size={14} />
+          </button>
+        </h4>
+        {infoBuka && (
+          <>
+            <div className="baris-meta">
+              <span className="label-meta">Dimodifikasi</span>
+              <span className="nilai-meta ada">{item.ubah_kali} kali</span>
+            </div>
+            <div style={{ paddingTop: 8 }}>
+              <div className="label">ID Item</div>
+              <div className="id-mono" title={item.id}>
+                {item.id || '—'}
+              </div>
+            </div>
+            <div style={{ paddingTop: 8 }}>
+              <div className="label">ID Brankas</div>
+              <div className="id-mono" title={idBrankas}>
+                {idBrankas || '—'}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
@@ -361,16 +582,17 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const [gerbang, setGerbang] = useState<'buat' | 'buka' | null>('buka')
   const [items, setItems] = useState<Item[]>([])
+  const [idBrankas, setIdBrankas] = useState('')
   const [kategoriAktif, setKategoriAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
-  const [modal, setModal] = useState(false)
+  const [form, setForm] = useState<Item | null>(null)
+  const [pindah, setPindah] = useState<Item | null>(null)
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [kode, setKode] = useState<string | null>(null)
   const [sisa, setSisa] = useState(sisaDetik())
 
-  // splash 600 ms lalu fade 160 ms (DESIGN.md 4.5)
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), 600)
     const b = setTimeout(() => setSplash('selesai'), 760)
@@ -380,17 +602,25 @@ export default function App() {
     }
   }, [])
 
-  // tentukan gerbang: buat vault baru, buka, atau langsung masuk
+  const muat = useCallback(async () => {
+    if (jb.DI_TAURI) {
+      const [isi, st] = await Promise.all([jb.daftarItem(), jb.statusVault()])
+      setItems(isi)
+      setIdBrankas(st.id_brankas)
+    } else {
+      setItems(ITEM_DEMO)
+      setIdBrankas('demo-brankas-0000')
+    }
+  }, [])
+
   useEffect(() => {
     if (!jb.DI_TAURI) return
     jb.statusVault()
-      .then((s) => setGerbang(s.terbuka ? null : s.ada_file ? 'buka' : 'buat'))
+      .then((s) => {
+        setIdBrankas(s.id_brankas)
+        setGerbang(s.terbuka ? null : s.ada_file ? 'buka' : 'buat')
+      })
       .catch(() => setGerbang('buat'))
-  }, [])
-
-  const muat = useCallback(async () => {
-    if (jb.DI_TAURI) setItems(await jb.daftarItem())
-    else setItems(ITEM_DEMO as Item[])
   }, [])
 
   useEffect(() => {
@@ -415,7 +645,6 @@ export default function App() {
 
   const itemAktif = items.find((i) => i.id === dipilih) ?? items[0] ?? null
 
-  // kode 2FA: dari Rust kalau di Tauri, tiruan kalau di browser
   useEffect(() => {
     let hidup = true
     const seed = itemAktif?.totp
@@ -467,7 +696,83 @@ export default function App() {
     })
   }, [items, kategoriAktif, cari])
 
+  const sematan = items.filter((i) => i.semat)
   const jumlah = (id: string) => items.filter((i) => i.kategori === id).length
+
+  const simpanItem = async (item: Item) => {
+    if (jb.DI_TAURI) {
+      if (item.id) await jb.ubahItem(item.id, item)
+      else await jb.tambahItem(item)
+      await muat()
+    } else {
+      setItems((p) =>
+        item.id
+          ? p.map((x) => (x.id === item.id ? item : x))
+          : [...p, { ...item, id: String(Date.now()), dibuat: '2026-11-28', diubah: '2026-11-28' }],
+      )
+    }
+    setForm(null)
+  }
+
+  const buang = async (item: Item) => {
+    if (!window.confirm(`Pindahkan "${item.judul}" ke Sampah? Tidak bisa dibatalkan.`)) return
+    if (jb.DI_TAURI) {
+      await jb.hapusItem(item.id)
+      setDipilih(null)
+      await muat()
+    } else {
+      setItems((p) => p.filter((x) => x.id !== item.id))
+    }
+  }
+
+  const sematkan = async (item: Item) => {
+    const baru = { ...item, semat: !item.semat }
+    if (jb.DI_TAURI) {
+      await jb.ubahItem(item.id, baru)
+      await muat()
+    } else {
+      setItems((p) => p.map((x) => (x.id === item.id ? baru : x)))
+    }
+  }
+
+  const gandakan = async (item: Item) => {
+    const salinan: Item = {
+      ...item,
+      id: '',
+      judul: `${item.judul} (salinan)`,
+      ubah_kali: 0,
+      semat: false,
+    }
+    if (jb.DI_TAURI) {
+      await jb.tambahItem(salinan)
+      await muat()
+    } else {
+      setItems((p) => [...p, { ...salinan, id: String(Date.now()) }])
+    }
+  }
+
+  const tambahTag = async (item: Item) => {
+    const nama = window.prompt('Nama tag baru')
+    if (!nama?.trim()) return
+    const baru = { ...item, tags: [...item.tags, nama.trim()] }
+    if (jb.DI_TAURI) {
+      await jb.ubahItem(item.id, baru)
+      await muat()
+    } else {
+      setItems((p) => p.map((x) => (x.id === item.id ? baru : x)))
+    }
+  }
+
+  const pindahkan = async (item: Item, kategori: string) => {
+    const baru = { ...item, kategori }
+    if (jb.DI_TAURI) {
+      await jb.ubahItem(item.id, baru)
+      await muat()
+    } else {
+      setItems((p) => p.map((x) => (x.id === item.id ? baru : x)))
+    }
+    setPindah(null)
+  }
 
   if (splash !== 'selesai') return <Splash keluar={splash === 'keluar'} />
   if (gerbang !== null)
@@ -476,116 +781,210 @@ export default function App() {
   return (
     <div className="jendela">
       <header className="header">
+        <div className="lampu" aria-hidden="true">
+          <i /> <i /> <i />
+        </div>
         <div className="merek">
-          <Ikon path={IKON.simpul} size={16} />
+          <span className="tanda">
+            <Ikon path={IKON.simpul} size={15} />
+          </span>
           SIMPUL
         </div>
+
         <div className="cari">
+          <span className="kaca">
+            <Ikon path={IKON.cari} size={15} />
+          </span>
           <input
             className="input"
-            placeholder="Cari akun, email, atau domain…   (Ctrl+K)"
+            placeholder="Cari di semua item…"
             value={cari}
             onChange={(e) => setCari(e.target.value)}
           />
+          <span className="pintasan">Ctrl K</span>
         </div>
-        <div className="mode" role="tablist" aria-label="Mode tampilan">
-          <button className="aktif" role="tab" aria-selected="true">
-            Daftar
+
+        <div className="aksi">
+          <button className="btn btn-sekunder" disabled title="Mode node menyusul" style={{ opacity: 0.55 }}>
+            <Ikon path={IKON.grid} size={14} /> Tampilan Node
           </button>
-          <button title="Mode Node — desktop, fase 4" disabled style={{ opacity: 0.45 }}>
-            Node
+          <button
+            className="btn btn-utama"
+            onClick={() => setForm(jb.itemKosong(kategoriAktif ?? 'login'))}
+          >
+            <Ikon path={IKON.tambah} size={14} /> Buat
           </button>
         </div>
-        <button
-          className="btn btn-sekunder"
-          onClick={async () => {
-            if (jb.DI_TAURI) await jb.kunciVault()
-            setItems([])
-            setGerbang('buka')
-          }}
-        >
-          Kunci
-        </button>
-        <button className="btn btn-utama" onClick={() => setModal(true)}>
-          <Ikon path={IKON.tambah} size={14} /> Buat
-        </button>
       </header>
 
       <div className="isi">
-        <nav className="kategori">
-          <div className="judul">Brankas</div>
-          <button className={kategoriAktif === null ? 'aktif' : ''} onClick={() => setKategoriAktif(null)}>
-            <Ikon path={IKON.simpul} /> Semua item <span className="jumlah">{items.length}</span>
-          </button>
-          <div className="judul">Kategori</div>
-          {KATEGORI.map((k) => (
+        <nav className="sidebar">
+          <div className="judul-bagian">
+            BRANKAS
             <button
-              key={k.id}
-              className={kategoriAktif === k.id ? 'aktif' : ''}
-              onClick={() => setKategoriAktif(k.id)}
+              className="btn-ikon"
+              style={{ width: 22, height: 22 }}
+              title="Brankas baru = kategori, belum bisa ditambah"
+              disabled
             >
-              <Ikon path={k.ikon} />
-              {k.nama}
-              <span className="jumlah">{jumlah(k.id) || ''}</span>
+              <Ikon path={IKON.tambah} size={13} />
             </button>
-          ))}
+          </div>
+
+          <div className="daftar-nav">
+            <button
+              className={'nav-item' + (kategoriAktif === null ? ' aktif' : '')}
+              onClick={() => setKategoriAktif(null)}
+            >
+              <span className="ikon-kat">
+                <Ikon path={IKON.simpul} size={16} />
+              </span>
+              Semua item
+              <span className="jumlah">{items.length}</span>
+            </button>
+
+            {KATEGORI.map((k) => (
+              <button
+                key={k.id}
+                className={'nav-item' + (kategoriAktif === k.id ? ' aktif' : '')}
+                onClick={() => setKategoriAktif(k.id)}
+              >
+                <span className="ikon-kat" style={{ color: kategoriAktif === k.id ? '#fff' : k.warna }}>
+                  <Ikon path={k.ikon} size={16} />
+                </span>
+                {k.nama}
+                <span className="jumlah">{jumlah(k.id) || ''}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="kaki-sidebar">
+            <button className="nav-item" disabled title="Belum ada di versi ini" style={{ opacity: 0.6 }}>
+              <span className="ikon-kat">
+                <Ikon path={IKON.monitor} size={16} />
+              </span>
+              SIMPUL Monitor
+            </button>
+            <button
+              className="nav-item"
+              onClick={async () => {
+                if (jb.DI_TAURI) await jb.kunciVault()
+                setItems([])
+                setGerbang('buka')
+              }}
+            >
+              <span className="ikon-kat">
+                <Ikon path={IKON.kunci} size={16} />
+              </span>
+              Kunci SIMPUL
+            </button>
+            <button className="nav-item" disabled title="Aplikasi Android belum dibangun" style={{ opacity: 0.6 }}>
+              <span className="ikon-kat">
+                <Ikon path={IKON.ponsel} size={16} />
+              </span>
+              Dapatkan aplikasi seluler
+              <span className="jumlah">
+                <Ikon path={IKON.panah} size={13} />
+              </span>
+            </button>
+
+            <div className="akun">
+              <span className="avatar">U</span>
+              <span className="siapa">
+                <div className="nama-akun">Brankas lokal</div>
+                <div className="paket">
+                  <Ikon path={IKON.bintang} size={11} /> Tanpa akun · tanpa awan
+                </div>
+              </span>
+              <button className="btn-ikon" disabled style={{ marginLeft: 'auto' }} title="Setelan menyusul">
+                <Ikon path={IKON.gerigi} size={15} />
+              </button>
+            </div>
+          </div>
         </nav>
 
         <section className="daftar">
-          <div className="atas">
-            <span style={{ fontSize: 12, color: 'var(--teks-3)' }}>
-              {daftar.length} item{kategoriAktif ? ` · ${cariKategori(kategoriAktif)?.nama}` : ''}
-            </span>
+          <div className="kepala-daftar">
+            <h3>DISEMATKAN ({sematan.length})</h3>
+            {sematan.length > 0 ? (
+              <div className="chip-baris">
+                {sematan.map((s) => (
+                  <button key={s.id} className="chip" onClick={() => setDipilih(s.id)}>
+                    <Ikon path={IKON.bintang} size={11} /> {s.judul}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="chip-baris">
+                <span className="chip" style={{ background: 'transparent', color: 'var(--teks-3)' }}>
+                  Belum ada item disematkan
+                </span>
+              </div>
+            )}
           </div>
-          {daftar.map((i) => (
-            <button
-              key={i.id}
-              className={'baris' + (itemAktif?.id === i.id ? ' aktif' : '')}
-              onClick={() => setDipilih(i.id)}
-            >
-              <span className="ikon">{i.judul.slice(0, 1).toUpperCase()}</span>
-              <span className="teks">
-                <div className="nama">{i.judul}</div>
-                <div className="meta">{i.email ?? i.domain[0] ?? cariKategori(i.kategori)?.nama}</div>
-              </span>
-              <span className="titik aman" style={{ opacity: 0.3 }} />
+
+          <div className="kontrol">
+            <button>
+              <Ikon path={IKON.grid} size={14} /> Semua
             </button>
-          ))}
-          {daftar.length === 0 && (
-            <div style={{ padding: 24, color: 'var(--teks-3)', fontSize: 13 }}>
-              {items.length === 0 ? 'Belum ada item. Tekan Buat untuk menambah.' : 'Tidak ada yang cocok.'}
-            </div>
-          )}
+            <button>
+              <Ikon path={IKON.urut} size={14} /> A-Z
+            </button>
+            <button className="kanan" disabled title="Pilih banyak item belum ada">
+              <Ikon path={IKON.centang} size={14} /> Pilih beberapa
+            </button>
+          </div>
+
+          <div className="daftar-isi">
+            {daftar.map((i) => (
+              <button
+                key={i.id}
+                className={'baris' + (itemAktif?.id === i.id ? ' aktif' : '')}
+                onClick={() => setDipilih(i.id)}
+              >
+                <Tile kategori={i.kategori} judul={i.judul} />
+                <span className="teks">
+                  <div className="nama">
+                    {i.semat && <Ikon path={IKON.bintang} size={12} />}
+                    {i.judul}
+                  </div>
+                  <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>
+                </span>
+                {itemAktif?.id === i.id && <span className="titik" />}
+              </button>
+            ))}
+
+            {daftar.length === 0 && (
+              <div className="kosong">
+                {items.length === 0
+                  ? 'Brankas masih kosong. Tekan Buat untuk menambah item pertama.'
+                  : 'Tidak ada item yang cocok dengan pencarian.'}
+              </div>
+            )}
+          </div>
         </section>
 
         <Detail
           item={itemAktif}
           kode={kode}
           sisa={sisa}
-          onHapus={async (item) => {
-            if (jb.DI_TAURI) {
-              await jb.hapusItem(item.id)
-              setDipilih(null)
-              await muat()
-            } else {
-              setItems((p) => p.filter((x) => x.id !== item.id))
-            }
-          }}
+          idBrankas={idBrankas}
+          onSunting={() => itemAktif && setForm(itemAktif)}
+          onHapus={() => itemAktif && void buang(itemAktif)}
+          onSemat={() => itemAktif && void sematkan(itemAktif)}
+          onGandakan={() => itemAktif && void gandakan(itemAktif)}
+          onPindah={() => itemAktif && setPindah(itemAktif)}
+          onTag={() => itemAktif && void tambahTag(itemAktif)}
         />
       </div>
 
-      {modal && (
-        <TambahItem
-          onTutup={() => setModal(false)}
-          onSimpan={async (item) => {
-            if (jb.DI_TAURI) {
-              await jb.tambahItem(item)
-              await muat()
-            } else {
-              setItems((p) => [...p, { ...item, id: String(Date.now()), diubah: '2026-11-28' }])
-            }
-            setModal(false)
-          }}
+      {form && <FormItem awal={form} onTutup={() => setForm(null)} onSimpan={simpanItem} />}
+
+      {pindah && (
+        <PilihKategori
+          judul={`Pindahkan "${pindah.judul}" ke`}
+          onTutup={() => setPindah(null)}
+          onPilih={(k) => void pindahkan(pindah, k)}
         />
       )}
     </div>
