@@ -372,6 +372,10 @@ Dilarang: memantul (bounce), memutar tanpa akhir, animasi lebih dari 300 ms, ger
 
 ## 8. Cara memakai file ini
 
+**Logo & ikon aplikasi: BELUM DITETAPKAN** (28 Nov 2026). Sampai ada logo final, Aca memakai placeholder: lingkaran biru `--aksen` dengan ikon simpul garis putih.
+
+Logo wajib ada **sebelum fase 5** (build `.exe` butuh `.ico`, fase 6 butuh ikon `.apk` 512×512 + adaptive icon). Placeholder boleh dipakai untuk build internal, tidak boleh dirilis.
+
 - Setiap warna di kode **wajib** memakai variabel dari bagian 2, bukan nilai hex langsung
 - Komponen baru → tambahkan ke bagian 3 dulu, baru tulis kodenya
 - Kalau ada yang tidak tercakup, tanya — jangan mengarang lalu diam-diam menyimpang
