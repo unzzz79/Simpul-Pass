@@ -706,7 +706,7 @@ input {
 }
 
 .kotak-catatan {
-  background: #f9fafb;
+  background: var(--surface-2);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 12.5px;
@@ -924,4 +924,15 @@ select.input {
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 28px;
+}
+
+/* tombol nonaktif tetap terbaca di kedua tema */
+.btn:disabled,
+.nav-item:disabled {
+  opacity: 0.55;
+}
+
+:root[data-tema='gelap'] .btn:disabled,
+:root[data-tema='gelap'] .nav-item:disabled {
+  opacity: 0.7;
 }

@@ -1,0 +1,169 @@
+import { useCallback, useEffect, useState } from 'react'
+import { ITEM_DEMO } from '../data/contoh'
+import * as jb from '../jembatan'
+
+export type Gerbang = 'buat' | 'buka' | null
+export type Item = jb.Item
+
+const ID_BRANKAS_DEMO = 'demo-brankas-0000'
+
+/**
+ * Sumber data brankas.
+ *
+ * Satu tempat untuk semua aksi: buka/kunci, daftar item, brankas, dan
+ * simpan/ubah/hapus. Di dalam Tauri semuanya lewat `jembatan` (Rust); di
+ * browser dipakai data contoh di memori supaya tampilan bisa dipelajari.
+ */
+export function useVault() {
+  const [gerbang, setGerbang] = useState<Gerbang>('buka')
+  const [items, setItems] = useState<Item[]>([])
+  const [daftarBrankas, setDaftarBrankas] = useState<string[]>([])
+  const [idBrankas, setIdBrankas] = useState('')
+  const [galat, setGalat] = useState('')
+  const [sibuk, setSibuk] = useState(false)
+
+  const muat = useCallback(async () => {
+    if (jb.DI_TAURI) {
+      const [isi, brankas, status] = await Promise.all([
+        jb.daftarItem(),
+        jb.daftarBrankas(),
+        jb.statusVault(),
+      ])
+      setItems(isi)
+      setDaftarBrankas(brankas)
+      setIdBrankas(status.id_brankas)
+    } else {
+      setItems(ITEM_DEMO)
+      setDaftarBrankas([...new Set(ITEM_DEMO.map((i) => i.brankas))])
+      setIdBrankas(ID_BRANKAS_DEMO)
+    }
+  }, [])
+
+  // tentukan layar awal: buat brankas, buka, atau langsung masuk
+  useEffect(() => {
+    if (!jb.DI_TAURI) return
+    jb.statusVault()
+      .then((s) => {
+        setIdBrankas(s.id_brankas)
+        setGerbang(s.terbuka ? null : s.ada_file ? 'buka' : 'buat')
+      })
+      .catch(() => setGerbang('buat'))
+  }, [])
+
+  useEffect(() => {
+    if (gerbang === null) void muat()
+  }, [gerbang, muat])
+
+  const bukaDengan = async (sandi: string) => {
+    setSibuk(true)
+    setGalat('')
+    try {
+      if (jb.DI_TAURI) {
+        if (gerbang === 'buat') await jb.buatVault(sandi)
+        else await jb.bukaVault(sandi)
+      }
+      setGerbang(null)
+    } catch (e) {
+      setGalat(jb.pesanError(e))
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  const kunci = async () => {
+    if (jb.DI_TAURI) await jb.kunciVault()
+    setItems([])
+    setDaftarBrankas([])
+    setGerbang('buka')
+  }
+
+  const buatBrankas = async (nama: string): Promise<boolean> => {
+    const bersih = nama.trim()
+    if (!bersih) return false
+    try {
+      if (jb.DI_TAURI) {
+        setDaftarBrankas(await jb.buatBrankas(bersih))
+      } else if (!daftarBrankas.some((b) => b.toLowerCase() === bersih.toLowerCase())) {
+        setDaftarBrankas((p) => [...p, bersih])
+      }
+      return true
+    } catch (e) {
+      window.alert(jb.pesanError(e))
+      return false
+    }
+  }
+
+  const simpan = async (item: Item) => {
+    if (jb.DI_TAURI) {
+      if (item.id) await jb.ubahItem(item.id, item)
+      else await jb.tambahItem(item)
+      await muat()
+    } else {
+      setItems((p) =>
+        item.id
+          ? p.map((x) => (x.id === item.id ? item : x))
+          : [...p, { ...item, id: String(Date.now()), dibuat: hariDemo(), diubah: hariDemo() }],
+      )
+    }
+  }
+
+  const ubah = async (item: Item, ubahan: Partial<Item>) => {
+    const baru = { ...item, ...ubahan }
+    if (jb.DI_TAURI) {
+      await jb.ubahItem(baru.id, baru)
+      await muat()
+    } else {
+      setItems((p) => p.map((x) => (x.id === baru.id ? baru : x)))
+    }
+  }
+
+  const hapus = async (item: Item) => {
+    if (jb.DI_TAURI) {
+      await jb.hapusItem(item.id)
+      await muat()
+    } else {
+      setItems((p) => p.filter((x) => x.id !== item.id))
+    }
+  }
+
+  const duplikat = async (item: Item) => {
+    const salinan: Item = {
+      ...item,
+      id: '',
+      judul: `${item.judul} (salinan)`,
+      ubah_kali: 0,
+      semat: false,
+    }
+    if (jb.DI_TAURI) {
+      await jb.tambahItem(salinan)
+      await muat()
+    } else {
+      setItems((p) => [...p, { ...salinan, id: String(Date.now()) }])
+    }
+  }
+
+  return {
+    gerbang,
+    items,
+    brankas: daftarBrankas,
+    idBrankas,
+    galat,
+    sibuk,
+    muat,
+    bukaDengan,
+    kunci,
+    buatBrankas,
+    simpan,
+    ubah,
+    hapus,
+    duplikat,
+  }
+}
+
+/** Tanggal ISO hari ini (dipakai mode contoh di browser). */
+function hariDemo(): string {
+  const d = new Date()
+  const bulan = String(d.getMonth() + 1).padStart(2, '0')
+  const hari = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${bulan}-${hari}`
+}

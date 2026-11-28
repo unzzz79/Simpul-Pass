@@ -42,3 +42,29 @@
   --radius: 8px;
   --radius-kartu: 16px;
 }
+/* tema gelap — dipakai kalau pemakai menekan tombol mode gelap */
+:root[data-tema='gelap'] {
+  --latar: #0f1219;
+  --surface: #161a23;
+  --surface-2: #1e2430;
+  --surface-3: #2a3140;
+  --garis: #262d3a;
+  --garis-halus: #1e2430;
+  --sidebar: #12161e;
+
+  --teks: #f1f3f7;
+  --teks-2: #b8c1cf;
+  --teks-3: #9aa4b5;
+
+  --aksen: #3b82f6;
+  --aksen-tekan: #2563eb;
+  --aksen-muda: #16233b;
+  --aksen-garis: #2b4a7d;
+
+  --aman: #34d399;
+  --waspada: #fbbf24;
+  --bahaya: #f87171;
+
+  --bayang-kartu: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --bayang-menu: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+}

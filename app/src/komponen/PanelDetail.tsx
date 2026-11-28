@@ -1,0 +1,339 @@
+import { useEffect, useState } from 'react'
+import type { Item } from '../hook/useVault'
+import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
+import { Ikon, IKON } from './Ikon'
+import { Tile } from './Tile'
+
+type Props = {
+  item: Item | null
+  kode: string | null
+  sisa: number
+  idBrankas: string
+  onSunting: () => void
+  onHapus: () => void
+  onSemat: () => void
+  onGandakan: () => void
+  onPindah: () => void
+  onTag: () => void
+}
+
+/** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
+export function PanelDetail({
+  item,
+  kode,
+  sisa,
+  idBrankas,
+  onSunting,
+  onHapus,
+  onSemat,
+  onGandakan,
+  onPindah,
+  onTag,
+}: Props) {
+  const [menu, setMenu] = useState(false)
+  const [tampilSandi, setTampilSandi] = useState(false)
+  const [infoBuka, setInfoBuka] = useState(true)
+
+  useEffect(() => {
+    setTampilSandi(false)
+    setMenu(false)
+  }, [item?.id])
+
+  // sandi tersembunyi lagi setelah 30 detik (DESIGN.md 3.2)
+  useEffect(() => {
+    if (!tampilSandi) return
+    const t = setTimeout(() => setTampilSandi(false), 30000)
+    return () => clearTimeout(t)
+  }, [tampilSandi])
+
+  if (!item) return <div className="kosong-panel">Pilih satu item untuk melihat detail</div>
+
+  const salin = (teks: string) => navigator.clipboard?.writeText(teks)
+  const domainUtama = item.domain[0] ?? ''
+
+  return (
+    <div className="detail">
+      <div className="detail-kepala">
+        <Tile kategori={item.kategori} besar />
+        <div style={{ minWidth: 0 }}>
+          <h2>{item.judul}</h2>
+          <div className="sub-baris">
+            {domainUtama && (
+              <span>
+                <Ikon path={IKON.dunia} size={13} />
+                {domainUtama}
+              </span>
+            )}
+            <span>
+              <Ikon path={IKON.pindah} size={13} />
+              {item.brankas || 'tanpa brankas'}
+            </span>
+            <span>
+              <Ikon path={IKON.kunci} size={13} />
+              Lokal · terenkripsi
+            </span>
+            {item.semat && (
+              <span style={{ color: 'var(--aksen)' }}>
+                <Ikon path={IKON.bintang} size={13} />
+                Disematkan
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="tombol-baris">
+          <button className="btn btn-sekunder" onClick={onSunting}>
+            <Ikon path={IKON.pensil} size={14} /> Sunting
+          </button>
+          <button className="btn-ikon" title="Bagikan — belum ada di versi ini" disabled style={{ opacity: 0.45 }}>
+            <Ikon path={IKON.bagikan} size={16} />
+          </button>
+          <button className="btn-ikon" onClick={() => setMenu((v) => !v)} aria-label="Menu lain">
+            <Ikon path={IKON.titik3} size={16} tebal={2.5} />
+          </button>
+
+          {menu && (
+            <div className="menu">
+              <button
+                onClick={() => {
+                  setMenu(false)
+                  onPindah()
+                }}
+              >
+                <Ikon path={IKON.pindah} size={15} /> Pindahkan ke brankas lain
+              </button>
+              <button
+                onClick={() => {
+                  setMenu(false)
+                  onGandakan()
+                }}
+              >
+                <Ikon path={IKON.duplikat} size={15} /> Gandakan
+              </button>
+              <button disabled title="Butuh ekstensi peramban — belum ada">
+                <Ikon path={IKON.tautan} size={15} /> Tulis otomatis
+              </button>
+              <button
+                onClick={() => {
+                  setMenu(false)
+                  onSemat()
+                }}
+              >
+                <Ikon path={IKON.bintang} size={15} /> {item.semat ? 'Lepas sematan' : 'Sematkan item'}
+              </button>
+              <hr />
+              <button
+                className="bahaya"
+                onClick={() => {
+                  setMenu(false)
+                  onHapus()
+                }}
+              >
+                <Ikon path={IKON.sampah} size={15} /> Pindahkan ke Sampah
+              </button>
+              <button disabled title="Pemantauan kebocoran belum ada">
+                <Ikon path={IKON.mata} size={15} /> Kecualikan dari pemantauan
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="kartu">
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.surat} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Nama pengguna{domainUtama ? ` • ${domainUtama}` : ''}</div>
+            {item.email ? (
+              <div className="nilai">
+                {item.email}
+                <span className="aksi-field">
+                  <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label="Salin nama pengguna">
+                    <Ikon path={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.kunciKecil} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Kata sandi</div>
+            {item.sandi ? (
+              <div className="nilai mono">
+                {tampilSandi ? item.sandi : '••••••••••'}
+                <span className="aksi-field">
+                  <button
+                    className="btn-ikon"
+                    onClick={() => setTampilSandi((v) => !v)}
+                    aria-label="Tampilkan sandi"
+                  >
+                    <Ikon path={IKON.mata} size={15} />
+                  </button>
+                  <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label="Salin sandi">
+                    <Ikon path={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.dunia} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Situs web</div>
+            {item.domain.length ? (
+              <div>
+                {item.domain.map((d) => {
+                  const url = keUrl(d)
+                  return (
+                    <div key={d} className="situs-baris">
+                      <span className="nilai" style={{ fontSize: 14 }}>
+                        {url}
+                      </span>
+                      <button
+                        className="btn-ikon"
+                        onClick={() => salin(url)}
+                        aria-label={`Salin ${url}`}
+                        style={{ marginLeft: 'auto' }}
+                      >
+                        <Ikon path={IKON.salin} size={15} />
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+
+        {item.totp && (
+          <div className="field">
+            <span className="ikon-field">
+              <Ikon path={IKON.jam} size={17} />
+            </span>
+            <div className="isi-field">
+              <div className="label">2FA / TOTP</div>
+              <div className="nilai">
+                <span className="mono" style={{ fontSize: 17, letterSpacing: '0.06em' }}>
+                  {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '— — —'}
+                </span>
+                <span style={{ fontSize: 11.5, color: 'var(--teks-3)' }}>{sisa}s</span>
+                <span className="aksi-field">
+                  <button className="btn-ikon" onClick={() => kode && salin(kode)} aria-label="Salin kode 2FA">
+                    <Ikon path={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="field">
+          <span className="ikon-field">
+            <Ikon path={IKON.dokumen} size={17} />
+          </span>
+          <div className="isi-field">
+            <div className="label">Catatan</div>
+            {item.catatan ? (
+              <div className="kotak-catatan">{item.catatan}</div>
+            ) : (
+              <div className="nilai kosong">Tidak ada</div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="kartu">
+        <div className="baris-meta">
+          <span className="label-meta">
+            <Ikon path={IKON.tautan} size={14} /> Pengisian otomatis terakhir
+          </span>
+          <span className="nilai-meta">Tidak pernah</span>
+        </div>
+        <div className="baris-meta">
+          <span className="label-meta">
+            <Ikon path={IKON.pensil} size={14} /> Terakhir diubah
+          </span>
+          <span className="nilai-meta ada">{tanggalIndo(item.diubah)}</span>
+        </div>
+        <div className="baris-meta">
+          <span className="label-meta">
+            <Ikon path={IKON.kilat} size={14} /> Dibuat
+          </span>
+          <span className="nilai-meta ada">{tanggalIndo(item.dibuat)}</span>
+        </div>
+      </div>
+
+      <div className="kartu">
+        <h4>
+          <Ikon path={IKON.tag} size={15} /> Tag Node
+          <span className="kanan">{item.tags.length} Terhubung</span>
+        </h4>
+        <div className="pil-baris">
+          {item.tags.map((t, i) => {
+            const w = WARNA_PIL[i % WARNA_PIL.length]
+            return (
+              <span key={t} className="pil" style={{ background: w.bg, color: w.fg }}>
+                <span className="dot" style={{ background: w.dot }} />
+                {t}
+              </span>
+            )
+          })}
+          <button className="pil pil-tambah" onClick={onTag}>
+            <Ikon path={IKON.tambah} size={12} /> Tambah Tag
+          </button>
+        </div>
+      </div>
+
+      <div className="kartu">
+        <h4>
+          <Ikon path={IKON.info} size={15} /> Info selengkapnya
+          <button
+            className="kanan"
+            onClick={() => setInfoBuka((v) => !v)}
+            style={{ background: 'none' }}
+            aria-label={infoBuka ? 'Tutup info' : 'Buka info'}
+          >
+            <Ikon path={IKON.panah} size={14} />
+          </button>
+        </h4>
+        {infoBuka && (
+          <>
+            <div className="baris-meta">
+              <span className="label-meta">Dimodifikasi</span>
+              <span className="nilai-meta ada">{item.ubah_kali} kali</span>
+            </div>
+            <div style={{ paddingTop: 8 }}>
+              <div className="label">ID Item</div>
+              <div className="id-mono" title={item.id}>
+                {item.id || '—'}
+              </div>
+            </div>
+            <div style={{ paddingTop: 8 }}>
+              <div className="label">ID Brankas</div>
+              <div className="id-mono" title={idBrankas}>
+                {idBrankas || '—'}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
