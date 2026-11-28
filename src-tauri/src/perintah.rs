@@ -66,6 +66,9 @@ pub struct ItemUi {
     pub ubah_kali: u32,
     #[serde(default)]
     pub semat: bool,
+    /// Nama brankas tempat item ini tinggal.
+    #[serde(default)]
+    pub brankas: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -144,6 +147,10 @@ fn ke_item(ui: &ItemUi) -> Item {
         "ubah_kali".into(),
         serde_json::Value::Number(ui.ubah_kali.into()),
     );
+    fields.insert(
+        "brankas".into(),
+        serde_json::Value::String(ui.brankas.clone()),
+    );
     if ui.semat {
         fields.insert("semat".into(), serde_json::Value::Bool(true));
     }
@@ -189,6 +196,7 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
             .get("semat")
             .and_then(|v| v.as_bool())
             .unwrap_or(false),
+        brankas: ambil("brankas").unwrap_or_default(),
     }
 }
 
@@ -260,8 +268,22 @@ pub fn tambah_inti(kondisi: &Kondisi, item: ItemUi) -> Result<String, String> {
     if item.judul.trim().is_empty() {
         return Err("judul tidak boleh kosong".into());
     }
+    if item.brankas.trim().is_empty() {
+        return Err("pilih brankas dulu — buat brankas kalau belum ada".into());
+    }
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault
+        .add_brankas(&item.brankas)
+        .or_else(|e| {
+            // brankas yang sudah ada bukan kesalahan di sini
+            if e.to_string().contains("sudah ada") {
+                Ok(())
+            } else {
+                Err(e)
+            }
+        })
+        .map_err(|e| e.to_string())?;
     let mut item = item;
     item.diubah = hari_ini();
     item.dibuat = item.diubah.clone();
@@ -367,6 +389,30 @@ pub fn daftar_item(kondisi: tauri::State<Kondisi>) -> Result<Vec<ItemUi>, String
 #[tauri::command]
 pub fn tambah_item(kondisi: tauri::State<Kondisi>, item: ItemUi) -> Result<String, String> {
     tambah_inti(&kondisi, item)
+}
+
+pub fn brankas_inti(kondisi: &Kondisi) -> Result<Vec<String>, String> {
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+    Ok(vault.brankas_list())
+}
+
+pub fn buat_brankas_inti(kondisi: &Kondisi, nama: &str) -> Result<Vec<String>, String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault.add_brankas(nama).map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)?;
+    Ok(vault.brankas_list())
+}
+
+#[tauri::command]
+pub fn daftar_brankas(kondisi: tauri::State<Kondisi>) -> Result<Vec<String>, String> {
+    brankas_inti(&kondisi)
+}
+
+#[tauri::command]
+pub fn buat_brankas(kondisi: tauri::State<Kondisi>, nama: String) -> Result<Vec<String>, String> {
+    buat_brankas_inti(&kondisi, &nama)
 }
 
 #[tauri::command]

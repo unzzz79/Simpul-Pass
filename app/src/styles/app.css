@@ -913,3 +913,15 @@ input {
   color: var(--teks-3);
   font-size: 13px;
 }
+/* select memakai gaya input */
+select.input {
+  height: 38px;
+  padding: 0 8px;
+  background: var(--surface);
+  color: var(--teks);
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}

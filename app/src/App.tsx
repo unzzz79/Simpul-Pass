@@ -112,14 +112,18 @@ function Gerbang({
 
 function FormItem({
   awal,
+  brankasList,
   onTutup,
   onSimpan,
 }: {
   awal: Item
+  brankasList: string[]
   onTutup: () => void
   onSimpan: (item: Item) => Promise<void>
 }) {
+  const [kategori, setKategori] = useState(awal.kategori || 'login')
   const [f, setF] = useState({
+    brankas: awal.brankas || brankasList[0] || '',
     judul: awal.judul,
     email: awal.email ?? '',
     sandi: awal.sandi ?? '',
@@ -150,6 +154,8 @@ function FormItem({
             try {
               await onSimpan({
                 ...awal,
+                kategori,
+                brankas: f.brankas,
                 judul: f.judul.trim(),
                 email: f.email.trim() || null,
                 sandi: f.sandi || null,
@@ -171,6 +177,28 @@ function FormItem({
             }
           }}
         >
+          <label className="label">Brankas</label>
+          <select
+            className="input"
+            value={f.brankas}
+            onChange={(e) => setF((p) => ({ ...p, brankas: e.target.value }))}
+          >
+            {brankasList.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+
+          <label className="label">Jenis item</label>
+          <select className="input" value={kategori} onChange={(e) => setKategori(e.target.value)}>
+            {KATEGORI.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.nama}
+              </option>
+            ))}
+          </select>
+
           <label className="label">Judul</label>
           <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
 
@@ -213,31 +241,37 @@ function FormItem({
   )
 }
 
-/* ---------- pilih kategori ---------- */
+/* ---------- pilih brankas ---------- */
 
-function PilihKategori({
+function PilihBrankas({
   judul,
+  daftar,
   onTutup,
   onPilih,
 }: {
   judul: string
+  daftar: string[]
   onTutup: () => void
-  onPilih: (id: string) => void
+  onPilih: (nama: string) => void
 }) {
   return (
     <div className="tirai" onClick={onTutup}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}>
         <h3>{judul}</h3>
-        <div className="grid-kategori">
-          {KATEGORI.map((k) => (
-            <button key={k.id} className="kartu-kategori" onClick={() => onPilih(k.id)}>
-              <span className="tile" style={{ background: k.latar, color: k.warna }}>
-                <Ikon path={k.ikon} size={16} />
-              </span>
-              {k.nama}
-            </button>
-          ))}
-        </div>
+        {daftar.length === 0 ? (
+          <p className="label">Belum ada brankas.</p>
+        ) : (
+          <div style={{ display: 'grid', gap: 6 }}>
+            {daftar.map((b) => (
+              <button key={b} className="nav-item" onClick={() => onPilih(b)}>
+                <span className="ikon-kat">
+                  <Ikon path={IKON.pindah} size={16} />
+                </span>
+                {b}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -314,9 +348,15 @@ function Detail({
         <div style={{ minWidth: 0 }}>
           <h2>{item.judul}</h2>
           <div className="sub-baris">
+            {domainUtama && (
+              <span>
+                <Ikon path={IKON.dunia} size={13} />
+                {domainUtama}
+              </span>
+            )}
             <span>
-              <Ikon path={IKON.dunia} size={13} />
-              {domainUtama || cariKategori(item.kategori)?.nama}
+              <Ikon path={IKON.pindah} size={13} />
+              {item.brankas || 'tanpa brankas'}
             </span>
             <span>
               <Ikon path={IKON.kunci} size={13} />
@@ -583,9 +623,11 @@ export default function App() {
   const [gerbang, setGerbang] = useState<'buat' | 'buka' | null>('buka')
   const [items, setItems] = useState<Item[]>([])
   const [idBrankas, setIdBrankas] = useState('')
-  const [kategoriAktif, setKategoriAktif] = useState<string | null>(null)
+  const [brankasAktif, setBrankasAktif] = useState<string | null>(null)
+  const [brankasList, setBrankasList] = useState<string[]>([])
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
+  const [urutNaik, setUrutNaik] = useState(true)
   const [form, setForm] = useState<Item | null>(null)
   const [pindah, setPindah] = useState<Item | null>(null)
   const [galat, setGalat] = useState('')
@@ -604,11 +646,17 @@ export default function App() {
 
   const muat = useCallback(async () => {
     if (jb.DI_TAURI) {
-      const [isi, st] = await Promise.all([jb.daftarItem(), jb.statusVault()])
+      const [isi, br, st] = await Promise.all([
+        jb.daftarItem(),
+        jb.daftarBrankas(),
+        jb.statusVault(),
+      ])
       setItems(isi)
+      setBrankasList(br)
       setIdBrankas(st.id_brankas)
     } else {
       setItems(ITEM_DEMO)
+      setBrankasList([...new Set(ITEM_DEMO.map((i) => i.brankas))])
       setIdBrankas('demo-brankas-0000')
     }
   }, [])
@@ -685,8 +733,8 @@ export default function App() {
 
   const daftar = useMemo(() => {
     const q = cari.trim().toLowerCase()
-    return items.filter((i) => {
-      if (kategoriAktif && i.kategori !== kategoriAktif) return false
+    const cocok = items.filter((i) => {
+      if (brankasAktif && i.brankas !== brankasAktif) return false
       if (!q) return true
       return (
         i.judul.toLowerCase().includes(q) ||
@@ -694,10 +742,29 @@ export default function App() {
         i.domain.some((d) => d.toLowerCase().includes(q))
       )
     })
-  }, [items, kategoriAktif, cari])
+    return cocok.sort((a, b) =>
+      urutNaik ? a.judul.localeCompare(b.judul) : b.judul.localeCompare(a.judul),
+    )
+  }, [items, brankasAktif, cari, urutNaik])
 
   const sematan = items.filter((i) => i.semat)
-  const jumlah = (id: string) => items.filter((i) => i.kategori === id).length
+  const jumlahBrankas = (nama: string) => items.filter((i) => i.brankas === nama).length
+
+  const brankasBaru = async () => {
+    const nama = window.prompt('Nama brankas baru (mis. Game, Kerja)')
+    if (!nama?.trim()) return
+    try {
+      if (jb.DI_TAURI) setBrankasList(await jb.buatBrankas(nama.trim()))
+      else {
+        const bersih = nama.trim()
+        if (!brankasList.some((b) => b.toLowerCase() === bersih.toLowerCase())) {
+          setBrankasList((p) => [...p, bersih])
+        }
+      }
+    } catch (e) {
+      window.alert(jb.pesanError(e))
+    }
+  }
 
   const simpanItem = async (item: Item) => {
     if (jb.DI_TAURI) {
@@ -763,8 +830,8 @@ export default function App() {
     }
   }
 
-  const pindahkan = async (item: Item, kategori: string) => {
-    const baru = { ...item, kategori }
+  const pindahkan = async (item: Item, brankas: string) => {
+    const baru = { ...item, brankas }
     if (jb.DI_TAURI) {
       await jb.ubahItem(item.id, baru)
       await muat()
@@ -807,7 +874,13 @@ export default function App() {
           </button>
           <button
             className="btn btn-utama"
-            onClick={() => setForm(jb.itemKosong(kategoriAktif ?? 'login'))}
+            onClick={async () => {
+              if (brankasList.length === 0) {
+                await brankasBaru()
+                return
+              }
+              setForm(jb.itemKosong('login', brankasAktif ?? brankasList[0]))
+            }}
           >
             <Ikon path={IKON.tambah} size={14} /> Buat
           </button>
@@ -821,8 +894,8 @@ export default function App() {
             <button
               className="btn-ikon"
               style={{ width: 22, height: 22 }}
-              title="Brankas baru = kategori, belum bisa ditambah"
-              disabled
+              onClick={() => void brankasBaru()}
+              title="Brankas baru"
             >
               <Ikon path={IKON.tambah} size={13} />
             </button>
@@ -830,8 +903,8 @@ export default function App() {
 
           <div className="daftar-nav">
             <button
-              className={'nav-item' + (kategoriAktif === null ? ' aktif' : '')}
-              onClick={() => setKategoriAktif(null)}
+              className={'nav-item' + (brankasAktif === null ? ' aktif' : '')}
+              onClick={() => setBrankasAktif(null)}
             >
               <span className="ikon-kat">
                 <Ikon path={IKON.simpul} size={16} />
@@ -840,19 +913,25 @@ export default function App() {
               <span className="jumlah">{items.length}</span>
             </button>
 
-            {KATEGORI.map((k) => (
+            {brankasList.map((b) => (
               <button
-                key={k.id}
-                className={'nav-item' + (kategoriAktif === k.id ? ' aktif' : '')}
-                onClick={() => setKategoriAktif(k.id)}
+                key={b}
+                className={'nav-item' + (brankasAktif === b ? ' aktif' : '')}
+                onClick={() => setBrankasAktif(b)}
               >
-                <span className="ikon-kat" style={{ color: kategoriAktif === k.id ? '#fff' : k.warna }}>
-                  <Ikon path={k.ikon} size={16} />
+                <span className="ikon-kat">
+                  <Ikon path={IKON.pindah} size={16} />
                 </span>
-                {k.nama}
-                <span className="jumlah">{jumlah(k.id) || ''}</span>
+                {b}
+                <span className="jumlah">{jumlahBrankas(b) || ''}</span>
               </button>
             ))}
+
+            {brankasList.length === 0 && (
+              <div className="kosong" style={{ padding: '10px 8px', fontSize: 12 }}>
+                Belum ada brankas. Tekan + di atas untuk membuat yang pertama.
+              </div>
+            )}
           </div>
 
           <div className="kaki-sidebar">
@@ -924,8 +1003,8 @@ export default function App() {
             <button>
               <Ikon path={IKON.grid} size={14} /> Semua
             </button>
-            <button>
-              <Ikon path={IKON.urut} size={14} /> A-Z
+            <button onClick={() => setUrutNaik((v) => !v)} title="Balik urutan">
+              <Ikon path={IKON.urut} size={14} /> {urutNaik ? 'A-Z' : 'Z-A'}
             </button>
             <button className="kanan" disabled title="Pilih banyak item belum ada">
               <Ikon path={IKON.centang} size={14} /> Pilih beberapa
@@ -975,13 +1054,21 @@ export default function App() {
         />
       </div>
 
-      {form && <FormItem awal={form} onTutup={() => setForm(null)} onSimpan={simpanItem} />}
+      {form && (
+        <FormItem
+          awal={form}
+          brankasList={brankasList}
+          onTutup={() => setForm(null)}
+          onSimpan={simpanItem}
+        />
+      )}
 
       {pindah && (
-        <PilihKategori
-          judul={`Pindahkan "${pindah.judul}" ke`}
+        <PilihBrankas
+          judul={`Pindahkan "${pindah.judul}" ke brankas`}
+          daftar={brankasList}
           onTutup={() => setPindah(null)}
-          onPilih={(k) => void pindahkan(pindah, k)}
+          onPilih={(b) => void pindahkan(pindah, b)}
         />
       )}
     </div>

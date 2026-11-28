@@ -14,6 +14,7 @@ export type Item = {
   dibuat: string
   ubah_kali: number
   semat: boolean
+  brankas: string
 }
 
 export type Status = {
@@ -40,6 +41,8 @@ export const hapusItem = (id: string) => invoke<void>('hapus_item', { id })
 export const gantiSandi = (lama: string, baru: string) =>
   invoke<void>('ganti_sandi', { lama, baru })
 export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })
+export const daftarBrankas = () => invoke<string[]>('daftar_brankas')
+export const buatBrankas = (nama: string) => invoke<string[]>('buat_brankas', { nama })
 
 /** Ubah pesan error Rust menjadi kalimat yang bisa dibaca pemakai. */
 export function pesanError(e: unknown): string {
@@ -53,7 +56,7 @@ export function pesanError(e: unknown): string {
   return teks
 }
 
-export function itemKosong(kategori: string): Item {
+export function itemKosong(kategori: string, brankas = ''): Item {
   return {
     id: '',
     kategori,
@@ -68,5 +71,6 @@ export function itemKosong(kategori: string): Item {
     dibuat: '',
     ubah_kali: 0,
     semat: false,
+    brankas,
   }
 }

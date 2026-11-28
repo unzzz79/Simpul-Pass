@@ -84,9 +84,12 @@ pub struct ItemRecord {
 pub struct VaultFile {
     pub format: String,
     pub version: u32,
-    /// Identitas brankas ini. Dipakai di panel info dan nanti untuk sinkronisasi.
+    /// Identitas berkas vault ini. Dipakai di panel info dan nanti untuk sinkronisasi.
     #[serde(default)]
     pub id: String,
+    /// Nama brankas buatan pemakai (wadah item), mis. "Game", "Kerja".
+    #[serde(default)]
+    pub brankas: Vec<String>,
     pub kdf_salt: String,
     pub kdf_m_kib: u32,
     pub kdf_t: u32,
@@ -130,6 +133,7 @@ impl Vault {
                 format: FORMAT.to_string(),
                 version: VERSION,
                 id: uuid::Uuid::new_v4().to_string(),
+                brankas: Vec::new(),
                 kdf_salt: B64.encode(salt),
                 kdf_m_kib: kdf::DEFAULT_M_KIB,
                 kdf_t: kdf::DEFAULT_T,
@@ -239,6 +243,33 @@ impl Vault {
             payload,
         });
         Ok(id)
+    }
+
+    /// Tambah brankas baru. Nama kosong atau kembar (tanpa beda huruf besar/kecil) ditolak.
+    pub fn add_brankas(&mut self, nama: &str) -> Result<()> {
+        let bersih = nama.trim();
+        if bersih.is_empty() {
+            return Err(VaultError::Format("nama brankas tidak boleh kosong".into()));
+        }
+        if bersih.chars().count() > 40 {
+            return Err(VaultError::Format("nama brankas terlalu panjang".into()));
+        }
+        if self
+            .file
+            .brankas
+            .iter()
+            .any(|b| b.eq_ignore_ascii_case(bersih))
+        {
+            return Err(VaultError::Format(
+                "brankas dengan nama itu sudah ada".into(),
+            ));
+        }
+        self.file.brankas.push(bersih.to_string());
+        Ok(())
+    }
+
+    pub fn brankas_list(&self) -> Vec<String> {
+        self.file.brankas.clone()
     }
 
     /// Ganti isi item tanpa membuat kunci baru.

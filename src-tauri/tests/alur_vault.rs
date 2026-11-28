@@ -31,6 +31,7 @@ fn item_contoh() -> ItemUi {
         dibuat: String::new(),
         ubah_kali: 0,
         semat: false,
+        brankas: "Pribadi".into(),
     }
 }
 
@@ -140,6 +141,54 @@ fn ubah_item_menyimpan_perubahan() {
     let lagi = perintah::daftar_inti(&k).unwrap();
     assert_eq!(lagi[0].judul, "GitHub Kerja");
     assert!(lagi[0].semat);
+
+    let _ = std::fs::remove_dir_all(lokasi.parent().unwrap());
+}
+
+#[test]
+fn brankas_dibuat_dan_dipakai_item() {
+    let lokasi = lokasi_uji("brankas");
+    let k = Kondisi::di(lokasi.clone());
+    let sandi = "kuda biru makan rumput";
+    perintah::buat_inti(&k, sandi).unwrap();
+
+    // vault baru belum punya brankas sama sekali
+    assert!(perintah::brankas_inti(&k).unwrap().is_empty());
+
+    // item tanpa brankas ditolak
+    let mut tanpa = item_contoh();
+    tanpa.brankas = String::new();
+    assert!(perintah::tambah_inti(&k, tanpa).is_err());
+
+    let daftar = perintah::buat_brankas_inti(&k, "Game").unwrap();
+    assert_eq!(daftar, vec!["Game".to_string()]);
+    assert!(
+        perintah::buat_brankas_inti(&k, "game").is_err(),
+        "nama brankas tidak boleh kembar walau beda huruf"
+    );
+
+    let mut item = item_contoh();
+    item.brankas = "Game".into();
+    perintah::tambah_inti(&k, item).unwrap();
+
+    let isi = perintah::daftar_inti(&k).unwrap();
+    assert_eq!(isi[0].brankas, "Game");
+
+    // brankas bertahan setelah dikunci
+    perintah::kunci_inti(&k).unwrap();
+    perintah::buka_inti(&k, sandi).unwrap();
+    assert_eq!(
+        perintah::brankas_inti(&k).unwrap(),
+        vec!["Game".to_string()]
+    );
+
+    // brankas baru dari item yang belum terdaftar ikut dibuat
+    let mut lain = item_contoh();
+    lain.judul = "Steam".into();
+    lain.brankas = "Hiburan".into();
+    perintah::tambah_inti(&k, lain).unwrap();
+    let semua = perintah::brankas_inti(&k).unwrap();
+    assert!(semua.contains(&"Hiburan".to_string()));
 
     let _ = std::fs::remove_dir_all(lokasi.parent().unwrap());
 }

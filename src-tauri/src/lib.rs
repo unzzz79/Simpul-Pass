@@ -16,6 +16,8 @@ pub fn run() {
             kunci_vault,
             daftar_item,
             tambah_item,
+            daftar_brankas,
+            buat_brankas,
             ubah_item,
             hapus_item,
             ganti_sandi,

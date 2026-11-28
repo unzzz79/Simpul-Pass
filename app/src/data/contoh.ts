@@ -16,6 +16,7 @@ export const ITEM_DEMO: Item[] = [
     dibuat: '2026-11-20',
     ubah_kali: 3,
     semat: true,
+    brankas: 'Kerja',
   },
   {
     id: 'demo-2',
@@ -31,6 +32,7 @@ export const ITEM_DEMO: Item[] = [
     dibuat: '2026-10-02',
     ubah_kali: 1,
     semat: false,
+    brankas: 'Keuangan',
   },
   {
     id: 'demo-3',
@@ -46,6 +48,7 @@ export const ITEM_DEMO: Item[] = [
     dibuat: '2026-09-11',
     ubah_kali: 0,
     semat: false,
+    brankas: 'Hiburan',
   },
   {
     id: 'demo-4',
@@ -61,6 +64,7 @@ export const ITEM_DEMO: Item[] = [
     dibuat: '2026-08-01',
     ubah_kali: 2,
     semat: false,
+    brankas: 'Rumah',
   },
 ]
 
