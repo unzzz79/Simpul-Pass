@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { KATEGORI, cariKategori } from '../data/kategori'
+import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
+import { bacaIkon } from '../lib/ikon'
+import { Ikon, IKON } from './Ikon'
+import { Tile } from './Tile'
 
 type Props = {
   awal: Item
@@ -11,7 +15,7 @@ type Props = {
   onSimpan: (item: Item) => Promise<void>
 }
 
-/** Modal tambah/sunting item. Satu form untuk dua keperluan. */
+/** Modal tambah/sunting item. Isian berubah mengikuti jenis item yang dipilih. */
 export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
   const [kategori, setKategori] = useState(awal.kategori || 'login')
   const [f, setF] = useState({
@@ -24,13 +28,31 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
     totp: awal.totp ?? '',
     tags: awal.tags.join(', '),
   })
+  const [tambahan, setTambahan] = useState<Record<string, string>>({ ...awal.tambahan })
+  const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
   const [galat, setGalat] = useState('')
 
   const ubah = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }))
 
+  const ubahTambahan = (kunci: string, nilai: string) =>
+    setTambahan((p) => ({ ...p, [kunci]: nilai }))
+
   const kategoriNama = cariKategori(awal.kategori)?.nama ?? awal.kategori
+
+  const pilihIkon = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const berkas = e.target.files?.[0]
+    if (!berkas) return
+    try {
+      setIkon(await bacaIkon(berkas))
+      setGalat('')
+    } catch (err) {
+      setGalat(err instanceof Error ? err.message : 'Gagal membaca gambar.')
+    } finally {
+      e.target.value = ''
+    }
+  }
 
   return (
     <div className="tirai" onClick={onTutup}>
@@ -55,6 +77,8 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
                 catatan: f.catatan.trim() || null,
                 totp: f.totp.trim() || null,
                 tags: pecahDaftar(f.tags),
+                tambahan,
+                ikon,
               })
             } catch (err) {
               setGalat(jb.pesanError(err))
@@ -88,11 +112,25 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
           <label className="label">Judul</label>
           <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
 
-          <label className="label">Email / pengguna</label>
+          <label className="label">Nama pengguna / email</label>
           <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
 
           <label className="label">Kata sandi</label>
           <input className="input mono" value={f.sandi} onChange={ubah('sandi')} placeholder="boleh dikosongkan" />
+
+          {/* isian khas jenis item */}
+          {medanKategori(kategori).map((m) => (
+            <div key={m.kunci} style={{ display: 'grid', gap: 6 }}>
+              <label className="label">{m.label}</label>
+              <input
+                className="input"
+                type={m.rahasia ? 'password' : 'text'}
+                value={tambahan[m.kunci] ?? ''}
+                onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
+                placeholder={m.placeholder}
+              />
+            </div>
+          ))}
 
           <label className="label">Situs web (pisahkan dengan koma)</label>
           <input
@@ -110,6 +148,25 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
 
           <label className="label">Tag (pisahkan dengan koma)</label>
           <input className="input" value={f.tags} onChange={ubah('tags')} placeholder="kerja, kode" />
+
+          <label className="label">Ikon</label>
+          <div className="ikon-baris">
+            <Tile kategori={kategori} ikon={ikon} domain={pecahDaftar(f.domain)[0]} />
+            <div style={{ display: 'grid', gap: 4 }}>
+              <label className="btn btn-sekunder" style={{ cursor: 'pointer' }}>
+                <Ikon path={IKON.tambah} size={13} /> Unggah ikon
+                <input type="file" accept="image/*" onChange={pilihIkon} style={{ display: 'none' }} />
+              </label>
+              {ikon && (
+                <button type="button" className="btn btn-sekunder" onClick={() => setIkon('')}>
+                  Pakai favicon domain
+                </button>
+              )}
+            </div>
+            <span className="label" style={{ maxWidth: 210 }}>
+              Tanpa unggahan, ikon diambil dari favicon domain. Dikecilkan jadi 64×64.
+            </span>
+          </div>
 
           {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12, margin: 0 }}>{galat}</p>}
 

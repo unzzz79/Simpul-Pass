@@ -17,6 +17,8 @@ export const ITEM_DEMO: Item[] = [
     ubah_kali: 3,
     semat: true,
     brankas: 'Kerja',
+    tambahan: { pengguna: 'contoh.pengguna' },
+    ikon: '',
   },
   {
     id: 'demo-2',
@@ -33,6 +35,8 @@ export const ITEM_DEMO: Item[] = [
     ubah_kali: 1,
     semat: false,
     brankas: 'Keuangan',
+    tambahan: { bank: 'SeaBank', nomor: '901365709792', atas_nama: 'RIZKY PADILLAH' },
+    ikon: '',
   },
   {
     id: 'demo-3',
@@ -49,6 +53,8 @@ export const ITEM_DEMO: Item[] = [
     ubah_kali: 0,
     semat: false,
     brankas: 'Hiburan',
+    tambahan: {},
+    ikon: '',
   },
   {
     id: 'demo-4',
@@ -65,6 +71,8 @@ export const ITEM_DEMO: Item[] = [
     ubah_kali: 2,
     semat: false,
     brankas: 'Rumah',
+    tambahan: { ssid: 'WiFi-Rumah', keamanan: 'WPA2' },
+    ikon: '',
   },
 ]
 

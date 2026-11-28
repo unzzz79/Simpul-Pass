@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { Ikon, IKON } from './Ikon'
@@ -54,7 +55,7 @@ export function PanelDetail({
   return (
     <div className="detail">
       <div className="detail-kepala">
-        <Tile kategori={item.kategori} besar />
+        <Tile kategori={item.kategori} ikon={item.ikon} domain={item.domain[0]} besar />
         <div style={{ minWidth: 0 }}>
           <h2>{item.judul}</h2>
           <div className="sub-baris">
@@ -188,6 +189,30 @@ export function PanelDetail({
             )}
           </div>
         </div>
+
+        {medanKategori(item.kategori)
+          .filter((m) => (item.tambahan[m.kunci] ?? '').trim() !== '')
+          .map((m) => {
+            const nilai = item.tambahan[m.kunci]
+            return (
+              <div className="field" key={m.kunci}>
+                <span className="ikon-field">
+                  <Ikon path={IKON.dokumen} size={17} />
+                </span>
+                <div className="isi-field">
+                  <div className="label">{m.label}</div>
+                  <div className="nilai">
+                    {m.rahasia ? '••••••••' : nilai}
+                    <span className="aksi-field">
+                      <button className="btn-ikon" onClick={() => salin(nilai)} aria-label={`Salin ${m.label}`}>
+                        <Ikon path={IKON.salin} size={15} />
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
 
         <div className="field">
           <span className="ikon-field">

@@ -1,9 +1,34 @@
+import { useEffect, useState } from 'react'
 import { cariKategori } from '../data/kategori'
+import { faviconDomain } from '../lib/ikon'
 import { Ikon, IKON } from './Ikon'
 
-/** Kotak ikon kategori: 32 px di daftar, 44 px di kepala detail. */
-export function Tile({ kategori, besar }: { kategori: string; besar?: boolean }) {
+type Props = {
+  kategori: string
+  /** ikon khusus (data URL) kalau pemakai mengunggahnya sendiri */
+  ikon?: string
+  /** domain untuk mengambil favicon */
+  domain?: string
+  besar?: boolean
+}
+
+/**
+ * Kotak ikon item. Urutan: ikon unggahan pemakai → favicon domain →
+ * ikon kategori. Favicon diambil langsung dari domainnya, tanpa layanan pihak
+ * ketiga, dan kalau gagal diam-diam jatuh ke ikon kategori.
+ */
+export function Tile({ kategori, ikon, domain, besar }: Props) {
   const k = cariKategori(kategori)
+  const [gagal, setGagal] = useState(false)
+  const ukuran = besar ? 44 : 32
+
+  useEffect(() => {
+    setGagal(false)
+  }, [ikon, domain])
+
+  const favicon = !ikon ? faviconDomain(domain) : null
+  const pakaiGambar = Boolean(ikon) || Boolean(favicon && !gagal)
+
   return (
     <span
       className={besar ? 'tile-besar' : 'tile'}
@@ -12,9 +37,23 @@ export function Tile({ kategori, besar }: { kategori: string; besar?: boolean })
         color: k?.warna ?? '#2563EB',
         width: besar ? 44 : undefined,
         height: besar ? 44 : undefined,
+        overflow: 'hidden',
+        padding: 0,
       }}
+      title={k?.nama ?? kategori}
     >
-      <Ikon path={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
+      {pakaiGambar ? (
+        <img
+          src={ikon || favicon || ''}
+          alt=""
+          width={ukuran - 12}
+          height={ukuran - 12}
+          style={{ objectFit: 'contain', borderRadius: 4 }}
+          onError={() => setGagal(true)}
+        />
+      ) : (
+        <Ikon path={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
+      )}
     </span>
   )
 }

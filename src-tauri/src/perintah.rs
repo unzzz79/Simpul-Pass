@@ -69,6 +69,12 @@ pub struct ItemUi {
     /// Nama brankas tempat item ini tinggal.
     #[serde(default)]
     pub brankas: String,
+    /// Isian khusus per jenis item (SSID, nomor kartu, host SSH, dan seterusnya).
+    #[serde(default)]
+    pub tambahan: std::collections::BTreeMap<String, String>,
+    /// Ikon khusus (data URL). Kosong = pakai favicon domain, lalu huruf pertama.
+    #[serde(default)]
+    pub ikon: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -151,6 +157,17 @@ fn ke_item(ui: &ItemUi) -> Item {
         "brankas".into(),
         serde_json::Value::String(ui.brankas.clone()),
     );
+    if !ui.tambahan.is_empty() {
+        let peta: serde_json::Map<String, serde_json::Value> = ui
+            .tambahan
+            .iter()
+            .map(|(k, v)| (k.clone(), serde_json::Value::String(v.clone())))
+            .collect();
+        fields.insert("tambahan".into(), serde_json::Value::Object(peta));
+    }
+    if !ui.ikon.is_empty() {
+        fields.insert("ikon".into(), serde_json::Value::String(ui.ikon.clone()));
+    }
     if ui.semat {
         fields.insert("semat".into(), serde_json::Value::Bool(true));
     }
@@ -197,6 +214,17 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
             .and_then(|v| v.as_bool())
             .unwrap_or(false),
         brankas: ambil("brankas").unwrap_or_default(),
+        tambahan: item
+            .fields
+            .get("tambahan")
+            .and_then(|v| v.as_object())
+            .map(|o| {
+                o.iter()
+                    .filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string())))
+                    .collect()
+            })
+            .unwrap_or_default(),
+        ikon: ambil("ikon").unwrap_or_default(),
     }
 }
 

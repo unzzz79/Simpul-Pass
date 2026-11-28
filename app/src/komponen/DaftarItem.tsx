@@ -57,7 +57,7 @@ export function DaftarItem({
             className={'baris' + (aktifId === i.id ? ' aktif' : '')}
             onClick={() => onPilih(i.id)}
           >
-            <Tile kategori={i.kategori} />
+            <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
             <span className="teks">
               <div className="nama">
                 {i.semat && <Ikon path={IKON.bintang} size={12} />}

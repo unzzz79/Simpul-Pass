@@ -15,6 +15,10 @@ export type Item = {
   ubah_kali: number
   semat: boolean
   brankas: string
+  /** isian khusus per jenis item */
+  tambahan: Record<string, string>
+  /** ikon khusus (data URL); kosong = pakai favicon domain */
+  ikon: string
 }
 
 export type Status = {
@@ -72,5 +76,7 @@ export function itemKosong(kategori: string, brankas = ''): Item {
     ubah_kali: 0,
     semat: false,
     brankas,
+    tambahan: {},
+    ikon: '',
   }
 }
