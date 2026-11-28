@@ -27,6 +27,10 @@ fn item(
         "diubah".into(),
         serde_json::Value::String("2026-11-28".into()),
     );
+    fields.insert(
+        "dibuat".into(),
+        serde_json::Value::String("2026-10-02".into()),
+    );
     if let Some(seed) = totp {
         fields.insert("totp".into(), serde_json::Value::String(seed.into()));
     }

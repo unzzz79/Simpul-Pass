@@ -176,7 +176,9 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
         totp: ambil("totp"),
         tags: item.tags.clone(),
         diubah: ambil("diubah").unwrap_or_default(),
-        dibuat: ambil("dibuat").unwrap_or_default(),
+        dibuat: ambil("dibuat")
+            .or_else(|| ambil("diubah"))
+            .unwrap_or_default(),
         ubah_kali: item
             .fields
             .get("ubah_kali")

@@ -376,27 +376,15 @@ function Detail({
       <div className="kartu">
         <div className="field">
           <span className="ikon-field">
-            <Ikon path={IKON.perisai} size={17} />
-          </span>
-          <div className="isi-field">
-            <div className="label">Kunci sandi{domainUtama ? ` • ${domainUtama}` : ''}</div>
-            <div className="nilai" style={{ color: 'var(--teks-2)', fontSize: 14 }}>
-              {item.email || 'Tidak ada email'}
-            </div>
-          </div>
-        </div>
-
-        <div className="field">
-          <span className="ikon-field">
             <Ikon path={IKON.surat} size={17} />
           </span>
           <div className="isi-field">
-            <div className="label">Email</div>
+            <div className="label">Nama pengguna{domainUtama ? ` • ${domainUtama}` : ''}</div>
             {item.email ? (
               <div className="nilai">
                 {item.email}
                 <span className="aksi-field">
-                  <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label="Salin email">
+                  <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label="Salin nama pengguna">
                     <Ikon path={IKON.salin} size={15} />
                   </button>
                 </span>
@@ -442,13 +430,25 @@ function Detail({
           <div className="isi-field">
             <div className="label">Situs web</div>
             {item.domain.length ? (
-              <div className="nilai">
-                {item.domain.map((d) => (
-                  <span key={d} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                    {d.includes('://') ? d : `https://${d}`}
-                    <Ikon path={IKON.tautan} size={13} />
-                  </span>
-                ))}
+              <div>
+                {item.domain.map((d) => {
+                  const url = d.includes('://') ? d : `https://${d}`
+                  return (
+                    <div key={d} className="situs-baris">
+                      <span className="nilai" style={{ fontSize: 14 }}>
+                        {url}
+                      </span>
+                      <button
+                        className="btn-ikon"
+                        onClick={() => salin(url)}
+                        aria-label={`Salin ${url}`}
+                        style={{ marginLeft: 'auto' }}
+                      >
+                        <Ikon path={IKON.salin} size={15} />
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             ) : (
               <div className="nilai kosong">Tidak ada</div>
@@ -781,9 +781,6 @@ export default function App() {
   return (
     <div className="jendela">
       <header className="header">
-        <div className="lampu" aria-hidden="true">
-          <i /> <i /> <i />
-        </div>
         <div className="merek">
           <span className="tanda">
             <Ikon path={IKON.simpul} size={15} />
