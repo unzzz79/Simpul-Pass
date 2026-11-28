@@ -206,7 +206,17 @@ function TambahItem({
 
 /* ---------- detail ---------- */
 
-function Detail({ item, kode, sisa }: { item: Item | null; kode: string | null; sisa: number }) {
+function Detail({
+  item,
+  kode,
+  sisa,
+  onHapus,
+}: {
+  item: Item | null
+  kode: string | null
+  sisa: number
+  onHapus: (item: Item) => Promise<void>
+}) {
   const [tampilSandi, setTampilSandi] = useState(false)
 
   useEffect(() => {
@@ -326,6 +336,20 @@ function Detail({ item, kode, sisa }: { item: Item | null; kode: string | null; 
             </div>
           </div>
         )}
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
+          <button
+            className="btn btn-sekunder"
+            style={{ color: 'var(--bahaya)' }}
+            onClick={async () => {
+              if (window.confirm(`Hapus "${item.judul}"? Tindakan ini tidak bisa dibatalkan.`)) {
+                await onHapus(item)
+              }
+            }}
+          >
+            Hapus item
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -472,6 +496,16 @@ export default function App() {
             Node
           </button>
         </div>
+        <button
+          className="btn btn-sekunder"
+          onClick={async () => {
+            if (jb.DI_TAURI) await jb.kunciVault()
+            setItems([])
+            setGerbang('buka')
+          }}
+        >
+          Kunci
+        </button>
         <button className="btn btn-utama" onClick={() => setModal(true)}>
           <Ikon path={IKON.tambah} size={14} /> Buat
         </button>
@@ -524,7 +558,20 @@ export default function App() {
           )}
         </section>
 
-        <Detail item={itemAktif} kode={kode} sisa={sisa} />
+        <Detail
+          item={itemAktif}
+          kode={kode}
+          sisa={sisa}
+          onHapus={async (item) => {
+            if (jb.DI_TAURI) {
+              await jb.hapusItem(item.id)
+              setDipilih(null)
+              await muat()
+            } else {
+              setItems((p) => p.filter((x) => x.id !== item.id))
+            }
+          }}
+        />
       </div>
 
       {modal && (
