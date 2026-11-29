@@ -1729,3 +1729,38 @@ select.input {
 svg.lucide {
   shape-rendering: geometricPrecision;
 }
+
+
+/* ---------- tombol mata sandi: ikon berganti dengan animasi ---------- */
+
+.tombol-mata {
+  position: relative;
+  overflow: hidden;
+}
+
+.tombol-mata .lapis-mata {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transform: scale(0.5) rotate(-25deg);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  pointer-events: none;
+}
+
+.tombol-mata .lapis-mata.aktif {
+  opacity: 1;
+  transform: none;
+}
+
+.tombol-mata:active {
+  transform: scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tombol-mata .lapis-mata {
+    transition-duration: 1ms;
+  }
+}

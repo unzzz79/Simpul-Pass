@@ -177,11 +177,22 @@ export function PanelDetail({
                 {tampilSandi ? item.sandi : '••••••••••'}
                 <span className="aksi-field">
                   <button
-                    className="btn-ikon"
+                    className="btn-ikon tombol-mata"
                     onClick={() => setTampilSandi((v) => !v)}
-                    aria-label="Tampilkan sandi"
+                    aria-label={tampilSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+                    title={tampilSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
                   >
-                    <Ikon ikon={IKON.mata} size={15} />
+                    {/* dua ikon bertumpuk, berganti dengan animasi */}
+                    <Ikon
+                      ikon={IKON.mata}
+                      size={15}
+                      className={'lapis-mata' + (tampilSandi ? ' aktif' : '')}
+                    />
+                    <Ikon
+                      ikon={IKON.mataTutup}
+                      size={15}
+                      className={'lapis-mata' + (tampilSandi ? '' : ' aktif')}
+                    />
                   </button>
                   <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label="Salin sandi">
                     <Ikon ikon={IKON.salin} size={15} />
