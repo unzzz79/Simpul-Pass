@@ -20,7 +20,7 @@ export function PilihBrankas({ judul, daftar, onTutup, onPilih }: Props) {
             {daftar.map((b) => (
               <button key={b} className="nav-item" onClick={() => onPilih(b)}>
                 <span className="ikon-kat">
-                  <Ikon path={IKON.pindah} size={16} />
+                  <Ikon ikon={IKON.pindah} size={16} />
                 </span>
                 {b}
               </button>

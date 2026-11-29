@@ -5,7 +5,7 @@ export function Splash({ keluar }: { keluar: boolean }) {
   return (
     <div className={'splash' + (keluar ? ' keluar' : '')}>
       <div className="tanda">
-        <Ikon path={IKON.simpul} size={26} />
+        <Ikon ikon={IKON.simpul} size={26} />
       </div>
       <div className="nama">SIMPUL</div>
     </div>

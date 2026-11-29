@@ -37,14 +37,14 @@ export function Sidebar({
       <div className="judul-bagian">
         BRANKAS
         <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title="Brankas baru">
-          <Ikon path={IKON.tambah} size={13} />
+          <Ikon ikon={IKON.tambah} size={13} />
         </button>
       </div>
 
       <div className="daftar-nav">
         <button className={'nav-item' + (aktif === null ? ' aktif' : '')} onClick={() => onPilih(null)}>
           <span className="ikon-kat">
-            <Ikon path={IKON.simpul} size={16} />
+            <Ikon ikon={IKON.simpul} size={16} />
           </span>
           Semua item
           <span className="jumlah">{items.length}</span>
@@ -57,7 +57,7 @@ export function Sidebar({
             onClick={() => onPilih(b)}
           >
             <span className="ikon-kat">
-              <Ikon path={IKON.pindah} size={16} />
+              <Ikon ikon={IKON.pindah} size={16} />
             </span>
             {b}
             <span className="jumlah">{jumlah(b) || ''}</span>
@@ -71,31 +71,31 @@ export function Sidebar({
           onClick={onMonitor}
         >
           <span className="ikon-kat">
-            <Ikon path={IKON.monitor} size={16} />
+            <Ikon ikon={IKON.monitor} size={16} />
           </span>
           SIMPUL Monitor
         </button>
 
         <button className="nav-item" onClick={onKunci}>
           <span className="ikon-kat">
-            <Ikon path={IKON.kunci} size={16} />
+            <Ikon ikon={IKON.kunci} size={16} />
           </span>
           Kunci SIMPUL
         </button>
 
         <button className="nav-item" disabled title="Aplikasi Android belum dibangun" style={{ opacity: 0.6 }}>
           <span className="ikon-kat">
-            <Ikon path={IKON.ponsel} size={16} />
+            <Ikon ikon={IKON.ponsel} size={16} />
           </span>
           Dapatkan aplikasi seluler
           <span className="jumlah">
-            <Ikon path={IKON.panah} size={13} />
+            <Ikon ikon={IKON.panah} size={13} />
           </span>
         </button>
 
         <button className="nav-item" onClick={onTema}>
           <span className="ikon-kat">
-            <Ikon path={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={16} />
+            <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={16} />
           </span>
           {tema === 'gelap' ? 'Mode terang' : 'Mode gelap'}
         </button>
@@ -105,7 +105,7 @@ export function Sidebar({
           onClick={onSetelan}
         >
           <span className="ikon-kat">
-            <Ikon path={IKON.gerigi} size={16} />
+            <Ikon ikon={IKON.gerigi} size={16} />
           </span>
           Setelan
         </button>

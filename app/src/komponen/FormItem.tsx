@@ -154,7 +154,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             <Tile kategori={kategori} ikon={ikon} domain={pecahDaftar(f.domain)[0]} />
             <div style={{ display: 'grid', gap: 4 }}>
               <label className="btn btn-sekunder" style={{ cursor: 'pointer' }}>
-                <Ikon path={IKON.tambah} size={13} /> Unggah ikon
+                <Ikon ikon={IKON.tambah} size={13} /> Unggah ikon
                 <input type="file" accept="image/*" onChange={pilihIkon} style={{ display: 'none' }} />
               </label>
               {ikon && (

@@ -12,14 +12,14 @@ export function Kepala({ cari, onCari, onBuat }: Props) {
     <header className="header">
       <div className="merek">
         <span className="tanda">
-          <Ikon path={IKON.simpul} size={15} />
+          <Ikon ikon={IKON.simpul} size={15} />
         </span>
         SIMPUL
       </div>
 
       <div className="cari">
         <span className="kaca">
-          <Ikon path={IKON.cari} size={15} />
+          <Ikon ikon={IKON.cari} size={15} />
         </span>
         <input
           className="input"
@@ -32,10 +32,10 @@ export function Kepala({ cari, onCari, onBuat }: Props) {
 
       <div className="aksi">
         <button className="btn btn-sekunder" disabled title="Mode node menyusul" style={{ opacity: 0.55 }}>
-          <Ikon path={IKON.grid} size={14} /> Tampilan Node
+          <Ikon ikon={IKON.jaringan} size={14} /> Tampilan Node
         </button>
         <button className="btn btn-utama" onClick={onBuat}>
-          <Ikon path={IKON.tambah} size={14} /> Buat
+          <Ikon ikon={IKON.tambah} size={14} /> Buat
         </button>
       </div>
     </header>

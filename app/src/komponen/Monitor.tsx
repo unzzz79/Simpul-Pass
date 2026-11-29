@@ -76,7 +76,7 @@ function DaftarMasalah({
       </p>
       {items.length === 0 ? (
         <div className="monitor-baik">
-          <Ikon path={IKON.centang} size={14} /> Tidak ada
+          <Ikon ikon={IKON.centang} size={14} /> Tidak ada
         </div>
       ) : (
         <div className="monitor-daftar">

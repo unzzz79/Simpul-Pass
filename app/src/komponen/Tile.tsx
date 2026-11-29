@@ -52,7 +52,7 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
           onError={() => setGagal(true)}
         />
       ) : (
-        <Ikon path={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
+        <Ikon ikon={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
       )}
     </span>
   )

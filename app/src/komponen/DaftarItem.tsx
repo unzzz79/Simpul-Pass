@@ -31,7 +31,7 @@ export function DaftarItem({
           <div className="chip-baris">
             {sematan.map((s) => (
               <button key={s.id} className="chip" onClick={() => onPilih(s.id)}>
-                <Ikon path={IKON.bintang} size={11} /> {s.judul}
+                <Ikon ikon={IKON.bintang} size={11} /> {s.judul}
               </button>
             ))}
           </div>
@@ -40,13 +40,13 @@ export function DaftarItem({
 
       <div className="kontrol">
         <button>
-          <Ikon path={IKON.grid} size={14} /> Semua
+          <Ikon ikon={IKON.grid} size={14} /> Semua
         </button>
         <button onClick={onBalikUrut} title="Balik urutan">
-          <Ikon path={IKON.urut} size={14} /> {urutNaik ? 'A-Z' : 'Z-A'}
+          <Ikon ikon={IKON.urut} size={14} /> {urutNaik ? 'A-Z' : 'Z-A'}
         </button>
         <button className="kanan" disabled title="Pilih banyak item belum ada">
-          <Ikon path={IKON.centang} size={14} /> Pilih beberapa
+          <Ikon ikon={IKON.daftarCentang} size={14} /> Pilih beberapa
         </button>
       </div>
 
@@ -60,7 +60,7 @@ export function DaftarItem({
             <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
             <span className="teks">
               <div className="nama">
-                {i.semat && <Ikon path={IKON.bintang} size={12} />}
+                {i.semat && <Ikon ikon={IKON.bintang} size={12} />}
                 {i.judul}
               </div>
               <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>

@@ -88,7 +88,7 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon path={IKON.kunci} size={15} /> Keamanan
+          <Ikon ikon={IKON.kunci} size={15} /> Keamanan
         </h4>
 
         <div className="set-baris">
@@ -132,7 +132,7 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon path={IKON.mata} size={15} /> Tampilan
+          <Ikon ikon={IKON.mata} size={15} /> Tampilan
         </h4>
         <div className="set-baris">
           <div>
@@ -156,7 +156,7 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon path={IKON.dokumen} size={15} /> Data
+          <Ikon ikon={IKON.dokumen} size={15} /> Data
         </h4>
 
         <div className="set-baris">
@@ -179,7 +179,7 @@ export function Pengaturan({
             </div>
           </div>
           <button className="btn btn-sekunder" onClick={() => void onCadangkan()} type="button">
-            <Ikon path={IKON.salin} size={14} /> Cadangkan
+            <Ikon ikon={IKON.salin} size={14} /> Cadangkan
           </button>
         </div>
 
@@ -223,7 +223,7 @@ export function Pengaturan({
 
       <div className="kartu kartu-bahaya">
         <h4>
-          <Ikon path={IKON.sampah} size={15} /> Hapus brankas
+          <Ikon ikon={IKON.sampah} size={15} /> Hapus brankas
         </h4>
         <p className="label" style={{ marginTop: -8 }}>
           Menghapus berkas vault dari perangkat ini. Tanpa cadangan, isinya hilang selamanya.
@@ -250,7 +250,7 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon path={IKON.info} size={15} /> Tentang
+          <Ikon ikon={IKON.info} size={15} /> Tentang
         </h4>
         <div className="baris-meta">
           <span className="label-meta">Versi</span>

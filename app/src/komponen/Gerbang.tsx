@@ -19,7 +19,7 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
     <div className="buka">
       <div className="merek" style={{ marginBottom: 6 }}>
         <span className="tanda">
-          <Ikon path={IKON.simpul} size={16} />
+          <Ikon ikon={IKON.simpul} size={16} />
         </span>
         SIMPUL
       </div>
