@@ -1423,3 +1423,50 @@ select.input {
     opacity: 1;
   }
 }
+
+/* ---------- chip sematan: ikon item di dalam pil ---------- */
+
+.judul-semat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  padding: 0 10px 0 4px;
+  max-width: 168px;
+}
+
+.chip .tile {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.chip .tile img {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.chip .tile svg {
+  width: 11px;
+  height: 11px;
+}
+
+.chip-nama {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-baris {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+
+.chip-baris::-webkit-scrollbar {
+  display: none;
+}
