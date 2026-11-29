@@ -1239,21 +1239,21 @@ select.input {
 }
 
 .totp-lingkaran {
-  width: 22px;
-  height: 22px;
+  width: 15px;
+  height: 15px;
   flex: none;
 }
 
 .totp-lingkaran .jejak {
   fill: none;
   stroke: var(--surface-3);
-  stroke-width: 3;
+  stroke-width: 4;
 }
 
 .totp-lingkaran .isi {
   fill: none;
   stroke: var(--aksen);
-  stroke-width: 3;
+  stroke-width: 4.5;
   stroke-linecap: round;
   transition: stroke-dashoffset 1s linear;
 }
