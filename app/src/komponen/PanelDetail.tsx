@@ -186,12 +186,12 @@ export function PanelDetail({
                     <Ikon
                       ikon={IKON.mata}
                       size={15}
-                      className={'lapis-mata' + (tampilSandi ? ' aktif' : '')}
+                      className={'lapis-mata' + (tampilSandi ? '' : ' aktif')}
                     />
                     <Ikon
                       ikon={IKON.mataTutup}
                       size={15}
-                      className={'lapis-mata' + (tampilSandi ? '' : ' aktif')}
+                      className={'lapis-mata' + (tampilSandi ? ' aktif' : '')}
                     />
                   </button>
                   <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label="Salin sandi">
