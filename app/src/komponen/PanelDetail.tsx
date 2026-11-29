@@ -227,9 +227,7 @@ export function PanelDetail({
                   const url = keUrl(d)
                   return (
                     <div key={d} className="situs-baris">
-                      <span className="nilai" style={{ fontSize: 14 }}>
-                        {url}
-                      </span>
+                      <span className="nilai tautan-domain">{url}</span>
                       <button
                         className="btn-ikon"
                         onClick={() => salin(url)}
@@ -256,15 +254,18 @@ export function PanelDetail({
             <div className="isi-field">
               <div className="label">2FA / TOTP</div>
               <div className="nilai">
-                <span className="mono" style={{ fontSize: 17, letterSpacing: '0.06em' }}>
+                <span className="mono totp-angka">
                   {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '— — —'}
                 </span>
-                <span style={{ fontSize: 11.5, color: 'var(--teks-3)' }}>{sisa}s</span>
+                <span className="totp-sisa">{sisa}s</span>
                 <span className="aksi-field">
                   <button className="btn-ikon" onClick={() => kode && salin(kode)} aria-label="Salin kode 2FA">
                     <Ikon path={IKON.salin} size={15} />
                   </button>
                 </span>
+              </div>
+              <div className="totp-batang" aria-hidden="true">
+                <span style={{ width: `${Math.max(0, Math.min(100, (sisa / 30) * 100))}%` }} />
               </div>
             </div>
           </div>

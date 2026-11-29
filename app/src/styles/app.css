@@ -1212,3 +1212,66 @@ select.input {
 :root[data-tema='gelap'] .kartu-bahaya {
   border-color: #5b2b2b;
 }
+
+/* ---------- aksen biru: tautan domain, kode 2FA, indikator memuat ---------- */
+
+.tautan-domain {
+  font-size: 14px;
+  color: var(--aksen);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.totp-angka {
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  color: var(--aksen);
+}
+
+.totp-sisa {
+  font-size: 11.5px;
+  color: var(--teks-3);
+}
+
+.totp-batang {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+  margin-top: 8px;
+  max-width: 220px;
+}
+
+.totp-batang span {
+  display: block;
+  height: 100%;
+  background: var(--aksen);
+  border-radius: 999px;
+  transition: width 1s linear;
+}
+
+.spin {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  display: inline-block;
+  animation: putar 0.7s linear infinite;
+}
+
+@keyframes putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 2.4s;
+  }
+  .totp-batang span {
+    transition: none;
+  }
+}

@@ -52,6 +52,7 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
           />
         )}
         <button className="btn btn-utama" type="submit" disabled={!cocok || sibuk}>
+          {sibuk && <span className="spin" aria-hidden="true" />}
           {sibuk ? 'Memproses…' : mode === 'buat' ? 'Buat brankas' : 'Buka brankas'}
         </button>
       </form>
