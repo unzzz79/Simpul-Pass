@@ -1036,3 +1036,179 @@ select.input {
 .daftar-nav {
   scrollbar-gutter: stable;
 }
+
+/* ---------- halaman penuh (Monitor & Setelan) ---------- */
+
+.kolom-penuh {
+  grid-column: 2 / -1;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.halaman {
+  padding: 24px 28px 48px;
+  max-width: 980px;
+}
+
+.halaman-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.halaman-kepala h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.skor-kartu {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.skor-angka {
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 120px;
+}
+
+.skor-angka span {
+  font-size: 14px;
+  color: var(--teks-3);
+  margin-left: 4px;
+}
+
+.skor-batang {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 10px;
+  max-width: 420px;
+}
+
+.skor-batang span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stat .label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat strong {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.set-baris {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--garis-halus);
+}
+
+.set-baris:first-of-type {
+  border-top: none;
+}
+
+.set-label {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.segmen {
+  display: inline-flex;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  overflow: hidden;
+  flex: none;
+}
+
+.segmen button {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--teks-2);
+}
+
+.segmen button.aktif {
+  background: var(--aksen);
+  color: #fff;
+}
+
+.monitor-kartu .label {
+  font-size: 12px;
+}
+
+.monitor-daftar {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.monitor-baris {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  text-align: left;
+  width: 100%;
+}
+
+.monitor-baris:hover {
+  background: var(--surface-2);
+}
+
+.monitor-baris .nama {
+  font-size: 13px;
+  min-width: 120px;
+}
+
+.monitor-baris .meta {
+  font-size: 12px;
+  color: var(--teks-2);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monitor-baik {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aman);
+  font-size: 12.5px;
+}
+
+.kartu-bahaya {
+  border-color: #f3c6c6;
+}
+
+:root[data-tema='gelap'] .kartu-bahaya {
+  border-color: #5b2b2b;
+}

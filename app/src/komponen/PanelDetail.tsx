@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
+import { salin as salinAman } from '../lib/klip'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 
@@ -49,7 +50,7 @@ export function PanelDetail({
 
   if (!item) return <div className="kosong-panel">Pilih satu item untuk melihat detail</div>
 
-  const salin = (teks: string) => navigator.clipboard?.writeText(teks)
+  const salin = (teks: string) => void salinAman(teks)
   const domainUtama = item.domain[0] ?? ''
 
   return (

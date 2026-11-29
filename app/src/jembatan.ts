@@ -45,6 +45,8 @@ export const hapusItem = (id: string) => invoke<void>('hapus_item', { id })
 export const gantiSandi = (lama: string, baru: string) =>
   invoke<void>('ganti_sandi', { lama, baru })
 export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })
+export const cadangkanVault = () => invoke<string>('cadangkan_vault')
+export const hapusVault = () => invoke<void>('hapus_vault')
 export const daftarBrankas = () => invoke<string[]>('daftar_brankas')
 export const buatBrankas = (nama: string) => invoke<string[]>('buat_brankas', { nama })
 

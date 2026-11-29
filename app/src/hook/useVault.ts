@@ -19,6 +19,7 @@ export function useVault() {
   const [items, setItems] = useState<Item[]>([])
   const [daftarBrankas, setDaftarBrankas] = useState<string[]>([])
   const [idBrankas, setIdBrankas] = useState('')
+  const [lokasi, setLokasi] = useState('')
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
 
@@ -32,6 +33,7 @@ export function useVault() {
       setItems(isi)
       setDaftarBrankas(brankas)
       setIdBrankas(status.id_brankas)
+      setLokasi(status.lokasi)
     } else {
       setItems(ITEM_DEMO)
       setDaftarBrankas([...new Set(ITEM_DEMO.map((i) => i.brankas))])
@@ -68,6 +70,18 @@ export function useVault() {
     } finally {
       setSibuk(false)
     }
+  }
+
+  const hapusVault = async () => {
+    if (jb.DI_TAURI) await jb.hapusVault()
+    setItems([])
+    setDaftarBrankas([])
+    setGerbang('buat')
+  }
+
+  const cadangkan = async (): Promise<string> => {
+    if (!jb.DI_TAURI) return 'Mode contoh: tidak ada berkas untuk dicadangkan.'
+    return jb.cadangkanVault()
   }
 
   const kunci = async () => {
@@ -147,6 +161,7 @@ export function useVault() {
     items,
     brankas: daftarBrankas,
     idBrankas,
+    lokasi,
     galat,
     sibuk,
     muat,
@@ -157,6 +172,8 @@ export function useVault() {
     ubah,
     hapus,
     duplikat,
+    hapusVault,
+    cadangkan,
   }
 }
 

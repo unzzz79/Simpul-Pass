@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useTema } from './hook/useTema'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { usePengaturan } from './hook/usePengaturan'
+import { useTema, type Tema } from './hook/useTema'
 import { useTotp } from './hook/useTotp'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -7,7 +8,9 @@ import { DaftarItem } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
 import { Kepala } from './komponen/Kepala'
+import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
+import { Pengaturan } from './komponen/Pengaturan'
 import { PilihBrankas } from './komponen/PilihBrankas'
 import { Sidebar } from './komponen/Sidebar'
 import { Splash } from './komponen/Splash'
@@ -15,11 +18,15 @@ import { Splash } from './komponen/Splash'
 const LAMA_SPLASH = 600
 const LAMA_MEMUDAR = 160
 
+type Layar = 'brankas' | 'monitor' | 'setelan'
+
 export default function App() {
   const vault = useVault()
-  const { tema, balik: balikTema } = useTema()
+  const { pengaturan, ubah } = usePengaturan()
+  const { tema, pilihan, setPilihan, balik: balikTema } = useTema()
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
+  const [layar, setLayar] = useState<Layar>('brankas')
   const [brankasAktif, setBrankasAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
@@ -38,6 +45,35 @@ export default function App() {
 
   const itemAktif = vault.items.find((i) => i.id === dipilih) ?? vault.items[0] ?? null
   const { kode, sisa } = useTotp(itemAktif?.totp)
+
+  /* ---------- kunci otomatis ---------- */
+
+  const jamKunci = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    if (vault.gerbang !== null || pengaturan.autoKunci <= 0) return
+
+    const pasang = () => {
+      window.clearTimeout(jamKunci.current)
+      jamKunci.current = window.setTimeout(() => {
+        setForm(null)
+        setPindah(null)
+        void vault.kunci()
+      }, pengaturan.autoKunci * 60_000)
+    }
+
+    const kejadian = ['pointerdown', 'keydown', 'wheel', 'focus']
+    kejadian.forEach((k) => window.addEventListener(k, pasang, { passive: true }))
+    pasang()
+
+    return () => {
+      kejadian.forEach((k) => window.removeEventListener(k, pasang))
+      window.clearTimeout(jamKunci.current)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vault.gerbang, pengaturan.autoKunci])
+
+  /* ---------- daftar ---------- */
 
   const daftar = useMemo(() => {
     const q = cari.trim().toLowerCase()
@@ -101,6 +137,33 @@ export default function App() {
     setPindah(null)
   }
 
+  const bukaDariMonitor = (id: string) => {
+    setDipilih(id)
+    setLayar('brankas')
+  }
+
+  const cadangkan = async () => {
+    try {
+      const tujuan = await vault.cadangkan()
+      window.alert(`Cadangan dibuat:\n${tujuan}`)
+    } catch (e) {
+      window.alert(jb.pesanError(e))
+    }
+  }
+
+  const hapusBrankas = async () => {
+    try {
+      await vault.hapusVault()
+      setLayar('brankas')
+    } catch (e) {
+      window.alert(jb.pesanError(e))
+    }
+  }
+
+  const gantiSandiUtama = async (lama: string, baru: string) => {
+    if (jb.DI_TAURI) await jb.gantiSandi(lama, baru)
+  }
+
   /* ---------- tampilan ---------- */
 
   if (splash !== 'selesai') return <Splash keluar={splash === 'keluar'} />
@@ -124,37 +187,69 @@ export default function App() {
         <Sidebar
           items={vault.items}
           brankas={vault.brankas}
-          aktif={brankasAktif}
+          aktif={layar === 'brankas' ? brankasAktif : null}
           tema={tema}
-          onPilih={setBrankasAktif}
+          layar={layar}
+          onPilih={(b) => {
+            setLayar('brankas')
+            setBrankasAktif(b)
+          }}
           onBrankasBaru={() => void mintaBrankasBaru()}
           onKunci={() => void vault.kunci()}
           onTema={balikTema}
-          onSetelan={() => window.alert('Setelan belum ada di versi ini.')}
+          onMonitor={() => setLayar('monitor')}
+          onSetelan={() => setLayar('setelan')}
         />
 
-        <DaftarItem
-          daftar={daftar}
-          sematan={sematan}
-          totalItem={vault.items.length}
-          aktifId={itemAktif?.id ?? null}
-          urutNaik={urutNaik}
-          onPilih={setDipilih}
-          onBalikUrut={() => setUrutNaik((v) => !v)}
-        />
+        {layar === 'brankas' && (
+          <>
+            <DaftarItem
+              daftar={daftar}
+              sematan={sematan}
+              totalItem={vault.items.length}
+              aktifId={itemAktif?.id ?? null}
+              urutNaik={urutNaik}
+              onPilih={setDipilih}
+              onBalikUrut={() => setUrutNaik((v) => !v)}
+            />
 
-        <PanelDetail
-          item={itemAktif}
-          kode={kode}
-          sisa={sisa}
-          idBrankas={vault.idBrankas}
-          onSunting={() => itemAktif && setForm(itemAktif)}
-          onHapus={() => itemAktif && void buang(itemAktif)}
-          onSemat={() => itemAktif && void sematkan(itemAktif)}
-          onGandakan={() => itemAktif && void gandakan(itemAktif)}
-          onPindah={() => itemAktif && setPindah(itemAktif)}
-          onTag={() => itemAktif && void tambahTag(itemAktif)}
-        />
+            <PanelDetail
+              item={itemAktif}
+              kode={kode}
+              sisa={sisa}
+              idBrankas={vault.idBrankas}
+              onSunting={() => itemAktif && setForm(itemAktif)}
+              onHapus={() => itemAktif && void buang(itemAktif)}
+              onSemat={() => itemAktif && void sematkan(itemAktif)}
+              onGandakan={() => itemAktif && void gandakan(itemAktif)}
+              onPindah={() => itemAktif && setPindah(itemAktif)}
+              onTag={() => itemAktif && void tambahTag(itemAktif)}
+            />
+          </>
+        )}
+
+        {layar === 'monitor' && (
+          <div className="kolom-penuh">
+            <Monitor items={vault.items} brankas={vault.brankas} onBuka={bukaDariMonitor} />
+          </div>
+        )}
+
+        {layar === 'setelan' && (
+          <div className="kolom-penuh">
+            <Pengaturan
+              pengaturan={pengaturan}
+              ubah={ubah}
+              temaPilihan={pilihan as Tema}
+              setTema={setPilihan}
+              lokasi={vault.lokasi}
+              jumlahItem={vault.items.length}
+              jumlahBrankas={vault.brankas.length}
+              onCadangkan={cadangkan}
+              onHapus={hapusBrankas}
+              onGantiSandi={gantiSandiUtama}
+            />
+          </div>
+        )}
       </div>
 
       {form && (

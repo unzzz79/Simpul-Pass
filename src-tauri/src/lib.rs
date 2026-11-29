@@ -21,6 +21,8 @@ pub fn run() {
             ubah_item,
             hapus_item,
             ganti_sandi,
+            cadangkan_vault,
+            hapus_vault,
             kode_2fa
         ])
         .run(tauri::generate_context!())

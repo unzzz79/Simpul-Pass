@@ -12,6 +12,8 @@ type Props = {
   onKunci: () => void
   onTema: () => void
   onSetelan: () => void
+  onMonitor: () => void
+  layar: 'brankas' | 'monitor' | 'setelan'
 }
 
 /** Sidebar: "Semua item" + brankas buatan pemakai, lalu aksi di bagian kaki. */
@@ -25,6 +27,8 @@ export function Sidebar({
   onKunci,
   onTema,
   onSetelan,
+  onMonitor,
+  layar,
 }: Props) {
   const jumlah = (nama: string) => items.filter((i) => i.brankas === nama).length
 
@@ -62,7 +66,10 @@ export function Sidebar({
       </div>
 
       <div className="kaki-sidebar">
-        <button className="nav-item" disabled title="Belum ada di versi ini" style={{ opacity: 0.6 }}>
+        <button
+          className={'nav-item' + (layar === 'monitor' ? ' aktif' : '')}
+          onClick={onMonitor}
+        >
           <span className="ikon-kat">
             <Ikon path={IKON.monitor} size={16} />
           </span>
@@ -93,7 +100,10 @@ export function Sidebar({
           {tema === 'gelap' ? 'Mode terang' : 'Mode gelap'}
         </button>
 
-        <button className="nav-item" onClick={onSetelan}>
+        <button
+          className={'nav-item' + (layar === 'setelan' ? ' aktif' : '')}
+          onClick={onSetelan}
+        >
           <span className="ikon-kat">
             <Ikon path={IKON.gerigi} size={16} />
           </span>

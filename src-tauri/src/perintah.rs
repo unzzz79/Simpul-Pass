@@ -375,6 +375,32 @@ pub fn ganti_inti(kondisi: &Kondisi, lama: &str, baru: &str) -> Result<(), Strin
     simpan(kondisi, vault)
 }
 
+/// Salin berkas vault ke folder Dokumen sebagai cadangan bertanggal.
+pub fn cadangkan_inti(kondisi: &Kondisi) -> Result<String, String> {
+    if !kondisi.lokasi.exists() {
+        return Err("belum ada vault untuk dicadangkan".into());
+    }
+    let dasar = std::env::var("USERPROFILE")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from("."));
+    let folder = dasar.join("Documents");
+    std::fs::create_dir_all(&folder).map_err(|e| format!("gagal buat folder: {e}"))?;
+
+    let hari = hari_ini();
+    let tujuan = folder.join(format!("SIMPUL-cadangan-{hari}.simpul"));
+    std::fs::copy(&kondisi.lokasi, &tujuan).map_err(|e| format!("gagal menyalin: {e}"))?;
+    Ok(tujuan.display().to_string())
+}
+
+/// Hapus vault dari disk. Kunci di memori ikut dilepas.
+pub fn hapus_vault_inti(kondisi: &Kondisi) -> Result<(), String> {
+    *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = None;
+    if kondisi.lokasi.exists() {
+        std::fs::remove_file(&kondisi.lokasi).map_err(|e| format!("gagal menghapus: {e}"))?;
+    }
+    Ok(())
+}
+
 pub fn kode_inti(seed: &str) -> Result<Kode2fa, String> {
     let detik = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -460,6 +486,16 @@ pub fn ganti_sandi(
     baru: String,
 ) -> Result<(), String> {
     ganti_inti(&kondisi, &lama, &baru)
+}
+
+#[tauri::command]
+pub fn cadangkan_vault(kondisi: tauri::State<Kondisi>) -> Result<String, String> {
+    cadangkan_inti(&kondisi)
+}
+
+#[tauri::command]
+pub fn hapus_vault(kondisi: tauri::State<Kondisi>) -> Result<(), String> {
+    hapus_vault_inti(&kondisi)
 }
 
 #[tauri::command]
