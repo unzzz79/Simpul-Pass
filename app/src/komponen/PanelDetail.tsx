@@ -253,19 +253,28 @@ export function PanelDetail({
             </span>
             <div className="isi-field">
               <div className="label">2FA / TOTP</div>
-              <div className="nilai">
+              <div className="nilai totp-baris">
                 <span className="mono totp-angka">
-                  {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '— — —'}
+                  {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
                 </span>
+                <svg className="totp-lingkaran" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle className="jejak" cx="18" cy="18" r="15" />
+                  <circle
+                    className="isi"
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    transform="rotate(-90 18 18)"
+                    strokeDasharray={2 * Math.PI * 15}
+                    strokeDashoffset={2 * Math.PI * 15 * (1 - Math.max(0, Math.min(30, sisa)) / 30)}
+                  />
+                </svg>
                 <span className="totp-sisa">{sisa}s</span>
                 <span className="aksi-field">
                   <button className="btn-ikon" onClick={() => kode && salin(kode)} aria-label="Salin kode 2FA">
                     <Ikon path={IKON.salin} size={15} />
                   </button>
                 </span>
-              </div>
-              <div className="totp-batang" aria-hidden="true">
-                <span style={{ width: `${Math.max(0, Math.min(100, (sisa / 30) * 100))}%` }} />
               </div>
             </div>
           </div>
