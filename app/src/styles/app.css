@@ -479,7 +479,7 @@ input {
   border-bottom: 1px solid var(--garis-halus);
 }
 
-.kontrol button {
+.kontrol > button {
   height: 28px;
   padding: 0 9px;
   border-radius: 7px;
@@ -490,7 +490,7 @@ input {
   gap: 6px;
 }
 
-.kontrol button:hover {
+.kontrol > button:hover {
   background: var(--surface-2);
 }
 
@@ -519,7 +519,7 @@ input {
 }
 
 .baris:hover {
-  background: var(--latar);
+  background: var(--surface-2);
 }
 
 .baris.aktif {
@@ -791,9 +791,10 @@ input {
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--teks-2);
-  background: var(--surface-2);
-  border-radius: 6px;
-  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 8px 10px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1503,7 +1504,7 @@ select.input {
   top: calc(100% + 6px);
   left: 0;
   z-index: 40;
-  min-width: 268px;
+  min-width: 300px;
   padding: 5px;
   border-radius: 12px;
   background: var(--surface);
@@ -1516,6 +1517,7 @@ select.input {
 }
 
 .saring-menu button {
+  height: auto;
   display: grid;
   grid-template-columns: 18px 1fr 16px;
   align-items: center;
@@ -1537,6 +1539,7 @@ select.input {
 
 .saring-menu strong {
   display: block;
+  white-space: nowrap;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--teks);
@@ -1611,6 +1614,10 @@ select.input {
 .kotak-pilih.isi {
   background: var(--aksen);
   border-color: var(--aksen);
+}
+
+.kotak-pilih.isi svg {
+  stroke: #fff;
 }
 
 .baris.dicentang {

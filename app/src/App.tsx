@@ -135,9 +135,6 @@ export default function App() {
   const togglePilih = (id: string) =>
     setTerpilih((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
 
-  const pilihSemua = () =>
-    setTerpilih((t) => (t.length === daftar.length ? [] : daftar.map((i) => i.id)))
-
   const keluarPilih = () => {
     setPilihMode(false)
     setTerpilih([])
@@ -259,7 +256,6 @@ export default function App() {
               }}
               onKeluarPilih={keluarPilih}
               onTogglePilih={togglePilih}
-              onPilihSemua={pilihSemua}
               onHapusTerpilih={() => void hapusTerpilih()}
               onPindahTerpilih={() => setPindahMassal(true)}
               onPilih={(id) => {

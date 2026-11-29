@@ -20,7 +20,6 @@ type Props = {
   onMasukPilih: () => void
   onKeluarPilih: () => void
   onTogglePilih: (id: string) => void
-  onPilihSemua: () => void
   onHapusTerpilih: () => void
   onPindahTerpilih: () => void
   onPilih: (id: string) => void
@@ -152,10 +151,6 @@ export function DaftarItem(props: Props) {
 
       {pilihMode && (
         <div className="pilih-bar">
-          <button onClick={props.onPilihSemua}>
-            <Ikon ikon={IKON.daftarCentang} size={14} />
-            {terpilih.length === daftar.length ? 'Kosongkan' : 'Pilih semua'}
-          </button>
           <button onClick={props.onPindahTerpilih} disabled={terpilih.length === 0}>
             <Ikon ikon={IKON.pindah} size={14} /> Pindahkan
           </button>
