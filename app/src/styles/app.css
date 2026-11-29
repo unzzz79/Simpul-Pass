@@ -597,7 +597,7 @@ input {
 .detail-kepala .tile-besar {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
   flex: none;
@@ -638,10 +638,9 @@ input {
 
 .kartu {
   background: var(--surface);
-  border: 1px solid var(--garis);
   border-radius: var(--radius-kartu);
   box-shadow: var(--bayang-kartu);
-  padding: 14px 18px;
+  padding: 15px 19px;
   margin-bottom: 12px;
 }
 
@@ -1213,11 +1212,15 @@ select.input {
 }
 
 .kartu-bahaya {
-  border-color: #f3c6c6;
+  box-shadow:
+    var(--bayang-kartu),
+    inset 0 0 0 1px #f0c9c9;
 }
 
 :root[data-tema='gelap'] .kartu-bahaya {
-  border-color: #5b2b2b;
+  box-shadow:
+    var(--bayang-kartu),
+    inset 0 0 0 1px #5b2b2b;
 }
 
 /* ---------- aksen biru: tautan domain, kode 2FA, indikator memuat ---------- */
