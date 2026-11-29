@@ -175,9 +175,7 @@ export function DaftarItem(props: Props) {
               onClick={() => (pilihMode ? props.onTogglePilih(i.id) : props.onPilih(i.id))}
             >
               {pilihMode ? (
-                <span className={'kotak-pilih' + (dicentang ? ' isi' : '')}>
-                  {dicentang && <Ikon ikon={IKON.centang} size={12} tebal={2.5} />}
-                </span>
+                <span className={'kotak-pilih' + (dicentang ? ' isi' : '')} aria-hidden="true" />
               ) : (
                 <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
               )}

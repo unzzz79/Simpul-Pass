@@ -1601,14 +1601,17 @@ select.input {
 }
 
 .kotak-pilih {
+  /* blok biasa + anak dipusatkan absolut: tidak bergantung pada grid,
+     karena di WebView grid sempat menaruh anak 111px di luar kotak
+     sehingga terpotong overflow */
+  position: relative;
+  display: block;
   width: 20px;
   height: 20px;
-  flex: none;
+  flex: 0 0 20px;
+  box-sizing: border-box;
   border-radius: 6px;
   border: 1.5px solid var(--garis);
-  display: grid;
-  place-items: center;
-  color: #fff;
 }
 
 .kotak-pilih.isi {
@@ -1616,8 +1619,18 @@ select.input {
   border-color: var(--aksen);
 }
 
-.kotak-pilih.isi svg {
-  stroke: #fff;
+.kotak-pilih.isi::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 5px;
+  margin: -4px 0 0 -5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  border-radius: 1px;
+  transform: rotate(-45deg);
 }
 
 .baris.dicentang {
