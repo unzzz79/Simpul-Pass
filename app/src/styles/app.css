@@ -474,7 +474,8 @@ input {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 12px 10px;
+  /* padding atas dan bawah sama supaya tombol benar-benar di tengah */
+  padding: 6px 12px;
   border-bottom: 1px solid var(--garis-halus);
 }
 
@@ -587,7 +588,8 @@ input {
 
 .detail-kepala {
   display: flex;
-  align-items: flex-start;
+  /* ketiga bagian (tile, judul, tombol) berbagi satu garis tengah */
+  align-items: center;
   gap: 14px;
   margin-bottom: 18px;
 }
@@ -661,6 +663,7 @@ input {
 
 .field {
   display: flex;
+  align-items: center;
   gap: 12px;
   padding: 8px 0;
 }
@@ -671,7 +674,10 @@ input {
 
 .field .ikon-field {
   color: var(--teks-3);
-  padding-top: 2px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .field .isi-field {

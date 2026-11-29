@@ -183,7 +183,7 @@ export function Pengaturan({
           </button>
         </div>
 
-        <form onSubmit={ganti} className="set-baris" style={{ alignItems: 'flex-start' }}>
+        <form onSubmit={ganti} className="set-baris" style={{ alignItems: 'flex-end' }}>
           <div style={{ flex: 1 }}>
             <div className="set-label">Ganti kata sandi utama</div>
             <div className="label">
