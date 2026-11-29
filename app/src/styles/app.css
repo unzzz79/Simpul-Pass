@@ -964,3 +964,75 @@ select.input {
   gap: 12px;
   flex-wrap: wrap;
 }
+
+/* ---------- scrollbar: tipis, samar, muncul saat kursor di area itu ---------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  transition: background-color 140ms ease;
+}
+
+/* hanya tampak saat kursor berada di area yang bisa digulir */
+.detail:hover::-webkit-scrollbar-thumb,
+.daftar-isi:hover::-webkit-scrollbar-thumb,
+.daftar-nav:hover::-webkit-scrollbar-thumb,
+.modal:hover::-webkit-scrollbar-thumb,
+.detail::-webkit-scrollbar-thumb:active,
+.daftar-isi::-webkit-scrollbar-thumb:active,
+.daftar-nav::-webkit-scrollbar-thumb:active,
+.modal::-webkit-scrollbar-thumb:active {
+  background-color: rgba(15, 23, 42, 0.22);
+}
+
+.detail:hover::-webkit-scrollbar-thumb:hover,
+.daftar-isi:hover::-webkit-scrollbar-thumb:hover,
+.daftar-nav:hover::-webkit-scrollbar-thumb:hover,
+.modal:hover::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(15, 23, 42, 0.34);
+}
+
+:root[data-tema='gelap'] * {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+:root[data-tema='gelap'] .detail:hover::-webkit-scrollbar-thumb,
+:root[data-tema='gelap'] .daftar-isi:hover::-webkit-scrollbar-thumb,
+:root[data-tema='gelap'] .daftar-nav:hover::-webkit-scrollbar-thumb,
+:root[data-tema='gelap'] .modal:hover::-webkit-scrollbar-thumb,
+:root[data-tema='gelap'] .detail::-webkit-scrollbar-thumb:active,
+:root[data-tema='gelap'] .daftar-isi::-webkit-scrollbar-thumb:active,
+:root[data-tema='gelap'] .daftar-nav::-webkit-scrollbar-thumb:active,
+:root[data-tema='gelap'] .modal::-webkit-scrollbar-thumb:active {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+:root[data-tema='gelap'] .detail:hover::-webkit-scrollbar-thumb:hover,
+:root[data-tema='gelap'] .daftar-isi:hover::-webkit-scrollbar-thumb:hover,
+:root[data-tema='gelap'] .daftar-nav:hover::-webkit-scrollbar-thumb:hover,
+:root[data-tema='gelap'] .modal:hover::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.38);
+}
+
+/* sisakan ruang supaya isi tidak bergeser saat scrollbar muncul */
+.detail,
+.daftar-isi,
+.daftar-nav {
+  scrollbar-gutter: stable;
+}
