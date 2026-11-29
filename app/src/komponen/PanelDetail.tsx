@@ -252,7 +252,7 @@ export function PanelDetail({
         {item.totp && (
           <div className="field">
             <span className="ikon-field">
-              <Ikon ikon={IKON.jam} size={17} />
+              <Ikon ikon={IKON.perisai} size={17} />
             </span>
             <div className="isi-field">
               <div className="label">2FA / TOTP</div>

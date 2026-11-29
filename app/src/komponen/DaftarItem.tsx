@@ -26,7 +26,7 @@ type Props = {
 }
 
 const PILIHAN_SARING: { nilai: Exclude<Saring, null>; judul: string; ket: string; ikon: keyof typeof IKON }[] = [
-  { nilai: '2fa', judul: 'Punya 2FA', ket: 'Akun dengan seed TOTP aktif', ikon: 'jam' },
+  { nilai: '2fa', judul: 'Punya 2FA', ket: 'Akun dengan seed TOTP aktif', ikon: 'perisai' },
   { nilai: 'baru3', judul: 'Diubah 3 hari terakhir', ket: 'Baru dimodifikasi atau diganti sandinya', ikon: 'pensil' },
   { nilai: 'baruBaru', judul: 'Baru ditambahkan', ket: 'Masuk brankas dalam 3 hari terakhir', ikon: 'tambah' },
   { nilai: 'passkey', judul: 'Punya passkey', ket: 'Login pakai kunci sandi, bukan kata sandi', ikon: 'kunciKecil' },
@@ -90,7 +90,7 @@ export function DaftarItem(props: Props) {
             onClick={() => setBukaSaring((v) => !v)}
             title="Saring daftar"
           >
-            <Ikon ikon={IKON.saring} size={14} />
+            <Ikon ikon={saring ? IKON[PILIHAN_SARING.find((p) => p.nilai === saring)!.ikon] : IKON.saring} size={14} />
             {saring ? LABEL_SARING[saring] : 'Semua'}
             <Ikon ikon={IKON.panahBawah} size={12} />
           </button>
