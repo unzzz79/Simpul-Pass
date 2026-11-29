@@ -51,6 +51,15 @@ export function PanelDetail({
   if (!item) return <div className="kosong-panel">Pilih satu item untuk melihat detail</div>
 
   const salin = (teks: string) => void salinAman(teks)
+
+  // beri kilau singkat tiap kode 2FA berganti, supaya mata tahu angkanya baru
+  const [kilau, setKilau] = useState(false)
+  useEffect(() => {
+    if (!kode) return
+    setKilau(true)
+    const t = window.setTimeout(() => setKilau(false), 450)
+    return () => window.clearTimeout(t)
+  }, [kode])
   const domainUtama = item.domain[0] ?? ''
 
   return (
@@ -60,12 +69,6 @@ export function PanelDetail({
         <div style={{ minWidth: 0 }}>
           <h2>{item.judul}</h2>
           <div className="sub-baris">
-            {domainUtama && (
-              <span>
-                <Ikon ikon={IKON.dunia} size={13} />
-                {domainUtama}
-              </span>
-            )}
             <span>
               <Ikon ikon={IKON.pindah} size={13} />
               {item.brankas || 'tanpa brankas'}
@@ -254,7 +257,7 @@ export function PanelDetail({
             <div className="isi-field">
               <div className="label">2FA / TOTP</div>
               <div className="nilai totp-baris">
-                <span className="mono totp-angka">
+                <span className={kilau ? 'mono totp-angka kilau' : 'mono totp-angka'}>
                   {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
                 </span>
                 <svg className="totp-lingkaran" viewBox="0 0 36 36" aria-hidden="true">

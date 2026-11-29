@@ -1288,3 +1288,138 @@ select.input {
     transition: none;
   }
 }
+
+/* ---------- gerak: umpan balik klik dan perpindahan ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .btn-ikon,
+  .baris,
+  .chip,
+  .daftar-nav .nav-item,
+  .kaki-sidebar .nav-item,
+  .kontrol button,
+  .monitor-baris,
+  .menu button,
+  .segmen button,
+  .input,
+  select {
+    transition:
+      transform 120ms cubic-bezier(0.2, 0.7, 0.3, 1),
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 160ms ease;
+  }
+
+  /* tekan: mengecil sedikit, terasa seperti tombol sungguhan */
+  .btn:active:not(:disabled),
+  .btn-ikon:active:not(:disabled),
+  .kontrol button:active,
+  .segmen button:active,
+  .menu button:active,
+  .chip:active {
+    transform: scale(0.96);
+  }
+
+  .baris:active {
+    transform: scale(0.995);
+  }
+
+  .btn-utama:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .monitor-baris:hover {
+    transform: translateX(2px);
+  }
+
+  /* masuknya lapisan */
+  .tirai {
+    animation: pudar 160ms ease both;
+  }
+
+  .tirai .modal {
+    animation: naik 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  .menu {
+    animation: pop 140ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    transform-origin: top right;
+  }
+
+  .detail {
+    animation: muncul 180ms ease both;
+  }
+
+  .halaman {
+    animation: muncul 200ms ease both;
+  }
+
+  .baris {
+    animation: muncul 160ms ease both;
+  }
+
+  .chip {
+    animation: pop 150ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+}
+
+.totp-angka {
+  transition: opacity 220ms ease;
+}
+
+.totp-angka.kilau {
+  animation: kilau 450ms ease;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes naik {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pudar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kilau {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}

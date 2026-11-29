@@ -214,6 +214,7 @@ export default function App() {
             />
 
             <PanelDetail
+              key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}
               kode={kode}
               sisa={sisa}
