@@ -13,6 +13,7 @@ import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
 import { Pengaturan } from './komponen/Pengaturan'
 import { PilihBrankas } from './komponen/PilihBrankas'
+import { Semat } from './komponen/Semat'
 import { Sidebar } from './komponen/Sidebar'
 import { Splash } from './komponen/Splash'
 
@@ -239,9 +240,10 @@ export default function App() {
 
         {layar === 'brankas' && (
           <>
+            <Semat items={sematan} aktifId={itemAktif?.id ?? null} onPilih={setDipilih} />
+
             <DaftarItem
               daftar={daftar}
-              sematan={sematan}
               totalItem={vault.items.length}
               aktifId={itemAktif?.id ?? null}
               urutNaik={urutNaik}

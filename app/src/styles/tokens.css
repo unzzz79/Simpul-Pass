@@ -13,6 +13,7 @@
 
   /* teks */
   --teks: #111827;
+  --ikon: #4b5563;
   --teks-2: #6b7280;
   --teks-3: #5d6673;
 
@@ -28,7 +29,7 @@
   --bahaya: #dc2626;
 
   /* bayangan */
-  --kartu-latar: rgba(255, 255, 255, 0.75);
+  --kartu-latar: var(--surface);
   --kartu-garis: rgba(255, 255, 255, 0.8);
   --kartu-blur: 20px;
   --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.06);
@@ -57,6 +58,7 @@
   --sidebar: #12161e;
 
   --teks: #f1f3f7;
+  --ikon: #a8b3c4;
   --teks-2: #b8c1cf;
   --teks-3: #9aa4b5;
 
@@ -69,7 +71,7 @@
   --waspada: #fbbf24;
   --bahaya: #f87171;
 
-  --kartu-latar: rgba(22, 26, 35, 0.72);
+  --kartu-latar: var(--surface);
   --kartu-garis: rgba(255, 255, 255, 0.08);
   --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
   --bayang-menu: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);

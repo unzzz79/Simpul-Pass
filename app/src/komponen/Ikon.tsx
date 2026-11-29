@@ -55,8 +55,10 @@ type Props = {
  * konsisten di seluruh layar — ikon tulisan tangan sebelumnya bercampur
  * antara 1.5 dan 1.8 serta punya proporsi yang tidak seragam.
  */
-export function Ikon({ ikon: I, size = 16, tebal = 1.75, className }: Props) {
-  return <I size={size} strokeWidth={tebal} className={className} aria-hidden="true" />
+export function Ikon({ ikon: I, size = 16, tebal, className }: Props) {
+  // ikon kecil butuh garis lebih tebal supaya tidak terlihat pucat saat diperkecil
+  const ketebalan = tebal ?? (size <= 18 ? 2.5 : 2)
+  return <I size={size} strokeWidth={ketebalan} className={className} aria-hidden="true" />
 }
 
 export const IKON = {
