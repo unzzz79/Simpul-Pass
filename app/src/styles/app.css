@@ -636,10 +636,14 @@ input {
 
 /* ---------- kartu ---------- */
 
+/* kaca beku ala Apple: putih transparan, isi di belakangnya diburamkan */
 .kartu {
-  background: var(--surface);
+  background: var(--kartu-latar);
+  border: 1px solid var(--kartu-garis);
   border-radius: var(--radius-kartu);
   box-shadow: var(--bayang-kartu);
+  -webkit-backdrop-filter: blur(var(--kartu-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--kartu-blur)) saturate(1.4);
   padding: 15px 19px;
   margin-bottom: 12px;
 }
@@ -866,7 +870,10 @@ input {
 }
 
 .modal {
-  background: var(--surface);
+  background: var(--kartu-latar);
+  border: 1px solid var(--kartu-garis);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
   border-radius: var(--radius-kartu);
   box-shadow: var(--bayang-menu);
   padding: 22px 24px;
