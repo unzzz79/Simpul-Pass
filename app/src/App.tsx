@@ -4,7 +4,8 @@ import { useTema, type Tema } from './hook/useTema'
 import { useTotp } from './hook/useTotp'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
-import { DaftarItem } from './komponen/DaftarItem'
+import { hariSejak } from './lib/format'
+import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
 import { Kepala } from './komponen/Kepala'
@@ -33,6 +34,10 @@ export default function App() {
   const [urutNaik, setUrutNaik] = useState(true)
   const [form, setForm] = useState<Item | null>(null)
   const [pindah, setPindah] = useState<Item | null>(null)
+  const [saring, setSaring] = useState<Saring>(null)
+  const [pilihMode, setPilihMode] = useState(false)
+  const [terpilih, setTerpilih] = useState<string[]>([])
+  const [pindahMassal, setPindahMassal] = useState(false)
 
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)
@@ -79,6 +84,10 @@ export default function App() {
     const q = cari.trim().toLowerCase()
     const cocok = vault.items.filter((i) => {
       if (brankasAktif && i.brankas !== brankasAktif) return false
+      if (saring === '2fa' && !i.totp) return false
+      if (saring === 'baru3' && hariSejak(i.diubah) > 3) return false
+      if (saring === 'baruBaru' && hariSejak(i.dibuat) > 3) return false
+      if (saring === 'passkey' && i.kategori !== 'passkey') return false
       if (!q) return true
       return (
         i.judul.toLowerCase().includes(q) ||
@@ -89,7 +98,7 @@ export default function App() {
     return cocok.sort((a, b) =>
       urutNaik ? a.judul.localeCompare(b.judul) : b.judul.localeCompare(a.judul),
     )
-  }, [vault.items, brankasAktif, cari, urutNaik])
+  }, [vault.items, brankasAktif, cari, urutNaik, saring])
 
   const sematan = vault.items.filter((i) => i.semat)
 
@@ -121,6 +130,36 @@ export default function App() {
     if (!window.confirm(`Pindahkan "${item.judul}" ke Sampah? Tidak bisa dibatalkan.`)) return
     await vault.hapus(item)
     setDipilih(null)
+  }
+
+  const togglePilih = (id: string) =>
+    setTerpilih((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
+
+  const pilihSemua = () =>
+    setTerpilih((t) => (t.length === daftar.length ? [] : daftar.map((i) => i.id)))
+
+  const keluarPilih = () => {
+    setPilihMode(false)
+    setTerpilih([])
+  }
+
+  const hapusTerpilih = async () => {
+    if (terpilih.length === 0) return
+    if (!window.confirm(`Pindahkan ${terpilih.length} item ke Sampah?`)) return
+    for (const id of terpilih) {
+      const item = vault.items.find((i) => i.id === id)
+      if (item) await vault.hapus(item)
+    }
+    keluarPilih()
+  }
+
+  const pindahkanTerpilih = async (brankas: string) => {
+    for (const id of terpilih) {
+      const item = vault.items.find((i) => i.id === id)
+      if (item) await vault.ubah(item, { brankas })
+    }
+    setPindahMassal(false)
+    keluarPilih()
   }
 
   const sematkan = (item: Item) => vault.ubah(item, { semat: !item.semat })
@@ -209,8 +248,24 @@ export default function App() {
               totalItem={vault.items.length}
               aktifId={itemAktif?.id ?? null}
               urutNaik={urutNaik}
-              onPilih={setDipilih}
+              saring={saring}
+              pilihMode={pilihMode}
+              terpilih={terpilih}
+              onSaring={setSaring}
               onBalikUrut={() => setUrutNaik((v) => !v)}
+              onMasukPilih={() => {
+                setPilihMode(true)
+                setTerpilih([])
+              }}
+              onKeluarPilih={keluarPilih}
+              onTogglePilih={togglePilih}
+              onPilihSemua={pilihSemua}
+              onHapusTerpilih={() => void hapusTerpilih()}
+              onPindahTerpilih={() => setPindahMassal(true)}
+              onPilih={(id) => {
+                if (pilihMode) return
+                setDipilih(id)
+              }}
             />
 
             <PanelDetail
@@ -259,6 +314,15 @@ export default function App() {
           brankasList={vault.brankas}
           onTutup={() => setForm(null)}
           onSimpan={simpanItem}
+        />
+      )}
+
+      {pindahMassal && (
+        <PilihBrankas
+          judul={`Pindahkan ${terpilih.length} item ke brankas`}
+          daftar={vault.brankas}
+          onTutup={() => setPindahMassal(false)}
+          onPilih={(b) => void pindahkanTerpilih(b)}
         />
       )}
 

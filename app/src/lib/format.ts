@@ -30,3 +30,11 @@ export function pecahDaftar(teks: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean)
 }
+
+/** Selisih hari dari tanggal ISO (YYYY-MM-DD) sampai hari ini. */
+export function hariSejak(iso: string): number {
+  const bagian = (iso ?? '').split('-').map(Number)
+  if (bagian.length !== 3 || bagian.some(Number.isNaN)) return Number.POSITIVE_INFINITY
+  const lalu = Date.UTC(bagian[0], bagian[1] - 1, bagian[2])
+  return Math.max(0, Math.round((Date.now() - lalu) / 86_400_000))
+}

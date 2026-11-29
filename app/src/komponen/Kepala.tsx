@@ -27,7 +27,6 @@ export function Kepala({ cari, onCari, onBuat }: Props) {
           value={cari}
           onChange={(e) => onCari(e.target.value)}
         />
-        <span className="pintasan">Ctrl K</span>
       </div>
 
       <div className="aksi">
