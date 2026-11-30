@@ -1784,14 +1784,10 @@ svg.lucide {
   display: none;
 }
 
-:root[data-tema='gelap'] .logo .logo-warna {
-  display: none;
-}
-
+/* versi putih disimpan tapi belum dipakai: Kaka ingin melihat full color
+   di tema gelap dulu */
 :root[data-tema='gelap'] .logo .logo-putih {
-  display: block;
-  position: absolute;
-  inset: 0;
+  display: none;
 }
 
 .splash .tanda {
