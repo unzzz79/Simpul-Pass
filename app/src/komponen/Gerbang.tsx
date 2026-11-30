@@ -11,37 +11,26 @@ type Props = {
   sibuk: boolean
 }
 
-/** Ornamen sudut: busur tipis meniru bentuk simpul logo. */
-function Pola({ sisi }: { sisi: 'kiri' | 'kanan' }) {
-  return (
-    <svg
-      className={'pola pola-' + sisi}
-      viewBox="0 0 300 300"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-    >
-      <circle cx={sisi === 'kiri' ? 30 : 270} cy={sisi === 'kiri' ? 270 : 30} r="96" />
-      <circle cx={sisi === 'kiri' ? 30 : 270} cy={sisi === 'kiri' ? 270 : 30} r="140" />
-      <circle cx={sisi === 'kiri' ? 30 : 270} cy={sisi === 'kiri' ? 270 : 30} r="184" />
-      <circle cx={sisi === 'kiri' ? 30 : 270} cy={sisi === 'kiri' ? 270 : 30} r="228" />
-    </svg>
-  )
-}
-
 /** Layar buat / buka brankas. */
 export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
   const [sandi, setSandi] = useState('')
   const [ulang, setUlang] = useState('')
   const [tampil, setTampil] = useState(false)
   const [pulih, setPulih] = useState(false)
+  const [pulihTutup, setPulihTutup] = useState(false)
   const cocok = mode === 'buat' ? sandi.length >= 10 && sandi === ulang : sandi.length > 0
+
+  // panel pulih ditutup dengan animasi dulu, baru dilepas dari layar
+  const tutupPulih = () => {
+    setPulihTutup(true)
+    window.setTimeout(() => {
+      setPulih(false)
+      setPulihTutup(false)
+    }, 180)
+  }
 
   return (
     <div className="buka">
-      <Pola sisi="kiri" />
-      <Pola sisi="kanan" />
-
       <div className="buka-isi">
         <Logo ukuran={104} />
 
@@ -54,6 +43,7 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
 
         {!pulih && (
           <form
+            className="masuk"
             onSubmit={(e) => {
               e.preventDefault()
               if (cocok && !sibuk) onKirim(sandi)
@@ -92,13 +82,13 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
         )}
 
         {mode === 'buka' && !pulih && (
-          <button className="tautan-biru" type="button" onClick={() => setPulih(true)}>
+          <button className="tautan-biru masuk" type="button" onClick={() => setPulih(true)}>
             Lupa kunci master?
           </button>
         )}
 
         {pulih && (
-          <div className="pulih-panel masuk">
+          <div className={'pulih-panel ' + (pulihTutup ? 'keluar' : 'masuk')}>
             <div className="pulih-kepala">
               <Ikon ikon={IKON.perisai} size={16} />
               <span>Pulihkan dengan frase pemulihan</span>
@@ -117,7 +107,7 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
               Pemulihan belum aktif: brankas versi ini belum menyimpan kunci pemulihan. Aca
               mengerjakannya sebagai langkah berikutnya.
             </p>
-            <button className="tautan-biru" type="button" onClick={() => setPulih(false)}>
+            <button className="tautan-biru" type="button" onClick={tutupPulih}>
               Kembali ke kunci master
             </button>
           </div>

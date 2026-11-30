@@ -1899,28 +1899,21 @@ svg.lucide {
   width: 100%;
 }
 
-.pola {
+/* pola: logo SIMPUL diulang membentuk anyaman latar */
+.buka::before {
+  content: '';
   position: absolute;
-  width: 300px;
-  height: 300px;
-  color: var(--aksen);
-  opacity: 0.14;
+  inset: -18%;
+  background-image: url('../assets/logo-warna.svg');
+  background-repeat: repeat;
+  background-size: 84px 84px;
+  opacity: 0.05;
+  transform: rotate(-12deg);
   pointer-events: none;
-  stroke-width: 1.5;
 }
 
-.pola-kiri {
-  left: -92px;
-  bottom: -92px;
-}
-
-.pola-kanan {
-  right: -92px;
-  top: -92px;
-}
-
-:root[data-tema='gelap'] .pola {
-  opacity: 0.22;
+:root[data-tema='gelap'] .buka::before {
+  opacity: 0.085;
 }
 
 .input-pil {
@@ -1966,4 +1959,20 @@ svg.lucide {
   .masuk {
     animation-duration: 1ms;
   }
+}
+
+
+@keyframes turun {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+.pulih-panel.keluar {
+  animation: turun 180ms ease both;
 }
