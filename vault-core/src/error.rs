@@ -26,6 +26,10 @@ pub enum VaultError {
     /// Item tidak ditemukan.
     #[error("item tidak ditemukan")]
     NotFound,
+
+    /// Kunci master tidak memenuhi syarat kekuatan.
+    #[error("{0}")]
+    WeakPassword(String),
 }
 
 pub type Result<T> = std::result::Result<T, VaultError>;

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use simpul_lib::perintah::{self, ItemUi};
 use simpul_lib::Kondisi;
 
-const SANDI: &str = "kuda biru makan rumput";
+const SANDI: &str = "KudaBiru#2026kuat";
 const SEED: &str = "JBSWY3DPEHPK3PXP";
 
 /// Satu kategori + isian khas yang diharapkan ada di formulirnya.

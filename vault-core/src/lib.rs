@@ -9,7 +9,7 @@
 //! ```no_run
 //! use vault_core::{Item, Vault};
 //!
-//! let mut vault = Vault::create("kata-sandi-panjang").unwrap();
+//! let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
 //! let id = vault.add_item(&Item {
 //!     kategori: "Login".into(),
 //!     judul: "GitHub".into(),
@@ -18,13 +18,14 @@
 //!
 //! let teks = vault.to_json().unwrap();
 //! let file = Vault::from_json(&teks).unwrap();
-//! let vault = Vault::unlock(file, "kata-sandi-panjang").unwrap();
+//! let vault = Vault::unlock(file, "KudaBiru#2026kuat").unwrap();
 //! assert_eq!(vault.get_item(&id).unwrap().judul, "GitHub");
 //! ```
 
 pub mod crypto;
 pub mod error;
 pub mod kdf;
+pub mod policy;
 pub mod totp;
 pub mod vault;
 

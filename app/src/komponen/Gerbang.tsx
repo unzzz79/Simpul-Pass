@@ -3,6 +3,7 @@ import * as jb from '../jembatan'
 import { Ikon, IKON } from './Ikon'
 import { Logo } from './Logo'
 import { TombolMata } from './TombolMata'
+import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 
 type Props = {
   mode: 'buat' | 'buka'
@@ -18,7 +19,10 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
   const [tampil, setTampil] = useState(false)
   const [pulih, setPulih] = useState(false)
   const [pulihTutup, setPulihTutup] = useState(false)
-  const cocok = mode === 'buat' ? sandi.length >= 10 && sandi === ulang : sandi.length > 0
+  const cocok =
+    mode === 'buat'
+      ? sandiLulus(periksaSandi(sandi)) && sandi === ulang
+      : sandi.length > 0
 
   // panel pulih ditutup dengan animasi dulu, baru dilepas dari layar
   const tutupPulih = () => {
@@ -70,7 +74,7 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
                   value={ulang}
                   onChange={(e) => setUlang(e.target.value)}
                 />
-                <p className="sub kecil">Minimal 10 karakter. Empat sampai enam kata lebih kuat.</p>
+                <KriteriaSandi sandi={sandi} />
               </>
             )}
 

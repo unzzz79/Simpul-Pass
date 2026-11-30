@@ -25,3 +25,6 @@ client_secret*.json
 *stitch*key*
 *.simpul
 *.vault
+
+# daftar kata BIP39 diunduh, tidak perlu masuk repo
+vault-core/bip39-english.txt

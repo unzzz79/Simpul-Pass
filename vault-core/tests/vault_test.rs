@@ -18,17 +18,17 @@ fn item_github() -> Item {
 
 #[test]
 fn buat_lalu_buka_dengan_password_benar() {
-    let vault = Vault::create("kata-sandi-panjang").unwrap();
+    let vault = Vault::create("KudaBiru#2026kuat").unwrap();
     let teks = vault.to_json().unwrap();
 
     let file = Vault::from_json(&teks).unwrap();
-    let dibuka = Vault::unlock(file, "kata-sandi-panjang").unwrap();
+    let dibuka = Vault::unlock(file, "KudaBiru#2026kuat").unwrap();
     assert_eq!(dibuka.file.items.len(), 0);
 }
 
 #[test]
 fn password_salah_ditolak() {
-    let vault = Vault::create("kata-sandi-panjang").unwrap();
+    let vault = Vault::create("KudaBiru#2026kuat").unwrap();
     let teks = vault.to_json().unwrap();
     let file = Vault::from_json(&teks).unwrap();
 
@@ -38,12 +38,12 @@ fn password_salah_ditolak() {
 
 #[test]
 fn item_tersimpan_dan_terbaca_lagi() {
-    let mut vault = Vault::create("kata-sandi-panjang").unwrap();
+    let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
     let id = vault.add_item(&item_github()).unwrap();
 
     let teks = vault.to_json().unwrap();
     let file = Vault::from_json(&teks).unwrap();
-    let vault = Vault::unlock(file, "kata-sandi-panjang").unwrap();
+    let vault = Vault::unlock(file, "KudaBiru#2026kuat").unwrap();
 
     let item = vault.get_item(&id).unwrap();
     assert_eq!(item.judul, "GitHub");
@@ -56,7 +56,7 @@ fn item_tersimpan_dan_terbaca_lagi() {
 
 #[test]
 fn file_di_disk_tidak_memuat_teks_terbaca() {
-    let mut vault = Vault::create("kata-sandi-panjang").unwrap();
+    let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
     vault.add_item(&item_github()).unwrap();
     let teks = vault.to_json().unwrap();
 
@@ -78,11 +78,11 @@ fn file_di_disk_tidak_memuat_teks_terbaca() {
 
 #[test]
 fn ganti_password_tidak_merusak_item() {
-    let mut vault = Vault::create("password-lama-panjang").unwrap();
+    let mut vault = Vault::create("Lama#Sekali2026").unwrap();
     let id = vault.add_item(&item_github()).unwrap();
 
     vault
-        .change_password("password-lama-panjang", "password-baru-panjang")
+        .change_password("Lama#Sekali2026", "Baru#Sekali2026x")
         .unwrap();
 
     let teks = vault.to_json().unwrap();
@@ -90,13 +90,13 @@ fn ganti_password_tidak_merusak_item() {
     // password lama harus mati
     let file = Vault::from_json(&teks).unwrap();
     assert!(matches!(
-        Vault::unlock(file, "password-lama-panjang"),
+        Vault::unlock(file, "Lama#Sekali2026"),
         Err(VaultError::WrongPassword)
     ));
 
     // password baru membuka, item utuh
     let file = Vault::from_json(&teks).unwrap();
-    let vault = Vault::unlock(file, "password-baru-panjang").unwrap();
+    let vault = Vault::unlock(file, "Baru#Sekali2026x").unwrap();
     let item = vault.get_item(&id).unwrap();
     assert_eq!(item.judul, "GitHub");
     assert_eq!(
@@ -107,15 +107,15 @@ fn ganti_password_tidak_merusak_item() {
 
 #[test]
 fn ganti_password_dengan_password_lama_salah_ditolak() {
-    let mut vault = Vault::create("password-lama-panjang").unwrap();
-    let hasil = vault.change_password("password-salah-panjang", "password-baru-panjang");
+    let mut vault = Vault::create("Lama#Sekali2026").unwrap();
+    let hasil = vault.change_password("Salah#Sekali2026", "Baru#Sekali2026x");
     assert!(matches!(hasil, Err(VaultError::WrongPassword)));
 }
 
 #[test]
 fn dua_vault_dengan_password_sama_berbeda_isi() {
-    let a = Vault::create("kata-sandi-panjang").unwrap();
-    let b = Vault::create("kata-sandi-panjang").unwrap();
+    let a = Vault::create("KudaBiru#2026kuat").unwrap();
+    let b = Vault::create("KudaBiru#2026kuat").unwrap();
 
     assert_ne!(a.file.kdf_salt, b.file.kdf_salt, "salt harus acak");
     assert_ne!(
@@ -126,7 +126,7 @@ fn dua_vault_dengan_password_sama_berbeda_isi() {
 
 #[test]
 fn hapus_item() {
-    let mut vault = Vault::create("kata-sandi-panjang").unwrap();
+    let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
     let id = vault.add_item(&item_github()).unwrap();
     vault.delete_item(&id).unwrap();
     assert!(matches!(vault.get_item(&id), Err(VaultError::NotFound)));
@@ -134,7 +134,7 @@ fn hapus_item() {
 
 #[test]
 fn item_tidak_bisa_dipindah_antar_id() {
-    let mut vault = Vault::create("kata-sandi-panjang").unwrap();
+    let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
     let id_a = vault.add_item(&item_github()).unwrap();
     let id_b = vault
         .add_item(&Item {
@@ -158,7 +158,7 @@ fn item_tidak_bisa_dipindah_antar_id() {
 
 #[test]
 fn semua_item_terbaca() {
-    let mut vault = Vault::create("kata-sandi-panjang").unwrap();
+    let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
     for i in 0..5 {
         vault
             .add_item(&Item {

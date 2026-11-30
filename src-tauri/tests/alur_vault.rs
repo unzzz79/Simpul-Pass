@@ -31,6 +31,8 @@ fn item_contoh() -> ItemUi {
         dibuat: String::new(),
         ubah_kali: 0,
         semat: false,
+        ikon: String::new(),
+        tambahan: Default::default(),
         brankas: "Pribadi".into(),
     }
 }
@@ -39,7 +41,7 @@ fn item_contoh() -> ItemUi {
 fn alur_lengkap_vault() {
     let lokasi = lokasi_uji("alur");
     let k = Kondisi::di(lokasi.clone());
-    let sandi = "kuda biru makan rumput";
+    let sandi = "KudaBiru#2026kuat";
 
     // 1. belum ada apa-apa
     let s = perintah::status_inti(&k);
@@ -87,7 +89,7 @@ fn alur_lengkap_vault() {
     assert_eq!(perintah::daftar_inti(&k).unwrap()[0].judul, "GitHub");
 
     // 9. ganti kata sandi utama
-    let baru = "sungai hijau mengalir pelan";
+    let baru = "Sungai#Hijau2026x";
     perintah::ganti_inti(&k, sandi, baru).expect("ganti sandi");
     perintah::kunci_inti(&k).unwrap();
     assert!(
@@ -101,7 +103,7 @@ fn alur_lengkap_vault() {
     assert!(perintah::daftar_inti(&k).unwrap().is_empty());
 
     // 11. buat vault dua kali harus ditolak
-    assert!(perintah::buat_inti(&k, "sandi lain lagi ya").is_err());
+    assert!(perintah::buat_inti(&k, "Lain#Sekali2026x").is_err());
 
     let _ = std::fs::remove_dir_all(lokasi.parent().unwrap());
 }
@@ -110,7 +112,7 @@ fn alur_lengkap_vault() {
 fn ubah_item_menyimpan_perubahan() {
     let lokasi = lokasi_uji("ubah");
     let k = Kondisi::di(lokasi.clone());
-    let sandi = "kuda biru makan rumput";
+    let sandi = "KudaBiru#2026kuat";
     perintah::buat_inti(&k, sandi).unwrap();
     let id = perintah::tambah_inti(&k, item_contoh()).unwrap();
 
@@ -149,7 +151,7 @@ fn ubah_item_menyimpan_perubahan() {
 fn brankas_dibuat_dan_dipakai_item() {
     let lokasi = lokasi_uji("brankas");
     let k = Kondisi::di(lokasi.clone());
-    let sandi = "kuda biru makan rumput";
+    let sandi = "KudaBiru#2026kuat";
     perintah::buat_inti(&k, sandi).unwrap();
 
     // vault baru belum punya brankas sama sekali
@@ -202,7 +204,7 @@ fn sandi_utama_terlalu_pendek_ditolak() {
 #[test]
 fn item_tanpa_judul_ditolak() {
     let k = Kondisi::di(lokasi_uji("judul"));
-    perintah::buat_inti(&k, "kata sandi yang cukup panjang").unwrap();
+    perintah::buat_inti(&k, "KudaBiru#2026kuat").unwrap();
     let mut item = item_contoh();
     item.judul = "   ".into();
     assert!(perintah::tambah_inti(&k, item).is_err());

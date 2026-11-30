@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Pengaturan as NilaiPengaturan } from '../hook/usePengaturan'
 import type { Tema } from '../hook/useTema'
 import * as jb from '../jembatan'
+import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -59,7 +60,8 @@ export function Pengaturan({
     e.preventDefault()
     setGalat('')
     setPesan('')
-    if (baru.length < 10) return setGalat('Kata sandi baru minimal 10 karakter.')
+    const syarat = periksaSandi(baru)
+    if (!sandiLulus(syarat)) return setGalat(syarat.spasi ? 'Kunci master tidak boleh ada spasi.' : 'Kunci master belum memenuhi semua syarat.')
     if (baru !== ulang) return setGalat('Ulangi kata sandi tidak sama.')
     setSibuk(true)
     try {
@@ -200,7 +202,7 @@ export function Pengaturan({
               <input
                 className="input"
                 type="password"
-                placeholder="Kata sandi baru (min. 10)"
+                placeholder="Kata sandi baru"
                 value={baru}
                 onChange={(e) => setBaru(e.target.value)}
               />
@@ -212,6 +214,7 @@ export function Pengaturan({
                 onChange={(e) => setUlang(e.target.value)}
               />
             </div>
+            <KriteriaSandi sandi={baru} />
             {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{galat}</p>}
             {pesan && <p style={{ color: 'var(--aman)', fontSize: 12 }}>{pesan}</p>}
           </div>

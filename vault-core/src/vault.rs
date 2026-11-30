@@ -110,6 +110,7 @@ pub struct Vault {
 impl Vault {
     /// Buat vault baru. Salt dan semua kunci diacak.
     pub fn create(password: &str) -> Result<Vault> {
+        crate::policy::wajib_lulus(password)?;
         let salt = kdf::random_salt();
         let master = kdf::derive(
             password,
@@ -186,6 +187,7 @@ impl Vault {
 
     /// Ganti password. Item tidak disentuh karena `user_key` tetap sama.
     pub fn change_password(&mut self, password_lama: &str, password_baru: &str) -> Result<()> {
+        crate::policy::wajib_lulus(password_baru)?;
         let salt_lama = B64
             .decode(&self.file.kdf_salt)
             .map_err(|e| VaultError::Corrupt(format!("salt rusak: {e}")))?;

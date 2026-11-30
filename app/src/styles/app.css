@@ -1993,3 +1993,68 @@ svg.lucide {
 .pulih-panel.keluar {
   animation: turun 180ms ease both;
 }
+
+/* ---------- checklist kunci master ---------- */
+
+.syarat {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  justify-items: start;
+  text-align: left;
+  margin-top: 2px;
+}
+
+.syarat-baris {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #b42318;
+  transition: color 160ms ease;
+}
+
+.syarat-baris.ok {
+  color: var(--aksen);
+}
+
+.syarat-kotak {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.syarat-baris.ok .syarat-kotak {
+  background: var(--aksen);
+  border-color: var(--aksen);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.syarat-centang {
+  opacity: 0;
+  transform: scale(0.4) rotate(-30deg);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.syarat-baris.ok .syarat-centang {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syarat-kotak,
+  .syarat-centang {
+    transition-duration: 1ms;
+  }
+}
