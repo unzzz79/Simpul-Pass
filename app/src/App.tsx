@@ -8,6 +8,7 @@ import { hariSejak } from './lib/format'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
+import { FrasePemulihan } from './komponen/FrasePemulihan'
 import { Kepala } from './komponen/Kepala'
 import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
@@ -205,11 +206,15 @@ export default function App() {
 
   if (splash !== 'selesai') return <Splash keluar={splash === 'keluar'} />
 
+  if (vault.frasaBaru)
+    return <FrasePemulihan frasa={vault.frasaBaru} onSelesai={vault.selesaiFrasa} />
+
   if (vault.gerbang !== null)
     return (
       <Gerbang
         mode={vault.gerbang}
         onKirim={vault.bukaDengan}
+        onPulih={vault.pulihDengan}
         galat={vault.galat}
         sibuk={vault.sibuk}
         key={vault.gerbang}

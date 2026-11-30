@@ -36,6 +36,24 @@ export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' i
 
 export const statusVault = () => invoke<Status>('status_vault')
 export const buatVault = (password: string) => invoke<Status>('buat_vault', { password })
+
+export type HasilBuat = { status: Status; frasa: string }
+
+/** Buat brankas sekaligus frasa pemulihan 12 atau 24 kata. */
+export const buatVaultFrasa = (password: string, jumlahKata: number) =>
+  invoke<HasilBuat>('buat_vault_frasa', { password, jumlahKata })
+
+/** Buka brankas dengan frasa pemulihan. */
+export const pulihkanVault = (frasa: string) => invoke<Status>('pulihkan_vault', { frasa })
+
+/** Buat frasa acak tanpa menyentuh brankas. */
+export const buatFrasa = (jumlahKata: number) => invoke<string>('buat_frasa', { jumlahKata })
+
+/** Periksa frasa; melempar galat bila jumlah kata atau katanya salah. */
+export const periksaFrasa = (frasa: string) => invoke<string[]>('periksa_frasa', { frasa })
+
+/** Ganti frasa pemulihan brankas yang sedang terbuka. */
+export const gantiFrasa = (frasa: string) => invoke<void>('ganti_frasa', { frasa })
 export const bukaVault = (password: string) => invoke<Status>('buka_vault', { password })
 export const kunciVault = () => invoke<void>('kunci_vault')
 export const daftarItem = () => invoke<Item[]>('daftar_item')

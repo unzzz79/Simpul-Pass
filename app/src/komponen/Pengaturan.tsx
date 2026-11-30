@@ -3,6 +3,7 @@ import type { Pengaturan as NilaiPengaturan } from '../hook/usePengaturan'
 import type { Tema } from '../hook/useTema'
 import * as jb from '../jembatan'
 import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
+import { FrasePemulihan } from './FrasePemulihan'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -55,6 +56,36 @@ export function Pengaturan({
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [konfirmasi, setKonfirmasi] = useState('')
+  const [frasaBaru, setFrasaBaru] = useState('')
+  const [frasaCatat, setFrasaCatat] = useState('')
+  const [sibukFrasa, setSibukFrasa] = useState(false)
+  const [frasaPesan, setFrasaPesan] = useState('')
+
+  /** Buat frasa baru, tunjukkan, lalu simpan ke brankas setelah dicatat. */
+  const gantiFrasa = async (jumlah: number) => {
+    setFrasaPesan('')
+    try {
+      const f = jb.DI_TAURI ? await jb.buatFrasa(jumlah) : 'contoh kata satu dua tiga'
+      setFrasaBaru(f)
+    } catch (err) {
+      setFrasaPesan(jb.pesanError(err))
+    }
+  }
+
+  const simpanFrasa = async () => {
+    if (!frasaBaru) return
+    setSibukFrasa(true)
+    try {
+      if (jb.DI_TAURI) await jb.gantiFrasa(frasaBaru)
+      setFrasaCatat(frasaBaru)
+      setFrasaBaru('')
+      setFrasaPesan('Frasa pemulihan baru sudah aktif.')
+    } catch (err) {
+      setFrasaPesan(jb.pesanError(err))
+    } finally {
+      setSibukFrasa(false)
+    }
+  }
 
   const ganti = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -76,6 +107,16 @@ export function Pengaturan({
       setSibuk(false)
     }
   }
+
+  if (frasaBaru)
+    return (
+      <FrasePemulihan
+        frasa={frasaBaru}
+        judul="Frasa pemulihan baru"
+        teksTombol={sibukFrasa ? 'Menyimpan…' : 'Simpan frasa ini'}
+        onSelesai={() => void simpanFrasa()}
+      />
+    )
 
   return (
     <div className="halaman">
@@ -130,6 +171,31 @@ export function Pengaturan({
             ))}
           </select>
         </div>
+      </div>
+
+      <div className="kartu">
+        <h4>
+          <Ikon ikon={IKON.kunciKecil} size={15} /> Frasa pemulihan
+        </h4>
+        <p className="label" style={{ marginTop: -8 }}>
+          Jalur masuk kalau kunci master lupa. Hanya kunci turunannya yang disimpan — frasanya
+          sendiri tidak ada di berkas mana pun.
+        </p>
+        <div className="set-baris">
+          <div>
+            <div className="set-label">{frasaCatat ? 'Aktif, baru diperbarui' : 'Buat frasa baru'}</div>
+            <div className="label">12 kata lebih ringkas, 24 kata lebih kuat.</div>
+          </div>
+          <div className="segmen">
+            <button type="button" onClick={() => void gantiFrasa(12)}>
+              12 kata
+            </button>
+            <button type="button" onClick={() => void gantiFrasa(24)}>
+              24 kata
+            </button>
+          </div>
+        </div>
+        {frasaPesan && <p style={{ color: 'var(--aman)', fontSize: 12 }}>{frasaPesan}</p>}
       </div>
 
       <div className="kartu">
@@ -261,7 +327,7 @@ export function Pengaturan({
         </div>
         <div className="baris-meta">
           <span className="label-meta">Format vault</span>
-          <span className="nilai-meta ada">simpul-vault v1 · Argon2id + XChaCha20-Poly1305</span>
+          <span className="nilai-meta ada">simpul-vault v2 · Argon2id + XChaCha20-Poly1305</span>
         </div>
         <div className="baris-meta">
           <span className="label-meta">Jaringan</span>

@@ -9,7 +9,7 @@
 //! ```no_run
 //! use vault_core::{Item, Vault};
 //!
-//! let mut vault = Vault::create("KudaBiru#2026kuat").unwrap();
+//! let mut vault = Vault::create("KudaBiru#2026kuat", None).unwrap();
 //! let id = vault.add_item(&Item {
 //!     kategori: "Login".into(),
 //!     judul: "GitHub".into(),
@@ -25,6 +25,7 @@
 pub mod crypto;
 pub mod error;
 pub mod kdf;
+pub mod frasa;
 pub mod policy;
 pub mod totp;
 pub mod vault;

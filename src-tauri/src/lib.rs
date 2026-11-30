@@ -12,6 +12,11 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             status_vault,
             buat_vault,
+            buat_vault_frasa,
+            pulihkan_vault,
+            buat_frasa,
+            periksa_frasa,
+            ganti_frasa,
             buka_vault,
             kunci_vault,
             daftar_item,

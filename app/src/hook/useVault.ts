@@ -22,6 +22,8 @@ export function useVault() {
   const [lokasi, setLokasi] = useState('')
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
+  /** frasa pemulihan yang baru dibuat — ditampilkan sekali, lalu dilepas */
+  const [frasaBaru, setFrasaBaru] = useState('')
 
   const muat = useCallback(async () => {
     if (jb.DI_TAURI) {
@@ -56,14 +58,39 @@ export function useVault() {
     if (gerbang === null) void muat()
   }, [gerbang, muat])
 
-  const bukaDengan = async (sandi: string) => {
+  const bukaDengan = async (sandi: string, jumlahKata = 12) => {
     setSibuk(true)
     setGalat('')
     try {
       if (jb.DI_TAURI) {
-        if (gerbang === 'buat') await jb.buatVault(sandi)
-        else await jb.bukaVault(sandi)
+        if (gerbang === 'buat') {
+          const hasil = await jb.buatVaultFrasa(sandi, jumlahKata)
+          // frasa ditahan dulu; brankas baru dibuka setelah pemakai mencatat
+          setFrasaBaru(hasil.frasa)
+          return
+        }
+        await jb.bukaVault(sandi)
       }
+      setGerbang(null)
+    } catch (e) {
+      setGalat(jb.pesanError(e))
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  /** Pemakai sudah mencatat frasa → masuk ke brankas. */
+  const selesaiFrasa = () => {
+    setFrasaBaru('')
+    setGerbang(null)
+  }
+
+  /** Buka brankas dengan frasa pemulihan, bukan kata sandi. */
+  const pulihDengan = async (frasa: string) => {
+    setSibuk(true)
+    setGalat('')
+    try {
+      if (jb.DI_TAURI) await jb.pulihkanVault(frasa)
       setGerbang(null)
     } catch (e) {
       setGalat(jb.pesanError(e))
@@ -164,8 +191,11 @@ export function useVault() {
     lokasi,
     galat,
     sibuk,
+    frasaBaru,
     muat,
     bukaDengan,
+    selesaiFrasa,
+    pulihDengan,
     kunci,
     buatBrankas,
     simpan,

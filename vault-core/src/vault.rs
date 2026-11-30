@@ -6,10 +6,18 @@
 //! user_key   ──dekripsi──> vault_key     (kunci acak, dibungkus user)
 //! vault_key  ──dekripsi──> item_key      (satu per item)
 //! item_key   ──dekripsi──> isi item      (JSON)
+//!
+//! frasa pemulihan ──Argon2id──> recovery_key
+//! recovery_key ──dekripsi──> vault_key   (jalur cadangan)
+//! vault_key ──dekripsi──> meta           (id vault + nama brankas)
 //! ```
 //!
 //! Karena `vault_key` dibungkus oleh `user_key`, mengganti password hanya
 //! perlu membungkus ulang `user_key` — semua item tidak disentuh.
+//!
+//! Versi 2 menyembunyikan nama brankas dan id vault di dalam `meta`
+//! terenkripsi. Berkas v1 tetap bisa dibaca; saat disimpan berikutnya
+//! otomatis ditulis sebagai v2.
 
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine as _;
@@ -21,10 +29,15 @@ use crate::error::{Result, VaultError};
 use crate::kdf;
 
 const FORMAT: &str = "simpul-vault";
-const VERSION: u32 = 1;
+/// Versi yang ditulis saat menyimpan.
+const VERSION: u32 = 2;
+/// Versi yang masih bisa dibaca.
+const VERSI_DIBACA: [u32; 2] = [1, 2];
 
 const AAD_USER_KEY: &[u8] = b"simpul:user-key:v1";
 const AAD_VAULT_KEY: &[u8] = b"simpul:vault-key:v1";
+const AAD_META: &[u8] = b"simpul:meta:v2";
+const AAD_PEMULIHAN: &[u8] = b"simpul:pemulihan:v2";
 
 /// Blob terenkripsi: nonce + ciphertext, disimpan sebagai base64.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -84,11 +97,13 @@ pub struct ItemRecord {
 pub struct VaultFile {
     pub format: String,
     pub version: u32,
-    /// Identitas berkas vault ini. Dipakai di panel info dan nanti untuk sinkronisasi.
-    #[serde(default)]
+    /// Identitas berkas vault ini. Hanya dipakai berkas v1; di v2 kosong
+    /// sehingga tidak ikut tertulis.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub id: String,
     /// Nama brankas buatan pemakai (wadah item), mis. "Game", "Kerja".
-    #[serde(default)]
+    /// Hanya dipakai berkas v1; di v2 kosong sehingga tidak ikut tertulis.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub brankas: Vec<String>,
     pub kdf_salt: String,
     pub kdf_m_kib: u32,
@@ -96,7 +111,25 @@ pub struct VaultFile {
     pub kdf_p: u32,
     pub wrapped_user_key: Sealed,
     pub wrapped_vault_key: Sealed,
+    /// Metadata terenkripsi (v2+): id vault dan nama brankas.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub meta: Option<Sealed>,
+    /// Kunci vault yang dibungkus kunci pemulihan (v2+).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pemulihan: Option<Sealed>,
+    /// Salt untuk menurunkan kunci dari frasa pemulihan. Salt memang publik.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pemulihan_salt: String,
+    #[serde(default)]
     pub items: Vec<ItemRecord>,
+}
+
+/// Isi `meta` setelah didekripsi.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct Meta {
+    pub id: String,
+    #[serde(default)]
+    pub brankas: Vec<String>,
 }
 
 /// Vault yang sedang terbuka. Kunci hilang dari memori saat di-drop.
@@ -104,13 +137,20 @@ pub struct VaultFile {
 pub struct Vault {
     #[zeroize(skip)]
     pub file: VaultFile,
+    #[zeroize(skip)]
+    pub meta: Meta,
     vault_key: Key,
 }
 
 impl Vault {
     /// Buat vault baru. Salt dan semua kunci diacak.
-    pub fn create(password: &str) -> Result<Vault> {
+    ///
+    /// `frasa` diisi bila pemulihan ingin aktif sejak awal. Frasa itu sendiri
+    /// tidak disimpan di mana pun — hanya kunci turunannya yang dipakai
+    /// membungkus `vault_key`. Kehilangan frasa = kehilangan jalur cadangan.
+    pub fn create(password: &str, frasa: Option<&str>) -> Result<Vault> {
         crate::policy::wajib_lulus(password)?;
+
         let salt = kdf::random_salt();
         let master = kdf::derive(
             password,
@@ -129,11 +169,28 @@ impl Vault {
         let mut master_bersih = master;
         master_bersih.zeroize();
 
+        let meta = Meta {
+            id: uuid::Uuid::new_v4().to_string(),
+            brankas: Vec::new(),
+        };
+        let meta_blob = seal_meta(&vault_key, &meta)?;
+
+        let (pemulihan, pemulihan_salt) = match frasa {
+            Some(f) => {
+                let s = kdf::random_salt();
+                let mut kunci_frasa = crate::frasa::kunci(f, &s)?;
+                let blob = Sealed::buat(&kunci_frasa, &vault_key, AAD_PEMULIHAN);
+                kunci_frasa.zeroize();
+                (Some(blob?), B64.encode(s))
+            }
+            None => (None, String::new()),
+        };
+
         Ok(Vault {
             file: VaultFile {
                 format: FORMAT.to_string(),
                 version: VERSION,
-                id: uuid::Uuid::new_v4().to_string(),
+                id: String::new(),
                 brankas: Vec::new(),
                 kdf_salt: B64.encode(salt),
                 kdf_m_kib: kdf::DEFAULT_M_KIB,
@@ -141,8 +198,12 @@ impl Vault {
                 kdf_p: kdf::DEFAULT_P,
                 wrapped_user_key,
                 wrapped_vault_key,
+                meta: Some(meta_blob),
+                pemulihan,
+                pemulihan_salt,
                 items: Vec::new(),
             },
+            meta,
             vault_key,
         })
     }
@@ -152,7 +213,7 @@ impl Vault {
         if file.format != FORMAT {
             return Err(VaultError::Corrupt("bukan file SIMPUL".into()));
         }
-        if file.version != VERSION {
+        if !VERSI_DIBACA.contains(&file.version) {
             return Err(VaultError::Corrupt(format!(
                 "versi vault {} belum didukung",
                 file.version
@@ -174,15 +235,42 @@ impl Vault {
         user_key.zeroize();
         let vault_key_mentah = vault_key_mentah?;
 
-        let mut file = file;
-        if file.id.is_empty() {
-            file.id = uuid::Uuid::new_v4().to_string();
-        }
+        let mut vault_key = [0u8; 32];
+        vault_key.copy_from_slice(&vault_key_mentah[..32]);
+
+        let meta = baca_meta(&file, &vault_key)?;
+
+        Ok(Vault {
+            file,
+            meta,
+            vault_key,
+        })
+    }
+
+    /// Buka vault memakai frasa pemulihan, tanpa password.
+    pub fn pulihkan(file: VaultFile, frasa: &str) -> Result<Vault> {
+        let blob = file
+            .pemulihan
+            .as_ref()
+            .ok_or_else(|| VaultError::Corrupt("brankas ini tidak punya kunci pemulihan".into()))?;
+        let salt = B64
+            .decode(&file.pemulihan_salt)
+            .map_err(|e| VaultError::Corrupt(format!("salt pemulihan rusak: {e}")))?;
+
+        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt)?;
+        let hasil = blob.buka(&kunci_frasa, AAD_PEMULIHAN);
+        kunci_frasa.zeroize();
+        let vault_key_mentah = hasil.map_err(|_| VaultError::WrongPassword)?;
 
         let mut vault_key = [0u8; 32];
         vault_key.copy_from_slice(&vault_key_mentah[..32]);
 
-        Ok(Vault { file, vault_key })
+        let meta = baca_meta(&file, &vault_key)?;
+        Ok(Vault {
+            file,
+            meta,
+            vault_key,
+        })
     }
 
     /// Ganti password. Item tidak disentuh karena `user_key` tetap sama.
@@ -228,6 +316,21 @@ impl Vault {
         Ok(())
     }
 
+    /// Pasang (atau ganti) kunci pemulihan dengan frasa baru.
+    pub fn set_pemulihan(&mut self, frasa: &str) -> Result<()> {
+        let salt = kdf::random_salt();
+        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt)?;
+        let blob = Sealed::buat(&kunci_frasa, &self.vault_key, AAD_PEMULIHAN);
+        kunci_frasa.zeroize();
+        self.file.pemulihan = Some(blob?);
+        self.file.pemulihan_salt = B64.encode(salt);
+        Ok(())
+    }
+
+    pub fn punya_pemulihan(&self) -> bool {
+        self.file.pemulihan.is_some()
+    }
+
     /// Tambah item, mengembalikan id-nya.
     pub fn add_item(&mut self, item: &Item) -> Result<String> {
         let id = uuid::Uuid::new_v4().to_string();
@@ -257,7 +360,7 @@ impl Vault {
             return Err(VaultError::Format("nama brankas terlalu panjang".into()));
         }
         if self
-            .file
+            .meta
             .brankas
             .iter()
             .any(|b| b.eq_ignore_ascii_case(bersih))
@@ -266,12 +369,16 @@ impl Vault {
                 "brankas dengan nama itu sudah ada".into(),
             ));
         }
-        self.file.brankas.push(bersih.to_string());
+        self.meta.brankas.push(bersih.to_string());
         Ok(())
     }
 
     pub fn brankas_list(&self) -> Vec<String> {
-        self.file.brankas.clone()
+        self.meta.brankas.clone()
+    }
+
+    pub fn id_vault(&self) -> String {
+        self.meta.id.clone()
     }
 
     /// Ganti isi item tanpa membuat kunci baru.
@@ -337,12 +444,42 @@ impl Vault {
         Ok(())
     }
 
+    /// Serialisasi dengan meta disegel ulang dan tingkat atas dikosongkan.
     pub fn to_json(&self) -> Result<String> {
-        serde_json::to_string_pretty(&self.file)
+        let mut salinan = self.file.clone();
+        salinan.version = VERSION;
+        salinan.id = String::new();
+        salinan.brankas = Vec::new();
+        salinan.meta = Some(seal_meta(&self.vault_key, &self.meta)?);
+        serde_json::to_string_pretty(&salinan)
             .map_err(|e| VaultError::Format(format!("vault tidak bisa diserialisasi: {e}")))
     }
 
     pub fn from_json(teks: &str) -> Result<VaultFile> {
         serde_json::from_str(teks).map_err(|e| VaultError::Format(format!("file rusak: {e}")))
+    }
+}
+
+fn seal_meta(vault_key: &Key, meta: &Meta) -> Result<Sealed> {
+    let isi = serde_json::to_vec(meta)
+        .map_err(|e| VaultError::Format(format!("meta tidak bisa diserialisasi: {e}")))?;
+    Sealed::buat(vault_key, &isi, AAD_META)
+}
+
+/// Ambil metadata: dari `meta` terenkripsi (v2) atau dari tingkat atas (v1).
+fn baca_meta(file: &VaultFile, vault_key: &Key) -> Result<Meta> {
+    match &file.meta {
+        Some(blob) => {
+            let isi = blob.buka(vault_key, AAD_META)?;
+            serde_json::from_slice(&isi).map_err(|e| VaultError::Format(format!("meta rusak: {e}")))
+        }
+        None => Ok(Meta {
+            id: if file.id.is_empty() {
+                uuid::Uuid::new_v4().to_string()
+            } else {
+                file.id.clone()
+            },
+            brankas: file.brankas.clone(),
+        }),
     }
 }

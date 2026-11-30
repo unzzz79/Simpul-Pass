@@ -239,7 +239,7 @@ fn simpan(kondisi: &Kondisi, vault: &Vault) -> Result<(), String> {
 fn status_dari(kondisi: &Kondisi) -> Status {
     let slot = kondisi.vault.lock().ok();
     let (isi, id) = match slot.as_ref().and_then(|v| v.as_ref()) {
-        Some(v) => (Some(v.file.items.len()), v.file.id.clone()),
+        Some(v) => (Some(v.file.items.len()), v.id_vault()),
         None => (None, String::new()),
     };
     Status {
@@ -257,17 +257,63 @@ pub fn status_inti(kondisi: &Kondisi) -> Status {
     status_dari(kondisi)
 }
 
+/// Hasil membuat brankas: status + frasa pemulihan yang WAJIB ditunjukkan
+/// sekali ke pemakai. Frasa tidak disimpan di mana pun.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct HasilBuat {
+    pub status: Status,
+    pub frasa: String,
+}
+
 pub fn buat_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
-    if password.trim().len() < 10 {
-        return Err("kata sandi utama minimal 10 karakter".into());
-    }
+    buat_inti_frasa(kondisi, password, 12).map(|h| h.status)
+}
+
+/// Buat brankas sekaligus frasa pemulihan `jumlah_kata` (12 atau 24).
+pub fn buat_inti_frasa(
+    kondisi: &Kondisi,
+    password: &str,
+    jumlah_kata: usize,
+) -> Result<HasilBuat, String> {
     if kondisi.lokasi.exists() {
         return Err("vault sudah ada di perangkat ini".into());
     }
-    let vault = Vault::create(password).map_err(|e| e.to_string())?;
+    let frasa = vault_core::frasa::buat(jumlah_kata).map_err(|e| e.to_string())?;
+    let vault = Vault::create(password, Some(&frasa)).map_err(|e| e.to_string())?;
     simpan(kondisi, &vault)?;
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
+    Ok(HasilBuat {
+        status: status_dari(kondisi),
+        frasa,
+    })
+}
+
+/// Buka brankas memakai frasa pemulihan, bukan kata sandi.
+pub fn pulihkan_inti(kondisi: &Kondisi, frasa: &str) -> Result<Status, String> {
+    let teks = std::fs::read_to_string(&kondisi.lokasi)
+        .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
+    let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
+    let vault = Vault::pulihkan(file, frasa).map_err(|e| e.to_string())?;
+    *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(status_dari(kondisi))
+}
+
+/// Buat frasa pemulihan baru tanpa menyentuh brankas sama sekali.
+pub fn frasa_baru_inti(jumlah_kata: usize) -> Result<String, String> {
+    vault_core::frasa::buat(jumlah_kata).map_err(|e| e.to_string())
+}
+
+/// Ganti frasa pemulihan brankas yang sedang terbuka.
+pub fn ganti_frasa_inti(kondisi: &Kondisi, frasa: &str) -> Result<(), String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault.set_pemulihan(frasa).map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)
+}
+
+/// Periksa frasa tanpa membuka apa pun — untuk menandai kata yang salah.
+pub fn periksa_frasa_inti(frasa: &str) -> Result<Vec<String>, String> {
+    vault_core::frasa::periksa(frasa).map_err(|e| e.to_string())
 }
 
 pub fn buka_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
@@ -423,6 +469,35 @@ pub fn status_vault(kondisi: tauri::State<Kondisi>) -> Status {
 #[tauri::command]
 pub fn buat_vault(kondisi: tauri::State<Kondisi>, password: String) -> Result<Status, String> {
     buat_inti(&kondisi, &password)
+}
+
+#[tauri::command]
+pub fn buat_vault_frasa(
+    kondisi: tauri::State<Kondisi>,
+    password: String,
+    jumlah_kata: Option<usize>,
+) -> Result<HasilBuat, String> {
+    buat_inti_frasa(&kondisi, &password, jumlah_kata.unwrap_or(12))
+}
+
+#[tauri::command]
+pub fn pulihkan_vault(kondisi: tauri::State<Kondisi>, frasa: String) -> Result<Status, String> {
+    pulihkan_inti(&kondisi, &frasa)
+}
+
+#[tauri::command]
+pub fn buat_frasa(jumlah_kata: Option<usize>) -> Result<String, String> {
+    frasa_baru_inti(jumlah_kata.unwrap_or(12))
+}
+
+#[tauri::command]
+pub fn periksa_frasa(frasa: String) -> Result<Vec<String>, String> {
+    periksa_frasa_inti(&frasa)
+}
+
+#[tauri::command]
+pub fn ganti_frasa(kondisi: tauri::State<Kondisi>, frasa: String) -> Result<(), String> {
+    ganti_frasa_inti(&kondisi, &frasa)
 }
 
 #[tauri::command]

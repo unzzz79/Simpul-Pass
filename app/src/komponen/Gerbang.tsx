@@ -7,18 +7,21 @@ import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 
 type Props = {
   mode: 'buat' | 'buka'
-  onKirim: (sandi: string) => void
+  onKirim: (sandi: string, jumlahKata: number) => void
+  onPulih: (frasa: string) => void
   galat: string
   sibuk: boolean
 }
 
 /** Layar buat / buka brankas. */
-export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
+export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
   const [sandi, setSandi] = useState('')
   const [ulang, setUlang] = useState('')
   const [tampil, setTampil] = useState(false)
+  const [jumlahKata, setJumlahKata] = useState(12)
   const [pulih, setPulih] = useState(false)
   const [pulihTutup, setPulihTutup] = useState(false)
+  const [frasa, setFrasa] = useState('')
   const cocok =
     mode === 'buat'
       ? sandiLulus(periksaSandi(sandi)) && sandi === ulang
@@ -50,7 +53,7 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
             className="masuk"
             onSubmit={(e) => {
               e.preventDefault()
-              if (cocok && !sibuk) onKirim(sandi)
+              if (cocok && !sibuk) onKirim(sandi, jumlahKata)
             }}
           >
             <div className="input-pil">
@@ -75,6 +78,22 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
                   onChange={(e) => setUlang(e.target.value)}
                 />
                 <KriteriaSandi sandi={sandi} />
+
+                <div className="pilih-kata">
+                  <span className="sub kecil">Frasa pemulihan</span>
+                  <div className="segmen" role="group" aria-label="Jumlah kata frasa pemulihan">
+                    {[12, 24].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={'segmen-item' + (jumlahKata === n ? ' aktif' : '')}
+                        onClick={() => setJumlahKata(n)}
+                      >
+                        {n} kata
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </>
             )}
 
@@ -98,19 +117,25 @@ export function Gerbang({ mode, onKirim, galat, sibuk }: Props) {
               <span>Pulihkan dengan frase pemulihan</span>
             </div>
             <p className="sub kecil" style={{ textAlign: 'left' }}>
-              Masukan 12 kata frase yang Kaka catat saat membuat brankas. Frase ini membuka kunci
+              Masukan 12 atau 24 kata yang Kaka catat saat membuat brankas. Frase ini membuka kunci
               tanpa perlu kunci master.
             </p>
             <textarea
               className="input pil-kotak"
               rows={3}
-              placeholder="kata pertama, kata kedua, …"
+              placeholder="kata pertama kata kedua kata ketiga …"
               spellCheck={false}
+              value={frasa}
+              onChange={(e) => setFrasa(e.target.value)}
             />
-            <p className="sub kecil" style={{ textAlign: 'left', color: 'var(--waspada)' }}>
-              Pemulihan belum aktif: brankas versi ini belum menyimpan kunci pemulihan. Aca
-              mengerjakannya sebagai langkah berikutnya.
-            </p>
+            <button
+              className="btn btn-utama pil"
+              type="button"
+              disabled={sibuk || frasa.trim().split(/\s+/).filter(Boolean).length === 0}
+              onClick={() => onPulih(frasa)}
+            >
+              {sibuk ? 'Membuka…' : 'Pulihkan brankas'}
+            </button>
             <button className="tautan-biru" type="button" onClick={tutupPulih}>
               Kembali ke kunci master
             </button>
