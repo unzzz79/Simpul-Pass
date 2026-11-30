@@ -82,24 +82,24 @@ export const WARNA_BRANKAS: { id: string; nilai: string; nama: string }[] = [
   { id: 'zamrud', nilai: '#059669', nama: 'Zamrud' },
   { id: 'teal', nilai: '#0D9488', nama: 'Teal' },
   { id: 'sian', nilai: '#0891B2', nama: 'Sian' },
-  { id: 'baja', nilai: '#475569', nama: 'Baja' },
+  { id: 'baja', nilai: '#64748B', nama: 'Baja' },
 
-  // baris kedua — nada lebih dalam, untuk brankas yang ingin dibedakan tegas
-  { id: 'terakota', nilai: '#9A3412', nama: 'Terakota' },
-  { id: 'marun', nilai: '#7F1D1D', nama: 'Marun' },
-  { id: 'wine', nilai: '#831843', nama: 'Wine' },
-  { id: 'plum', nilai: '#581C87', nama: 'Plum' },
-  { id: 'nila', nilai: '#312E81', nama: 'Nila' },
-  { id: 'biru-tua', nilai: '#1E3A8A', nama: 'Biru tua' },
-  { id: 'laut', nilai: '#164E63', nama: 'Laut' },
-  { id: 'samudra', nilai: '#134E4A', nama: 'Samudra' },
-  { id: 'hutan', nilai: '#14532D', nama: 'Hutan' },
-  { id: 'zaitun', nilai: '#365314', nama: 'Zaitun' },
-  { id: 'grafit', nilai: '#3F3F46', nama: 'Grafit' },
-  { id: 'batu', nilai: '#57534E', nama: 'Batu' },
-  { id: 'tanah', nilai: '#78716C', nama: 'Tanah' },
-  { id: 'malam', nilai: '#0F172A', nama: 'Malam' },
-  { id: 'arang', nilai: '#1C1917', nama: 'Arang' },
+  // baris kedua — semua terang, senada tapi lebih cerah dari baris pertama
+  { id: 'biru-cerah', nilai: '#3B82F6', nama: 'Biru cerah' },
+  { id: 'indigo-cerah', nilai: '#6366F1', nama: 'Indigo cerah' },
+  { id: 'violet-cerah', nilai: '#8B5CF6', nama: 'Violet cerah' },
+  { id: 'ungu-cerah', nilai: '#A855F7', nama: 'Ungu cerah' },
+  { id: 'fuchsia-cerah', nilai: '#D946EF', nama: 'Fuchsia cerah' },
+  { id: 'pink-cerah', nilai: '#EC4899', nama: 'Pink cerah' },
+  { id: 'rose-cerah', nilai: '#F43F5E', nama: 'Rose cerah' },
+  { id: 'merah-cerah', nilai: '#EF4444', nama: 'Merah cerah' },
+  { id: 'oranye-cerah', nilai: '#F97316', nama: 'Oranye cerah' },
+  { id: 'amber-cerah', nilai: '#F59E0B', nama: 'Amber cerah' },
+  { id: 'limau-cerah', nilai: '#84CC16', nama: 'Limau cerah' },
+  { id: 'hijau-cerah', nilai: '#22C55E', nama: 'Hijau cerah' },
+  { id: 'zamrud-cerah', nilai: '#10B981', nama: 'Zamrud cerah' },
+  { id: 'teal-cerah', nilai: '#14B8A6', nama: 'Teal cerah' },
+  { id: 'sian-cerah', nilai: '#06B6D4', nama: 'Sian cerah' },
 ]
 
 export function ikonBrankas(id: string): LucideIcon {
@@ -108,4 +108,18 @@ export function ikonBrankas(id: string): LucideIcon {
 
 export function warnaBrankas(nilai?: string): string {
   return nilai && nilai.startsWith('#') ? nilai : '#1F4FD8'
+}
+
+/**
+ * Warna centang di atas bulatan warna.
+ * Warna terang butuh centang gelap supaya tetap terlihat.
+ */
+export function warnaTeks(latar: string): string {
+  const hex = latar.replace('#', '')
+  if (hex.length !== 6) return '#ffffff'
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+  const terang = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  return terang > 0.62 ? '#111622' : '#ffffff'
 }

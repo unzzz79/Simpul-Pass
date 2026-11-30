@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { IKON_BRANKAS, WARNA_BRANKAS } from '../lib/brankas-ikon'
+import { IKON_BRANKAS, WARNA_BRANKAS, warnaTeks } from '../lib/brankas-ikon'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -179,6 +179,7 @@ export function ModalBrankas({
                 className={'kb-warna-item' + (aktif ? ' aktif' : '')}
                 style={{
                   background: w.nilai,
+                  color: warnaTeks(w.nilai),
                   boxShadow: aktif ? `0 0 0 3px ${w.nilai}33` : undefined,
                 }}
                 title={w.nama}
