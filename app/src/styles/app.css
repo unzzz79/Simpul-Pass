@@ -1764,3 +1764,124 @@ svg.lucide {
     transition-duration: 1ms;
   }
 }
+
+/* ---------- logo asli SIMPUL ---------- */
+
+.logo {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.logo .logo-putih {
+  display: none;
+}
+
+:root[data-tema='gelap'] .logo .logo-warna {
+  display: none;
+}
+
+:root[data-tema='gelap'] .logo .logo-putih {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.splash .tanda {
+  background: transparent;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
+/* ---------- layar buka: logo besar, pil, tautan pemulihan ---------- */
+
+.buka {
+  gap: 8px;
+}
+
+.buka h1 {
+  margin: 16px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.buka .sub {
+  max-width: 340px;
+  line-height: 1.5;
+}
+
+.buka .sub.kecil {
+  font-size: 11.5px;
+  max-width: 320px;
+}
+
+.buka form {
+  width: 340px;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.buka .input.pil,
+.buka .btn.pil {
+  height: 46px;
+  border-radius: 999px;
+}
+
+.buka .input.pil {
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.buka .btn.pil {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tautan-biru {
+  background: none;
+  color: var(--aksen);
+  font-size: 12.5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.tautan-biru:hover {
+  text-decoration: underline;
+}
+
+.pulih-panel {
+  width: 340px;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  margin-top: 4px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  text-align: left;
+}
+
+.pulih-kepala {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pulih-panel .pil-kotak {
+  border-radius: 16px;
+  height: auto;
+  padding: 10px 14px;
+  resize: none;
+  font-family: inherit;
+  font-size: 13px;
+}

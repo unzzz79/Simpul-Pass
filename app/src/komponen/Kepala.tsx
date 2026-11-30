@@ -1,4 +1,5 @@
 import { Ikon, IKON } from './Ikon'
+import { Logo } from './Logo'
 
 type Props = {
   cari: string
@@ -11,9 +12,7 @@ export function Kepala({ cari, onCari, onBuat }: Props) {
   return (
     <header className="header">
       <div className="merek">
-        <span className="tanda">
-          <Ikon ikon={IKON.simpul} size={15} />
-        </span>
+        <Logo ukuran={22} />
         SIMPUL
       </div>
 
