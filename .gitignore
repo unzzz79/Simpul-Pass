@@ -9,3 +9,19 @@ node_modules
 dist*.tsbuildinfo
 src-tauri/gen
 app/dist
+
+# --- rahasia: jangan pernah ikut commit ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+credentials*.json
+auth.json
+client_secret*.json
+*stitch*key*
+*.simpul
+*.vault
