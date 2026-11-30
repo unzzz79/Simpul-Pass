@@ -44,7 +44,7 @@ export function KriteriaSandi({ sandi }: { sandi: string }) {
         return (
           <div key={b.kunci} className={'syarat-baris' + (ok ? ' ok' : '')}>
             <span className="syarat-kotak" aria-hidden="true">
-              <Ikon ikon={IKON.centang} size={10} tebal={3} className="syarat-centang" />
+              <Ikon ikon={IKON.centang} size={8} tebal={3.2} className="syarat-centang" />
             </span>
             <span className="syarat-teks">{b.teks}</span>
           </div>
@@ -54,7 +54,7 @@ export function KriteriaSandi({ sandi }: { sandi: string }) {
       {s.spasi && (
         <div className="syarat-baris">
           <span className="syarat-kotak" aria-hidden="true">
-            <Ikon ikon={IKON.silang} size={10} tebal={3} className="syarat-centang" />
+            <Ikon ikon={IKON.silang} size={8} tebal={3.2} className="syarat-centang" />
           </span>
           <span className="syarat-teks">Tidak boleh ada spasi</span>
         </div>

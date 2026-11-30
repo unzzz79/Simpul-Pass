@@ -1998,18 +1998,19 @@ svg.lucide {
 
 .syarat {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
   justify-items: start;
   text-align: left;
-  margin-top: 2px;
+  /* beri napas dari kolom isian di atasnya */
+  margin-top: 12px;
 }
 
 .syarat-baris {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
+  gap: 7px;
+  font-size: 11.5px;
   color: #b42318;
   transition: color 160ms ease;
 }
@@ -2019,8 +2020,8 @@ svg.lucide {
 }
 
 .syarat-kotak {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   border: 1.5px solid currentColor;
   display: grid;
