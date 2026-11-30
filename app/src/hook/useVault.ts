@@ -143,6 +143,54 @@ export function useVault() {
     }
   }
 
+  /** Ubah nama/ikon/warna brankas yang sudah ada. */
+  const ubahBrankas = async (
+    lama: string,
+    baru: string,
+    ikon: string,
+    warna: string,
+  ): Promise<boolean> => {
+    try {
+      if (jb.DI_TAURI) {
+        setDaftarBrankas(await jb.ubahBrankas(lama, baru, ikon, warna))
+        await muat()
+      } else {
+        setDaftarBrankas((p) => p.map((b) => (b === lama ? baru : b)))
+      }
+      setGayaBrankas((p) => {
+        const salinan = { ...p }
+        delete salinan[lama]
+        salinan[baru] = { ikon, warna }
+        return salinan
+      })
+      return true
+    } catch (e) {
+      window.alert(jb.pesanError(e))
+      return false
+    }
+  }
+
+  /** Hapus brankas kosong. Yang masih berisi ditolak di sisi Rust. */
+  const hapusBrankas = async (nama: string): Promise<boolean> => {
+    try {
+      if (jb.DI_TAURI) {
+        setDaftarBrankas(await jb.hapusBrankas(nama))
+        await muat()
+      } else {
+        setDaftarBrankas((p) => p.filter((b) => b !== nama))
+      }
+      setGayaBrankas((p) => {
+        const salinan = { ...p }
+        delete salinan[nama]
+        return salinan
+      })
+      return true
+    } catch (e) {
+      window.alert(jb.pesanError(e))
+      return false
+    }
+  }
+
   const simpan = async (item: Item) => {
     if (jb.DI_TAURI) {
       if (item.id) await jb.ubahItem(item.id, item)
@@ -208,6 +256,8 @@ export function useVault() {
     pulihDengan,
     kunci,
     buatBrankas,
+    ubahBrankas,
+    hapusBrankas,
     simpan,
     ubah,
     hapus,

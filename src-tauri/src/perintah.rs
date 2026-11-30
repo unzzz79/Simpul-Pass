@@ -549,6 +549,80 @@ pub fn buat_brankas_gaya_inti(
     Ok(vault.brankas_list())
 }
 
+/// Berapa item yang masih berada di dalam satu brankas.
+pub fn jumlah_item_brankas_inti(kondisi: &Kondisi, nama: &str) -> Result<usize, String> {
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+    let semua = vault.all_items().map_err(|e| e.to_string())?;
+    Ok(semua
+        .iter()
+        .filter(|(_, it)| it.fields.get("brankas").and_then(|v| v.as_str()) == Some(nama))
+        .count())
+}
+
+/// Ubah nama/ikon/warna brankas. Item di dalamnya ikut dipindahkan namanya.
+pub fn ubah_brankas_inti(
+    kondisi: &Kondisi,
+    lama: &str,
+    baru: &str,
+    ikon: &str,
+    warna: &str,
+) -> Result<Vec<String>, String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+
+    let bersih = baru.trim();
+    // nama berubah → pindahkan setiap item yang menunjuk brankas lama
+    if bersih != lama {
+        let semua = vault.all_items().map_err(|e| e.to_string())?;
+        for (id, mut item) in semua {
+            let sekarang = item
+                .fields
+                .get("brankas")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string();
+            if sekarang == lama {
+                item.fields.insert(
+                    "brankas".into(),
+                    serde_json::Value::String(bersih.to_string()),
+                );
+                vault.update_item(&id, &item).map_err(|e| e.to_string())?;
+            }
+        }
+    }
+
+    vault
+        .rename_brankas(lama, bersih)
+        .map_err(|e| e.to_string())?;
+    vault
+        .set_gaya(bersih, ikon, warna)
+        .map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)?;
+    Ok(vault.brankas_list())
+}
+
+/// Hapus brankas. Ditolak kalau masih berisi item — supaya tidak ada yang hilang diam-diam.
+pub fn hapus_brankas_inti(kondisi: &Kondisi, nama: &str) -> Result<Vec<String>, String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+
+    let semua = vault.all_items().map_err(|e| e.to_string())?;
+    let isi = semua
+        .iter()
+        .filter(|(_, it)| it.fields.get("brankas").and_then(|v| v.as_str()) == Some(nama))
+        .count();
+    if isi > 0 {
+        return Err(format!(
+            "brankas masih berisi {isi} item — pindahkan atau hapus item itu dulu"
+        ));
+    }
+
+    vault.hapus_brankas(nama).map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)?;
+    Ok(vault.brankas_list())
+}
+
 /// Peta gaya brankas: nama → { ikon, warna }.
 pub fn gaya_brankas_inti(
     kondisi: &Kondisi,
@@ -586,6 +660,27 @@ pub fn daftar_gaya_brankas(
     kondisi: tauri::State<Kondisi>,
 ) -> Result<std::collections::BTreeMap<String, vault_core::vault::Gaya>, String> {
     gaya_brankas_inti(&kondisi)
+}
+
+#[tauri::command]
+pub fn ubah_brankas(
+    kondisi: tauri::State<Kondisi>,
+    lama: String,
+    baru: String,
+    ikon: String,
+    warna: String,
+) -> Result<Vec<String>, String> {
+    ubah_brankas_inti(&kondisi, &lama, &baru, &ikon, &warna)
+}
+
+#[tauri::command]
+pub fn hapus_brankas(kondisi: tauri::State<Kondisi>, nama: String) -> Result<Vec<String>, String> {
+    hapus_brankas_inti(&kondisi, &nama)
+}
+
+#[tauri::command]
+pub fn hitung_item_brankas(kondisi: tauri::State<Kondisi>, nama: String) -> Result<usize, String> {
+    jumlah_item_brankas_inti(&kondisi, &nama)
 }
 
 #[tauri::command]

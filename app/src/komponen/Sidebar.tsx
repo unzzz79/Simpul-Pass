@@ -14,6 +14,7 @@ type Props = {
   tema: Tema
   onPilih: (nama: string | null) => void
   onBrankasBaru: () => void
+  onUbahBrankas: (nama: string) => void
   onKunci: () => void
   onTema: () => void
   onSetelan: () => void
@@ -30,6 +31,7 @@ export function Sidebar({
   tema,
   onPilih,
   onBrankasBaru,
+  onUbahBrankas,
   onKunci,
   onTema,
   onSetelan,
@@ -69,7 +71,21 @@ export function Sidebar({
                 <Simbol size={15} strokeWidth={2} />
               </span>
               {b}
-              <span className="jumlah">{jumlah(b) || ''}</span>
+              <span className="nav-aksi">
+                <span className="jumlah">{jumlah(b) || ''}</span>
+                <button
+                  className="nav-edit"
+                  type="button"
+                  title={`Ubah ${b}`}
+                  aria-label={`Ubah brankas ${b}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onUbahBrankas(b)
+                  }}
+                >
+                  <Ikon ikon={IKON.pensil} size={12} />
+                </button>
+              </span>
             </button>
           )
         })}

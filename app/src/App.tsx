@@ -31,7 +31,9 @@ export default function App() {
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const [layar, setLayar] = useState<Layar>('brankas')
-  const [modalBrankas, setModalBrankas] = useState<null | 'item' | 'samping'>(null)
+  const [modalBrankas, setModalBrankas] = useState<
+    null | { mode: 'baru'; asal: 'item' | 'samping' } | { mode: 'ubah'; nama: string }
+  >(null)
   const [brankasAktif, setBrankasAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
@@ -108,19 +110,28 @@ export default function App() {
 
   /* ---------- aksi ---------- */
 
-  /** Kartu brankas baru terbuka; `asal` menentukan langkah setelah dibuat. */
-  const buatBrankasDari = async (nama: string, ikon: string, warna: string): Promise<boolean> => {
+  /** Simpan dari kartu brankas: buat baru atau ubah yang sudah ada. */
+  const simpanBrankas = async (nama: string, ikon: string, warna: string): Promise<boolean> => {
+    if (!modalBrankas) return false
+
+    if (modalBrankas.mode === 'ubah') {
+      const jadi = await vault.ubahBrankas(modalBrankas.nama, nama, ikon, warna)
+      if (!jadi) return false
+      if (brankasAktif === modalBrankas.nama) setBrankasAktif(nama)
+      return true
+    }
+
     const jadi = await vault.buatBrankas(nama, ikon, warna)
     if (!jadi) return false
     setLayar('brankas')
     setBrankasAktif(nama)
-    if (modalBrankas === 'item') setForm(jb.itemKosong('login', nama))
+    if (modalBrankas.asal === 'item') setForm(jb.itemKosong('login', nama))
     return true
   }
 
   const tombolBuat = () => {
     if (vault.brankas.length === 0) {
-      setModalBrankas('item')
+      setModalBrankas({ mode: 'baru', asal: 'item' })
       return
     }
     setForm(jb.itemKosong('login', brankasAktif ?? vault.brankas[0]))
@@ -240,7 +251,8 @@ export default function App() {
             setBrankasAktif(b)
           }}
           gaya={vault.gayaBrankas}
-          onBrankasBaru={() => setModalBrankas('samping')}
+          onBrankasBaru={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}
+          onUbahBrankas={(nama) => setModalBrankas({ mode: 'ubah', nama })}
           onKunci={() => void vault.kunci()}
           onTema={balikTema}
           onMonitor={() => setLayar('monitor')}
@@ -335,8 +347,36 @@ export default function App() {
 
       {modalBrankas && (
         <ModalBrankas
-          ada={vault.brankas}
-          onBuat={buatBrankasDari}
+          mode={modalBrankas.mode}
+          ada={
+            modalBrankas.mode === 'ubah'
+              ? vault.brankas.filter((b) => b !== modalBrankas.nama)
+              : vault.brankas
+          }
+          awal={
+            modalBrankas.mode === 'ubah'
+              ? {
+                  nama: modalBrankas.nama,
+                  ikon: vault.gayaBrankas[modalBrankas.nama]?.ikon ?? 'kerja',
+                  warna: vault.gayaBrankas[modalBrankas.nama]?.warna ?? '#1F4FD8',
+                }
+              : undefined
+          }
+          jumlahItem={
+            modalBrankas.mode === 'ubah'
+              ? vault.items.filter((i) => i.brankas === modalBrankas.nama).length
+              : 0
+          }
+          onSimpan={simpanBrankas}
+          onHapus={
+            modalBrankas.mode === 'ubah'
+              ? async () => {
+                  const jadi = await vault.hapusBrankas(modalBrankas.nama)
+                  if (jadi && brankasAktif === modalBrankas.nama) setBrankasAktif(null)
+                  return jadi
+                }
+              : undefined
+          }
           onTutup={() => setModalBrankas(null)}
         />
       )}

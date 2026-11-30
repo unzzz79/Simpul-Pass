@@ -76,6 +76,13 @@ export const daftarGayaBrankas = () => invoke<Record<string, Gaya>>('daftar_gaya
 export const ubahGayaBrankas = (nama: string, ikon: string, warna: string) =>
   invoke<void>('ubah_gaya_brankas', { nama, ikon, warna })
 
+/** Ganti nama/ikon/warna brankas; item di dalamnya ikut pindah nama. */
+export const ubahBrankas = (lama: string, baru: string, ikon: string, warna: string) =>
+  invoke<string[]>('ubah_brankas', { lama, baru, ikon, warna })
+
+/** Hapus brankas — ditolak Rust kalau masih berisi item. */
+export const hapusBrankas = (nama: string) => invoke<string[]>('hapus_brankas', { nama })
+
 /** Ubah pesan error Rust menjadi kalimat yang bisa dibaca pemakai. */
 export function pesanError(e: unknown): string {
   const teks = typeof e === 'string' ? e : e instanceof Error ? e.message : String(e)

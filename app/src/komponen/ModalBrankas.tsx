@@ -3,27 +3,42 @@ import { IKON_BRANKAS, WARNA_BRANKAS } from '../lib/brankas-ikon'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
-  /** nama brankas yang sudah ada, untuk menolak yang kembar */
+  /** 'baru' = buat, 'ubah' = ganti nama/ikon/warna atau hapus */
+  mode: 'baru' | 'ubah'
+  /** nama brankas lain yang sudah ada, untuk menolak yang kembar */
   ada: string[]
-  onBuat: (nama: string, ikon: string, warna: string) => Promise<boolean>
+  awal?: { nama: string; ikon: string; warna: string }
+  /** jumlah item di brankas ini — dipakai sebelum menghapus */
+  jumlahItem?: number
+  onSimpan: (nama: string, ikon: string, warna: string) => Promise<boolean>
+  onHapus?: () => Promise<boolean>
   onTutup: () => void
 }
 
 /**
- * Kartu "brankas baru": nama, 30 ikon siap pakai, 15 warna.
- * Bukan panel notifikasi — dibuka di tengah dengan latar meredup,
- * dan ditutup dengan animasi keluar.
+ * Kartu brankas: dipakai untuk membuat dan mengubah.
+ * Isi: nama, 30 ikon, 30 warna (dua baris), dan hapus untuk mode ubah.
  */
-export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
-  const [nama, setNama] = useState('')
-  const [ikon, setIkon] = useState('kerja')
-  const [warna, setWarna] = useState('#1F4FD8')
+export function ModalBrankas({
+  mode,
+  ada,
+  awal,
+  jumlahItem = 0,
+  onSimpan,
+  onHapus,
+  onTutup,
+}: Props) {
+  const [nama, setNama] = useState(awal?.nama ?? '')
+  const [ikon, setIkon] = useState(awal?.ikon ?? 'kerja')
+  const [warna, setWarna] = useState(awal?.warna ?? '#1F4FD8')
   const [keluar, setKeluar] = useState(false)
   const [sibuk, setSibuk] = useState(false)
+  const [tanyaHapus, setTanyaHapus] = useState(false)
   const isian = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     isian.current?.focus()
+    isian.current?.setSelectionRange(nama.length, nama.length)
   }, [])
 
   const tutup = () => {
@@ -44,13 +59,27 @@ export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
   const terlaluPanjang = bersih.length > 40
   const siap = bersih.length > 0 && !kembar && !terlaluPanjang
 
+  const berubah =
+    mode === 'baru' ||
+    bersih !== (awal?.nama ?? '') ||
+    ikon !== (awal?.ikon ?? 'kerja') ||
+    warna !== (awal?.warna ?? '#1F4FD8')
+
   const Pilihan = IKON_BRANKAS.find((i) => i.id === ikon)!.ikon
 
   const kirim = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!siap || sibuk) return
     setSibuk(true)
-    const jadi = await onBuat(bersih, ikon, warna)
+    const jadi = await onSimpan(bersih, ikon, warna)
+    setSibuk(false)
+    if (jadi) tutup()
+  }
+
+  const hapus = async () => {
+    if (!onHapus || sibuk) return
+    setSibuk(true)
+    const jadi = await onHapus()
     setSibuk(false)
     if (jadi) tutup()
   }
@@ -64,9 +93,11 @@ export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
       >
         <div className="kb-kepala">
           <div>
-            <h3>Brankas baru</h3>
+            <h3>{mode === 'baru' ? 'Brankas baru' : 'Ubah brankas'}</h3>
             <p className="label" style={{ margin: 0 }}>
-              Wadah untuk mengelompokkan item. Nama bisa diubah nanti.
+              {mode === 'baru'
+                ? 'Wadah untuk mengelompokkan item.'
+                : `${jumlahItem} item di dalamnya ikut pindah kalau namanya diganti.`}
             </p>
           </div>
           <button className="btn-ikon" type="button" onClick={tutup} aria-label="Tutup">
@@ -80,7 +111,7 @@ export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
           </span>
           <div style={{ minWidth: 0 }}>
             <div className="kb-nama">{bersih || 'Brankas tanpa nama'}</div>
-            <div className="label">{bersih ? 'Pratinjau tampilan di sidebar' : 'Isi nama di bawah'}</div>
+            <div className="label">Pratinjau tampilan di sidebar</div>
           </div>
         </div>
 
@@ -120,7 +151,9 @@ export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
                 key={i.id}
                 type="button"
                 className={'kb-ikon-item' + (aktif ? ' aktif' : '')}
-                style={aktif ? { color: warna, borderColor: warna, background: warna + '14' } : undefined}
+                style={
+                  aktif ? { color: warna, borderColor: warna, background: warna + '14' } : undefined
+                }
                 title={i.nama}
                 aria-label={i.nama}
                 aria-pressed={aktif}
@@ -144,7 +177,10 @@ export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
                 key={w.id}
                 type="button"
                 className={'kb-warna-item' + (aktif ? ' aktif' : '')}
-                style={{ background: w.nilai, boxShadow: aktif ? `0 0 0 3px ${w.nilai}33` : undefined }}
+                style={{
+                  background: w.nilai,
+                  boxShadow: aktif ? `0 0 0 3px ${w.nilai}33` : undefined,
+                }}
                 title={w.nama}
                 aria-label={w.nama}
                 aria-pressed={aktif}
@@ -156,14 +192,50 @@ export function ModalBrankas({ ada, onBuat, onTutup }: Props) {
           })}
         </div>
 
-        <div className="kb-kaki">
-          <button className="btn btn-sekunder" type="button" onClick={tutup}>
-            Batal
-          </button>
-          <button className="btn btn-utama" type="submit" disabled={!siap || sibuk}>
-            {sibuk ? 'Membuat…' : 'Buat brankas'}
-          </button>
-        </div>
+        {tanyaHapus ? (
+          <div className="kb-hapus-tanya">
+            <div className="kb-hapus-kepala">
+              <div className="set-label">Hapus brankas “{awal?.nama}”?</div>
+              <div className="label">
+                {jumlahItem > 0
+                  ? `Masih ada ${jumlahItem} item. Pindahkan atau hapus item itu dulu.`
+                  : 'Brankas kosong. Tindakan ini tidak bisa dibatalkan.'}
+              </div>
+            </div>
+            <div className="kb-kaki">
+              <button className="btn btn-sekunder" type="button" onClick={() => setTanyaHapus(false)}>
+                Batal
+              </button>
+              <button
+                className="btn btn-bahaya"
+                type="button"
+                disabled={jumlahItem > 0 || sibuk}
+                onClick={() => void hapus()}
+              >
+                {sibuk ? 'Menghapus…' : 'Hapus permanen'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="kb-kaki">
+            {mode === 'ubah' && onHapus && (
+              <button
+                className="tautan-bahaya"
+                type="button"
+                onClick={() => setTanyaHapus(true)}
+                style={{ marginRight: 'auto' }}
+              >
+                Hapus brankas
+              </button>
+            )}
+            <button className="btn btn-sekunder" type="button" onClick={tutup}>
+              Batal
+            </button>
+            <button className="btn btn-utama" type="submit" disabled={!siap || sibuk || !berubah}>
+              {sibuk ? 'Menyimpan…' : mode === 'baru' ? 'Buat brankas' : 'Simpan'}
+            </button>
+          </div>
+        )}
       </form>
     </div>
   )

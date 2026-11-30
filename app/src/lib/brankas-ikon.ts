@@ -83,6 +83,23 @@ export const WARNA_BRANKAS: { id: string; nilai: string; nama: string }[] = [
   { id: 'teal', nilai: '#0D9488', nama: 'Teal' },
   { id: 'sian', nilai: '#0891B2', nama: 'Sian' },
   { id: 'baja', nilai: '#475569', nama: 'Baja' },
+
+  // baris kedua — nada lebih dalam, untuk brankas yang ingin dibedakan tegas
+  { id: 'terakota', nilai: '#9A3412', nama: 'Terakota' },
+  { id: 'marun', nilai: '#7F1D1D', nama: 'Marun' },
+  { id: 'wine', nilai: '#831843', nama: 'Wine' },
+  { id: 'plum', nilai: '#581C87', nama: 'Plum' },
+  { id: 'nila', nilai: '#312E81', nama: 'Nila' },
+  { id: 'biru-tua', nilai: '#1E3A8A', nama: 'Biru tua' },
+  { id: 'laut', nilai: '#164E63', nama: 'Laut' },
+  { id: 'samudra', nilai: '#134E4A', nama: 'Samudra' },
+  { id: 'hutan', nilai: '#14532D', nama: 'Hutan' },
+  { id: 'zaitun', nilai: '#365314', nama: 'Zaitun' },
+  { id: 'grafit', nilai: '#3F3F46', nama: 'Grafit' },
+  { id: 'batu', nilai: '#57534E', nama: 'Batu' },
+  { id: 'tanah', nilai: '#78716C', nama: 'Tanah' },
+  { id: 'malam', nilai: '#0F172A', nama: 'Malam' },
+  { id: 'arang', nilai: '#1C1917', nama: 'Arang' },
 ]
 
 export function ikonBrankas(id: string): LucideIcon {

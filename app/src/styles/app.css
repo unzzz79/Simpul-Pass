@@ -2308,9 +2308,10 @@ svg.lucide {
 }
 
 .kb-warna {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(15, 24px);
   gap: 8px;
+  justify-content: space-between;
 }
 
 .kb-warna-item {
@@ -2347,4 +2348,92 @@ svg.lucide {
   .tirai-brankas {
     animation-duration: 1ms;
   }
+}
+
+.kb-hapus-tanya {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bahaya) 8%, transparent);
+  margin-top: 6px;
+}
+
+.kb-hapus-kepala {
+  display: grid;
+  gap: 2px;
+}
+
+.btn-bahaya {
+  background: var(--bahaya);
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+.btn-bahaya:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.btn-bahaya:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tautan-bahaya {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--bahaya);
+  cursor: pointer;
+}
+
+.tautan-bahaya:hover {
+  text-decoration: underline;
+}
+
+/* aksi di baris brankas sidebar: angka berganti pensil saat kursor lewat */
+.nav-aksi {
+  margin-left: auto;
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.nav-aksi .jumlah {
+  margin: 0;
+  transition: opacity 120ms ease;
+}
+
+.nav-edit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease;
+}
+
+.nav-item:hover .nav-edit,
+.nav-item:focus-within .nav-edit {
+  opacity: 0.85;
+}
+
+.nav-item:hover .nav-aksi .jumlah,
+.nav-item:focus-within .nav-aksi .jumlah {
+  opacity: 0;
+}
+
+.nav-edit:hover {
+  opacity: 1;
 }

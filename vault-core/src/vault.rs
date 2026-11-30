@@ -386,6 +386,57 @@ impl Vault {
         Ok(())
     }
 
+    /// Ganti nama brankas. Gaya ikut pindah; item tidak disentuh di sini —
+    /// pemanggil yang memperbarui isi item (lihat `perintah.rs`).
+    pub fn rename_brankas(&mut self, lama: &str, baru: &str) -> Result<()> {
+        let bersih = baru.trim();
+        if bersih.is_empty() {
+            return Err(VaultError::Format("nama brankas tidak boleh kosong".into()));
+        }
+        if bersih.chars().count() > 40 {
+            return Err(VaultError::Format("nama brankas terlalu panjang".into()));
+        }
+        let posisi = self
+            .meta
+            .brankas
+            .iter()
+            .position(|b| b == lama)
+            .ok_or(VaultError::NotFound)?;
+
+        if bersih == lama {
+            return Ok(());
+        }
+        if self
+            .meta
+            .brankas
+            .iter()
+            .any(|b| b.eq_ignore_ascii_case(bersih))
+        {
+            return Err(VaultError::Format(
+                "brankas dengan nama itu sudah ada".into(),
+            ));
+        }
+
+        self.meta.brankas[posisi] = bersih.to_string();
+        if let Some(g) = self.meta.gaya.remove(lama) {
+            self.meta.gaya.insert(bersih.to_string(), g);
+        }
+        Ok(())
+    }
+
+    /// Hapus brankas dari daftar. Pemanggil wajib memastikan sudah kosong.
+    pub fn hapus_brankas(&mut self, nama: &str) -> Result<()> {
+        let posisi = self
+            .meta
+            .brankas
+            .iter()
+            .position(|b| b == nama)
+            .ok_or(VaultError::NotFound)?;
+        self.meta.brankas.remove(posisi);
+        self.meta.gaya.remove(nama);
+        Ok(())
+    }
+
     /// Atur ikon dan warna brankas. Nama harus sudah ada.
     pub fn set_gaya(&mut self, nama: &str, ikon: &str, warna: &str) -> Result<()> {
         if !self.meta.brankas.iter().any(|b| b == nama) {
