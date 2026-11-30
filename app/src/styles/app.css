@@ -1881,3 +1881,89 @@ svg.lucide {
   font-family: inherit;
   font-size: 13px;
 }
+
+/* ---------- layar buka: ornamen sudut, mata di kunci master, panel pulih ---------- */
+
+.buka {
+  position: relative;
+  overflow: hidden;
+}
+
+.buka-isi {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pola {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  color: var(--aksen);
+  opacity: 0.14;
+  pointer-events: none;
+  stroke-width: 1.5;
+}
+
+.pola-kiri {
+  left: -92px;
+  bottom: -92px;
+}
+
+.pola-kanan {
+  right: -92px;
+  top: -92px;
+}
+
+:root[data-tema='gelap'] .pola {
+  opacity: 0.22;
+}
+
+.input-pil {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-pil .input {
+  padding-right: 48px;
+  width: 100%;
+}
+
+.input-pil .tombol-mata {
+  position: absolute;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--teks-2);
+}
+
+.input-pil .tombol-mata:hover {
+  color: var(--teks);
+  background: var(--surface-2);
+}
+
+.input-pil .tombol-mata:active {
+  transform: scale(0.92);
+}
+
+.buka .btn.pil {
+  justify-content: center;
+  text-align: center;
+}
+
+.masuk {
+  animation: naik 240ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masuk {
+    animation-duration: 1ms;
+  }
+}
