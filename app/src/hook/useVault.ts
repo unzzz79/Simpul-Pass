@@ -18,6 +18,7 @@ export function useVault() {
   const [gerbang, setGerbang] = useState<Gerbang>('buka')
   const [items, setItems] = useState<Item[]>([])
   const [daftarBrankas, setDaftarBrankas] = useState<string[]>([])
+  const [gayaBrankas, setGayaBrankas] = useState<Record<string, jb.Gaya>>({})
   const [idBrankas, setIdBrankas] = useState('')
   const [lokasi, setLokasi] = useState('')
   const [galat, setGalat] = useState('')
@@ -27,13 +28,15 @@ export function useVault() {
 
   const muat = useCallback(async () => {
     if (jb.DI_TAURI) {
-      const [isi, brankas, status] = await Promise.all([
+      const [isi, brankas, status, gaya] = await Promise.all([
         jb.daftarItem(),
         jb.daftarBrankas(),
         jb.statusVault(),
+        jb.daftarGayaBrankas(),
       ])
       setItems(isi)
       setDaftarBrankas(brankas)
+      setGayaBrankas(gaya ?? {})
       setIdBrankas(status.id_brankas)
       setLokasi(status.lokasi)
     } else {
@@ -118,14 +121,20 @@ export function useVault() {
     setGerbang('buka')
   }
 
-  const buatBrankas = async (nama: string): Promise<boolean> => {
+  const buatBrankas = async (
+    nama: string,
+    ikon = 'kerja',
+    warna = '#1F4FD8',
+  ): Promise<boolean> => {
     const bersih = nama.trim()
     if (!bersih) return false
     try {
       if (jb.DI_TAURI) {
-        setDaftarBrankas(await jb.buatBrankas(bersih))
+        setDaftarBrankas(await jb.buatBrankas(bersih, ikon, warna))
+        setGayaBrankas((p) => ({ ...p, [bersih]: { ikon, warna } }))
       } else if (!daftarBrankas.some((b) => b.toLowerCase() === bersih.toLowerCase())) {
         setDaftarBrankas((p) => [...p, bersih])
+        setGayaBrankas((p) => ({ ...p, [bersih]: { ikon, warna } }))
       }
       return true
     } catch (e) {
@@ -187,6 +196,7 @@ export function useVault() {
     gerbang,
     items,
     brankas: daftarBrankas,
+    gayaBrankas,
     idBrankas,
     lokasi,
     galat,

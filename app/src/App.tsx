@@ -9,6 +9,7 @@ import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
+import { ModalBrankas } from './komponen/ModalBrankas'
 import { Kepala } from './komponen/Kepala'
 import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
@@ -30,6 +31,7 @@ export default function App() {
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const [layar, setLayar] = useState<Layar>('brankas')
+  const [modalBrankas, setModalBrankas] = useState<null | 'item' | 'samping'>(null)
   const [brankasAktif, setBrankasAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
@@ -106,18 +108,19 @@ export default function App() {
 
   /* ---------- aksi ---------- */
 
-  const mintaBrankasBaru = async (): Promise<string | null> => {
-    const nama = window.prompt('Nama brankas baru (mis. Game, Kerja)')
-    if (!nama?.trim()) return null
-    const jadi = await vault.buatBrankas(nama.trim())
-    return jadi ? nama.trim() : null
+  /** Kartu brankas baru terbuka; `asal` menentukan langkah setelah dibuat. */
+  const buatBrankasDari = async (nama: string, ikon: string, warna: string): Promise<boolean> => {
+    const jadi = await vault.buatBrankas(nama, ikon, warna)
+    if (!jadi) return false
+    setLayar('brankas')
+    setBrankasAktif(nama)
+    if (modalBrankas === 'item') setForm(jb.itemKosong('login', nama))
+    return true
   }
 
-  const tombolBuat = async () => {
+  const tombolBuat = () => {
     if (vault.brankas.length === 0) {
-      const nama = await mintaBrankasBaru()
-      if (!nama) return
-      setForm(jb.itemKosong('login', nama))
+      setModalBrankas('item')
       return
     }
     setForm(jb.itemKosong('login', brankasAktif ?? vault.brankas[0]))
@@ -236,7 +239,8 @@ export default function App() {
             setLayar('brankas')
             setBrankasAktif(b)
           }}
-          onBrankasBaru={() => void mintaBrankasBaru()}
+          gaya={vault.gayaBrankas}
+          onBrankasBaru={() => setModalBrankas('samping')}
           onKunci={() => void vault.kunci()}
           onTema={balikTema}
           onMonitor={() => setLayar('monitor')}
@@ -326,6 +330,14 @@ export default function App() {
           daftar={vault.brankas}
           onTutup={() => setPindahMassal(false)}
           onPilih={(b) => void pindahkanTerpilih(b)}
+        />
+      )}
+
+      {modalBrankas && (
+        <ModalBrankas
+          ada={vault.brankas}
+          onBuat={buatBrankasDari}
+          onTutup={() => setModalBrankas(null)}
         />
       )}
 

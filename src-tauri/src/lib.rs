@@ -23,6 +23,8 @@ pub fn run() {
             tambah_item,
             daftar_brankas,
             buat_brankas,
+            daftar_gaya_brankas,
+            ubah_gaya_brankas,
             ubah_item,
             hapus_item,
             ganti_sandi,

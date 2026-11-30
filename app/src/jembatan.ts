@@ -66,7 +66,15 @@ export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })
 export const cadangkanVault = () => invoke<string>('cadangkan_vault')
 export const hapusVault = () => invoke<void>('hapus_vault')
 export const daftarBrankas = () => invoke<string[]>('daftar_brankas')
-export const buatBrankas = (nama: string) => invoke<string[]>('buat_brankas', { nama })
+export const buatBrankas = (nama: string, ikon = 'kerja', warna = '#1F4FD8') =>
+  invoke<string[]>('buat_brankas', { nama, ikon, warna })
+
+export type Gaya = { ikon: string; warna: string }
+
+/** Rupa tiap brankas: ikon + warna. Brankas tanpa gaya tidak ada di peta. */
+export const daftarGayaBrankas = () => invoke<Record<string, Gaya>>('daftar_gaya_brankas')
+export const ubahGayaBrankas = (nama: string, ikon: string, warna: string) =>
+  invoke<void>('ubah_gaya_brankas', { nama, ikon, warna })
 
 /** Ubah pesan error Rust menjadi kalimat yang bisa dibaca pemakai. */
 export function pesanError(e: unknown): string {

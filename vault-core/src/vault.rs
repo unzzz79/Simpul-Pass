@@ -124,12 +124,24 @@ pub struct VaultFile {
     pub items: Vec<ItemRecord>,
 }
 
+/// Rupa brankas: ikon dan warnanya. Disimpan per nama brankas.
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+pub struct Gaya {
+    #[serde(default)]
+    pub ikon: String,
+    #[serde(default)]
+    pub warna: String,
+}
+
 /// Isi `meta` setelah didekripsi.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Meta {
     pub id: String,
     #[serde(default)]
     pub brankas: Vec<String>,
+    /// Gaya per nama brankas. Berkas lama tidak punya kolom ini.
+    #[serde(default)]
+    pub gaya: std::collections::BTreeMap<String, Gaya>,
 }
 
 /// Vault yang sedang terbuka. Kunci hilang dari memori saat di-drop.
@@ -172,6 +184,7 @@ impl Vault {
         let meta = Meta {
             id: uuid::Uuid::new_v4().to_string(),
             brankas: Vec::new(),
+            gaya: Default::default(),
         };
         let meta_blob = seal_meta(&vault_key, &meta)?;
 
@@ -373,6 +386,26 @@ impl Vault {
         Ok(())
     }
 
+    /// Atur ikon dan warna brankas. Nama harus sudah ada.
+    pub fn set_gaya(&mut self, nama: &str, ikon: &str, warna: &str) -> Result<()> {
+        if !self.meta.brankas.iter().any(|b| b == nama) {
+            return Err(VaultError::NotFound);
+        }
+        self.meta.gaya.insert(
+            nama.to_string(),
+            Gaya {
+                ikon: ikon.to_string(),
+                warna: warna.to_string(),
+            },
+        );
+        Ok(())
+    }
+
+    /// Gaya semua brankas; brankas tanpa gaya tidak muncul di peta.
+    pub fn gaya_brankas(&self) -> std::collections::BTreeMap<String, Gaya> {
+        self.meta.gaya.clone()
+    }
+
     pub fn brankas_list(&self) -> Vec<String> {
         self.meta.brankas.clone()
     }
@@ -480,6 +513,7 @@ fn baca_meta(file: &VaultFile, vault_key: &Key) -> Result<Meta> {
                 file.id.clone()
             },
             brankas: file.brankas.clone(),
+            gaya: Default::default(),
         }),
     }
 }

@@ -2135,3 +2135,216 @@ svg.lucide {
   color: var(--teks);
   border-color: var(--garis-kuat, var(--garis));
 }
+
+/* ---------- kartu brankas baru ---------- */
+
+.tirai-brankas {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 23, 42, 0.32);
+  padding: 24px;
+}
+
+:root[data-tema='gelap'] .tirai-brankas {
+  background: rgba(4, 6, 12, 0.56);
+}
+
+.tirai-brankas.masuk {
+  animation: kb-pudar 180ms ease both;
+}
+
+.tirai-brankas.keluar {
+  animation: kb-pudar 180ms ease reverse both;
+}
+
+@keyframes kb-pudar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.kartu-brankas {
+  width: 520px;
+  max-width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 64px -20px rgba(15, 23, 42, 0.38);
+}
+
+.kartu-brankas.masuk {
+  animation: kb-naik 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.kartu-brankas.keluar {
+  animation: kb-naik 170ms ease reverse both;
+}
+
+@keyframes kb-naik {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kb-kepala {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kb-kepala h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.kb-pratinjau {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.kb-lambang {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.kb-nama {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teks);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--teks-2);
+  margin-top: 2px;
+}
+
+.kb-bawah-isian {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -4px;
+}
+
+.kb-galat {
+  font-size: 11.5px;
+  color: var(--bahaya);
+}
+
+.kb-judul-bagian {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--teks-2);
+  margin-top: 4px;
+}
+
+.kb-ikon {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.kb-ikon-item {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--garis);
+  background: transparent;
+  color: var(--teks-2);
+  cursor: pointer;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease,
+    border-color 130ms ease,
+    transform 130ms ease;
+}
+
+.kb-ikon-item:hover {
+  background: var(--surface-2);
+  color: var(--teks);
+}
+
+.kb-ikon-item:active {
+  transform: scale(0.94);
+}
+
+.kb-ikon-item.aktif {
+  border-width: 1px;
+}
+
+.kb-warna {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kb-warna-item {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    box-shadow 140ms ease;
+}
+
+.kb-warna-item:hover {
+  transform: scale(1.12);
+}
+
+.kb-warna-item:active {
+  transform: scale(0.96);
+}
+
+.kb-kaki {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu-brankas,
+  .tirai-brankas {
+    animation-duration: 1ms;
+  }
+}

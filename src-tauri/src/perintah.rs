@@ -527,11 +527,43 @@ pub fn brankas_inti(kondisi: &Kondisi) -> Result<Vec<String>, String> {
 }
 
 pub fn buat_brankas_inti(kondisi: &Kondisi, nama: &str) -> Result<Vec<String>, String> {
+    buat_brankas_gaya_inti(kondisi, nama, None, None)
+}
+
+/// Buat brankas sekaligus memasang rupa (ikon + warna) bila dikirim.
+pub fn buat_brankas_gaya_inti(
+    kondisi: &Kondisi,
+    nama: &str,
+    ikon: Option<String>,
+    warna: Option<String>,
+) -> Result<Vec<String>, String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
     vault.add_brankas(nama).map_err(|e| e.to_string())?;
+    if let (Some(i), Some(w)) = (ikon, warna) {
+        vault
+            .set_gaya(nama.trim(), &i, &w)
+            .map_err(|e| e.to_string())?;
+    }
     simpan(kondisi, vault)?;
     Ok(vault.brankas_list())
+}
+
+/// Peta gaya brankas: nama → { ikon, warna }.
+pub fn gaya_brankas_inti(
+    kondisi: &Kondisi,
+) -> Result<std::collections::BTreeMap<String, vault_core::vault::Gaya>, String> {
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+    Ok(vault.gaya_brankas())
+}
+
+/// Ganti rupa brankas yang sudah ada.
+pub fn ubah_gaya_inti(kondisi: &Kondisi, nama: &str, ikon: &str, warna: &str) -> Result<(), String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault.set_gaya(nama, ikon, warna).map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)
 }
 
 #[tauri::command]
@@ -540,8 +572,30 @@ pub fn daftar_brankas(kondisi: tauri::State<Kondisi>) -> Result<Vec<String>, Str
 }
 
 #[tauri::command]
-pub fn buat_brankas(kondisi: tauri::State<Kondisi>, nama: String) -> Result<Vec<String>, String> {
-    buat_brankas_inti(&kondisi, &nama)
+pub fn buat_brankas(
+    kondisi: tauri::State<Kondisi>,
+    nama: String,
+    ikon: Option<String>,
+    warna: Option<String>,
+) -> Result<Vec<String>, String> {
+    buat_brankas_gaya_inti(&kondisi, &nama, ikon, warna)
+}
+
+#[tauri::command]
+pub fn daftar_gaya_brankas(
+    kondisi: tauri::State<Kondisi>,
+) -> Result<std::collections::BTreeMap<String, vault_core::vault::Gaya>, String> {
+    gaya_brankas_inti(&kondisi)
+}
+
+#[tauri::command]
+pub fn ubah_gaya_brankas(
+    kondisi: tauri::State<Kondisi>,
+    nama: String,
+    ikon: String,
+    warna: String,
+) -> Result<(), String> {
+    ubah_gaya_inti(&kondisi, &nama, &ikon, &warna)
 }
 
 #[tauri::command]

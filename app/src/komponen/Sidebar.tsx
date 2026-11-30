@@ -1,10 +1,15 @@
 import type { Tema } from '../hook/useTema'
 import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
+import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
+
+export type GayaBrankas = { ikon: string; warna: string }
 
 type Props = {
   items: Item[]
   brankas: string[]
+  /** rupa brankas: nama → ikon + warna */
+  gaya: Record<string, GayaBrankas>
   aktif: string | null
   tema: Tema
   onPilih: (nama: string | null) => void
@@ -20,6 +25,7 @@ type Props = {
 export function Sidebar({
   items,
   brankas,
+  gaya,
   aktif,
   tema,
   onPilih,
@@ -50,19 +56,23 @@ export function Sidebar({
           <span className="jumlah">{items.length}</span>
         </button>
 
-        {brankas.map((b) => (
-          <button
-            key={b}
-            className={'nav-item' + (aktif === b ? ' aktif' : '')}
-            onClick={() => onPilih(b)}
-          >
-            <span className="ikon-kat">
-              <Ikon ikon={IKON.pindah} size={16} />
-            </span>
-            {b}
-            <span className="jumlah">{jumlah(b) || ''}</span>
-          </button>
-        ))}
+        {brankas.map((b) => {
+          const Simbol = ikonBrankas(gaya[b]?.ikon)
+          const w = warnaBrankas(gaya[b]?.warna)
+          return (
+            <button
+              key={b}
+              className={'nav-item' + (aktif === b ? ' aktif' : '')}
+              onClick={() => onPilih(b)}
+            >
+              <span className="ikon-kat" style={{ background: w + '1A', color: w }}>
+                <Simbol size={15} strokeWidth={2} />
+              </span>
+              {b}
+              <span className="jumlah">{jumlah(b) || ''}</span>
+            </button>
+          )
+        })}
       </div>
 
       <div className="kaki-sidebar">
