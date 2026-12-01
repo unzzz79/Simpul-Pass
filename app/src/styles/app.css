@@ -13,7 +13,7 @@ body,
 
 body {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   color: var(--teks);
   background: var(--latar);
   -webkit-font-smoothing: antialiased;
@@ -34,7 +34,7 @@ input {
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
 }
 
 /* ---------- splash ---------- */
@@ -67,7 +67,7 @@ input {
 }
 
 .splash .nama {
-  font-size: 15px;
+  font-size: var(--huruf-sedang);
   font-weight: 600;
   letter-spacing: 0.22em;
   color: var(--teks);
@@ -87,14 +87,14 @@ input {
 
 .buka h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--huruf-besar);
   letter-spacing: 0.14em;
   font-weight: 600;
 }
 
 .buka .sub {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   max-width: 380px;
 }
@@ -142,7 +142,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .label {
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   display: block;
 }
@@ -154,7 +154,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
   white-space: nowrap;
   transition: background 120ms ease, border-color 120ms ease;
@@ -244,7 +244,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
 }
 
@@ -290,7 +290,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .cari .pintasan {
   position: absolute;
   right: 8px;
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
@@ -359,7 +359,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   align-items: center;
   justify-content: space-between;
   padding: 6px 8px;
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   letter-spacing: 0.08em;
   color: var(--teks-3);
   font-weight: 600;
@@ -375,7 +375,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   height: 36px;
   padding: 0 10px;
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   color: var(--teks);
   text-align: left;
 }
@@ -391,7 +391,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .nav-item .jumlah {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
 }
 
@@ -447,7 +447,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
 }
 
@@ -456,14 +456,14 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .akun .nama-akun {
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .akun .paket {
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
   display: flex;
   align-items: center;
@@ -488,7 +488,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .kepala-daftar h3 {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   letter-spacing: 0.08em;
   color: var(--teks-3);
   font-weight: 600;
@@ -508,7 +508,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   padding: 0 10px;
   border-radius: var(--sudut-pil);
   background: var(--surface-2);
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-2);
 }
 
@@ -525,7 +525,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   height: 28px;
   padding: 0 9px;
   border-radius: var(--sudut-kontrol);
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   display: inline-flex;
   align-items: center;
@@ -575,7 +575,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   border-radius: var(--sudut-kontrol);
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
   flex: none;
 }
@@ -586,7 +586,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .baris .nama {
-  font-size: 13.5px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -597,7 +597,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .baris .meta {
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   white-space: nowrap;
   overflow: hidden;
@@ -615,7 +615,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .kosong-daftar {
   padding: 28px 18px;
   color: var(--teks-3);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   line-height: 1.6;
 }
 
@@ -647,7 +647,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .detail-kepala h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--huruf-besar);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -656,7 +656,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: flex;
   gap: 14px;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   flex-wrap: wrap;
 }
@@ -690,7 +690,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .kartu h4 {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -699,7 +699,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .kartu h4 .kanan {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
   font-weight: 400;
 }
@@ -733,7 +733,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .field .nilai {
-  font-size: 15px;
+  font-size: var(--huruf-sedang);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -745,7 +745,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .field .nilai.kosong {
   color: var(--teks-2);
   font-style: italic;
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
 }
 
 .field .aksi-field {
@@ -758,7 +758,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   background: var(--surface-2);
   border-radius: var(--sudut-kontrol);
   padding: 8px 10px;
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   white-space: pre-wrap;
 }
@@ -768,7 +768,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
 }
 
 .situs-baris {
@@ -814,7 +814,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   gap: 7px;
   padding: 6px 11px;
   border-radius: var(--sudut-pil);
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   font-weight: 500;
 }
 
@@ -832,7 +832,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .id-mono {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-2);
   background: var(--surface);
   border: 1px solid var(--garis);
@@ -873,7 +873,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   height: 34px;
   padding: 0 10px;
   border-radius: var(--sudut-kontrol);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   color: var(--teks);
   text-align: left;
 }
@@ -925,7 +925,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .modal h3 {
   margin: 0 0 16px;
-  font-size: 16px;
+  font-size: var(--huruf-sedang);
   font-weight: 600;
 }
 
@@ -942,7 +942,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   padding: 12px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   text-align: left;
   background: var(--surface);
 }
@@ -964,7 +964,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   place-items: center;
   height: 100%;
   color: var(--teks-3);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
 }
 /* select memakai gaya input */
 select.input {
@@ -1007,7 +1007,7 @@ select.input {
 /* "Tidak ada" di bawah label, rata kiri seperti keterangan biasa */
 .ringkas-nilai {
   margin-left: 0;
-  font-size: 14px !important;
+  font-size: var(--huruf-dasar) !important;
 }
 
 /* baris ikon di form */
@@ -1113,7 +1113,7 @@ select.input {
 
 .halaman-kepala h2 {
   margin: 0 0 4px;
-  font-size: 22px;
+  font-size: var(--huruf-besar);
   letter-spacing: -0.01em;
 }
 
@@ -1124,14 +1124,14 @@ select.input {
 }
 
 .skor-angka {
-  font-size: 46px;
+  font-size: var(--huruf-judul);
   font-weight: 600;
   line-height: 1;
   min-width: 120px;
 }
 
 .skor-angka span {
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-3);
   margin-left: 4px;
 }
@@ -1171,7 +1171,7 @@ select.input {
 }
 
 .stat strong {
-  font-size: 22px;
+  font-size: var(--huruf-besar);
   font-weight: 600;
 }
 
@@ -1189,7 +1189,7 @@ select.input {
 }
 
 .set-label {
-  font-size: 13.5px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
 }
 
@@ -1203,7 +1203,7 @@ select.input {
 
 .segmen button {
   padding: 8px 12px;
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
 }
 
@@ -1213,7 +1213,7 @@ select.input {
 }
 
 .monitor-kartu .label {
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
 }
 
 .monitor-daftar {
@@ -1237,12 +1237,12 @@ select.input {
 }
 
 .monitor-baris .nama {
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   min-width: 120px;
 }
 
 .monitor-baris .meta {
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   flex: 1;
   overflow: hidden;
@@ -1255,7 +1255,7 @@ select.input {
   align-items: center;
   gap: 6px;
   color: var(--aman);
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
 }
 
 .kartu-bahaya {
@@ -1277,7 +1277,7 @@ select.input {
   border: 0;
   padding: 0;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   color: var(--aksen);
   text-decoration: none;
   text-align: left;
@@ -1290,14 +1290,14 @@ select.input {
 }
 
 .totp-angka {
-  font-size: 17px;
+  font-size: var(--huruf-sedang);
   letter-spacing: 0.06em;
   font-weight: 500;
   color: var(--aksen);
 }
 
 .totp-sisa {
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
 }
 
@@ -1543,7 +1543,7 @@ select.input {
   height: 28px;
   padding: 0 9px;
   border-radius: var(--sudut-kontrol);
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
   display: inline-flex;
   align-items: center;
@@ -1600,7 +1600,7 @@ select.input {
 .saring-menu strong {
   display: block;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
   color: var(--teks);
 }
@@ -1612,7 +1612,7 @@ select.input {
 .saring-menu em {
   display: block;
   font-style: normal;
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
 }
 
@@ -1631,7 +1631,7 @@ select.input {
   height: 26px;
   padding: 0 9px;
   border-radius: var(--sudut-kontrol);
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-2);
   display: inline-flex;
   align-items: center;
@@ -1655,7 +1655,7 @@ select.input {
 }
 
 .terpilih-info {
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: var(--aksen);
   font-weight: 500;
 }
@@ -1730,7 +1730,7 @@ select.input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--huruf-mikro);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--teks-3);
@@ -1839,7 +1839,7 @@ svg.lucide {
 
 .buka h1 {
   margin: 16px 0 0;
-  font-size: 24px;
+  font-size: var(--huruf-besar);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -1850,7 +1850,7 @@ svg.lucide {
 }
 
 .buka .sub.kecil {
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   max-width: 320px;
 }
 
@@ -1868,7 +1868,7 @@ svg.lucide {
 
 .buka .input.pil-ulang {
   padding: 0 20px;
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
 }
 
 /*
@@ -1879,20 +1879,20 @@ svg.lucide {
 .buka .input-pil .input {
   height: 46px;
   border-radius: var(--sudut-pil);
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   padding: 0 60px 0 20px;
   text-overflow: ellipsis;
 }
 
 .buka .btn.pil {
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
 }
 
 .tautan-biru {
   background: none;
   color: var(--aksen);
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   padding: 4px 8px;
   border-radius: var(--sudut-pil);
 }
@@ -1916,7 +1916,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
 }
 
@@ -1926,7 +1926,7 @@ svg.lucide {
   padding: 10px 14px;
   resize: none;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
 }
 
 /* ---------- layar buka: ornamen sudut, mata di kunci master, panel pulih ---------- */
@@ -2056,7 +2056,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: #b42318;
   transition: color 160ms ease;
 }
@@ -2124,13 +2124,13 @@ svg.lucide {
   border-radius: var(--sudut-kontrol);
   background: var(--surface-2);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   color: var(--teks);
 }
 
 .frasa-nomor {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
   min-width: 12px;
   text-align: right;
@@ -2169,7 +2169,7 @@ svg.lucide {
   border: 1px solid var(--garis);
   color: var(--teks-2);
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   transition:
     background-color 140ms ease,
     color 140ms ease,
@@ -2256,7 +2256,7 @@ svg.lucide {
 
 .kb-kepala h3 {
   margin: 0 0 2px;
-  font-size: 16px;
+  font-size: var(--huruf-sedang);
   font-weight: 600;
   color: var(--teks);
 }
@@ -2280,7 +2280,7 @@ svg.lucide {
 }
 
 .kb-nama {
-  font-size: 14px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
   color: var(--teks);
   overflow: hidden;
@@ -2289,7 +2289,7 @@ svg.lucide {
 }
 
 .kb-label {
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
   color: var(--teks-2);
   margin-top: 2px;
@@ -2304,7 +2304,7 @@ svg.lucide {
 }
 
 .kb-galat {
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   color: var(--bahaya);
 }
 
@@ -2312,7 +2312,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   font-weight: 500;
   color: var(--teks-2);
   margin-top: 4px;
@@ -2415,7 +2415,7 @@ svg.lucide {
   color: #fff;
   border: none;
   padding: 9px 16px;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
 }
 
 .btn-bahaya:hover:not(:disabled) {
@@ -2431,7 +2431,7 @@ svg.lucide {
   background: none;
   border: none;
   padding: 0;
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   color: var(--bahaya);
   cursor: pointer;
 }
@@ -2502,7 +2502,7 @@ svg.lucide {
   border: 1px solid var(--garis);
   background: var(--surface);
   color: var(--teks);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   cursor: pointer;
   transition:
     border-color 140ms ease,
@@ -2578,7 +2578,7 @@ svg.lucide {
   border-radius: var(--sudut-kontrol);
   background: transparent;
   color: var(--teks);
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   text-align: left;
   cursor: pointer;
   transition:
@@ -2631,7 +2631,7 @@ svg.lucide {
 
 .kk-kepala h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--huruf-sedang);
   font-weight: 600;
   color: var(--teks);
 }
@@ -2671,7 +2671,7 @@ svg.lucide {
 }
 
 .sampah-judul {
-  font-size: 13.5px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
   color: var(--teks);
   overflow: hidden;
@@ -2684,7 +2684,7 @@ svg.lucide {
   align-items: center;
   gap: 6px;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-3);
   overflow: hidden;
 }
@@ -2710,7 +2710,7 @@ svg.lucide {
 .btn-kecil {
   height: 30px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
 }
 
 .btn-ikon-bahaya:hover {
@@ -2743,7 +2743,7 @@ svg.lucide {
   padding: 1px 8px;
   border-radius: var(--sudut-pil);
   background: var(--surface-2);
-  font-size: 11.5px;
+  font-size: var(--huruf-mikro);
   font-weight: 500;
   color: var(--teks-2);
   vertical-align: 3px;
@@ -2755,7 +2755,7 @@ svg.lucide {
   background: transparent;
   color: var(--bahaya);
   padding: 8px 14px;
-  font-size: 13px;
+  font-size: var(--huruf-dasar);
   transition:
     background-color 140ms ease,
     border-color 140ms ease;
@@ -2799,7 +2799,7 @@ svg.lucide {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
   color: var(--teks-2);
 }
 
@@ -2818,7 +2818,7 @@ svg.lucide {
   gap: 8px;
   align-items: center;
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
 }
 
 .impor-kepala {
@@ -2871,7 +2871,7 @@ svg.lucide {
 }
 
 .impor-hasil {
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   color: var(--aman);
 }
 
@@ -2897,7 +2897,7 @@ svg.lucide {
   background: var(--surface);
   border: 1px solid var(--garis);
   box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.28);
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   color: var(--teks);
   animation: kabar-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
@@ -2940,7 +2940,7 @@ svg.lucide {
   border-radius: var(--sudut-panel);
   padding: 0 8px 0 9px;
   gap: 9px;
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   flex: 0 0 auto;
 }
 
@@ -2962,7 +2962,7 @@ svg.lucide {
 }
 
 .daftar-nav .nav-nama {
-  font-size: 12.5px;
+  font-size: var(--huruf-dasar);
   font-weight: 600;
   line-height: 1.25;
   overflow: hidden;
@@ -2971,7 +2971,7 @@ svg.lucide {
 }
 
 .daftar-nav .nav-jumlah {
-  font-size: 10px;
+  font-size: var(--huruf-mikro);
   font-weight: 400;
   line-height: 1.2;
   color: var(--teks-3);
@@ -3015,7 +3015,7 @@ svg.lucide {
 
 .daftar-nav .nav-item .jumlah {
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: var(--huruf-dasar);
 }
 
 /* ------------------------------------------------------------------
@@ -3032,4 +3032,12 @@ svg.lucide {
 .impor-tabel,
 .kotak-catatan {
   border-radius: var(--sudut-panel);
+}
+
+/* kontrol dasar memakai satu tinggi: 34px (tinggi-rapat 28, kartu 55) */
+.btn,
+.input,
+.cari input,
+.nav-item {
+  height: var(--tinggi-kontrol);
 }
