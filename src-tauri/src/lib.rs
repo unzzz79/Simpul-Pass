@@ -10,6 +10,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(Kondisi::default())
         .invoke_handler(tauri::generate_handler![
+            buka_tautan,
             status_vault,
             buat_vault,
             buat_vault_frasa,

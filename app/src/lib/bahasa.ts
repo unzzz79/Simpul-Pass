@@ -109,6 +109,7 @@ const TEKS: Record<string, Empat> = {
   'detail.id.item': ['ID Item', 'Item ID', '項目 ID', '项目 ID'],
   'detail.id.brankas': ['ID Brankas', 'Vault ID', '保管庫 ID', '保险库 ID'],
   'detail.salin.sandi': ['Salin sandi', 'Copy password', 'パスワードをコピー', '复制密码'],
+  'detail.buka.situs': ['Buka di peramban', 'Open in browser', 'ブラウザで開く', '在浏览器中打开'],
   'detail.salin.pengguna': ['Salin nama pengguna', 'Copy username', 'ユーザー名をコピー', '复制用户名'],
   'detail.salin.2fa': ['Salin kode 2FA', 'Copy 2FA code', '2FA コードをコピー', '复制 2FA 代码'],
   'detail.tampilkan.sandi': ['Tampilkan sandi', 'Show password', 'パスワードを表示', '显示密码'],

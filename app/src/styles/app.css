@@ -1273,10 +1273,20 @@ select.input {
 /* ---------- aksen biru: tautan domain, kode 2FA, indikator memuat ---------- */
 
 .tautan-domain {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
   font-size: 14px;
   color: var(--aksen);
   text-decoration: none;
+  text-align: left;
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tautan-domain:hover {
+  text-decoration: underline;
 }
 
 .totp-angka {

@@ -66,13 +66,21 @@ export function Sidebar({
         {brankas.map((b) => {
           const Simbol = ikonBrankas(gaya[b]?.ikon)
           const w = warnaBrankas(gaya[b]?.warna)
+          const dipilih = aktif === b
           return (
             <button
               key={b}
-              className={'nav-item' + (aktif === b ? ' aktif' : '')}
+              className={'nav-item' + (dipilih ? ' aktif' : '')}
               onClick={() => onPilih(b)}
             >
-              <span className="ikon-kat" style={{ background: w + '1A', color: w }}>
+              <span
+                className="ikon-kat"
+                style={
+                  dipilih
+                    ? { background: 'rgba(255, 255, 255, 0.2)', color: '#fff' }
+                    : { background: w + '1A', color: w }
+                }
+              >
                 <Simbol size={15} strokeWidth={2} />
               </span>
               {b}

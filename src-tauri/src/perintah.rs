@@ -994,3 +994,46 @@ pub fn jalankan_impor(
 pub fn kode_2fa(seed: String) -> Result<Kode2fa, String> {
     kode_inti(&seed)
 }
+
+/// Buka tautan http/https di peramban bawaan sistem.
+///
+/// Sengaja hanya menerima http dan https: perintah ini dipanggil dari data
+/// yang tersimpan di vault, dan skema lain (file:, javascript:, dsb) bisa
+/// dipakai untuk menjalankan hal yang tidak diinginkan.
+#[tauri::command]
+pub fn buka_tautan(url: String) -> Result<(), String> {
+    let bersih = url.trim();
+    if !(bersih.starts_with("http://") || bersih.starts_with("https://")) {
+        return Err("hanya tautan http dan https yang dibuka".into());
+    }
+    if bersih.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return Err("tautan mengandung karakter tidak sah".into());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("rundll32.exe")
+            .arg("url.dll,FileProtocolHandler")
+            .arg(bersih)
+            .spawn()
+            .map_err(|e| format!("gagal membuka peramban: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(bersih)
+            .spawn()
+            .map_err(|e| format!("gagal membuka peramban: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(bersih)
+            .spawn()
+            .map_err(|e| format!("gagal membuka peramban: {e}"))?;
+        return Ok(());
+    }
+    #[allow(unreachable_code)]
+    Err("sistem tidak didukung".into())
+}

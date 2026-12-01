@@ -73,7 +73,9 @@
   --bahaya: #f87171;
 
   --kartu-latar: var(--surface);
-  --kartu-garis: rgba(255, 255, 255, 0.08);
+  /* mode gelap: garis kartu dibuat sama dengan warna kartu, jadi tepinya
+     tidak terlihat sebagai bingkai — pemisah memakai bayangan */
+  --kartu-garis: var(--kartu-latar);
   --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
   --bayang-menu: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
 }

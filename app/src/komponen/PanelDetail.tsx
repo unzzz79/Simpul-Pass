@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
+import { bukaTautan } from '../jembatan'
 import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
@@ -242,7 +243,13 @@ export function PanelDetail({
                   const url = keUrl(d)
                   return (
                     <div key={d} className="situs-baris">
-                      <span className="nilai tautan-domain">{url}</span>
+                      <button
+                        className="nilai tautan-domain"
+                        onClick={() => bukaTautan(url).catch(() => {})}
+                        title={`${t('detail.buka.situs')} — ${url}`}
+                      >
+                        {url}
+                      </button>
                       <button
                         className="btn-ikon"
                         onClick={() => salin(url)}

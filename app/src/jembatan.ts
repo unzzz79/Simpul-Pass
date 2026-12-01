@@ -53,6 +53,8 @@ export type InfoCadangan = { format: string; versi: number; jumlah: number; ada_
 /** true kalau UI berjalan di dalam Tauri (bukan browser biasa). */
 export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
+export const bukaTautan = (url: string) => invoke<void>('buka_tautan', { url })
+
 export const statusVault = () => invoke<Status>('status_vault')
 export const buatVault = (password: string) => invoke<Status>('buat_vault', { password })
 
