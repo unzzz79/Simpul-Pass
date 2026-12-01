@@ -351,7 +351,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 12px 10px;
+  padding: 12px;
 }
 
 .judul-bagian {
@@ -2919,4 +2919,42 @@ svg.lucide {
     opacity: 1;
     transform: none;
   }
+}
+
+/*
+ * Kartu brankas di sidebar — ukuran mengikuti spesifikasi Stitch:
+ * tinggi 68px, sudut 16px, kotak ikon 40x40 bersudut 11px.
+ * Hanya berlaku di .daftar-nav; baris di kaki sidebar tetap ringkas.
+ */
+.daftar-nav {
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.daftar-nav .nav-item {
+  height: 68px;
+  border-radius: 16px;
+  padding: 0 12px;
+  gap: 12px;
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+
+.daftar-nav .nav-item .ikon-kat {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--teks-2);
+}
+
+.daftar-nav .nav-item.aktif .ikon-kat {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.daftar-nav .nav-item .jumlah {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
 }

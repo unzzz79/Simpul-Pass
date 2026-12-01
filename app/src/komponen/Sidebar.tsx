@@ -57,7 +57,7 @@ export function Sidebar({
       <div className="daftar-nav">
         <button className={'nav-item' + (aktif === null ? ' aktif' : '')} onClick={() => onPilih(null)}>
           <span className="ikon-kat">
-            <Ikon ikon={IKON.simpul} size={16} />
+            <Ikon ikon={IKON.simpul} size={20} />
           </span>
           {t('nav.semua')}
           <span className="jumlah">{items.length}</span>
@@ -81,7 +81,7 @@ export function Sidebar({
                     : { background: w + '1A', color: w }
                 }
               >
-                <Simbol size={15} strokeWidth={2} />
+                <Simbol size={20} strokeWidth={1.9} />
               </span>
               {b}
               <span className="nav-aksi">
