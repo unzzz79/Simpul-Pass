@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { t } from '../lib/bahasa'
 import type { ItemSampah } from '../jembatan'
+import { tanggalIndo } from '../lib/format'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 
@@ -28,55 +29,72 @@ export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan }: Props)
     <div className="halaman">
       <div className="halaman-kepala">
         <div>
-          <h2>{t('sampah.judul')}</h2>
+          <h2>
+            {t('sampah.judul')}
+            {isi.length > 0 && <span className="halaman-jumlah">{isi.length}</span>}
+          </h2>
           <p className="label" style={{ margin: 0 }}>
             {t('sampah.ket')}
           </p>
         </div>
         {isi.length > 0 && (
-          <button className="btn btn-sekunder" type="button" onClick={() => void onKosongkan()}>
+          <button className="btn btn-garis-bahaya" type="button" onClick={onKosongkan}>
             <Ikon ikon={IKON.sampah} size={14} /> {t('sampah.kosongkan')}
           </button>
         )}
       </div>
 
-      <div className="kartu">
-        {isi.length === 0 ? (
-          <p className="label" style={{ margin: 0 }}>
-            {t('sampah.kosong')}
-          </p>
-        ) : (
-          <div className="sampah-daftar">
-            {isi.map((s) => (
-              <div className="sampah-baris" key={s.item.id}>
-                <Tile kategori={s.item.kategori} ikon={s.item.ikon} domain={s.item.domain[0]} />
-                <div className="sampah-teks">
-                  <div className="sampah-judul">{s.item.judul || t('brankas.tanpa.nama')}</div>
-                  <div className="label">
-                    {s.item.email || s.item.domain[0] || t('detail.tidak.ada')} · {s.dibuang}
-                  </div>
+      {isi.length === 0 ? (
+        <div className="kartu sampah-kosong">
+          <span className="sampah-kosong-lambang">
+            <Ikon ikon={IKON.sampah} size={22} />
+          </span>
+          <div>
+            <div className="set-label">{t('sampah.kosong')}</div>
+            <div className="label">{t('sampah.kosong.ket')}</div>
+          </div>
+        </div>
+      ) : (
+        <div className="kartu kartu-daftar">
+          {isi.map((s) => (
+            <div className="sampah-baris" key={s.item.id}>
+              <Tile kategori={s.item.kategori} ikon={s.item.ikon} domain={s.item.domain[0]} />
+
+              <div className="sampah-teks">
+                <div className="sampah-judul">{s.item.judul || t('brankas.tanpa.nama')}</div>
+                <div className="sampah-meta">
+                  <span>{s.item.email || s.item.domain[0] || t('detail.tidak.ada')}</span>
+                  <span className="sampah-titik">·</span>
+                  <span>
+                    {t('sampah.dibuang')} {tanggalIndo(s.dibuang)}
+                  </span>
                 </div>
+              </div>
+
+              <div className="sampah-aksi">
                 <button
-                  className="btn btn-sekunder"
+                  className="btn btn-sekunder btn-kecil"
                   type="button"
                   disabled={sibuk === s.item.id}
                   onClick={() => void jalankan(s.item.id, onPulihkan)}
                 >
-                  <Ikon ikon={IKON.riwayat} size={14} /> {t('sampah.pulihkan')}
+                  <Ikon ikon={IKON.riwayat} size={13} /> {t('sampah.pulihkan')}
                 </button>
                 <button
-                  className="tautan-bahaya"
+                  className="btn-ikon btn-ikon-bahaya"
                   type="button"
+                  title={t('sampah.hapus.permanen')}
+                  aria-label={t('sampah.hapus.permanen')}
                   disabled={sibuk === s.item.id}
                   onClick={() => void jalankan(s.item.id, onHapusPermanen)}
                 >
-                  {t('sampah.hapus.permanen')}
+                  <Ikon ikon={IKON.sampah} size={15} />
                 </button>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -2601,18 +2601,22 @@ svg.lucide {
   color: var(--teks-2);
 }
 
-.sampah-daftar {
-  display: grid;
-  gap: 2px;
+/* kartu yang isinya baris-baris, tanpa padding luar */
+.kartu-daftar {
+  padding: 6px 10px;
 }
 
 .sampah-baris {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 6px;
+  padding: 10px 8px;
   border-radius: 10px;
   transition: background-color 130ms ease;
+}
+
+.sampah-baris + .sampah-baris {
+  box-shadow: inset 0 1px 0 var(--garis);
 }
 
 .sampah-baris:hover {
@@ -2625,12 +2629,99 @@ svg.lucide {
 }
 
 .sampah-judul {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--teks);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sampah-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--teks-3);
+  overflow: hidden;
+}
+
+.sampah-meta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+}
+
+.sampah-titik {
+  color: var(--teks-3);
+}
+
+.sampah-aksi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.btn-kecil {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.btn-ikon-bahaya:hover {
+  color: var(--bahaya);
+  background: color-mix(in srgb, var(--bahaya) 10%, transparent);
+}
+
+.sampah-kosong {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 22px;
+}
+
+.sampah-kosong-lambang {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  color: var(--teks-3);
+}
+
+/* angka kecil di samping judul halaman, dibungkus pil supaya tidak menempel */
+.halaman-jumlah {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--teks-2);
+  vertical-align: 3px;
+}
+
+/* tombol bergaris dengan teks bahaya, untuk aksi massal yang merusak */
+.btn-garis-bahaya {
+  border: 1px solid color-mix(in srgb, var(--bahaya) 38%, transparent);
+  background: transparent;
+  color: var(--bahaya);
+  padding: 8px 14px;
+  font-size: 13px;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.btn-garis-bahaya:hover {
+  background: color-mix(in srgb, var(--bahaya) 8%, transparent);
+  border-color: var(--bahaya);
 }
 
 /* ---------- kartu impor ---------- */

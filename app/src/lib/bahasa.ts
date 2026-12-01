@@ -357,6 +357,13 @@ const TEKS: Record<string, Empat> = {
     '此处的项目不会出现在列表中。可以恢复，确认后再永久删除。',
   ],
   'sampah.kosong': ['Sampah kosong.', 'Trash is empty.', 'ゴミ箱は空です。', '回收站是空的。'],
+  'sampah.kosong.ket': [
+    'Item yang dibuang akan tampil di sini sampai dihapus permanen.',
+    'Deleted items show up here until they are permanently removed.',
+    '削除した項目は、完全に消すまでここに表示されます。',
+    '删除的项目会保留在这里，直到被永久移除。',
+  ],
+  'sampah.dibuang': ['Dibuang', 'Deleted', '削除日', '删除于'],
   'sampah.kosongkan': ['Kosongkan sampah', 'Empty trash', 'ゴミ箱を空にする', '清空回收站'],
   'sampah.pulihkan': ['Pulihkan', 'Restore', '復元', '恢复'],
   'sampah.hapus.permanen': ['Hapus permanen', 'Delete permanently', '完全に削除', '永久删除'],

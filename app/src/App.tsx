@@ -339,7 +339,8 @@ export default function App() {
         )}
 
         {layar === 'sampah' && (
-          <Sampah
+          <div className="kolom-penuh">
+            <Sampah
             isi={vault.sampah}
             onPulihkan={vault.pulihkan}
             onHapusPermanen={vault.hapusPermanen}
@@ -354,7 +355,8 @@ export default function App() {
                 },
               })
             }}
-          />
+            />
+          </div>
         )}
 
         {layar === 'setelan' && (
