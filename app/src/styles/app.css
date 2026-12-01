@@ -45,7 +45,7 @@ input {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 14px;
+  gap: var(--jarak-3);
   background: var(--surface);
   z-index: 50;
   opacity: 1;
@@ -80,7 +80,7 @@ input {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   padding: 40px 24px;
   text-align: center;
 }
@@ -101,7 +101,7 @@ input {
 
 .buka form {
   display: grid;
-  gap: 10px;
+  gap: var(--jarak-2);
   width: 340px;
   margin-top: 12px;
 }
@@ -153,7 +153,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   font-size: var(--huruf-dasar);
   font-weight: 500;
   white-space: nowrap;
@@ -212,7 +212,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .header {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--jarak-3);
   padding: 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--garis);
@@ -220,7 +220,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .lampu {
   display: flex;
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .lampu i {
@@ -243,7 +243,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .merek {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   font-size: var(--huruf-dasar);
   font-weight: 600;
 }
@@ -301,7 +301,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .aksi {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 /* ---------- isi tiga kolom ---------- */
@@ -370,7 +370,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   overflow: hidden;
   white-space: nowrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   width: 100%;
   height: 36px;
   padding: 0 10px;
@@ -416,20 +416,20 @@ input[type='password']::-webkit-textfield-decoration-container {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--jarak-1);
 }
 
 .kaki-sidebar {
   border-top: 1px solid var(--garis-halus);
   padding-top: 8px;
   display: grid;
-  gap: 2px;
+  gap: var(--jarak-1);
 }
 
 .akun {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   margin-top: 8px;
   padding: 8px;
   border-radius: var(--sudut-kontrol);
@@ -467,7 +467,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   color: var(--teks-3);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--jarak-1);
 }
 
 /* ---------- kolom daftar ---------- */
@@ -483,7 +483,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .kepala-daftar {
   padding: 14px 16px 10px;
   display: grid;
-  gap: 10px;
+  gap: var(--jarak-2);
 }
 
 .kepala-daftar h3 {
@@ -496,14 +496,14 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .chip-baris {
   display: flex;
-  gap: 6px;
+  gap: var(--jarak-2);
   flex-wrap: wrap;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   height: 26px;
   padding: 0 10px;
   border-radius: var(--sudut-pil);
@@ -515,7 +515,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .kontrol {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   /* padding atas dan bawah sama supaya tombol benar-benar di tengah */
   padding: 6px 12px;
   border-bottom: 1px solid var(--garis-halus);
@@ -529,7 +529,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   color: var(--teks-2);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
 }
 
 .kontrol > button:hover {
@@ -544,14 +544,14 @@ input[type='password']::-webkit-textfield-decoration-container {
   overflow: auto;
   padding: 8px;
   display: grid;
-  gap: 2px;
+  gap: var(--jarak-1);
   align-content: start;
 }
 
 .baris {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--jarak-3);
   height: 62px;
   padding: 0 10px;
   border-radius: var(--sudut-kontrol);
@@ -590,7 +590,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -632,7 +632,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: flex;
   /* ketiga bagian (tile, judul, tombol) berbagi satu garis tengah */
   align-items: center;
-  gap: 14px;
+  gap: var(--jarak-3);
   margin-bottom: 18px;
 }
 
@@ -654,7 +654,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .sub-baris {
   display: flex;
-  gap: 14px;
+  gap: var(--jarak-3);
   margin-top: 6px;
   font-size: var(--huruf-dasar);
   color: var(--teks-2);
@@ -664,7 +664,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .sub-baris span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--jarak-1);
 }
 
 .tombol-baris {
@@ -672,7 +672,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   position: relative;
 }
 
@@ -694,7 +694,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .kartu h4 .kanan {
@@ -707,7 +707,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .field {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--jarak-3);
   padding: 8px 0;
 }
 
@@ -736,7 +736,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-size: var(--huruf-sedang);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   flex-wrap: wrap;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -751,7 +751,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .field .aksi-field {
   margin-left: auto;
   display: flex;
-  gap: 2px;
+  gap: var(--jarak-1);
 }
 
 .kotak-catatan {
@@ -766,7 +766,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .baris-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   padding: 8px 0;
   font-size: var(--huruf-dasar);
 }
@@ -774,7 +774,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .situs-baris {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .situs-baris + .situs-baris {
@@ -789,7 +789,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   color: var(--teks-2);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .baris-meta .nilai-meta {
@@ -805,13 +805,13 @@ input[type='password']::-webkit-textfield-decoration-container {
 .pil-baris {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .pil {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--jarak-2);
   padding: 6px 11px;
   border-radius: var(--sudut-pil);
   font-size: var(--huruf-mikro);
@@ -846,7 +846,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .tombol-catat {
   display: flex;
-  gap: 8px;
+  gap: var(--jarak-2);
   margin-top: 6px;
 }
 
@@ -868,7 +868,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .menu button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   width: 100%;
   height: 34px;
   padding: 0 10px;
@@ -932,13 +932,13 @@ input[type='password']::-webkit-textfield-decoration-container {
 .grid-kategori {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .kartu-kategori {
   display: grid;
   justify-items: start;
-  gap: 8px;
+  gap: var(--jarak-2);
   padding: 12px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
@@ -954,7 +954,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .form-grid {
   display: grid;
-  gap: 10px;
+  gap: var(--jarak-2);
 }
 
 /* ---------- kosong ---------- */
@@ -1014,7 +1014,7 @@ select.input {
 .ikon-baris {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--jarak-3);
   flex-wrap: wrap;
 }
 
@@ -1107,7 +1107,7 @@ select.input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--jarak-3);
   margin-bottom: 18px;
 }
 
@@ -1120,7 +1120,7 @@ select.input {
 .skor-kartu {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--jarak-4);
 }
 
 .skor-angka {
@@ -1154,13 +1154,13 @@ select.input {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--jarak-3);
   margin-bottom: 14px;
 }
 
 .stat {
   display: grid;
-  gap: 4px;
+  gap: var(--jarak-1);
   min-width: 0;
 }
 
@@ -1179,7 +1179,7 @@ select.input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--jarak-3);
   padding: 14px 0;
   border-top: 1px solid var(--garis-halus);
 }
@@ -1218,14 +1218,14 @@ select.input {
 
 .monitor-daftar {
   display: grid;
-  gap: 2px;
+  gap: var(--jarak-1);
   margin-top: 6px;
 }
 
 .monitor-baris {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   padding: 8px;
   border-radius: var(--sudut-kontrol);
   text-align: left;
@@ -1253,7 +1253,7 @@ select.input {
 .monitor-baik {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   color: var(--aman);
   font-size: var(--huruf-dasar);
 }
@@ -1302,7 +1302,7 @@ select.input {
 }
 
 .totp-baris {
-  gap: 10px;
+  gap: var(--jarak-2);
 }
 
 .totp-lingkaran {
@@ -1490,7 +1490,7 @@ select.input {
 .judul-semat {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
 }
 
 .chip {
@@ -1547,7 +1547,7 @@ select.input {
   color: var(--teks-2);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
 }
 
 .tombol-saring:hover {
@@ -1581,7 +1581,7 @@ select.input {
   display: grid;
   grid-template-columns: 18px 1fr 16px;
   align-items: center;
-  gap: 10px;
+  gap: var(--jarak-2);
   padding: 8px 9px;
   border-radius: var(--sudut-kontrol);
   text-align: left;
@@ -1621,7 +1621,7 @@ select.input {
 .pilih-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   padding: 7px 10px;
   border-bottom: 1px solid var(--garis-halus);
   background: var(--surface-2);
@@ -1635,7 +1635,7 @@ select.input {
   color: var(--teks-2);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
 }
 
 .pilih-bar button:hover:not(:disabled) {
@@ -1718,7 +1718,7 @@ select.input {
 .semat-panel {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--jarak-3);
   padding: 9px 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--garis-halus);
@@ -1729,7 +1729,7 @@ select.input {
 .semat-judul {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   font-size: var(--huruf-mikro);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1741,7 +1741,7 @@ select.input {
 .semat-chips {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 1px;
@@ -1834,7 +1834,7 @@ svg.lucide {
 /* ---------- layar buka: logo besar, pil, tautan pemulihan ---------- */
 
 .buka {
-  gap: 8px;
+  gap: var(--jarak-2);
 }
 
 .buka h1 {
@@ -1856,7 +1856,7 @@ svg.lucide {
 
 .buka form {
   width: 340px;
-  gap: 12px;
+  gap: var(--jarak-3);
   margin-top: 14px;
 }
 
@@ -1904,7 +1904,7 @@ svg.lucide {
 .pulih-panel {
   width: 340px;
   display: grid;
-  gap: 8px;
+  gap: var(--jarak-2);
   padding: 16px;
   margin-top: 4px;
   border-radius: var(--sudut-kartu);
@@ -1915,7 +1915,7 @@ svg.lucide {
 .pulih-kepala {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   font-size: var(--huruf-dasar);
   font-weight: 600;
 }
@@ -1942,7 +1942,7 @@ svg.lucide {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   width: 100%;
 }
 
@@ -2044,7 +2044,7 @@ svg.lucide {
 
 .syarat {
   display: grid;
-  gap: 5px;
+  gap: var(--jarak-1);
   width: 100%;
   justify-items: start;
   text-align: left;
@@ -2055,7 +2055,7 @@ svg.lucide {
 .syarat-baris {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--jarak-2);
   font-size: var(--huruf-mikro);
   color: #b42318;
   transition: color 160ms ease;
@@ -2111,7 +2111,7 @@ svg.lucide {
 .frasa-kisi {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--jarak-2);
   width: 100%;
   max-width: 560px;
 }
@@ -2119,7 +2119,7 @@ svg.lucide {
 .frasa-kata {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   padding: 8px 10px;
   border-radius: var(--sudut-kontrol);
   background: var(--surface-2);
@@ -2140,7 +2140,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--jarak-3);
   width: 100%;
 }
 
@@ -2221,7 +2221,7 @@ svg.lucide {
   max-height: 88vh;
   overflow-y: auto;
   display: grid;
-  gap: 10px;
+  gap: var(--jarak-2);
   padding: 22px;
   border-radius: var(--sudut-kartu);
   background: var(--surface);
@@ -2251,7 +2251,7 @@ svg.lucide {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--jarak-3);
 }
 
 .kb-kepala h3 {
@@ -2264,7 +2264,7 @@ svg.lucide {
 .kb-pratinjau {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--jarak-3);
   padding: 12px;
   border-radius: var(--sudut-panel);
   background: var(--surface-2);
@@ -2299,7 +2299,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--jarak-3);
   margin-top: -4px;
 }
 
@@ -2321,7 +2321,7 @@ svg.lucide {
 .kb-ikon {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--jarak-2);
 }
 
 .kb-ikon-item {
@@ -2356,7 +2356,7 @@ svg.lucide {
 .kb-warna {
   display: grid;
   grid-template-columns: repeat(15, 24px);
-  gap: 8px;
+  gap: var(--jarak-2);
   justify-content: space-between;
 }
 
@@ -2385,7 +2385,7 @@ svg.lucide {
 .kb-kaki {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--jarak-2);
   margin-top: 8px;
 }
 
@@ -2398,7 +2398,7 @@ svg.lucide {
 
 .kb-hapus-tanya {
   display: grid;
-  gap: 10px;
+  gap: var(--jarak-2);
   padding: 12px;
   border-radius: var(--sudut-panel);
   background: color-mix(in srgb, var(--bahaya) 8%, transparent);
@@ -2407,7 +2407,7 @@ svg.lucide {
 
 .kb-hapus-kepala {
   display: grid;
-  gap: 2px;
+  gap: var(--jarak-1);
 }
 
 .btn-bahaya {
@@ -2495,7 +2495,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--jarak-2);
   height: 34px;
   padding: 0 10px 0 12px;
   border-radius: var(--sudut-kontrol);
@@ -2570,7 +2570,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--jarak-2);
   width: 100%;
   height: 32px;
   padding: 0 8px 0 9px;
@@ -2608,7 +2608,7 @@ svg.lucide {
   width: 420px;
   max-width: 100%;
   display: grid;
-  gap: 16px;
+  gap: var(--jarak-3);
   padding: 20px;
   border-radius: var(--sudut-kartu);
   background: var(--surface);
@@ -2625,7 +2625,7 @@ svg.lucide {
 
 .kk-kepala {
   display: flex;
-  gap: 12px;
+  gap: var(--jarak-3);
   align-items: flex-start;
 }
 
@@ -2655,7 +2655,7 @@ svg.lucide {
 .sampah-baris {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--jarak-3);
   padding: 10px 8px;
   border-radius: var(--sudut-kontrol);
   transition: background-color 130ms ease;
@@ -2682,7 +2682,7 @@ svg.lucide {
 .sampah-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   margin-top: 2px;
   font-size: var(--huruf-dasar);
   color: var(--teks-3);
@@ -2703,7 +2703,7 @@ svg.lucide {
 .sampah-aksi {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--jarak-2);
   flex: none;
 }
 
@@ -2721,7 +2721,7 @@ svg.lucide {
 .sampah-kosong {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--jarak-3);
   padding: 26px 22px;
 }
 
@@ -2774,7 +2774,7 @@ svg.lucide {
   max-height: 88vh;
   overflow-y: auto;
   display: grid;
-  gap: 12px;
+  gap: var(--jarak-3);
   padding: 22px;
   border-radius: var(--sudut-kartu);
   background: var(--surface);
@@ -2792,13 +2792,13 @@ svg.lucide {
 .impor-pilih {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--jarak-3);
 }
 
 .impor-ringkas {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: var(--jarak-3);
   font-size: var(--huruf-dasar);
   color: var(--teks-2);
 }
@@ -2815,7 +2815,7 @@ svg.lucide {
 .impor-baris {
   display: grid;
   grid-template-columns: 26px 1.1fr 1.2fr 1.2fr;
-  gap: 8px;
+  gap: var(--jarak-2);
   align-items: center;
   padding: 7px 10px;
   font-size: var(--huruf-dasar);
@@ -2866,7 +2866,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--jarak-3);
   flex-wrap: wrap;
 }
 
@@ -2883,14 +2883,14 @@ svg.lucide {
   bottom: 18px;
   z-index: 90;
   display: grid;
-  gap: 8px;
+  gap: var(--jarak-2);
   justify-items: end;
 }
 
 .kabar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-2);
   max-width: 420px;
   padding: 10px 14px;
   border-radius: var(--sudut-panel);
@@ -2928,7 +2928,7 @@ svg.lucide {
  * Judul tebal dengan jumlah item kecil di bawahnya.
  */
 .daftar-nav {
-  gap: 6px;
+  gap: var(--jarak-2);
   /* daftar memanjang ke padding sidebar supaya lebar kartu rata dengan
      baris kaki; scrollbar duduk di gutter itu, bukan memakan lebar kartu */
   margin-right: -12px;
@@ -2939,7 +2939,7 @@ svg.lucide {
   height: 52px;
   border-radius: var(--sudut-panel);
   padding: 0 8px 0 9px;
-  gap: 9px;
+  gap: var(--jarak-2);
   font-size: var(--huruf-dasar);
   flex: 0 0 auto;
 }
