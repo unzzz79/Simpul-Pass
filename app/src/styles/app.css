@@ -3003,6 +3003,11 @@ svg.lucide {
   pointer-events: auto;
 }
 
+.daftar-nav .nav-item .ikon-kat.ikon-semua {
+  color: var(--aksen);
+  background: rgba(31, 79, 216, 0.1);
+}
+
 .daftar-nav .nav-item.aktif .ikon-kat {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;

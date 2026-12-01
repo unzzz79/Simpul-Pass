@@ -51,10 +51,10 @@ import {
  * sangat kecil, sementara kisi Lucide bergaris dan bersudut bulat besar.
  */
 export const kotakEmpat = createLucideIcon('kotakEmpat', [
-  ['rect', { x: 3, y: 3, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
-  ['rect', { x: 13.5, y: 3, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
-  ['rect', { x: 3, y: 13.5, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
-  ['rect', { x: 13.5, y: 13.5, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
+  ['rect', { x: 3.5, y: 3.5, width: 7, height: 7, rx: 1.4 }],
+  ['rect', { x: 13.5, y: 3.5, width: 7, height: 7, rx: 1.4 }],
+  ['rect', { x: 3.5, y: 13.5, width: 7, height: 7, rx: 1.4 }],
+  ['rect', { x: 13.5, y: 13.5, width: 7, height: 7, rx: 1.4 }],
 ])
 
 type Props = {
