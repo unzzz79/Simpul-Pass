@@ -46,8 +46,8 @@
   --lebar-sidebar: 272px;
   --lebar-daftar: 368px;
   /* nilai lama, dipertahankan sampai tahap 2 memetakannya ke skala baru */
-  --radius: 8px;
-  --radius-kartu: 16px;
+  --radius: var(--sudut-kontrol);
+  --radius-kartu: var(--sudut-kartu);
   /*
    * Skala desain — rasio emas 1.618.
    *
