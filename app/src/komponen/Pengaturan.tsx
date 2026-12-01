@@ -5,6 +5,7 @@ import * as jb from '../jembatan'
 import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { FrasePemulihan } from './FrasePemulihan'
 import { Ikon, IKON } from './Ikon'
+import { Pilihan } from './Pilihan'
 
 type Props = {
   pengaturan: NilaiPengaturan
@@ -139,18 +140,12 @@ export function Pengaturan({
             <div className="set-label">Kunci otomatis</div>
             <div className="label">Vault terkunci sendiri kalau tidak ada aktivitas.</div>
           </div>
-          <select
-            className="input"
-            style={{ width: 170 }}
-            value={pengaturan.autoKunci}
-            onChange={(e) => ubah({ autoKunci: Number(e.target.value) })}
-          >
-            {PILIHAN_KUNCI.map((p) => (
-              <option key={p.nilai} value={p.nilai}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <Pilihan
+            judul="Kunci otomatis"
+            nilai={pengaturan.autoKunci}
+            opsi={PILIHAN_KUNCI}
+            onPilih={(v) => ubah({ autoKunci: v })}
+          />
         </div>
 
         <div className="set-baris">
@@ -158,18 +153,12 @@ export function Pengaturan({
             <div className="set-label">Bersihkan clipboard</div>
             <div className="label">Isi clipboard dihapus otomatis setelah disalin.</div>
           </div>
-          <select
-            className="input"
-            style={{ width: 170 }}
-            value={pengaturan.klipDetik}
-            onChange={(e) => ubah({ klipDetik: Number(e.target.value) })}
-          >
-            {PILIHAN_KLIP.map((p) => (
-              <option key={p.nilai} value={p.nilai}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <Pilihan
+            judul="Bersihkan clipboard"
+            nilai={pengaturan.klipDetik}
+            opsi={PILIHAN_KLIP}
+            onPilih={(v) => ubah({ klipDetik: v })}
+          />
         </div>
       </div>
 
