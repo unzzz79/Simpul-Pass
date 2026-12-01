@@ -3,6 +3,7 @@ import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 
@@ -48,7 +49,7 @@ export function PanelDetail({
     return () => clearTimeout(t)
   }, [tampilSandi])
 
-  if (!item) return <div className="kosong-panel">Pilih satu item untuk melihat detail</div>
+  if (!item) return <div className="kosong-panel">{t('detail.pilih')}</div>
 
   const salin = (teks: string) => void salinAman(teks)
 
@@ -75,12 +76,12 @@ export function PanelDetail({
             </span>
             <span>
               <Ikon ikon={IKON.kunci} size={13} />
-              Lokal · terenkripsi
+              {t('detail.lokal')}
             </span>
             {item.semat && (
               <span style={{ color: 'var(--aksen)' }}>
                 <Ikon ikon={IKON.bintang} size={13} />
-                Disematkan
+                {t('detail.disematkan')}
               </span>
             )}
           </div>
@@ -88,12 +89,12 @@ export function PanelDetail({
 
         <div className="tombol-baris">
           <button className="btn btn-sekunder" onClick={onSunting}>
-            <Ikon ikon={IKON.pensil} size={14} /> Sunting
+            <Ikon ikon={IKON.pensil} size={14} /> {t('umum.sunting')}
           </button>
-          <button className="btn-ikon" title="Bagikan — belum ada di versi ini" disabled style={{ opacity: 0.45 }}>
+          <button className="btn-ikon" title={t('detail.bagikan')} disabled style={{ opacity: 0.45 }}>
             <Ikon ikon={IKON.bagikan} size={16} />
           </button>
-          <button className="btn-ikon" onClick={() => setMenu((v) => !v)} aria-label="Menu lain">
+          <button className="btn-ikon" onClick={() => setMenu((v) => !v)} aria-label={t('detail.menu.lain')}>
             <Ikon ikon={IKON.titik3} size={16} tebal={2.5} />
           </button>
 
@@ -105,7 +106,7 @@ export function PanelDetail({
                   onPindah()
                 }}
               >
-                <Ikon ikon={IKON.pindah} size={15} /> Pindahkan ke brankas lain
+                <Ikon ikon={IKON.pindah} size={15} /> {t('detail.pindah')}
               </button>
               <button
                 onClick={() => {
@@ -113,10 +114,10 @@ export function PanelDetail({
                   onGandakan()
                 }}
               >
-                <Ikon ikon={IKON.duplikat} size={15} /> Gandakan
+                <Ikon ikon={IKON.duplikat} size={15} /> {t('detail.gandakan')}
               </button>
-              <button disabled title="Butuh ekstensi peramban — belum ada">
-                <Ikon ikon={IKON.tautan} size={15} /> Tulis otomatis
+              <button disabled title={t('detail.ekstensi')}>
+                <Ikon ikon={IKON.tautan} size={15} /> {t('detail.tulis.otomatis')}
               </button>
               <button
                 onClick={() => {
@@ -124,7 +125,7 @@ export function PanelDetail({
                   onSemat()
                 }}
               >
-                <Ikon ikon={IKON.bintang} size={15} /> {item.semat ? 'Lepas sematan' : 'Sematkan item'}
+                <Ikon ikon={IKON.bintang} size={15} /> {item.semat ? t('detail.lepas.semat') : t('detail.semat')}
               </button>
               <hr />
               <button
@@ -134,10 +135,10 @@ export function PanelDetail({
                   onHapus()
                 }}
               >
-                <Ikon ikon={IKON.sampah} size={15} /> Pindahkan ke Sampah
+                <Ikon ikon={IKON.sampah} size={15} /> {t('detail.sampah')}
               </button>
-              <button disabled title="Pemantauan kebocoran belum ada">
-                <Ikon ikon={IKON.mata} size={15} /> Kecualikan dari pemantauan
+              <button disabled title={t('detail.pemantauan')}>
+                <Ikon ikon={IKON.mata} size={15} /> {t('detail.kecualikan')}
               </button>
             </div>
           )}
@@ -155,13 +156,13 @@ export function PanelDetail({
               <div className="nilai">
                 {item.email}
                 <span className="aksi-field">
-                  <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label="Salin nama pengguna">
+                  <button className="btn-ikon" onClick={() => salin(item.email!)} aria-label={t('detail.salin.pengguna')}>
                     <Ikon ikon={IKON.salin} size={15} />
                   </button>
                 </span>
               </div>
             ) : (
-              <div className="nilai kosong">Tidak ada</div>
+              <div className="nilai kosong">{t('detail.tidak.ada')}</div>
             )}
           </div>
         </div>
@@ -171,7 +172,7 @@ export function PanelDetail({
             <Ikon ikon={IKON.kunciKecil} size={17} />
           </span>
           <div className="isi-field">
-            <div className="label">Kata sandi</div>
+            <div className="label">{t('detail.sandi')}</div>
             {item.sandi ? (
               <div className="nilai mono">
                 {tampilSandi ? item.sandi : '••••••••••'}
@@ -194,13 +195,13 @@ export function PanelDetail({
                       className={'lapis-mata' + (tampilSandi ? ' aktif' : '')}
                     />
                   </button>
-                  <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label="Salin sandi">
+                  <button className="btn-ikon" onClick={() => salin(item.sandi!)} aria-label={t('detail.salin.sandi')}>
                     <Ikon ikon={IKON.salin} size={15} />
                   </button>
                 </span>
               </div>
             ) : (
-              <div className="nilai kosong">Tidak ada</div>
+              <div className="nilai kosong">{t('detail.tidak.ada')}</div>
             )}
           </div>
         </div>
@@ -234,7 +235,7 @@ export function PanelDetail({
             <Ikon ikon={IKON.dunia} size={17} />
           </span>
           <div className="isi-field">
-            <div className="label">Situs web</div>
+            <div className="label">{t('detail.situs')}</div>
             {item.domain.length ? (
               <div>
                 {item.domain.map((d) => {
@@ -255,7 +256,7 @@ export function PanelDetail({
                 })}
               </div>
             ) : (
-              <div className="nilai kosong">Tidak ada</div>
+              <div className="nilai kosong">{t('detail.tidak.ada')}</div>
             )}
           </div>
         </div>
@@ -285,7 +286,7 @@ export function PanelDetail({
                 </svg>
                 <span className="totp-sisa">{sisa}s</span>
                 <span className="aksi-field">
-                  <button className="btn-ikon" onClick={() => kode && salin(kode)} aria-label="Salin kode 2FA">
+                  <button className="btn-ikon" onClick={() => kode && salin(kode)} aria-label={t('detail.salin.2fa')}>
                     <Ikon ikon={IKON.salin} size={15} />
                   </button>
                 </span>
@@ -300,7 +301,7 @@ export function PanelDetail({
               <Ikon ikon={IKON.dokumen} size={17} />
             </span>
             <div className="isi-field">
-              <div className="label">Catatan</div>
+              <div className="label">{t('detail.catatan')}</div>
               <div className="kotak-catatan">{item.catatan}</div>
             </div>
           </div>
@@ -310,8 +311,8 @@ export function PanelDetail({
               <Ikon ikon={IKON.dokumen} size={17} />
             </span>
             <div className="isi-field ringkas-isi">
-              <span className="label">Catatan</span>
-              <span className="nilai kosong ringkas-nilai">Tidak ada</span>
+              <span className="label">{t('detail.catatan')}</span>
+              <span className="nilai kosong ringkas-nilai">{t('detail.tidak.ada')}</span>
             </div>
           </div>
         )}
@@ -320,19 +321,19 @@ export function PanelDetail({
       <div className="kartu">
         <div className="baris-meta">
           <span className="label-meta">
-            <Ikon ikon={IKON.riwayat} size={14} /> Pengisian otomatis terakhir
+            <Ikon ikon={IKON.riwayat} size={14} /> {t('detail.isi.terakhir')}
           </span>
-          <span className="nilai-meta">Tidak pernah</span>
+          <span className="nilai-meta">{t('detail.tidak.pernah')}</span>
         </div>
         <div className="baris-meta">
           <span className="label-meta">
-            <Ikon ikon={IKON.pensil} size={14} /> Terakhir diubah
+            <Ikon ikon={IKON.pensil} size={14} /> {t('detail.diubah')}
           </span>
           <span className="nilai-meta ada">{tanggalIndo(item.diubah)}</span>
         </div>
         <div className="baris-meta">
           <span className="label-meta">
-            <Ikon ikon={IKON.kalender} size={14} /> Dibuat
+            <Ikon ikon={IKON.kalender} size={14} /> {t('detail.dibuat')}
           </span>
           <span className="nilai-meta ada">{tanggalIndo(item.dibuat)}</span>
         </div>
@@ -340,7 +341,7 @@ export function PanelDetail({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.tag} size={15} /> Tag Node
+          <Ikon ikon={IKON.tag} size={15} /> {t('detail.tag')}
           <span className="kanan">{item.tags.length} Terhubung</span>
         </h4>
         <div className="pil-baris">
@@ -354,14 +355,14 @@ export function PanelDetail({
             )
           })}
           <button className="pil pil-tambah" onClick={onTag}>
-            <Ikon ikon={IKON.tambah} size={12} /> Tambah Tag
+            <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.tag')}
           </button>
         </div>
       </div>
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.info} size={15} /> Info selengkapnya
+          <Ikon ikon={IKON.info} size={15} /> {t('detail.info')}
           <button
             className="kanan"
             onClick={() => setInfoBuka((v) => !v)}
@@ -374,17 +375,17 @@ export function PanelDetail({
         {infoBuka && (
           <>
             <div className="baris-meta">
-              <span className="label-meta">Dimodifikasi</span>
+              <span className="label-meta">{t('detail.dimodifikasi')}</span>
               <span className="nilai-meta ada">{item.ubah_kali} kali</span>
             </div>
             <div style={{ paddingTop: 8 }}>
-              <div className="label">ID Item</div>
+              <div className="label">{t('detail.id.item')}</div>
               <div className="id-mono" title={item.id}>
                 {item.id || '—'}
               </div>
             </div>
             <div style={{ paddingTop: 8 }}>
-              <div className="label">ID Brankas</div>
+              <div className="label">{t('detail.id.brankas')}</div>
               <div className="id-mono" title={idBrankas}>
                 {idBrankas || '—'}
               </div>

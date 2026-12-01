@@ -2,6 +2,7 @@ import type { Tema } from '../hook/useTema'
 import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
+import { t } from '../lib/bahasa'
 
 export type GayaBrankas = { ikon: string; warna: string }
 
@@ -43,8 +44,8 @@ export function Sidebar({
   return (
     <nav className="sidebar">
       <div className="judul-bagian">
-        BRANKAS
-        <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title="Brankas baru">
+        {t('nav.brankas')}
+        <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title={t('nav.brankas.baru')}>
           <Ikon ikon={IKON.tambah} size={13} />
         </button>
       </div>
@@ -54,7 +55,7 @@ export function Sidebar({
           <span className="ikon-kat">
             <Ikon ikon={IKON.simpul} size={16} />
           </span>
-          Semua item
+          {t('nav.semua')}
           <span className="jumlah">{items.length}</span>
         </button>
 
@@ -99,21 +100,21 @@ export function Sidebar({
           <span className="ikon-kat">
             <Ikon ikon={IKON.monitor} size={16} />
           </span>
-          SIMPUL Monitor
+          {t('nav.monitor')}
         </button>
 
         <button className="nav-item" onClick={onKunci}>
           <span className="ikon-kat">
             <Ikon ikon={IKON.kunci} size={16} />
           </span>
-          Kunci SIMPUL
+          {t('nav.kunci')}
         </button>
 
-        <button className="nav-item" disabled title="Aplikasi Android belum dibangun" style={{ opacity: 0.6 }}>
+        <button className="nav-item" disabled title={t("nav.seluler")} style={{ opacity: 0.6 }}>
           <span className="ikon-kat">
             <Ikon ikon={IKON.ponsel} size={16} />
           </span>
-          Dapatkan aplikasi seluler
+          {t('nav.seluler')}
           <span className="jumlah">
             <Ikon ikon={IKON.panah} size={13} />
           </span>
@@ -123,7 +124,7 @@ export function Sidebar({
           <span className="ikon-kat">
             <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={16} />
           </span>
-          {tema === 'gelap' ? 'Mode terang' : 'Mode gelap'}
+          {tema === 'gelap' ? t('nav.terang') : t('nav.gelap')}
         </button>
 
         <button
@@ -133,7 +134,7 @@ export function Sidebar({
           <span className="ikon-kat">
             <Ikon ikon={IKON.gerigi} size={16} />
           </span>
-          Setelan
+          {t('nav.setelan')}
         </button>
       </div>
     </nav>

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useBahasa } from './hook/useBahasa'
 import { usePengaturan } from './hook/usePengaturan'
 import { useTema, type Tema } from './hook/useTema'
 import { useTotp } from './hook/useTotp'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
+import { t } from './lib/bahasa'
 import { hariSejak } from './lib/format'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
@@ -30,6 +32,7 @@ export default function App() {
   const { tema, pilihan, setPilihan, balik: balikTema } = useTema()
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
+  const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
   const [modalBrankas, setModalBrankas] = useState<
     null | { mode: 'baru'; asal: 'item' | 'samping' } | { mode: 'ubah'; nama: string }
@@ -179,7 +182,7 @@ export default function App() {
   const gandakan = (item: Item) => vault.duplikat(item)
 
   const tambahTag = async (item: Item) => {
-    const nama = window.prompt('Nama tag baru')
+    const nama = window.prompt(t('detail.tag.baru'))
     if (!nama?.trim()) return
     await vault.ubah(item, { tags: [...item.tags, nama.trim()] })
   }
@@ -322,6 +325,8 @@ export default function App() {
               onCadangkan={cadangkan}
               onHapus={hapusBrankas}
               onGantiSandi={gantiSandiUtama}
+              bahasa={bahasa}
+              setBahasa={gantiBahasa}
             />
           </div>
         )}

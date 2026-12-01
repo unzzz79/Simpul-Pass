@@ -1,3 +1,4 @@
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -7,14 +8,14 @@ type Props = {
   onPilih: (nama: string) => void
 }
 
-/** Modal pilih brankas tujuan (dipakai menu "Pindahkan ke brankas lain"). */
+/** Modal pilih brankas tujuan (dipakai menu t('detail.pindah')). */
 export function PilihBrankas({ judul, daftar, onTutup, onPilih }: Props) {
   return (
     <div className="tirai" onClick={onTutup}>
       <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}>
         <h3>{judul}</h3>
         {daftar.length === 0 ? (
-          <p className="label">Belum ada brankas.</p>
+          <p className="label">{t('pilih.brankas.kosong')}</p>
         ) : (
           <div style={{ display: 'grid', gap: 6 }}>
             {daftar.map((b) => (

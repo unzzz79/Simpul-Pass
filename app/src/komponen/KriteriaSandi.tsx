@@ -1,3 +1,4 @@
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 export type SyaratSandi = {
@@ -24,10 +25,10 @@ export function sandiLulus(s: SyaratSandi): boolean {
 }
 
 const BARIS: { kunci: keyof Omit<SyaratSandi, 'spasi'>; teks: string }[] = [
-  { kunci: 'panjang', teks: 'Minimal 15 karakter' },
-  { kunci: 'besarKecil', teks: 'Huruf besar dan huruf kecil' },
-  { kunci: 'angka', teks: 'Mengandung angka' },
-  { kunci: 'simbol', teks: 'Mengandung simbol' },
+  { kunci: 'panjang', teks: 'sandi.panjang' },
+  { kunci: 'besarKecil', teks: 'sandi.besar.kecil' },
+  { kunci: 'angka', teks: 'sandi.angka' },
+  { kunci: 'simbol', teks: 'sandi.simbol' },
 ]
 
 /**
@@ -46,7 +47,7 @@ export function KriteriaSandi({ sandi }: { sandi: string }) {
             <span className="syarat-kotak" aria-hidden="true">
               <Ikon ikon={IKON.centang} size={8} tebal={3.2} className="syarat-centang" />
             </span>
-            <span className="syarat-teks">{b.teks}</span>
+            <span className="syarat-teks">{t(b.teks)}</span>
           </div>
         )
       })}
@@ -56,7 +57,7 @@ export function KriteriaSandi({ sandi }: { sandi: string }) {
           <span className="syarat-kotak" aria-hidden="true">
             <Ikon ikon={IKON.silang} size={8} tebal={3.2} className="syarat-centang" />
           </span>
-          <span className="syarat-teks">Tidak boleh ada spasi</span>
+          <span className="syarat-teks">{t('sandi.spasi')}</span>
         </div>
       )}
     </div>

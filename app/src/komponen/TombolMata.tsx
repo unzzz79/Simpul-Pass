@@ -1,3 +1,4 @@
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {

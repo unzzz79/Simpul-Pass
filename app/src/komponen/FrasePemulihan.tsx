@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -33,12 +34,11 @@ export function FrasePemulihan({ frasa, onSelesai, judul, teksTombol }: Props) {
       <div className="buka-isi">
         <div className="pulih-kepala" style={{ justifyContent: 'center' }}>
           <Ikon ikon={IKON.kunci} size={18} />
-          <span>{judul ?? 'Frasa pemulihan brankas'}</span>
+          <span>{judul ?? t('frasa.judul')}</span>
         </div>
 
         <p className="sub" style={{ maxWidth: 460 }}>
-          {kata.length} kata ini satu-satunya jalan masuk bila kunci master lupa. Tidak tersimpan
-          di mana pun — begitu layar ini ditutup, Aca juga tidak bisa menampilkannya lagi.
+          {t('frasa.ket', { n: kata.length })}
         </p>
 
         <div className="frasa-kisi">
@@ -51,7 +51,7 @@ export function FrasePemulihan({ frasa, onSelesai, judul, teksTombol }: Props) {
         </div>
 
         <button className="btn btn-halus pil" type="button" onClick={salinFrasa}>
-          {salin === 'jadi' ? 'Tersalin' : 'Salin frasa'}
+          {salin === 'jadi' ? t('umum.tersalin') : t('frasa.salin')}
         </button>
 
         <label className="syarat-baris tutup-catat" style={{ color: 'var(--teks-2)' }}>
@@ -61,11 +61,11 @@ export function FrasePemulihan({ frasa, onSelesai, judul, teksTombol }: Props) {
             checked={catat}
             onChange={(e) => setCatat(e.target.checked)}
           />
-          <span className="syarat-teks">Aku sudah mencatat frasa ini di tempat aman</span>
+          <span className="syarat-teks">{t('frasa.catat')}</span>
         </label>
 
         <button className="btn btn-utama pil" type="button" disabled={!catat} onClick={onSelesai}>
-          {teksTombol ?? 'Masuk ke brankas'}
+          {teksTombol ?? t('frasa.masuk')}
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
 import { bacaIkon } from '../lib/ikon'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 
@@ -48,7 +49,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
       setIkon(await bacaIkon(berkas))
       setGalat('')
     } catch (err) {
-      setGalat(err instanceof Error ? err.message : 'Gagal membaca gambar.')
+      setGalat(err instanceof Error ? err.message : t('form.gagal.gambar'))
     } finally {
       e.target.value = ''
     }
@@ -57,7 +58,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
   return (
     <div className="tirai" onClick={onTutup}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>{awal.id ? 'Sunting item' : `Item baru · ${kategoriNama}`}</h3>
+        <h3>{awal.id ? t('form.sunting') : `${t('form.item.baru')} · ${kategoriNama}`}</h3>
         <form
           className="form-grid"
           onSubmit={async (e) => {
@@ -87,7 +88,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             }
           }}
         >
-          <label className="label">Brankas</label>
+          <label className="label">{t('form.brankas')}</label>
           <select
             className="input"
             value={f.brankas}
@@ -100,7 +101,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             ))}
           </select>
 
-          <label className="label">Jenis item</label>
+          <label className="label">{t('form.jenis')}</label>
           <select className="input" value={kategori} onChange={(e) => setKategori(e.target.value)}>
             {KATEGORI.map((k) => (
               <option key={k.id} value={k.id}>
@@ -109,13 +110,13 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             ))}
           </select>
 
-          <label className="label">Judul</label>
+          <label className="label">{t('form.judul')}</label>
           <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
 
-          <label className="label">Nama pengguna / email</label>
+          <label className="label">{t('form.pengguna')}</label>
           <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
 
-          <label className="label">Kata sandi</label>
+          <label className="label">{t('form.sandi')}</label>
           <input className="input mono" value={f.sandi} onChange={ubah('sandi')} placeholder="boleh dikosongkan" />
 
           {/* isian khas jenis item */}
@@ -132,7 +133,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             </div>
           ))}
 
-          <label className="label">Situs web (pisahkan dengan koma)</label>
+          <label className="label">{t('form.situs')}</label>
           <input
             className="input"
             value={f.domain}
@@ -140,31 +141,31 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             placeholder="github.com, gist.github.com"
           />
 
-          <label className="label">Seed 2FA (base32, opsional)</label>
+          <label className="label">{t('form.seed')}</label>
           <input className="input mono" value={f.totp} onChange={ubah('totp')} placeholder="JBSWY3DPEHPK3PXP" />
 
-          <label className="label">Catatan</label>
+          <label className="label">{t('form.catatan')}</label>
           <input className="input" value={f.catatan} onChange={ubah('catatan')} />
 
-          <label className="label">Tag (pisahkan dengan koma)</label>
+          <label className="label">{t('form.tag')}</label>
           <input className="input" value={f.tags} onChange={ubah('tags')} placeholder="kerja, kode" />
 
-          <label className="label">Ikon</label>
+          <label className="label">{t('form.ikon')}</label>
           <div className="ikon-baris">
             <Tile kategori={kategori} ikon={ikon} domain={pecahDaftar(f.domain)[0]} />
             <div style={{ display: 'grid', gap: 4 }}>
               <label className="btn btn-sekunder" style={{ cursor: 'pointer' }}>
-                <Ikon ikon={IKON.tambah} size={13} /> Unggah ikon
+                <Ikon ikon={IKON.tambah} size={13} /> {t('form.unggah.ikon')}
                 <input type="file" accept="image/*" onChange={pilihIkon} style={{ display: 'none' }} />
               </label>
               {ikon && (
                 <button type="button" className="btn btn-sekunder" onClick={() => setIkon('')}>
-                  Pakai favicon domain
+                  {t('form.favicon')}
                 </button>
               )}
             </div>
             <span className="label" style={{ maxWidth: 210 }}>
-              Tanpa unggahan, ikon diambil dari favicon domain. Dikecilkan jadi 64×64.
+              {t('form.ikon.ket')}
             </span>
           </div>
 
@@ -172,10 +173,10 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
 
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 6 }}>
             <button type="button" className="btn btn-sekunder" onClick={onTutup}>
-              Batal
+              {t('umum.batal')}
             </button>
             <button className="btn btn-utama" type="submit" disabled={sibuk || !f.judul.trim()}>
-              {sibuk ? 'Menyimpan…' : 'Simpan'}
+              {sibuk ? t('umum.menyimpan') : t('umum.simpan')}
             </button>
           </div>
         </form>

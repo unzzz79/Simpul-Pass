@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { Item } from '../hook/useVault'
 import { tanggalIndo } from '../lib/format'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -76,7 +77,7 @@ function DaftarMasalah({
       </p>
       {items.length === 0 ? (
         <div className="monitor-baik">
-          <Ikon ikon={IKON.centang} size={14} /> Tidak ada
+          <Ikon ikon={IKON.centang} size={14} /> {t('detail.tidak.ada')}
         </div>
       ) : (
         <div className="monitor-daftar">
@@ -102,7 +103,7 @@ export function Monitor({ items, brankas, onBuka }: Props) {
     <div className="halaman">
       <div className="halaman-kepala">
         <div>
-          <h2>SIMPUL Monitor</h2>
+          <h2>{t('monitor.judul')}</h2>
           <p className="label" style={{ margin: 0 }}>
             Diperiksa dari {m.total} item di {brankas.length} brankas · semuanya di perangkat ini
           </p>
@@ -128,23 +129,23 @@ export function Monitor({ items, brankas, onBuka }: Props) {
 
       <div className="stat-grid">
         <div className="kartu stat">
-          <span className="label">Total item</span>
+          <span className="label">{t('monitor.total')}</span>
           <strong>{m.total}</strong>
         </div>
         <div className="kartu stat">
-          <span className="label">Tanpa 2FA</span>
+          <span className="label">{t('monitor.tanpa2fa')}</span>
           <strong style={{ color: m.tanpa2fa.length ? 'var(--waspada)' : 'var(--aman)' }}>
             {m.tanpa2fa.length}
           </strong>
         </div>
         <div className="kartu stat">
-          <span className="label">Sandi dipakai ulang</span>
+          <span className="label">{t('monitor.ganda')}</span>
           <strong style={{ color: m.ganda.length ? 'var(--bahaya)' : 'var(--aman)' }}>
             {m.ganda.length}
           </strong>
         </div>
         <div className="kartu stat">
-          <span className="label">Sandi lemah</span>
+          <span className="label">{t('monitor.lemah')}</span>
           <strong style={{ color: m.lemah.length ? 'var(--waspada)' : 'var(--aman)' }}>
             {m.lemah.length}
           </strong>
@@ -152,33 +153,32 @@ export function Monitor({ items, brankas, onBuka }: Props) {
       </div>
 
       <DaftarMasalah
-        judul="Sandi dipakai ulang"
-        keterangan="Satu kebocoran di salah satu situs membuka akun lain yang memakai sandi sama."
+        judul={t('monitor.ganda')}
+        keterangan={t('monitor.ganda.ket')}
         items={m.ganda}
         onBuka={onBuka}
       />
       <DaftarMasalah
-        judul="Sandi lemah"
-        keterangan="Kurang dari 12 karakter. Sandi panjang lebih kuat daripada sandi rumit yang pendek."
+        judul={t('monitor.lemah')}
+        keterangan={t('monitor.lemah.ket')}
         items={m.lemah}
         onBuka={onBuka}
       />
       <DaftarMasalah
-        judul="Tanpa 2FA"
-        keterangan="Belum punya seed TOTP. Kalau sandinya bocor, tidak ada lapisan kedua."
+        judul={t('monitor.tanpa2fa')}
+        keterangan={t('monitor.tanpa2fa.ket')}
         items={m.tanpa2fa}
         onBuka={onBuka}
       />
       <DaftarMasalah
-        judul="Lama tidak diubah"
-        keterangan="Lebih dari 180 hari. Bukan kesalahan, tapi layak diperiksa."
+        judul={t('monitor.tua')}
+        keterangan={t('monitor.tua.ket')}
         items={m.tua}
         onBuka={onBuka}
       />
 
       <p className="label">
-        Catatan jujur: SIMPUL Monitor belum memeriksa kebocoran di internet — itu butuh jaringan
-        keluar, dan Aca sengaja belum membuatnya supaya tidak ada data yang dikirim diam-diam.
+        {t('monitor.catatan')}
       </p>
     </div>
   )

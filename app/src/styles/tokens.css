@@ -37,7 +37,8 @@
 
   /* tipografi */
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter',
-    'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+    'Segoe UI Variable Text', 'Segoe UI', 'Yu Gothic UI', 'Meiryo', 'Microsoft YaHei',
+    'PingFang SC', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', monospace;
 
   /* ukuran tetap */

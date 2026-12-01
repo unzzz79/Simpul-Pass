@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IKON_BRANKAS, WARNA_BRANKAS, warnaTeks } from '../lib/brankas-ikon'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -93,11 +94,11 @@ export function ModalBrankas({
       >
         <div className="kb-kepala">
           <div>
-            <h3>{mode === 'baru' ? 'Brankas baru' : 'Ubah brankas'}</h3>
+            <h3>{mode === 'baru' ? t('brankas.baru') : t('brankas.ubah')}</h3>
             <p className="label" style={{ margin: 0 }}>
               {mode === 'baru'
-                ? 'Wadah untuk mengelompokkan item.'
-                : `${jumlahItem} item di dalamnya ikut pindah kalau namanya diganti.`}
+                ? t('brankas.ket.baru')
+                : t('brankas.ket.ubah', { n: jumlahItem })}
             </p>
           </div>
           <button className="btn-ikon" type="button" onClick={tutup} aria-label="Tutup">
@@ -110,19 +111,19 @@ export function ModalBrankas({
             <Pilihan size={20} strokeWidth={2} />
           </span>
           <div style={{ minWidth: 0 }}>
-            <div className="kb-nama">{bersih || 'Brankas tanpa nama'}</div>
-            <div className="label">Pratinjau tampilan di sidebar</div>
+            <div className="kb-nama">{bersih || t('brankas.tanpa.nama')}</div>
+            <div className="label">{t('brankas.pratinjau')}</div>
           </div>
         </div>
 
         <label className="kb-label" htmlFor="nama-brankas">
-          Nama brankas
+          {t('brankas.nama')}
         </label>
         <input
           id="nama-brankas"
           ref={isian}
           className="input"
-          placeholder="mis. Kerja, Game, Keuangan"
+          placeholder={t('brankas.contoh')}
           value={nama}
           maxLength={46}
           onChange={(e) => setNama(e.target.value)}
@@ -130,17 +131,17 @@ export function ModalBrankas({
         <div className="kb-bawah-isian">
           <span className={kembar || terlaluPanjang ? 'kb-galat' : 'label'}>
             {kembar
-              ? 'Nama itu sudah dipakai brankas lain.'
+              ? t('brankas.kembar')
               : terlaluPanjang
-                ? 'Maksimal 40 karakter.'
-                : 'Huruf besar dan kecil dianggap sama.'}
+                ? t('brankas.panjang')
+                : t('brankas.sama')}
           </span>
           <span className="label">{bersih.length}/40</span>
         </div>
 
         <div className="kb-judul-bagian">
-          <span>Ikon</span>
-          <span className="label">{IKON_BRANKAS.length} pilihan</span>
+          <span>{t('brankas.ikon')}</span>
+          <span className="label">{t('brankas.pilihan', { n: IKON_BRANKAS.length })}</span>
         </div>
         <div className="kb-ikon">
           {IKON_BRANKAS.map((i) => {
@@ -166,8 +167,8 @@ export function ModalBrankas({
         </div>
 
         <div className="kb-judul-bagian">
-          <span>Warna</span>
-          <span className="label">{WARNA_BRANKAS.length} pilihan</span>
+          <span>{t('brankas.warna')}</span>
+          <span className="label">{t('brankas.pilihan', { n: WARNA_BRANKAS.length })}</span>
         </div>
         <div className="kb-warna">
           {WARNA_BRANKAS.map((w) => {
@@ -196,16 +197,16 @@ export function ModalBrankas({
         {tanyaHapus ? (
           <div className="kb-hapus-tanya">
             <div className="kb-hapus-kepala">
-              <div className="set-label">Hapus brankas “{awal?.nama}”?</div>
+              <div className="set-label">{t('brankas.hapus')} “{awal?.nama}”?</div>
               <div className="label">
                 {jumlahItem > 0
-                  ? `Masih ada ${jumlahItem} item. Pindahkan atau hapus item itu dulu.`
-                  : 'Brankas kosong. Tindakan ini tidak bisa dibatalkan.'}
+                  ? t('brankas.hapus.isi', { n: jumlahItem })
+                  : t('brankas.hapus.kosong')}
               </div>
             </div>
             <div className="kb-kaki">
               <button className="btn btn-sekunder" type="button" onClick={() => setTanyaHapus(false)}>
-                Batal
+                {t('umum.batal')}
               </button>
               <button
                 className="btn btn-bahaya"
@@ -213,7 +214,7 @@ export function ModalBrankas({
                 disabled={jumlahItem > 0 || sibuk}
                 onClick={() => void hapus()}
               >
-                {sibuk ? 'Menghapus…' : 'Hapus permanen'}
+                {sibuk ? t('brankas.menghapus') : t('brankas.hapus.mati')}
               </button>
             </div>
           </div>
@@ -226,14 +227,14 @@ export function ModalBrankas({
                 onClick={() => setTanyaHapus(true)}
                 style={{ marginRight: 'auto' }}
               >
-                Hapus brankas
+                {t('brankas.hapus')}
               </button>
             )}
             <button className="btn btn-sekunder" type="button" onClick={tutup}>
-              Batal
+              {t('umum.batal')}
             </button>
             <button className="btn btn-utama" type="submit" disabled={!siap || sibuk || !berubah}>
-              {sibuk ? 'Menyimpan…' : mode === 'baru' ? 'Buat brankas' : 'Simpan'}
+              {sibuk ? t('umum.menyimpan') : mode === 'baru' ? t('brankas.buat.tombol') : t('umum.simpan')}
             </button>
           </div>
         )}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import * as jb from '../jembatan'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Logo } from './Logo'
 import { TombolMata } from './TombolMata'
@@ -41,11 +42,11 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
       <div className="buka-isi">
         <Logo ukuran={104} />
 
-        <h1>{mode === 'buat' ? 'Buat brankas SIMPUL' : 'Buka kunci SIMPUL sekarang'}</h1>
+        <h1>{mode === 'buat' ? t('gerbang.buat') : t('gerbang.buka')}</h1>
         <p className="sub">
           {mode === 'buat'
-            ? 'Kunci master mengunci seluruh isi brankas di perangkat ini.'
-            : 'Masukan kunci master Anda'}
+            ? t('gerbang.sub.buat')
+            : t('gerbang.sub.buka')}
         </p>
 
         {!pulih && (
@@ -61,7 +62,7 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
                 className="input pil"
                 type={tampil ? 'text' : 'password'}
                 autoFocus
-                placeholder="Kunci master"
+                placeholder={t('gerbang.kunci')}
                 value={sandi}
                 onChange={(e) => setSandi(e.target.value)}
               />
@@ -73,14 +74,14 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
                 <input
                   className="input pil"
                   type="password"
-                  placeholder="Ulangi kunci master"
+                  placeholder={t('gerbang.ulangi')}
                   value={ulang}
                   onChange={(e) => setUlang(e.target.value)}
                 />
                 <KriteriaSandi sandi={sandi} />
 
                 <div className="pilih-kata">
-                  <span className="sub kecil">Frasa pemulihan</span>
+                  <span className="sub kecil">{t('setelan.frasa')}</span>
                   <div className="segmen" role="group" aria-label="Jumlah kata frasa pemulihan">
                     {[12, 24].map((n) => (
                       <button
@@ -89,7 +90,7 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
                         className={'segmen-item' + (jumlahKata === n ? ' aktif' : '')}
                         onClick={() => setJumlahKata(n)}
                       >
-                        {n} kata
+                        {t('setelan.kata', { n })}
                       </button>
                     ))}
                   </div>
@@ -99,14 +100,14 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
 
             <button className="btn btn-utama pil" type="submit" disabled={!cocok || sibuk}>
               {sibuk && <span className="spin" aria-hidden="true" />}
-              {sibuk ? 'Memproses…' : mode === 'buat' ? 'Buat brankas' : 'Lanjutkan'}
+              {sibuk ? t('gerbang.memproses') : mode === 'buat' ? t('gerbang.buat.tombol') : t('gerbang.lanjutkan')}
             </button>
           </form>
         )}
 
         {mode === 'buka' && !pulih && (
           <button className="tautan-biru masuk" type="button" onClick={() => setPulih(true)}>
-            Lupa kunci master?
+            {t('gerbang.lupa')}
           </button>
         )}
 
@@ -114,16 +115,15 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
           <div className={'pulih-panel ' + (pulihTutup ? 'keluar' : 'masuk')}>
             <div className="pulih-kepala">
               <Ikon ikon={IKON.perisai} size={16} />
-              <span>Pulihkan dengan frase pemulihan</span>
+              <span>{t('gerbang.pulih')}</span>
             </div>
             <p className="sub kecil" style={{ textAlign: 'left' }}>
-              Masukan 12 atau 24 kata yang Kaka catat saat membuat brankas. Frase ini membuka kunci
-              tanpa perlu kunci master.
+              {t('gerbang.pulih.ket')}
             </p>
             <textarea
               className="input pil-kotak"
               rows={3}
-              placeholder="kata pertama kata kedua kata ketiga …"
+              placeholder={t('gerbang.pulih.contoh')}
               spellCheck={false}
               value={frasa}
               onChange={(e) => setFrasa(e.target.value)}
@@ -134,10 +134,10 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
               disabled={sibuk || frasa.trim().split(/\s+/).filter(Boolean).length === 0}
               onClick={() => onPulih(frasa)}
             >
-              {sibuk ? 'Membuka…' : 'Pulihkan brankas'}
+              {sibuk ? t('gerbang.membuka') : t('gerbang.pulih.tombol')}
             </button>
             <button className="tautan-biru" type="button" onClick={tutupPulih}>
-              Kembali ke kunci master
+              {t('gerbang.kembali')}
             </button>
           </div>
         )}
@@ -149,7 +149,7 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
         )}
 
         {!jb.DI_TAURI && (
-          <p className="sub kecil">Mode contoh di browser — data tidak disimpan.</p>
+          <p className="sub kecil">{t('gerbang.contoh')}</p>
         )}
       </div>
     </div>

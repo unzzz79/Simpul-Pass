@@ -4,6 +4,9 @@ import type { Tema } from '../hook/useTema'
 import * as jb from '../jembatan'
 import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { FrasePemulihan } from './FrasePemulihan'
+import { t } from '../lib/bahasa'
+import type { Bahasa } from '../lib/bahasa'
+import { BAHASA } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Pilihan } from './Pilihan'
 
@@ -18,24 +21,27 @@ type Props = {
   onCadangkan: () => Promise<void>
   onHapus: () => Promise<void>
   onGantiSandi: (lama: string, baru: string) => Promise<void>
+  bahasa: Bahasa
+  setBahasa: (b: Bahasa) => void
 }
 
-const PILIHAN_KUNCI = [
-  { nilai: 0, label: 'Mati' },
-  { nilai: 1, label: '1 menit' },
-  { nilai: 3, label: '3 menit' },
-  { nilai: 5, label: '5 menit' },
-  { nilai: 15, label: '15 menit' },
-  { nilai: 30, label: '30 menit' },
-]
+const MENIT_KUNCI = [0, 1, 3, 5, 15, 30]
+const DETIK_KLIP = [0, 15, 30, 60, 120]
 
-const PILIHAN_KLIP = [
-  { nilai: 0, label: 'Jangan dibersihkan' },
-  { nilai: 15, label: '15 detik' },
-  { nilai: 30, label: '30 detik' },
-  { nilai: 60, label: '1 menit' },
-  { nilai: 120, label: '2 menit' },
-]
+/** Label durasi mengikuti bahasa aktif. */
+function opsiMenit() {
+  return MENIT_KUNCI.map((n) => ({
+    nilai: n,
+    label: n === 0 ? t('setelan.mati') : t('setelan.menit', { n }),
+  }))
+}
+
+function opsiKlip() {
+  return DETIK_KLIP.map((n) => ({
+    nilai: n,
+    label: n === 0 ? t('setelan.jangan.bersih') : t('setelan.detik', { n }),
+  }))
+}
 
 /** Halaman Setelan: keamanan, tampilan, data, dan tentang. */
 export function Pengaturan({
@@ -49,6 +55,8 @@ export function Pengaturan({
   onCadangkan,
   onHapus,
   onGantiSandi,
+  bahasa,
+  setBahasa,
 }: Props) {
   const [lama, setLama] = useState('')
   const [baru, setBaru] = useState('')
@@ -80,7 +88,7 @@ export function Pengaturan({
       if (jb.DI_TAURI) await jb.gantiFrasa(frasaBaru)
       setFrasaCatat(frasaBaru)
       setFrasaBaru('')
-      setFrasaPesan('Frasa pemulihan baru sudah aktif.')
+      setFrasaPesan(t('setelan.frasa.aktif'))
     } catch (err) {
       setFrasaPesan(jb.pesanError(err))
     } finally {
@@ -113,7 +121,7 @@ export function Pengaturan({
     return (
       <FrasePemulihan
         frasa={frasaBaru}
-        judul="Frasa pemulihan baru"
+        judul={t('frasa.judul.baru')}
         teksTombol={sibukFrasa ? 'Menyimpan…' : 'Simpan frasa ini'}
         onSelesai={() => void simpanFrasa()}
       />
@@ -123,40 +131,40 @@ export function Pengaturan({
     <div className="halaman">
       <div className="halaman-kepala">
         <div>
-          <h2>Setelan</h2>
+          <h2>{t('setelan.judul')}</h2>
           <p className="label" style={{ margin: 0 }}>
-            Tidak ada telemetri. Tidak ada akun. Semua pilihan disimpan di perangkat ini.
+            {t('setelan.sub')}
           </p>
         </div>
       </div>
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.kunci} size={15} /> Keamanan
+          <Ikon ikon={IKON.kunci} size={15} /> {t('setelan.keamanan')}
         </h4>
 
         <div className="set-baris">
           <div>
-            <div className="set-label">Kunci otomatis</div>
-            <div className="label">Vault terkunci sendiri kalau tidak ada aktivitas.</div>
+            <div className="set-label">{t('setelan.autokunci')}</div>
+            <div className="label">{t('setelan.autokunci.ket')}</div>
           </div>
           <Pilihan
-            judul="Kunci otomatis"
+            judul={t('setelan.autokunci')}
             nilai={pengaturan.autoKunci}
-            opsi={PILIHAN_KUNCI}
+            opsi={opsiMenit()}
             onPilih={(v) => ubah({ autoKunci: v })}
           />
         </div>
 
         <div className="set-baris">
           <div>
-            <div className="set-label">Bersihkan clipboard</div>
-            <div className="label">Isi clipboard dihapus otomatis setelah disalin.</div>
+            <div className="set-label">{t('setelan.klip')}</div>
+            <div className="label">{t('setelan.klip.ket')}</div>
           </div>
           <Pilihan
-            judul="Bersihkan clipboard"
+            judul={t('setelan.klip')}
             nilai={pengaturan.klipDetik}
-            opsi={PILIHAN_KLIP}
+            opsi={opsiKlip()}
             onPilih={(v) => ubah({ klipDetik: v })}
           />
         </div>
@@ -164,23 +172,22 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.kunciKecil} size={15} /> Frasa pemulihan
+          <Ikon ikon={IKON.kunciKecil} size={15} /> {t('setelan.frasa')}
         </h4>
         <p className="label" style={{ marginTop: -8 }}>
-          Jalur masuk kalau kunci master lupa. Hanya kunci turunannya yang disimpan — frasanya
-          sendiri tidak ada di berkas mana pun.
+          {t('setelan.frasa.ket')}
         </p>
         <div className="set-baris">
           <div>
-            <div className="set-label">{frasaCatat ? 'Aktif, baru diperbarui' : 'Buat frasa baru'}</div>
-            <div className="label">12 kata lebih ringkas, 24 kata lebih kuat.</div>
+            <div className="set-label">{frasaCatat ? t('setelan.frasa.aktif') : t('setelan.frasa.baru')}</div>
+            <div className="label">{t('setelan.frasa.ket2')}</div>
           </div>
           <div className="segmen">
             <button type="button" onClick={() => void gantiFrasa(12)}>
-              12 kata
+              {t('setelan.kata', { n: 12 })}
             </button>
             <button type="button" onClick={() => void gantiFrasa(24)}>
-              24 kata
+              {t('setelan.kata', { n: 24 })}
             </button>
           </div>
         </div>
@@ -189,22 +196,41 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.mata} size={15} /> Tampilan
+          <Ikon ikon={IKON.mata} size={15} /> {t('setelan.tampilan')}
         </h4>
         <div className="set-baris">
           <div>
-            <div className="set-label">Tema</div>
-            <div className="label">Ikuti sistem berarti mengikuti setelan Windows.</div>
+            <div className="set-label">{t('setelan.tema')}</div>
+            <div className="label">{t('setelan.tema.ket')}</div>
           </div>
           <div className="segmen">
-            {(['terang', 'gelap', 'sistem'] as Tema[]).map((t) => (
+            {(['terang', 'gelap', 'sistem'] as Tema[]).map((pilihan) => (
               <button
-                key={t}
-                className={temaPilihan === t ? 'aktif' : ''}
-                onClick={() => setTema(t)}
+                key={pilihan}
+                className={temaPilihan === pilihan ? 'aktif' : ''}
+                onClick={() => setTema(pilihan)}
                 type="button"
               >
-                {t === 'terang' ? 'Terang' : t === 'gelap' ? 'Gelap' : 'Ikuti sistem'}
+                {pilihan === 'terang' ? t('setelan.terang') : pilihan === 'gelap' ? t('setelan.gelap') : t('setelan.sistem')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="set-baris">
+          <div>
+            <div className="set-label">{t('setelan.bahasa')}</div>
+            <div className="label">{t('setelan.bahasa.ket')}</div>
+          </div>
+          <div className="segmen">
+            {BAHASA.map((b) => (
+              <button
+                key={b.id}
+                className={bahasa === b.id ? 'aktif' : ''}
+                onClick={() => setBahasa(b.id)}
+                type="button"
+              >
+                {b.label}
               </button>
             ))}
           </div>
@@ -213,12 +239,12 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.dokumen} size={15} /> Data
+          <Ikon ikon={IKON.dokumen} size={15} /> {t('setelan.data')}
         </h4>
 
         <div className="set-baris">
           <div style={{ minWidth: 0 }}>
-            <div className="set-label">Lokasi brankas</div>
+            <div className="set-label">{t('setelan.lokasi')}</div>
             <div className="id-mono" style={{ maxWidth: 420 }}>
               {lokasi || '—'}
             </div>
@@ -230,41 +256,41 @@ export function Pengaturan({
 
         <div className="set-baris">
           <div>
-            <div className="set-label">Cadangkan sekarang</div>
+            <div className="set-label">{t('setelan.cadangkan')}</div>
             <div className="label">
-              Menyalin berkas vault (tetap terenkripsi) ke folder Documents.
+              {t('setelan.cadangkan.ket')}
             </div>
           </div>
           <button className="btn btn-sekunder" onClick={() => void onCadangkan()} type="button">
-            <Ikon ikon={IKON.salin} size={14} /> Cadangkan
+            <Ikon ikon={IKON.salin} size={14} /> {t('setelan.cadangkan.tombol')}
           </button>
         </div>
 
         <form onSubmit={ganti} className="set-baris" style={{ alignItems: 'flex-end' }}>
           <div style={{ flex: 1 }}>
-            <div className="set-label">Ganti kata sandi utama</div>
+            <div className="set-label">{t('setelan.ganti.sandi')}</div>
             <div className="label">
-              Item tidak dienkripsi ulang — hanya kunci pembungkusnya yang berganti.
+              {t('setelan.ganti.ket')}
             </div>
             <div className="form-grid" style={{ marginTop: 8, maxWidth: 320 }}>
               <input
                 className="input"
                 type="password"
-                placeholder="Kata sandi lama"
+                placeholder={t('setelan.sandi.lama')}
                 value={lama}
                 onChange={(e) => setLama(e.target.value)}
               />
               <input
                 className="input"
                 type="password"
-                placeholder="Kata sandi baru"
+                placeholder={t('setelan.sandi.baru')}
                 value={baru}
                 onChange={(e) => setBaru(e.target.value)}
               />
               <input
                 className="input"
                 type="password"
-                placeholder="Ulangi kata sandi baru"
+                placeholder={t('setelan.sandi.ulang')}
                 value={ulang}
                 onChange={(e) => setUlang(e.target.value)}
               />
@@ -274,22 +300,22 @@ export function Pengaturan({
             {pesan && <p style={{ color: 'var(--aman)', fontSize: 12 }}>{pesan}</p>}
           </div>
           <button className="btn btn-utama" type="submit" disabled={sibuk || !lama || !baru}>
-            {sibuk ? 'Menyimpan…' : 'Ganti'}
+            {sibuk ? t('umum.menyimpan') : t('setelan.ganti.tombol')}
           </button>
         </form>
       </div>
 
       <div className="kartu kartu-bahaya">
         <h4>
-          <Ikon ikon={IKON.sampah} size={15} /> Hapus brankas
+          <Ikon ikon={IKON.sampah} size={15} /> {t('setelan.hapus')}
         </h4>
         <p className="label" style={{ marginTop: -8 }}>
-          Menghapus berkas vault dari perangkat ini. Tanpa cadangan, isinya hilang selamanya.
+          {t('setelan.hapus.ket')}
         </p>
         <div className="set-baris">
           <input
             className="input"
-            placeholder='Ketik HAPUS untuk mengaktifkan'
+            placeholder={t('setelan.hapus.ketik')}
             value={konfirmasi}
             onChange={(e) => setKonfirmasi(e.target.value)}
             style={{ maxWidth: 260 }}
@@ -301,26 +327,26 @@ export function Pengaturan({
             onClick={() => void onHapus()}
             type="button"
           >
-            Hapus permanen
+            {t('setelan.hapus.permanen')}
           </button>
         </div>
       </div>
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.info} size={15} /> Tentang
+          <Ikon ikon={IKON.info} size={15} /> {t('setelan.tentang')}
         </h4>
         <div className="baris-meta">
-          <span className="label-meta">Versi</span>
+          <span className="label-meta">{t('setelan.versi')}</span>
           <span className="nilai-meta ada">0.1.0</span>
         </div>
         <div className="baris-meta">
-          <span className="label-meta">Format vault</span>
+          <span className="label-meta">{t('setelan.format')}</span>
           <span className="nilai-meta ada">simpul-vault v2 · Argon2id + XChaCha20-Poly1305</span>
         </div>
         <div className="baris-meta">
-          <span className="label-meta">Jaringan</span>
-          <span className="nilai-meta ada">Tidak ada data yang dikirim</span>
+          <span className="label-meta">{t('setelan.jaringan')}</span>
+          <span className="nilai-meta ada">{t('setelan.jaringan.ket')}</span>
         </div>
       </div>
     </div>

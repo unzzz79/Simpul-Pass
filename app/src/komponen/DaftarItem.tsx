@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cariKategori } from '../data/kategori'
 import type { Item } from '../hook/useVault'
+import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 
@@ -25,17 +26,17 @@ type Props = {
 }
 
 const PILIHAN_SARING: { nilai: Exclude<Saring, null>; judul: string; ket: string; ikon: keyof typeof IKON }[] = [
-  { nilai: '2fa', judul: 'Punya 2FA', ket: 'Akun dengan seed TOTP aktif', ikon: 'perisai' },
-  { nilai: 'baru3', judul: 'Diubah 3 hari terakhir', ket: 'Baru dimodifikasi atau diganti sandinya', ikon: 'pensil' },
-  { nilai: 'baruBaru', judul: 'Baru ditambahkan', ket: 'Masuk brankas dalam 3 hari terakhir', ikon: 'tambah' },
-  { nilai: 'passkey', judul: 'Punya passkey', ket: 'Login pakai kunci sandi, bukan kata sandi', ikon: 'kunciKecil' },
+  { nilai: '2fa', judul: 'saring.2fa', ket: 'saring.2fa.ket', ikon: 'perisai' },
+  { nilai: 'baru3', judul: 'saring.ubah3', ket: 'saring.ubah3.ket', ikon: 'pensil' },
+  { nilai: 'baruBaru', judul: 'saring.baru', ket: 'saring.baru.ket', ikon: 'tambah' },
+  { nilai: 'passkey', judul: 'saring.passkey', ket: 'saring.passkey.ket', ikon: 'kunciKecil' },
 ]
 
 const LABEL_SARING: Record<Exclude<Saring, null>, string> = {
   '2fa': '2FA',
-  baru3: '3 hari',
-  baruBaru: 'Baru',
-  passkey: 'Passkey',
+  baru3: 'daftar.hari3',
+  baruBaru: 'saring.baru',
+  passkey: 'saring.passkey',
 }
 
 /** Kolom tengah: chip sematan, kontrol (saring/urut/pilih), dan daftar item. */
@@ -66,10 +67,10 @@ export function DaftarItem(props: Props) {
           <button
             className={'tombol-saring' + (saring ? ' aktif' : '')}
             onClick={() => setBukaSaring((v) => !v)}
-            title="Saring daftar"
+            title={t('daftar.saring')}
           >
             <Ikon ikon={saring ? IKON[PILIHAN_SARING.find((p) => p.nilai === saring)!.ikon] : IKON.saring} size={14} />
-            {saring ? LABEL_SARING[saring] : 'Semua'}
+            {saring ? t(LABEL_SARING[saring]) : t('saring.semua')}
             <Ikon ikon={IKON.panahBawah} size={12} />
           </button>
 
@@ -84,8 +85,8 @@ export function DaftarItem(props: Props) {
               >
                 <Ikon ikon={IKON.grid} size={15} />
                 <span>
-                  <strong>Semua item</strong>
-                  <em>Tanpa saringan</em>
+                  <strong>{t('nav.semua')}</strong>
+                  <em>{t('daftar.tanpa.saringan')}</em>
                 </span>
                 {!saring && <Ikon ikon={IKON.centang} size={14} />}
               </button>
@@ -100,8 +101,8 @@ export function DaftarItem(props: Props) {
                 >
                   <Ikon ikon={IKON[p.ikon]} size={15} />
                   <span>
-                    <strong>{p.judul}</strong>
-                    <em>{p.ket}</em>
+                    <strong>{t(p.judul)}</strong>
+                    <em>{t(p.ket)}</em>
                   </span>
                   {saring === p.nilai && <Ikon ikon={IKON.centang} size={14} />}
                 </button>
@@ -110,7 +111,7 @@ export function DaftarItem(props: Props) {
           )}
         </div>
 
-        <button onClick={props.onBalikUrut} title="Balik urutan">
+        <button onClick={props.onBalikUrut} title={t('daftar.urut')}>
           <Ikon ikon={IKON.urut} size={14} /> {urutNaik ? 'A-Z' : 'Z-A'}
         </button>
 
@@ -118,25 +119,25 @@ export function DaftarItem(props: Props) {
           <button
             className="kanan"
             onClick={props.onMasukPilih}
-            title="Pilih beberapa item untuk dipindah atau dihapus"
+            title={t('daftar.pilih')}
           >
-            <Ikon ikon={IKON.daftarCentang} size={14} /> Pilih beberapa
+            <Ikon ikon={IKON.daftarCentang} size={14} /> {t('daftar.pilih')}
           </button>
         ) : (
-          <span className="kanan terpilih-info">{terpilih.length} dipilih</span>
+          <span className="kanan terpilih-info">{t('daftar.terpilih', { n: terpilih.length })}</span>
         )}
       </div>
 
       {pilihMode && (
         <div className="pilih-bar">
           <button onClick={props.onPindahTerpilih} disabled={terpilih.length === 0}>
-            <Ikon ikon={IKON.pindah} size={14} /> Pindahkan
+            <Ikon ikon={IKON.pindah} size={14} /> {t('umum.pindahkan')}
           </button>
           <button className="bahaya" onClick={props.onHapusTerpilih} disabled={terpilih.length === 0}>
-            <Ikon ikon={IKON.sampah} size={14} /> Hapus
+            <Ikon ikon={IKON.sampah} size={14} /> {t('umum.hapus')}
           </button>
           <button className="kanan" onClick={props.onKeluarPilih}>
-            <Ikon ikon={IKON.silang} size={14} /> Selesai
+            <Ikon ikon={IKON.silang} size={14} /> {t('umum.selesai')}
           </button>
         </div>
       )}
@@ -164,7 +165,7 @@ export function DaftarItem(props: Props) {
                 </div>
                 <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>
               </span>
-              {i.totp && <span className="tanda-2fa" title="Punya 2FA">2FA</span>}
+              {i.totp && <span className="tanda-2fa" title={t('saring.2fa')}>2FA</span>}
               {!pilihMode && aktifId === i.id && <span className="titik" />}
             </button>
           )
@@ -173,10 +174,10 @@ export function DaftarItem(props: Props) {
         {daftar.length === 0 && (
           <div className="kosong-daftar">
             {totalItem === 0
-              ? 'Brankas masih kosong. Tekan Buat untuk menambah item pertama.'
+              ? t('daftar.kosong')
               : saring
-                ? 'Tidak ada item yang cocok dengan saringan ini.'
-                : 'Tidak ada item yang cocok dengan pencarian.'}
+                ? t('daftar.kosong.saring')
+                : t('daftar.kosong.cari')}
           </div>
         )}
       </div>
