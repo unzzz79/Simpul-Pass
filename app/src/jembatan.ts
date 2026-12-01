@@ -48,6 +48,7 @@ export type PratinjauImpor = {
 }
 
 export type HasilImpor = { masuk: number; dilewati: number }
+export type InfoCadangan = { format: string; versi: number; jumlah: number; ada_pemulihan: boolean }
 
 /** true kalau UI berjalan di dalam Tauri (bukan browser biasa). */
 export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -97,6 +98,14 @@ export const pratinjauImpor = (teks: string) =>
 export const jalankanImpor = (teks: string, brankas: string, pilih: number[]) =>
   invoke<HasilImpor>('jalankan_impor', { teks, brankas, pilih })
 export const cadangkanVault = () => invoke<string>('cadangkan_vault')
+
+/** Baca amplop cadangan tanpa membuka isinya. */
+export const periksaCadangan = (teks: string) =>
+  invoke<InfoCadangan>('periksa_cadangan', { teks })
+
+/** Ganti brankas sekarang dengan isi cadangan (berkas lama disimpan). */
+export const pulihkanCadangan = (teks: string, password: string) =>
+  invoke<Status>('pulihkan_cadangan', { teks, password })
 export const hapusVault = () => invoke<void>('hapus_vault')
 export const daftarBrankas = () => invoke<string[]>('daftar_brankas')
 export const buatBrankas = (nama: string, ikon = 'kerja', warna = '#1F4FD8') =>

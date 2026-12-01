@@ -910,6 +910,71 @@ pub fn jalankan_impor_inti(
     Ok(HasilImpor { masuk, dilewati })
 }
 
+
+/* ---------- pulihkan dari cadangan ---------- */
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct InfoCadangan {
+    pub format: String,
+    pub versi: u32,
+    pub jumlah: usize,
+    pub ada_pemulihan: bool,
+}
+
+/// Baca amplop cadangan tanpa membuka isinya.
+pub fn periksa_cadangan_inti(teks: &str) -> Result<InfoCadangan, String> {
+    let file = Vault::from_json(teks).map_err(|e| e.to_string())?;
+    if file.format != "simpul-vault" {
+        return Err("berkas ini bukan cadangan SIMPUL".into());
+    }
+    Ok(InfoCadangan {
+        format: file.format,
+        versi: file.version,
+        jumlah: file.items.len(),
+        ada_pemulihan: file.pemulihan.is_some(),
+    })
+}
+
+/// Ganti brankas sekarang dengan isi cadangan.
+///
+/// Berkas lama TIDAK dihapus: disalin ke `vault.simpul.sebelum-pulih` supaya
+/// keliru pilih berkas masih bisa dibatalkan.
+pub fn pulihkan_cadangan_inti(
+    kondisi: &Kondisi,
+    teks: &str,
+    password: &str,
+) -> Result<Status, String> {
+    let file = Vault::from_json(teks).map_err(|e| e.to_string())?;
+    let vault = Vault::unlock(file, password).map_err(|e| e.to_string())?;
+
+    // buktikan isinya bisa dibaca sebelum menimpa berkas yang ada
+    vault.all_items().map_err(|e| e.to_string())?;
+
+    let cadangan_lama = kondisi.lokasi.with_extension("simpul.sebelum-pulih");
+    if kondisi.lokasi.exists() {
+        std::fs::copy(&kondisi.lokasi, &cadangan_lama)
+            .map_err(|e| format!("gagal menyimpan berkas lama: {e}"))?;
+    }
+
+    simpan(kondisi, &vault)?;
+    *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
+    Ok(status_dari(kondisi))
+}
+
+#[tauri::command]
+pub fn periksa_cadangan(teks: String) -> Result<InfoCadangan, String> {
+    periksa_cadangan_inti(&teks)
+}
+
+#[tauri::command]
+pub fn pulihkan_cadangan(
+    kondisi: tauri::State<Kondisi>,
+    teks: String,
+    password: String,
+) -> Result<Status, String> {
+    pulihkan_cadangan_inti(&kondisi, &teks, &password)
+}
+
 #[tauri::command]
 pub fn pratinjau_impor(kondisi: tauri::State<Kondisi>, teks: String) -> Result<PratinjauImpor, String> {
     pratinjau_impor_inti(&kondisi, &teks)

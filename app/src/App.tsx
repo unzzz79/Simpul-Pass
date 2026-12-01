@@ -6,11 +6,13 @@ import { useTotp } from './hook/useTotp'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
 import { t } from './lib/bahasa'
+import { kabar } from './lib/kabar'
 import { hariSejak } from './lib/format'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
+import { Kabar } from './komponen/Kabar'
 import { Konfirmasi } from './komponen/Konfirmasi'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Sampah } from './komponen/Sampah'
@@ -222,9 +224,9 @@ export default function App() {
   const cadangkan = async () => {
     try {
       const tujuan = await vault.cadangkan()
-      window.alert(`Cadangan dibuat:\n${tujuan}`)
+      kabar(t('kabar.cadangan', { path: tujuan }), 'aman', 6000)
     } catch (e) {
-      window.alert(jb.pesanError(e))
+      kabar(jb.pesanError(e), 'bahaya')
     }
   }
 
@@ -233,7 +235,7 @@ export default function App() {
       await vault.hapusVault()
       setLayar('brankas')
     } catch (e) {
-      window.alert(jb.pesanError(e))
+      kabar(jb.pesanError(e), 'bahaya')
     }
   }
 
@@ -394,6 +396,8 @@ export default function App() {
           onPilih={(b) => void pindahkanTerpilih(b)}
         />
       )}
+
+      <Kabar />
 
       {konfirmasi && (
         <Konfirmasi

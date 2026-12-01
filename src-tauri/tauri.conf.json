@@ -27,9 +27,25 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/icon.ico"],
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
     "shortDescription": "Password manager lokal",
-    "longDescription": "SIMPUL menyimpan kredensial terenkripsi di perangkat sendiri. Tidak ada akun, tidak ada data yang dikirim."
+    "longDescription": "SIMPUL menyimpan kredensial terenkripsi di perangkat sendiri. Tidak ada akun, tidak ada data yang dikirim.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English"
+        ]
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
   }
 }

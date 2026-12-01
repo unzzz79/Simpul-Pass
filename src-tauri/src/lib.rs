@@ -36,6 +36,8 @@ pub fn run() {
             ganti_sandi,
             cadangkan_vault,
             hapus_vault,
+            periksa_cadangan,
+            pulihkan_cadangan,
             pratinjau_impor,
             jalankan_impor,
             kode_2fa

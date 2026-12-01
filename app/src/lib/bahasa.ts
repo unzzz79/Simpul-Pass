@@ -300,6 +300,30 @@ const TEKS: Record<string, Empat> = {
   ],
   'monitor.tua.ket': ['Lebih dari 180 hari. Bukan kesalahan, tapi layak diperiksa.', 'More than 180 days. Not a fault, but worth a look.', '180日以上経過。誤りではありませんが確認の価値があります。', '超过 180 天。并非错误，但值得检查。'],
 
+  /* ---------- kabar ---------- */
+  'kabar.cadangan': [
+    'Cadangan dibuat: {path}',
+    'Backup created: {path}',
+    'バックアップを作成しました：{path}',
+    '已创建备份：{path}',
+  ],
+
+  /* ---------- pulihkan cadangan ---------- */
+  'pulih.judul': ['Pulihkan dari cadangan', 'Restore from a backup', 'バックアップから復元', '从备份恢复'],
+  'pulih.ket': [
+    'Isi brankas sekarang akan diganti isi cadangan. Berkas lama disimpan sebagai vault.simpul.sebelum-pulih.',
+    'The current vault is replaced by the backup. The old file is kept as vault.simpul.sebelum-pulih.',
+    '現在の保管庫をバックアップの内容に置き換えます。旧ファイルは vault.simpul.sebelum-pulih として残ります。',
+    '当前的保险库会被备份内容替换，旧文件保留为 vault.simpul.sebelum-pulih。',
+  ],
+  'pulih.pilih': ['Pilih berkas cadangan', 'Choose a backup file', 'バックアップファイルを選ぶ', '选择备份文件'],
+  'pulih.buka': ['Pulihkan', 'Restore', '復元', '恢复'],
+  'pulih.versi': ['Versi berkas', 'File version', 'ファイル版', '文件版本'],
+  'pulih.jumlah': ['Jumlah item', 'Items', '項目数', '项目数'],
+  'pulih.sandi': ['Kunci master berkas cadangan', 'Master key of the backup', 'バックアップのマスターキー', '备份的主密码'],
+  'pulih.tombol': ['Ganti dengan cadangan ini', 'Replace with this backup', 'このバックアップで置き換える', '用此备份替换'],
+  'pulih.memulihkan': ['Memulihkan…', 'Restoring…', '復元中…', '恢复中…'],
+
   /* ---------- impor ---------- */
   'impor.judul': ['Impor dari peramban', 'Import from a browser', 'ブラウザから読み込み', '从浏览器导入'],
   'impor.ket': [

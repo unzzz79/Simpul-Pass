@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ITEM_DEMO } from '../data/contoh'
 import * as jb from '../jembatan'
+import { kabar } from '../lib/kabar'
 
 export type Gerbang = 'buat' | 'buka' | null
 export type Item = jb.Item
@@ -141,7 +142,7 @@ export function useVault() {
       }
       return true
     } catch (e) {
-      window.alert(jb.pesanError(e))
+      kabar(jb.pesanError(e), 'bahaya')
       return false
     }
   }
@@ -168,7 +169,7 @@ export function useVault() {
       })
       return true
     } catch (e) {
-      window.alert(jb.pesanError(e))
+      kabar(jb.pesanError(e), 'bahaya')
       return false
     }
   }
@@ -189,7 +190,7 @@ export function useVault() {
       })
       return true
     } catch (e) {
-      window.alert(jb.pesanError(e))
+      kabar(jb.pesanError(e), 'bahaya')
       return false
     }
   }

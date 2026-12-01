@@ -5,6 +5,7 @@ import * as jb from '../jembatan'
 import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { FrasePemulihan } from './FrasePemulihan'
 import { ImporBerkas } from './ImporBerkas'
+import { PulihkanCadangan } from './PulihkanCadangan'
 import { t } from '../lib/bahasa'
 import type { Bahasa } from '../lib/bahasa'
 import { BAHASA } from '../lib/bahasa'
@@ -74,6 +75,7 @@ export function Pengaturan({
   const [frasaCatat, setFrasaCatat] = useState('')
   const [sibukFrasa, setSibukFrasa] = useState(false)
   const [bukaImpor, setBukaImpor] = useState(false)
+  const [bukaPulih, setBukaPulih] = useState(false)
   const [frasaPesan, setFrasaPesan] = useState('')
 
   /** Buat frasa baru, tunjukkan, lalu simpan ke brankas setelah dicatat. */
@@ -122,6 +124,11 @@ export function Pengaturan({
       setSibuk(false)
     }
   }
+
+  if (bukaPulih)
+    return (
+      <PulihkanCadangan onSelesai={onImporSelesai} onTutup={() => setBukaPulih(false)} />
+    )
 
   if (bukaImpor)
     return (
@@ -294,6 +301,16 @@ export function Pengaturan({
           </div>
           <button className="btn btn-sekunder" onClick={() => void onCadangkan()} type="button">
             <Ikon ikon={IKON.salin} size={14} /> {t('setelan.cadangkan.tombol')}
+          </button>
+        </div>
+
+        <div className="set-baris">
+          <div>
+            <div className="set-label">{t('pulih.judul')}</div>
+            <div className="label">{t('pulih.ket')}</div>
+          </div>
+          <button className="btn btn-sekunder" type="button" onClick={() => setBukaPulih(true)}>
+            {t('pulih.buka')}
           </button>
         </div>
 
