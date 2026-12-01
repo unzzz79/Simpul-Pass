@@ -2555,3 +2555,80 @@ svg.lucide {
     animation-duration: 1ms;
   }
 }
+
+/* ---------- kartu konfirmasi & layar sampah ---------- */
+
+.kartu-konfirmasi {
+  width: 420px;
+  max-width: 100%;
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 64px -20px rgba(15, 23, 42, 0.38);
+}
+
+.kartu-konfirmasi.masuk {
+  animation: kb-naik 190ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.kartu-konfirmasi.keluar {
+  animation: kb-naik 160ms ease reverse both;
+}
+
+.kk-kepala {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.kk-kepala h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.kk-lambang {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  color: var(--teks-2);
+}
+
+.sampah-daftar {
+  display: grid;
+  gap: 2px;
+}
+
+.sampah-baris {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  transition: background-color 130ms ease;
+}
+
+.sampah-baris:hover {
+  background: var(--surface-2);
+}
+
+.sampah-teks {
+  min-width: 0;
+  flex: 1;
+}
+
+.sampah-judul {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--teks);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

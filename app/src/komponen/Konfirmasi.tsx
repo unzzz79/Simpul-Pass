@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import { t } from '../lib/bahasa'
+import { Ikon, IKON } from './Ikon'
+
+type Props = {
+  judul: string
+  pesan: string
+  teksYa?: string
+  /** tombol ya berwarna bahaya (untuk hapus permanen) */
+  bahaya?: boolean
+  onYa: () => Promise<void> | void
+  onTutup: () => void
+}
+
+/** Kartu konfirmasi bergaya SIMPUL — pengganti window.confirm. */
+export function Konfirmasi({ judul, pesan, teksYa, bahaya, onYa, onTutup }: Props) {
+  const [keluar, setKeluar] = useState(false)
+  const [sibuk, setSibuk] = useState(false)
+
+  const tutup = () => {
+    setKeluar(true)
+    window.setTimeout(onTutup, 160)
+  }
+
+  const lanjut = async () => {
+    setSibuk(true)
+    await onYa()
+    setSibuk(false)
+    tutup()
+  }
+
+  return (
+    <div className={'tirai-brankas ' + (keluar ? 'keluar' : 'masuk')} onMouseDown={tutup}>
+      <div
+        className={'kartu-konfirmasi ' + (keluar ? 'keluar' : 'masuk')}
+        onMouseDown={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="kk-kepala">
+          <span
+            className="kk-lambang"
+            style={bahaya ? { background: 'color-mix(in srgb, var(--bahaya) 12%, transparent)', color: 'var(--bahaya)' } : undefined}
+          >
+            <Ikon ikon={bahaya ? IKON.sampah : IKON.info} size={18} />
+          </span>
+          <div>
+            <h3>{judul}</h3>
+            <p className="label" style={{ margin: '2px 0 0' }}>
+              {pesan}
+            </p>
+          </div>
+        </div>
+
+        <div className="kb-kaki">
+          <button className="btn btn-sekunder" type="button" onClick={tutup}>
+            {t('umum.batal')}
+          </button>
+          <button
+            className={'btn ' + (bahaya ? 'btn-bahaya' : 'btn-utama')}
+            type="button"
+            disabled={sibuk}
+            onClick={() => void lanjut()}
+          >
+            {teksYa ?? t('umum.lanjut')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -11,7 +11,9 @@ import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
+import { Konfirmasi } from './komponen/Konfirmasi'
 import { ModalBrankas } from './komponen/ModalBrankas'
+import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
 import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
@@ -24,7 +26,7 @@ import { Splash } from './komponen/Splash'
 const LAMA_SPLASH = 600
 const LAMA_MEMUDAR = 160
 
-type Layar = 'brankas' | 'monitor' | 'setelan'
+type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah'
 
 export default function App() {
   const vault = useVault()
@@ -34,6 +36,14 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /** satu-satunya cara meminta konfirmasi — tidak lagi memakai window.confirm */
+  const [konfirmasi, setKonfirmasi] = useState<null | {
+    judul: string
+    pesan: string
+    teksYa: string
+    bahaya?: boolean
+    aksi: () => Promise<void>
+  }>(null)
   const [modalBrankas, setModalBrankas] = useState<
     null | { mode: 'baru'; asal: 'item' | 'samping' } | { mode: 'ubah'; nama: string }
   >(null)
@@ -145,10 +155,16 @@ export default function App() {
     setForm(null)
   }
 
-  const buang = async (item: Item) => {
-    if (!window.confirm(`Pindahkan "${item.judul}" ke Sampah? Tidak bisa dibatalkan.`)) return
-    await vault.hapus(item)
-    setDipilih(null)
+  const buang = (item: Item) => {
+    setKonfirmasi({
+      judul: t('sampah.buang.judul'),
+      pesan: t('sampah.buang.pesan', { nama: item.judul }),
+      teksYa: t('sampah.buang.tombol'),
+      aksi: async () => {
+        await vault.hapus(item)
+        setDipilih(null)
+      },
+    })
   }
 
   const togglePilih = (id: string) =>
@@ -159,14 +175,20 @@ export default function App() {
     setTerpilih([])
   }
 
-  const hapusTerpilih = async () => {
+  const hapusTerpilih = () => {
     if (terpilih.length === 0) return
-    if (!window.confirm(`Pindahkan ${terpilih.length} item ke Sampah?`)) return
-    for (const id of terpilih) {
-      const item = vault.items.find((i) => i.id === id)
-      if (item) await vault.hapus(item)
-    }
-    keluarPilih()
+    setKonfirmasi({
+      judul: t('sampah.buang.judul'),
+      pesan: t('sampah.buang.pesan.banyak', { n: terpilih.length }),
+      teksYa: t('sampah.buang.tombol'),
+      aksi: async () => {
+        for (const id of terpilih) {
+          const item = vault.items.find((i) => i.id === id)
+          if (item) await vault.hapus(item)
+        }
+        keluarPilih()
+      },
+    })
   }
 
   const pindahkanTerpilih = async (brankas: string) => {
@@ -259,6 +281,8 @@ export default function App() {
           onKunci={() => void vault.kunci()}
           onTema={balikTema}
           onMonitor={() => setLayar('monitor')}
+          onSampah={() => setLayar('sampah')}
+          jumlahSampah={vault.sampah.length}
           onSetelan={() => setLayar('setelan')}
         />
 
@@ -312,6 +336,15 @@ export default function App() {
           </div>
         )}
 
+        {layar === 'sampah' && (
+          <Sampah
+            isi={vault.sampah}
+            onPulihkan={vault.pulihkan}
+            onHapusPermanen={vault.hapusPermanen}
+            onKosongkan={vault.kosongkanSampah}
+          />
+        )}
+
         {layar === 'setelan' && (
           <div className="kolom-penuh">
             <Pengaturan
@@ -347,6 +380,17 @@ export default function App() {
           daftar={vault.brankas}
           onTutup={() => setPindahMassal(false)}
           onPilih={(b) => void pindahkanTerpilih(b)}
+        />
+      )}
+
+      {konfirmasi && (
+        <Konfirmasi
+          judul={konfirmasi.judul}
+          pesan={konfirmasi.pesan}
+          teksYa={konfirmasi.teksYa}
+          bahaya={konfirmasi.bahaya}
+          onYa={konfirmasi.aksi}
+          onTutup={() => setKonfirmasi(null)}
         />
       )}
 

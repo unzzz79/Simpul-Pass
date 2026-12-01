@@ -60,6 +60,13 @@ export const daftarItem = () => invoke<Item[]>('daftar_item')
 export const tambahItem = (item: Item) => invoke<string>('tambah_item', { item })
 export const ubahItem = (id: string, item: Item) => invoke<void>('ubah_item', { id, item })
 export const hapusItem = (id: string) => invoke<void>('hapus_item', { id })
+
+export type ItemSampah = { item: Item; dibuang: string }
+
+/** Isi Sampah. */
+export const daftarSampah = () => invoke<ItemSampah[]>('daftar_sampah')
+export const pulihkanItem = (id: string) => invoke<void>('pulihkan_item', { id })
+export const hapusPermanen = (id: string) => invoke<void>('hapus_permanen', { id })
 export const gantiSandi = (lama: string, baru: string) =>
   invoke<void>('ganti_sandi', { lama, baru })
 export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })

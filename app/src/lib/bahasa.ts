@@ -300,6 +300,35 @@ const TEKS: Record<string, Empat> = {
   ],
   'monitor.tua.ket': ['Lebih dari 180 hari. Bukan kesalahan, tapi layak diperiksa.', 'More than 180 days. Not a fault, but worth a look.', '180日以上経過。誤りではありませんが確認の価値があります。', '超过 180 天。并非错误，但值得检查。'],
 
+  /* ---------- sampah ---------- */
+  'nav.sampah': ['Sampah', 'Trash', 'ゴミ箱', '回收站'],
+  'sampah.judul': ['Sampah', 'Trash', 'ゴミ箱', '回收站'],
+  'sampah.ket': [
+    'Item di sini tidak muncul di daftar. Pulihkan, atau hapus permanen kalau sudah yakin.',
+    'Items here do not appear in the list. Restore them, or delete permanently once sure.',
+    'ここにある項目は一覧に表示されません。復元するか、確信がある場合のみ完全削除してください。',
+    '此处的项目不会出现在列表中。可以恢复，确认后再永久删除。',
+  ],
+  'sampah.kosong': ['Sampah kosong.', 'Trash is empty.', 'ゴミ箱は空です。', '回收站是空的。'],
+  'sampah.kosongkan': ['Kosongkan sampah', 'Empty trash', 'ゴミ箱を空にする', '清空回收站'],
+  'sampah.pulihkan': ['Pulihkan', 'Restore', '復元', '恢复'],
+  'sampah.hapus.permanen': ['Hapus permanen', 'Delete permanently', '完全に削除', '永久删除'],
+  'sampah.buang.judul': ['Pindahkan ke Sampah?', 'Move to Trash?', 'ゴミ箱へ移動しますか？', '移至回收站？'],
+  'sampah.buang.pesan': [
+    '“{nama}” dipindah ke Sampah. Masih bisa dipulihkan selama belum dikosongkan.',
+    '“{nama}” goes to Trash. It can be restored until the trash is emptied.',
+    '「{nama}」をゴミ箱へ移動します。空にするまでは復元できます。',
+    '“{nama}”将被移至回收站，在清空之前仍可恢复。',
+  ],
+  'sampah.buang.pesan.banyak': [
+    '{n} item dipindah ke Sampah. Masih bisa dipulihkan selama belum dikosongkan.',
+    '{n} items go to Trash. They can be restored until the trash is emptied.',
+    '{n} 件をゴミ箱へ移動します。空にするまでは復元できます。',
+    '{n} 个项目将移至回收站，清空之前仍可恢复。',
+  ],
+  'sampah.buang.tombol': ['Pindahkan', 'Move to Trash', 'ゴミ箱へ', '移至回收站'],
+  'umum.lanjut': ['Lanjutkan', 'Continue', '続行', '继续'],
+
   /* ---------- pilih brankas ---------- */
   'pilih.brankas.kosong': ['Belum ada brankas.', 'No vaults yet.', '保管庫がありません。', '暂无保险库。'],
 }

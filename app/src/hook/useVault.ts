@@ -17,6 +17,7 @@ const ID_BRANKAS_DEMO = 'demo-brankas-0000'
 export function useVault() {
   const [gerbang, setGerbang] = useState<Gerbang>('buka')
   const [items, setItems] = useState<Item[]>([])
+  const [sampah, setSampah] = useState<jb.ItemSampah[]>([])
   const [daftarBrankas, setDaftarBrankas] = useState<string[]>([])
   const [gayaBrankas, setGayaBrankas] = useState<Record<string, jb.Gaya>>({})
   const [idBrankas, setIdBrankas] = useState('')
@@ -28,13 +29,15 @@ export function useVault() {
 
   const muat = useCallback(async () => {
     if (jb.DI_TAURI) {
-      const [isi, brankas, status, gaya] = await Promise.all([
+      const [isi, brankas, status, gaya, tong] = await Promise.all([
         jb.daftarItem(),
         jb.daftarBrankas(),
         jb.statusVault(),
         jb.daftarGayaBrankas(),
+        jb.daftarSampah(),
       ])
       setItems(isi)
+      setSampah(tong)
       setDaftarBrankas(brankas)
       setGayaBrankas(gaya ?? {})
       setIdBrankas(status.id_brankas)
@@ -215,13 +218,41 @@ export function useVault() {
     }
   }
 
+  /** Pindahkan ke Sampah — bukan hapus permanen. */
   const hapus = async (item: Item) => {
     if (jb.DI_TAURI) {
       await jb.hapusItem(item.id)
       await muat()
     } else {
       setItems((p) => p.filter((x) => x.id !== item.id))
+      setSampah((p) => [...p, { item, dibuang: hariDemo() }])
     }
+  }
+
+  const pulihkan = async (id: string) => {
+    if (jb.DI_TAURI) {
+      await jb.pulihkanItem(id)
+      await muat()
+    } else {
+      const balik = sampah.find((s) => s.item.id === id)
+      if (balik) {
+        setSampah((p) => p.filter((s) => s.item.id !== id))
+        setItems((p) => [...p, balik.item])
+      }
+    }
+  }
+
+  const hapusPermanen = async (id: string) => {
+    if (jb.DI_TAURI) {
+      await jb.hapusPermanen(id)
+      await muat()
+    } else {
+      setSampah((p) => p.filter((s) => s.item.id !== id))
+    }
+  }
+
+  const kosongkanSampah = async () => {
+    for (const s of sampah) await hapusPermanen(s.item.id)
   }
 
   const duplikat = async (item: Item) => {
@@ -261,6 +292,10 @@ export function useVault() {
     simpan,
     ubah,
     hapus,
+    sampah,
+    pulihkan,
+    hapusPermanen,
+    kosongkanSampah,
     duplikat,
     hapusVault,
     cadangkan,

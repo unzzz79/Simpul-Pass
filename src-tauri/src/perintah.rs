@@ -402,11 +402,51 @@ pub fn ubah_inti(kondisi: &Kondisi, id: &str, item: ItemUi) -> Result<(), String
     simpan(kondisi, vault)
 }
 
+/// Pindahkan item ke Sampah (bukan hapus permanen).
 pub fn hapus_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
+    buang_inti(kondisi, id)
+}
+
+pub fn buang_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
-    vault.delete_item(id).map_err(|e| e.to_string())?;
+    let hari = hari_ini();
+    vault.buang_item(id, &hari).map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
+}
+
+pub fn ambil_dari_sampah_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault.pulihkan_item(id).map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)
+}
+
+pub fn hapus_permanen_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault.hapus_permanen(id).map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)
+}
+
+/// Satu baris di layar Sampah.
+#[derive(Serialize, Deserialize, Clone)]
+pub struct ItemSampah {
+    pub item: ItemUi,
+    pub dibuang: String,
+}
+
+pub fn sampah_inti(kondisi: &Kondisi) -> Result<Vec<ItemSampah>, String> {
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+    let isi = vault.sampah_items().map_err(|e| e.to_string())?;
+    Ok(isi
+        .into_iter()
+        .map(|(id, item, dibuang)| ItemSampah {
+            item: dari_item(&id, &item),
+            dibuang,
+        })
+        .collect())
 }
 
 pub fn ganti_inti(kondisi: &Kondisi, lama: &str, baru: &str) -> Result<(), String> {
@@ -701,6 +741,21 @@ pub fn ubah_item(kondisi: tauri::State<Kondisi>, id: String, item: ItemUi) -> Re
 #[tauri::command]
 pub fn hapus_item(kondisi: tauri::State<Kondisi>, id: String) -> Result<(), String> {
     hapus_inti(&kondisi, &id)
+}
+
+#[tauri::command]
+pub fn daftar_sampah(kondisi: tauri::State<Kondisi>) -> Result<Vec<ItemSampah>, String> {
+    sampah_inti(&kondisi)
+}
+
+#[tauri::command]
+pub fn pulihkan_item(kondisi: tauri::State<Kondisi>, id: String) -> Result<(), String> {
+    ambil_dari_sampah_inti(&kondisi, &id)
+}
+
+#[tauri::command]
+pub fn hapus_permanen(kondisi: tauri::State<Kondisi>, id: String) -> Result<(), String> {
+    hapus_permanen_inti(&kondisi, &id)
 }
 
 #[tauri::command]

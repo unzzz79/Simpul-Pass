@@ -90,6 +90,9 @@ pub struct ItemRecord {
     pub id: String,
     pub wrapped_item_key: Sealed,
     pub payload: Sealed,
+    /// Tanggal dipindahkan ke Sampah (YYYY-MM-DD). Kosong = masih aktif.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dihapus: Option<String>,
 }
 
 /// Struktur file vault — inilah yang ditulis ke disk.
@@ -359,6 +362,7 @@ impl Vault {
             id: id.clone(),
             wrapped_item_key,
             payload,
+            dihapus: None,
         });
         Ok(id)
     }
@@ -513,10 +517,54 @@ impl Vault {
     /// Semua item, sudah didekripsi. Dipakai untuk daftar dan graf.
     pub fn all_items(&self) -> Result<Vec<(String, Item)>> {
         let mut hasil = Vec::with_capacity(self.file.items.len());
-        for rec in &self.file.items {
+        for rec in self.file.items.iter().filter(|r| r.dihapus.is_none()) {
             hasil.push((rec.id.clone(), self.get_item(&rec.id)?));
         }
         Ok(hasil)
+    }
+
+    /// Isi Sampah: id, item, dan tanggal dibuang.
+    pub fn sampah_items(&self) -> Result<Vec<(String, Item, String)>> {
+        let mut hasil = Vec::new();
+        for rec in self.file.items.iter().filter(|r| r.dihapus.is_some()) {
+            let tanggal = rec.dihapus.clone().unwrap_or_default();
+            hasil.push((rec.id.clone(), self.get_item(&rec.id)?, tanggal));
+        }
+        Ok(hasil)
+    }
+
+    /// Pindahkan ke Sampah: item tidak dibuang, hanya ditandai.
+    pub fn buang_item(&mut self, id: &str, tanggal: &str) -> Result<()> {
+        let rec = self
+            .file
+            .items
+            .iter_mut()
+            .find(|r| r.id == id)
+            .ok_or(VaultError::NotFound)?;
+        rec.dihapus = Some(tanggal.to_string());
+        Ok(())
+    }
+
+    /// Ambil kembali dari Sampah.
+    pub fn pulihkan_item(&mut self, id: &str) -> Result<()> {
+        let rec = self
+            .file
+            .items
+            .iter_mut()
+            .find(|r| r.id == id)
+            .ok_or(VaultError::NotFound)?;
+        rec.dihapus = None;
+        Ok(())
+    }
+
+    /// Hapus permanen, hanya boleh dari Sampah.
+    pub fn hapus_permanen(&mut self, id: &str) -> Result<()> {
+        let sebelum = self.file.items.len();
+        self.file.items.retain(|r| r.id != id);
+        if self.file.items.len() == sebelum {
+            return Err(VaultError::NotFound);
+        }
+        Ok(())
     }
 
     pub fn delete_item(&mut self, id: &str) -> Result<()> {
