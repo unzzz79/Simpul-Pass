@@ -2928,24 +2928,27 @@ svg.lucide {
  * Judul tebal dengan jumlah item kecil di bawahnya.
  */
 .daftar-nav {
-  gap: 8px;
+  gap: 6px;
+  /* daftar memanjang ke padding sidebar supaya lebar kartu rata dengan
+     baris kaki; scrollbar duduk di gutter itu, bukan memakan lebar kartu */
+  margin-right: -12px;
   padding-right: 2px;
 }
 
 .daftar-nav .nav-item {
-  height: 56px;
-  border-radius: 14px;
-  padding: 0 8px 0 10px;
-  gap: 10px;
-  font-size: 13px;
+  height: 52px;
+  border-radius: 13px;
+  padding: 0 8px 0 9px;
+  gap: 9px;
+  font-size: 12.5px;
   flex: 0 0 auto;
 }
 
 .daftar-nav .nav-item .ikon-kat {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 8px;
   background: var(--surface-2);
   color: var(--teks-2);
 }
@@ -2959,7 +2962,7 @@ svg.lucide {
 }
 
 .daftar-nav .nav-nama {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.25;
   overflow: hidden;
@@ -2968,7 +2971,7 @@ svg.lucide {
 }
 
 .daftar-nav .nav-jumlah {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 400;
   line-height: 1.2;
   color: var(--teks-3);

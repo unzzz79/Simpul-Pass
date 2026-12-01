@@ -40,8 +40,22 @@ import {
   Trash2,
   X,
   Zap,
+  createLucideIcon,
   type LucideIcon,
 } from 'lucide-react'
+
+/**
+ * Empat kotak gaya Windows, dipakai untuk "Semua item".
+ *
+ * Bukan dari Lucide: logo Windows adalah empat kotak terisi dengan sudut
+ * sangat kecil, sementara kisi Lucide bergaris dan bersudut bulat besar.
+ */
+export const kotakEmpat = createLucideIcon('kotakEmpat', [
+  ['rect', { x: 3, y: 3, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
+  ['rect', { x: 13.5, y: 3, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
+  ['rect', { x: 3, y: 13.5, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
+  ['rect', { x: 13.5, y: 13.5, width: 7.5, height: 7.5, rx: 1.4, fill: 'currentColor', stroke: 'none' }],
+])
 
 type Props = {
   ikon: LucideIcon
@@ -64,6 +78,7 @@ export function Ikon({ ikon: I, size = 16, tebal, className }: Props) {
 
 export const IKON = {
   cari: Search,
+  kotakEmpat,
   tambah: Plus,
   mata: Eye,
   mataTutup: EyeOff,

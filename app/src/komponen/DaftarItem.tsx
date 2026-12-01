@@ -69,7 +69,7 @@ export function DaftarItem(props: Props) {
             onClick={() => setBukaSaring((v) => !v)}
             title={t('daftar.saring')}
           >
-            <Ikon ikon={saring ? IKON[PILIHAN_SARING.find((p) => p.nilai === saring)!.ikon] : IKON.saring} size={14} />
+            <Ikon ikon={saring ? IKON[PILIHAN_SARING.find((p) => p.nilai === saring)!.ikon] : IKON.kotakEmpat} size={14} />
             {saring ? t(LABEL_SARING[saring]) : t('saring.semua')}
             <Ikon ikon={IKON.panahBawah} size={12} />
           </button>
