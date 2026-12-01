@@ -2,7 +2,7 @@ import type { Tema } from '../hook/useTema'
 import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
-import { t } from '../lib/bahasa'
+import { jumlahItem, t } from '../lib/bahasa'
 
 export type GayaBrankas = { ikon: string; warna: string }
 
@@ -61,9 +61,7 @@ export function Sidebar({
           </span>
           <span className="nav-teks">
             <span className="nav-nama">{t('nav.semua')}</span>
-            <span className="nav-jumlah">
-              {items.length} {t('nav.item')}
-            </span>
+            <span className="nav-jumlah">{jumlahItem(items.length)}</span>
           </span>
         </button>
 
@@ -89,9 +87,7 @@ export function Sidebar({
               </span>
               <span className="nav-teks">
                 <span className="nav-nama">{b}</span>
-                <span className="nav-jumlah">
-                  {jumlah(b)} {t('nav.item')}
-                </span>
+                <span className="nav-jumlah">{jumlahItem(jumlah(b))}</span>
               </span>
               <span className="nav-aksi">
                 <button

@@ -443,6 +443,19 @@ export function t(kunci: string, ganti?: Record<string, string | number>): strin
   return teks
 }
 
+/**
+ * Jumlah item dengan bentuk jamak yang benar.
+ *
+ * Indonesia tidak membedakan tunggal/jamak, Inggris membedakannya, sedangkan
+ * Jepang dan Mandarin memakai penanda satuan tanpa perubahan bentuk.
+ */
+export function jumlahItem(n: number): string {
+  if (bahasaAktif === 'en') return `${n} ${n === 1 ? 'item' : 'items'}`
+  if (bahasaAktif === 'jp') return `${n}件`
+  if (bahasaAktif === 'cn') return `${n}项`
+  return `${n} item`
+}
+
 export function jumlahTeks(): number {
   return Object.keys(TEKS).length
 }
