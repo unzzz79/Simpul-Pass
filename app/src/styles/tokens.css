@@ -45,8 +45,39 @@
   --tinggi-header: 56px;
   --lebar-sidebar: 272px;
   --lebar-daftar: 368px;
+  /* nilai lama, dipertahankan sampai tahap 2 memetakannya ke skala baru */
   --radius: 8px;
   --radius-kartu: 16px;
+  /*
+   * Skala desain — rasio emas 1.618.
+   *
+   * Jarak memakai deret Fibonacci (4 8 13 21 34): itu pendekatan 1.618 yang
+   * lazim dipakai untuk spacing, karena angka bulat lebih aman daripada
+   * 6.47px dan 10.47px.
+   * Huruf memakai lompatan kecil untuk teks dan 1.618 hanya untuk judul,
+   * sebab skala emas penuh (13 - 21 - 34) terlalu melompat untuk label.
+   */
+  --jarak-1: 4px;
+  --jarak-2: 8px;
+  --jarak-3: 13px;
+  --jarak-4: 21px;
+  --jarak-5: 34px;
+
+  --huruf-mikro: 11px;
+  --huruf-dasar: 13px;
+  --huruf-sedang: 16px;
+  --huruf-besar: 21px;
+  --huruf-judul: 34px;
+
+  --tinggi-rapat: 28px;
+  --tinggi-kontrol: 34px;
+  --tinggi-kartu: 55px;
+
+  --sudut-kontrol: 8px;
+  --sudut-panel: 13px;
+  --sudut-kartu: 21px;
+  --sudut-pil: 999px;
+
 }
 /* tema gelap — dipakai kalau pemakai menekan tombol mode gelap */
 :root[data-tema='gelap'] {
