@@ -62,7 +62,7 @@ input {
   display: grid;
   place-items: center;
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
   border-radius: var(--sudut-panel);
 }
 
@@ -138,7 +138,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .input:focus {
   border-color: var(--aksen-garis);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: var(--cincin);
 }
 
 .label {
@@ -162,7 +162,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .btn-utama {
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
 }
 
 .btn-utama:hover:not(:disabled) {
@@ -253,7 +253,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   height: 26px;
   border-radius: var(--sudut-kontrol);
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
   display: grid;
   place-items: center;
 }
@@ -386,7 +386,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .nav-item.aktif {
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
 }
 
 .nav-item .jumlah {
@@ -407,7 +407,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .nav-item.aktif .ikon-kat {
-  color: #fff;
+  color: var(--di-aksen);
 }
 
 .daftar-nav {
@@ -444,7 +444,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   height: 30px;
   border-radius: 50%;
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
   display: grid;
   place-items: center;
   font-size: var(--huruf-dasar);
@@ -684,7 +684,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   border: 1px solid var(--kartu-garis);
   border-radius: var(--sudut-kartu);
   box-shadow: var(--bayang-kartu);
-  padding: 15px 19px;
+  padding: var(--pad-kartu);
   margin-bottom: 12px;
 }
 
@@ -902,7 +902,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 .tirai {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.34);
+  background: var(--tirai);
   display: grid;
   place-items: center;
   padding: 24px;
@@ -916,7 +916,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   backdrop-filter: blur(24px) saturate(1.4);
   border-radius: var(--sudut-kartu);
   box-shadow: var(--bayang-menu);
-  padding: 22px 24px;
+  padding: var(--pad-modal);
   width: 100%;
   max-width: 620px;
   max-height: 86vh;
@@ -1058,7 +1058,7 @@ select.input {
 .daftar-isi:hover::-webkit-scrollbar-thumb:hover,
 .daftar-nav:hover::-webkit-scrollbar-thumb:hover,
 .modal:hover::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(15, 23, 42, 0.34);
+  background-color: var(--tirai);
 }
 
 :root[data-tema='gelap'] * {
@@ -1209,7 +1209,7 @@ select.input {
 
 .segmen button.aktif {
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
 }
 
 .monitor-kartu .label {
@@ -1329,7 +1329,7 @@ select.input {
   width: 13px;
   height: 13px;
   border: 2px solid rgba(255, 255, 255, 0.45);
-  border-top-color: #fff;
+  border-top-color: var(--di-aksen);
   border-radius: 50%;
   display: inline-block;
   animation: putar 0.7s linear infinite;
@@ -1556,7 +1556,7 @@ select.input {
 
 .tombol-saring.aktif {
   background: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
 }
 
 .saring-menu {
@@ -1569,7 +1569,7 @@ select.input {
   border-radius: var(--sudut-panel);
   background: var(--surface);
   border: 1px solid var(--garis);
-  box-shadow: 0 14px 34px rgba(12, 18, 32, 0.18);
+  box-shadow: var(--bayang-naik);
   display: grid;
   gap: 1px;
   animation: pop 140ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
@@ -1687,8 +1687,8 @@ select.input {
   width: 9px;
   height: 5px;
   margin: -4px 0 0 -5px;
-  border-left: 2px solid #fff;
-  border-bottom: 2px solid #fff;
+  border-left: 2px solid var(--di-aksen);
+  border-bottom: 2px solid var(--di-aksen);
   border-radius: 1px;
   transform: rotate(-45deg);
 }
@@ -2082,7 +2082,7 @@ svg.lucide {
 .syarat-baris.ok .syarat-kotak {
   background: var(--aksen);
   border-color: var(--aksen);
-  color: #fff;
+  color: var(--di-aksen);
   transform: scale(1.06);
 }
 
@@ -2225,7 +2225,7 @@ svg.lucide {
   padding: 22px;
   border-radius: var(--sudut-kartu);
   background: var(--surface);
-  box-shadow: 0 24px 64px -20px rgba(15, 23, 42, 0.38);
+  box-shadow: var(--bayang-naik);
 }
 
 .kartu-brankas.masuk {
@@ -2367,7 +2367,7 @@ svg.lucide {
   border: none;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--di-aksen);
   cursor: pointer;
   transition:
     transform 140ms cubic-bezier(0.2, 0.8, 0.3, 1),
@@ -2412,7 +2412,7 @@ svg.lucide {
 
 .btn-bahaya {
   background: var(--bahaya);
-  color: #fff;
+  color: var(--di-aksen);
   border: none;
   padding: 9px 16px;
   font-size: var(--huruf-dasar);
@@ -2517,7 +2517,7 @@ svg.lucide {
 
 .pilih-tombol.buka {
   border-color: var(--aksen);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aksen) 14%, transparent);
+  box-shadow: var(--cincin);
 }
 
 .pilih-nilai {
@@ -2544,7 +2544,7 @@ svg.lucide {
   border-radius: var(--sudut-panel);
   background: var(--surface);
   border: 1px solid var(--garis);
-  box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.28);
+  box-shadow: var(--bayang-naik);
 }
 
 .pilih-menu.masuk {
@@ -2612,7 +2612,7 @@ svg.lucide {
   padding: 20px;
   border-radius: var(--sudut-kartu);
   background: var(--surface);
-  box-shadow: 0 24px 64px -20px rgba(15, 23, 42, 0.38);
+  box-shadow: var(--bayang-naik);
 }
 
 .kartu-konfirmasi.masuk {
@@ -2778,7 +2778,7 @@ svg.lucide {
   padding: 22px;
   border-radius: var(--sudut-kartu);
   background: var(--surface);
-  box-shadow: 0 24px 64px -20px rgba(15, 23, 42, 0.38);
+  box-shadow: var(--bayang-naik);
 }
 
 .kartu-impor.masuk {
@@ -2896,7 +2896,7 @@ svg.lucide {
   border-radius: var(--sudut-panel);
   background: var(--surface);
   border: 1px solid var(--garis);
-  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.28);
+  box-shadow: var(--bayang-naik);
   font-size: var(--huruf-dasar);
   color: var(--teks);
   animation: kabar-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
@@ -3010,7 +3010,7 @@ svg.lucide {
 
 .daftar-nav .nav-item.aktif .ikon-kat {
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: var(--di-aksen);
 }
 
 .daftar-nav .nav-item .jumlah {
@@ -3040,4 +3040,14 @@ svg.lucide {
 .cari input,
 .nav-item {
   height: var(--tinggi-kontrol);
+}
+
+/* cincin fokus keyboard: satu bentuk untuk dua tema */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--cincin);
 }

@@ -32,23 +32,23 @@ Urutan kekuatan wajib: `--teks` > `--teks-2` > `--teks-3`.
 | `--teks-2` | `#6b7280` | 4.83:1 | `#b8c1cf` | 10.32:1 |
 | `--teks-3` | `#5d6673` | 5.81:1 | `#9aa4b5` | 7.45:1 |
 
-Catatan: pasangan `--teks-2` dan `--teks-3` di tema terang masih terbalik
-(`--teks-3` lebih kuat). Belum diperbaiki, menunggu keputusan.
+Urutan sudah diperbaiki: `--teks-2` `#565f6b` (6.47:1) lebih kuat dari
+`--teks-3` `#6b7280` (4.83:1). Diperiksa otomatis oleh `npm run periksa-desain`.
 
 ### Aksen dan status
 
 | token | terang | gelap |
 |---|---|---|
-| `--aksen` | `#2563eb` | `#3b82f6` |
-| `--aksen-tekan` | `#1d4ed8` | `#2563eb` |
-| `--aksen-muda` | `#eff6ff` | `#16233b` |
-| `--aksen-garis` | `#bfdbfe` | `#2b4a7d` |
+| `--aksen` | `#1f4fd8` | `#5b82e8` |
+| `--aksen-tekan` | `#173fb0` | `#4c7be8` |
+| `--aksen-muda` | `#eef2fe` | `#182142` |
+| `--aksen-garis` | `#c3d0f7` | `#2e4585` |
 | `--aman` | `#059669` | `#34d399` |
 | `--bahaya` | `#dc2626` | `#f87171` |
 | `--waspada` | `#d97706` | `#fbbf24` (belum dipakai) |
 
-Catatan: spesifikasi awal menyebut `#1F4FD8`. Token memakai `#2563eb`/`#3b82f6`,
-sementara `#1F4FD8` masih tersisa sebagai warna bawaan brankas baru.
+Satu biru sesuai spesifikasi: `#1F4FD8` (6.63:1 di atas putih). Versi gelap
+`#5B82E8` diturunkan dari warna yang sama, bukan biru lain (4.81:1 di atas `#161A23`).
 
 ---
 
@@ -143,12 +143,20 @@ Lima bayangan ad-hoc masih ada di CSS; belum dipetakan.
 
 ---
 
-## 8. Belum dikerjakan
+## 8. Status
 
-1. Urutan `--teks-2` / `--teks-3` di tema terang (terbalik).
-2. Satu biru aksen sesuai spesifikasi `#1F4FD8`.
-3. Cincin fokus sebagai token `--cincin` untuk dua tema.
-4. Padding dipetakan ke `--jarak-*`.
-5. Bayangan ad-hoc dipetakan ke token.
-6. `--waspada` dipakai atau dihapus.
-7. Penjaga otomatis: larangan warna langsung + pemeriksaan kontras 4.5:1.
+Sudah dikerjakan:
+
+1. ~~Urutan `--teks-2` / `--teks-3`~~ — dibetulkan, dijaga otomatis.
+2. ~~Satu biru aksen `#1F4FD8`~~ — dipakai di dua tema.
+3. ~~Cincin fokus~~ — token `--cincin` per tema, semua `:focus-visible`.
+4. ~~Bayangan ad-hoc~~ — 6 nilai dipetakan ke `--bayang-naik`.
+5. ~~Padding kartu/modal~~ — token `--pad-kartu`, `--pad-modal`.
+6. ~~Penjaga otomatis~~ — `npm run periksa-desain`.
+
+Belum:
+
+7. Padding di luar kartu dan modal masih angka langsung.
+8. `--waspada` belum dipakai (kandidat: sandi lemah dan sandi tua).
+9. Tombol ikon 32-34px di bawah sasaran sentuh 44px untuk versi Android.
+10. Kolom daftar 368px belum diuji pada rasio emas 440px.
