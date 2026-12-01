@@ -57,10 +57,14 @@ export function Sidebar({
       <div className="daftar-nav">
         <button className={'nav-item' + (aktif === null ? ' aktif' : '')} onClick={() => onPilih(null)}>
           <span className="ikon-kat">
-            <Ikon ikon={IKON.simpul} size={20} />
+            <Ikon ikon={IKON.simpul} size={17} />
           </span>
-          {t('nav.semua')}
-          <span className="jumlah">{items.length}</span>
+          <span className="nav-teks">
+            <span className="nav-nama">{t('nav.semua')}</span>
+            <span className="nav-jumlah">
+              {items.length} {t('nav.item')}
+            </span>
+          </span>
         </button>
 
         {brankas.map((b) => {
@@ -81,11 +85,15 @@ export function Sidebar({
                     : { background: w + '1A', color: w }
                 }
               >
-                <Simbol size={20} strokeWidth={1.9} />
+                <Simbol size={17} strokeWidth={1.9} />
               </span>
-              {b}
+              <span className="nav-teks">
+                <span className="nav-nama">{b}</span>
+                <span className="nav-jumlah">
+                  {jumlah(b)} {t('nav.item')}
+                </span>
+              </span>
               <span className="nav-aksi">
-                <span className="jumlah">{jumlah(b) || ''}</span>
                 <button
                   className="nav-edit"
                   type="button"
@@ -96,7 +104,7 @@ export function Sidebar({
                     onUbahBrankas(b)
                   }}
                 >
-                  <Ikon ikon={IKON.pensil} size={12} />
+                  <Ikon ikon={IKON.pensil} size={13} />
                 </button>
               </span>
             </button>

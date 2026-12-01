@@ -2922,9 +2922,10 @@ svg.lucide {
 }
 
 /*
- * Kartu brankas di sidebar — ukuran mengikuti spesifikasi Stitch:
- * tinggi 68px, sudut 16px, kotak ikon 40x40 bersudut 11px.
- * Hanya berlaku di .daftar-nav; baris di kaki sidebar tetap ringkas.
+ * Kartu brankas di sidebar.
+ * Ukuran awal dari Stitch (68px / ikon 40px) terasa terlalu besar setelah
+ * dilihat langsung, jadi diturunkan: 56px kartu, kotak ikon 34px.
+ * Judul tebal dengan jumlah item kecil di bawahnya.
  */
 .daftar-nav {
   gap: 8px;
@@ -2932,21 +2933,71 @@ svg.lucide {
 }
 
 .daftar-nav .nav-item {
-  height: 68px;
-  border-radius: 16px;
-  padding: 0 12px;
-  gap: 12px;
-  font-size: 14px;
+  height: 56px;
+  border-radius: 14px;
+  padding: 0 8px 0 10px;
+  gap: 10px;
+  font-size: 13px;
   flex: 0 0 auto;
 }
 
 .daftar-nav .nav-item .ikon-kat {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 9px;
   background: var(--surface-2);
   color: var(--teks-2);
+}
+
+/* judul dan jumlah item bertumpuk */
+.daftar-nav .nav-teks {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.daftar-nav .nav-nama {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daftar-nav .nav-jumlah {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--teks-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.daftar-nav .nav-item.aktif .nav-jumlah {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* kolom tombol ubah selalu ada supaya judul tidak bergeser; tombolnya
+   hanya terlihat saat brankas dipilih */
+.daftar-nav .nav-aksi {
+  margin-left: auto;
+  width: 22px;
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+}
+
+.daftar-nav .nav-edit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.daftar-nav .nav-item.aktif .nav-edit {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .daftar-nav .nav-item.aktif .ikon-kat {

@@ -35,6 +35,7 @@ const TEKS: Record<string, Empat> = {
   'umum.tersalin': ['Tersalin', 'Copied', 'コピーしました', '已复制'],
 
   /* ---------- sidebar ---------- */
+  'nav.item': ['item', 'items', '件', '项'],
   'nav.semua': ['Semua item', 'All items', 'すべての項目', '全部项目'],
   'nav.brankas': ['BRANKAS', 'VAULTS', '保管庫', '保险库'],
   'nav.monitor': ['SIMPUL Monitor', 'SIMPUL Monitor', 'SIMPUL モニター', 'SIMPUL 监控'],
