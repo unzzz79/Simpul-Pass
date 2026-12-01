@@ -2615,10 +2615,6 @@ svg.lucide {
   transition: background-color 130ms ease;
 }
 
-.sampah-baris + .sampah-baris {
-  box-shadow: inset 0 1px 0 var(--garis);
-}
-
 .sampah-baris:hover {
   background: var(--surface-2);
 }
