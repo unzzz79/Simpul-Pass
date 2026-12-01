@@ -1736,6 +1736,13 @@ svg.lucide {
 .tombol-mata {
   position: relative;
   overflow: hidden;
+  /* sedikit lebih terang dari btn-ikon biasa: di mode gelap yang lama
+     terasa menyatu dengan latar */
+  color: var(--teks-2);
+}
+
+.tombol-mata:hover {
+  color: var(--teks);
 }
 
 .tombol-mata .lapis-mata {
@@ -1941,13 +1948,13 @@ svg.lucide {
 }
 
 .input-pil .input {
-  padding-right: 48px;
+  padding-right: 54px;
   width: 100%;
 }
 
 .input-pil .tombol-mata {
   position: absolute;
-  right: 6px;
+  right: 10px;
   width: 34px;
   height: 34px;
   border-radius: 999px;

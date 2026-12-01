@@ -212,7 +212,7 @@ const TEKS: Record<string, Empat> = {
     'マスターキーはこの端末の保管庫全体を暗号化します。',
     '主密码保护本设备上的整个保险库内容。',
   ],
-  'gerbang.sub.buka': ['Masukan kunci master Anda', 'Enter your master key', 'マスターキーを入力してください', '请输入主密码'],
+  'gerbang.sub.buka': ['Masukkan kunci master Anda', 'Enter your master key', 'マスターキーを入力してください', '请输入主密码'],
   'gerbang.kunci': ['Kunci master', 'Master key', 'マスターキー', '主密码'],
   'gerbang.ulangi': ['Ulangi kunci master', 'Repeat master key', 'マスターキーを再入力', '再次输入主密码'],
   'gerbang.memproses': ['Memproses…', 'Processing…', '処理中…', '处理中…'],
@@ -221,7 +221,7 @@ const TEKS: Record<string, Empat> = {
   'gerbang.lupa': ['Lupa kunci master?', 'Forgot your master key?', 'マスターキーをお忘れですか？', '忘记主密码？'],
   'gerbang.pulih': ['Pulihkan dengan frase pemulihan', 'Recover with recovery phrase', 'リカバリーフレーズで復元', '使用恢复短语恢复'],
   'gerbang.pulih.ket': [
-    'Masukan 12 atau 24 kata yang Kaka catat saat membuat brankas. Frase ini membuka kunci tanpa perlu kunci master.',
+    'Masukkan 12 atau 24 kata yang Kaka catat saat membuat brankas. Frase ini membuka kunci tanpa perlu kunci master.',
     'Enter the 12 or 24 words you wrote down when creating the vault. It unlocks without the master key.',
     '保管庫作成時に記録した12語または24語を入力してください。マスターキーなしで解除できます。',
     '请输入创建保险库时记下的 12 或 24 个词，无需主密码即可解锁。',

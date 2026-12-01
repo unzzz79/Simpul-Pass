@@ -19,8 +19,8 @@ export function TombolMata({
   tampil,
   onKlik,
   ukuran = 15,
-  labelSembunyi = 'Tampilkan sandi',
-  labelTampil = 'Sembunyikan sandi',
+  labelSembunyi = t('detail.tampilkan.sandi'),
+  labelTampil = t('detail.sembunyikan.sandi'),
 }: Props) {
   return (
     <button

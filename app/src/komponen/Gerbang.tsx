@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as jb from '../jembatan'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -23,10 +23,31 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
   const [pulih, setPulih] = useState(false)
   const [pulihTutup, setPulihTutup] = useState(false)
   const [frasa, setFrasa] = useState('')
+  /** kolom kunci master — dipakai supaya fokus tidak lepas saat mata diklik */
+  const isian = useRef<HTMLInputElement>(null)
+  const posisiKursor = useRef(0)
   const cocok =
     mode === 'buat'
       ? sandiLulus(periksaSandi(sandi)) && sandi === ulang
       : sandi.length > 0
+
+  /**
+   * Klik ikon mata tidak boleh merebut fokus dari kolom isian.
+   * Setelah tipe input berganti (password ↔ text), kembalikan fokus dan
+   * posisi kursor supaya pemakai bisa lanjut mengetik tanpa klik ulang.
+   */
+  const balikTampil = () => {
+    posisiKursor.current = isian.current?.selectionStart ?? sandi.length
+    setTampil((v) => !v)
+  }
+
+  useEffect(() => {
+    const el = isian.current
+    if (!el) return
+    el.focus()
+    const pos = Math.min(posisiKursor.current, el.value.length)
+    el.setSelectionRange(pos, pos)
+  }, [tampil])
 
   // panel pulih ditutup dengan animasi dulu, baru dilepas dari layar
   const tutupPulih = () => {
@@ -59,6 +80,7 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
           >
             <div className="input-pil">
               <input
+                ref={isian}
                 className="input pil"
                 type={tampil ? 'text' : 'password'}
                 autoFocus
@@ -66,7 +88,7 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
                 value={sandi}
                 onChange={(e) => setSandi(e.target.value)}
               />
-              <TombolMata tampil={tampil} onKlik={() => setTampil((v) => !v)} />
+              <TombolMata tampil={tampil} onKlik={balikTampil} />
             </div>
 
             {mode === 'buat' && (
