@@ -25,6 +25,8 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
   const [frasa, setFrasa] = useState('')
   /** kolom kunci master — dipakai supaya fokus tidak lepas saat mata diklik */
   const isian = useRef<HTMLInputElement>(null)
+  /** pembungkus kolom, untuk denyut halus tiap ketukan */
+  const kotak = useRef<HTMLDivElement>(null)
   const posisiKursor = useRef(0)
   const cocok =
     mode === 'buat'
@@ -36,6 +38,25 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
    * Setelah tipe input berganti (password ↔ text), kembalikan fokus dan
    * posisi kursor supaya pemakai bisa lanjut mengetik tanpa klik ulang.
    */
+  /**
+   * Denyut halus tiap ketukan (pilihan A): seluruh kolom membesar 0.8% lalu
+   * kembali, 150 ms. Hanya `transform`, jadi tidak menggeser tata letak dan
+   * tidak menyentuh caret. Per-huruf butuh lapisan palsu — itu opsi B.
+   */
+  const denyut = () => {
+    const el = kotak.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.008)' },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 150, easing: 'ease-out' },
+    )
+  }
+
   const balikTampil = () => {
     posisiKursor.current = isian.current?.selectionStart ?? sandi.length
     setTampil((v) => !v)
@@ -78,15 +99,18 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
               if (cocok && !sibuk) onKirim(sandi, jumlahKata)
             }}
           >
-            <div className="input-pil">
+            <div className="input-pil" ref={kotak}>
               <input
                 ref={isian}
-                className="input pil"
+                className="input"
                 type={tampil ? 'text' : 'password'}
                 autoFocus
                 placeholder={t('gerbang.kunci')}
                 value={sandi}
-                onChange={(e) => setSandi(e.target.value)}
+                onChange={(e) => {
+                  setSandi(e.target.value)
+                  denyut()
+                }}
               />
               <TombolMata tampil={tampil} onKlik={balikTampil} />
             </div>
@@ -94,7 +118,7 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
             {mode === 'buat' && (
               <>
                 <input
-                  className="input pil"
+                  className="input pil-ulang"
                   type="password"
                   placeholder={t('gerbang.ulangi')}
                   value={ulang}

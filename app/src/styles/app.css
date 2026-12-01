@@ -1850,15 +1850,28 @@ svg.lucide {
   margin-top: 14px;
 }
 
-.buka .input.pil,
+.buka .input.pil-ulang,
 .buka .btn.pil {
   height: 46px;
   border-radius: 999px;
 }
 
-.buka .input.pil {
+.buka .input.pil-ulang {
   padding: 0 20px;
   font-size: 14px;
+}
+
+/*
+ * Kolom kunci master di dalam .input-pil.
+ * padding kanan = lebar tombol mata (34) + 2 x jarak (10) + 6 = 60px,
+ * supaya sandi panjang berhenti sebelum ikon, bukan di bawahnya.
+ */
+.buka .input-pil .input {
+  height: 46px;
+  border-radius: 999px;
+  font-size: 14px;
+  padding: 0 60px 0 20px;
+  text-overflow: ellipsis;
 }
 
 .buka .btn.pil {
@@ -1965,7 +1978,6 @@ svg.lucide {
 }
 
 .input-pil .input {
-  padding-right: 54px;
   width: 100%;
 }
 
