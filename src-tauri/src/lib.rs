@@ -36,6 +36,8 @@ pub fn run() {
             ganti_sandi,
             cadangkan_vault,
             hapus_vault,
+            pratinjau_impor,
+            jalankan_impor,
             kode_2fa
         ])
         .run(tauri::generate_context!())

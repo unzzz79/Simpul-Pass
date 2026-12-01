@@ -777,6 +777,154 @@ pub fn hapus_vault(kondisi: tauri::State<Kondisi>) -> Result<(), String> {
     hapus_vault_inti(&kondisi)
 }
 
+
+/* ---------- impor dari peramban ---------- */
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct BarisPratinjau {
+    pub indeks: usize,
+    pub judul: String,
+    pub pengguna: String,
+    pub domain: Vec<String>,
+    pub ada_totp: bool,
+    pub duplikat: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct PratinjauImpor {
+    pub kolom: Vec<String>,
+    pub baris: Vec<BarisPratinjau>,
+    pub dilewati: usize,
+    pub duplikat: usize,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct HasilImpor {
+    pub masuk: usize,
+    pub dilewati: usize,
+}
+
+/// Bandingkan dengan isi brankas: judul + pengguna sama dianggap duplikat.
+fn sudah_ada(vault: &Vault, judul: &str, pengguna: &str) -> bool {
+    let semua = vault.all_items().unwrap_or_default();
+    semua.iter().any(|(_, it)| {
+        let j = it.judul.eq_ignore_ascii_case(judul);
+        let u = it
+            .fields
+            .get("email")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .eq_ignore_ascii_case(pengguna);
+        j && u
+    })
+}
+
+pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauImpor, String> {
+    let baca = vault_core::impor::baca(teks).map_err(|e| e.to_string())?;
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+
+    let mut duplikat = 0;
+    let baris = baca
+        .baris
+        .iter()
+        .enumerate()
+        .map(|(i, b)| {
+            let d = sudah_ada(vault, &b.judul, &b.pengguna);
+            if d {
+                duplikat += 1;
+            }
+            BarisPratinjau {
+                indeks: i,
+                judul: b.judul.clone(),
+                pengguna: b.pengguna.clone(),
+                domain: b.domain.clone(),
+                ada_totp: !b.totp.is_empty(),
+                duplikat: d,
+            }
+        })
+        .collect();
+
+    Ok(PratinjauImpor {
+        kolom: baca.kolom,
+        baris,
+        dilewati: baca.dilewati,
+        duplikat,
+    })
+}
+
+pub fn jalankan_impor_inti(
+    kondisi: &Kondisi,
+    teks: &str,
+    brankas: &str,
+    pilih: &[usize],
+) -> Result<HasilImpor, String> {
+    let baca = vault_core::impor::baca(teks).map_err(|e| e.to_string())?;
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+
+    if !vault.brankas_list().iter().any(|b| b == brankas) {
+        return Err("brankas tujuan tidak ada".into());
+    }
+
+    let hari = hari_ini();
+    let mut masuk = 0;
+    let mut dilewati = 0;
+
+    for indeks in pilih {
+        let Some(b) = baca.baris.get(*indeks) else {
+            dilewati += 1;
+            continue;
+        };
+        if sudah_ada(vault, &b.judul, &b.pengguna) {
+            dilewati += 1;
+            continue;
+        }
+
+        let tambahan = std::collections::BTreeMap::new();
+
+        let ui = ItemUi {
+            id: String::new(),
+            kategori: "login".into(),
+            judul: b.judul.clone(),
+            email: if b.pengguna.is_empty() { None } else { Some(b.pengguna.clone()) },
+            sandi: if b.sandi.is_empty() { None } else { Some(b.sandi.clone()) },
+            domain: b.domain.clone(),
+            catatan: if b.catatan.is_empty() { None } else { Some(b.catatan.clone()) },
+            tags: vec!["impor".to_string()],
+            totp: if b.totp.is_empty() { None } else { Some(b.totp.clone()) },
+            diubah: hari.clone(),
+            dibuat: hari.clone(),
+            ubah_kali: 0,
+            semat: false,
+            brankas: brankas.to_string(),
+            tambahan,
+            ikon: String::new(),
+        };
+
+        vault.add_item(&ke_item(&ui)).map_err(|e| e.to_string())?;
+        masuk += 1;
+    }
+
+    simpan(kondisi, vault)?;
+    Ok(HasilImpor { masuk, dilewati })
+}
+
+#[tauri::command]
+pub fn pratinjau_impor(kondisi: tauri::State<Kondisi>, teks: String) -> Result<PratinjauImpor, String> {
+    pratinjau_impor_inti(&kondisi, &teks)
+}
+
+#[tauri::command]
+pub fn jalankan_impor(
+    kondisi: tauri::State<Kondisi>,
+    teks: String,
+    brankas: String,
+    pilih: Vec<usize>,
+) -> Result<HasilImpor, String> {
+    jalankan_impor_inti(&kondisi, &teks, &brankas, &pilih)
+}
+
 #[tauri::command]
 pub fn kode_2fa(seed: String) -> Result<Kode2fa, String> {
     kode_inti(&seed)

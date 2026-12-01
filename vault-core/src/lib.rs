@@ -26,6 +26,7 @@ pub mod crypto;
 pub mod error;
 pub mod kdf;
 pub mod frasa;
+pub mod impor;
 pub mod policy;
 pub mod totp;
 pub mod vault;

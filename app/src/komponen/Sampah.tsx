@@ -8,7 +8,7 @@ type Props = {
   isi: ItemSampah[]
   onPulihkan: (id: string) => Promise<void>
   onHapusPermanen: (id: string) => Promise<void>
-  onKosongkan: () => Promise<void>
+  onKosongkan: () => void
 }
 
 /** Layar Sampah: item yang dibuang masih bisa diambil kembali. */

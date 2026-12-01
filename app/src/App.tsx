@@ -341,7 +341,17 @@ export default function App() {
             isi={vault.sampah}
             onPulihkan={vault.pulihkan}
             onHapusPermanen={vault.hapusPermanen}
-            onKosongkan={vault.kosongkanSampah}
+            onKosongkan={() => {
+              setKonfirmasi({
+                judul: t('sampah.kosongkan.judul'),
+                pesan: t('sampah.kosongkan.pesan', { n: vault.sampah.length }),
+                teksYa: t('sampah.kosongkan'),
+                bahaya: true,
+                aksi: async () => {
+                  await vault.kosongkanSampah()
+                },
+              })
+            }}
           />
         )}
 
@@ -360,6 +370,8 @@ export default function App() {
               onGantiSandi={gantiSandiUtama}
               bahasa={bahasa}
               setBahasa={gantiBahasa}
+              brankas={vault.brankas}
+              onImporSelesai={vault.muat}
             />
           </div>
         )}

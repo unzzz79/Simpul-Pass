@@ -31,6 +31,24 @@ export type Status = {
 
 export type Kode2fa = { kode: string; sisa: number }
 
+export type BarisPratinjau = {
+  indeks: number
+  judul: string
+  pengguna: string
+  domain: string[]
+  ada_totp: boolean
+  duplikat: boolean
+}
+
+export type PratinjauImpor = {
+  kolom: string[]
+  baris: BarisPratinjau[]
+  dilewati: number
+  duplikat: number
+}
+
+export type HasilImpor = { masuk: number; dilewati: number }
+
 /** true kalau UI berjalan di dalam Tauri (bukan browser biasa). */
 export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -70,6 +88,14 @@ export const hapusPermanen = (id: string) => invoke<void>('hapus_permanen', { id
 export const gantiSandi = (lama: string, baru: string) =>
   invoke<void>('ganti_sandi', { lama, baru })
 export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })
+
+/** Baca teks CSV dan bandingkan dengan isi brankas, tanpa menyimpan apa pun. */
+export const pratinjauImpor = (teks: string) =>
+  invoke<PratinjauImpor>('pratinjau_impor', { teks })
+
+/** Masukkan baris terpilih ke brankas tujuan. */
+export const jalankanImpor = (teks: string, brankas: string, pilih: number[]) =>
+  invoke<HasilImpor>('jalankan_impor', { teks, brankas, pilih })
 export const cadangkanVault = () => invoke<string>('cadangkan_vault')
 export const hapusVault = () => invoke<void>('hapus_vault')
 export const daftarBrankas = () => invoke<string[]>('daftar_brankas')

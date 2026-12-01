@@ -4,6 +4,7 @@ import type { Tema } from '../hook/useTema'
 import * as jb from '../jembatan'
 import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { FrasePemulihan } from './FrasePemulihan'
+import { ImporBerkas } from './ImporBerkas'
 import { t } from '../lib/bahasa'
 import type { Bahasa } from '../lib/bahasa'
 import { BAHASA } from '../lib/bahasa'
@@ -23,6 +24,8 @@ type Props = {
   onGantiSandi: (lama: string, baru: string) => Promise<void>
   bahasa: Bahasa
   setBahasa: (b: Bahasa) => void
+  brankas: string[]
+  onImporSelesai: () => Promise<void>
 }
 
 const MENIT_KUNCI = [0, 1, 3, 5, 15, 30]
@@ -57,6 +60,8 @@ export function Pengaturan({
   onGantiSandi,
   bahasa,
   setBahasa,
+  brankas,
+  onImporSelesai,
 }: Props) {
   const [lama, setLama] = useState('')
   const [baru, setBaru] = useState('')
@@ -68,6 +73,7 @@ export function Pengaturan({
   const [frasaBaru, setFrasaBaru] = useState('')
   const [frasaCatat, setFrasaCatat] = useState('')
   const [sibukFrasa, setSibukFrasa] = useState(false)
+  const [bukaImpor, setBukaImpor] = useState(false)
   const [frasaPesan, setFrasaPesan] = useState('')
 
   /** Buat frasa baru, tunjukkan, lalu simpan ke brankas setelah dicatat. */
@@ -116,6 +122,15 @@ export function Pengaturan({
       setSibuk(false)
     }
   }
+
+  if (bukaImpor)
+    return (
+      <ImporBerkas
+        brankas={brankas}
+        onSelesai={onImporSelesai}
+        onTutup={() => setBukaImpor(false)}
+      />
+    )
 
   if (frasaBaru)
     return (
@@ -234,6 +249,22 @@ export function Pengaturan({
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+
+      <div className="kartu">
+        <h4>
+          <Ikon ikon={IKON.dokumen} size={15} /> {t('impor.judul')}
+        </h4>
+        <div className="set-baris">
+          <div>
+            <div className="set-label">{t('impor.pilih')}</div>
+            <div className="label">{t('impor.ket')}</div>
+          </div>
+          <button className="btn btn-sekunder" type="button" onClick={() => setBukaImpor(true)}>
+            {t('impor.buka')}
+          </button>
         </div>
       </div>
 

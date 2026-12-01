@@ -300,6 +300,29 @@ const TEKS: Record<string, Empat> = {
   ],
   'monitor.tua.ket': ['Lebih dari 180 hari. Bukan kesalahan, tapi layak diperiksa.', 'More than 180 days. Not a fault, but worth a look.', '180日以上経過。誤りではありませんが確認の価値があります。', '超过 180 天。并非错误，但值得检查。'],
 
+  /* ---------- impor ---------- */
+  'impor.judul': ['Impor dari peramban', 'Import from a browser', 'ブラウザから読み込み', '从浏览器导入'],
+  'impor.ket': [
+    'Berkas CSV hasil ekspor sandi dari Chrome, Edge, Brave, atau Firefox. Tidak ada data yang dikirim ke mana pun.',
+    'A CSV file exported from Chrome, Edge, Brave or Firefox. Nothing is sent anywhere.',
+    'Chrome・Edge・Brave・Firefox から書き出した CSV。どこにも送信しません。',
+    'Chrome、Edge、Brave 或 Firefox 导出的 CSV 文件。不会向任何地方发送数据。',
+  ],
+  'impor.pilih': ['Pilih berkas CSV', 'Choose a CSV file', 'CSV ファイルを選ぶ', '选择 CSV 文件'],
+  'impor.belum': ['Belum ada berkas dipilih', 'No file chosen yet', 'まだファイルが選ばれていません', '尚未选择文件'],
+  'impor.buka': ['Pilih berkas', 'Choose file', 'ファイルを選ぶ', '选择文件'],
+  'impor.jumlah': ['{n} baris terbaca', '{n} rows read', '{n} 行を読み込み', '已读取 {n} 行'],
+  'impor.duplikat': ['{n} sudah ada, dilewati', '{n} already exist, skipped', '{n} 件は既存のため除外', '{n} 个已存在，已跳过'],
+  'impor.dilewati': ['{n} baris kosong dilewati', '{n} empty rows skipped', '空行 {n} 件を除外', '跳过 {n} 个空行'],
+  'impor.kolom.judul': ['Judul', 'Title', 'タイトル', '标题'],
+  'impor.kolom.pengguna': ['Pengguna', 'Username', 'ユーザー名', '用户名'],
+  'impor.kolom.domain': ['Domain', 'Domain', 'ドメイン', '域名'],
+  'impor.pilih.semua': ['Pilih semua yang belum ada', 'Select all new rows', '未登録をすべて選択', '全选新增项'],
+  'impor.tujuan': ['Masukkan ke brankas', 'Import into vault', '取り込み先の保管庫', '导入到保险库'],
+  'impor.tombol': ['Impor {n} item', 'Import {n} items', '{n} 件を読み込む', '导入 {n} 个项目'],
+  'impor.mengimpor': ['Mengimpor…', 'Importing…', '読み込み中…', '导入中…'],
+  'impor.hasil': ['{masuk} item masuk, {lewat} dilewati.', '{masuk} items added, {lewat} skipped.', '{masuk} 件を追加、{lewat} 件を除外。', '已添加 {masuk} 项，跳过 {lewat} 项。'],
+
   /* ---------- sampah ---------- */
   'nav.sampah': ['Sampah', 'Trash', 'ゴミ箱', '回收站'],
   'sampah.judul': ['Sampah', 'Trash', 'ゴミ箱', '回收站'],
@@ -313,6 +336,13 @@ const TEKS: Record<string, Empat> = {
   'sampah.kosongkan': ['Kosongkan sampah', 'Empty trash', 'ゴミ箱を空にする', '清空回收站'],
   'sampah.pulihkan': ['Pulihkan', 'Restore', '復元', '恢复'],
   'sampah.hapus.permanen': ['Hapus permanen', 'Delete permanently', '完全に削除', '永久删除'],
+  'sampah.kosongkan.judul': ['Kosongkan Sampah?', 'Empty the Trash?', 'ゴミ箱を空にしますか？', '清空回收站？'],
+  'sampah.kosongkan.pesan': [
+    '{n} item akan dihapus permanen. Tidak bisa dibatalkan.',
+    '{n} items will be deleted permanently. This cannot be undone.',
+    '{n} 件を完全に削除します。取り消せません。',
+    '{n} 个项目将被永久删除，无法撤销。',
+  ],
   'sampah.buang.judul': ['Pindahkan ke Sampah?', 'Move to Trash?', 'ゴミ箱へ移動しますか？', '移至回收站？'],
   'sampah.buang.pesan': [
     '“{nama}” dipindah ke Sampah. Masih bisa dipulihkan selama belum dikosongkan.',
