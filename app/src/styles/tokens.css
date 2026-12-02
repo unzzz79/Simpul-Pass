@@ -4,8 +4,8 @@
   /* permukaan */
   --latar: #f8fafc;
   --surface: #ffffff;
-  /* panel sidebar: putih sedikit kebiruan */
-  --sidebar: #f8f9fb;
+  /* sidebar memakai latar yang sama dengan halaman; batasnya dijaga garis kanan */
+  --sidebar: var(--latar);
   --surface-2: #f1f5f9;
   --surface-3: #e2e8f0;
   --garis: #e5e7eb;
@@ -108,7 +108,7 @@
   --surface-3: #2a3140;
   --garis: #262d3a;
   --garis-halus: #1e2430;
-  --sidebar: #12161e;
+  --sidebar: var(--latar);
 
   --teks: #f1f3f7;
   --ikon: #a8b3c4;
