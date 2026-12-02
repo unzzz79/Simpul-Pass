@@ -751,6 +751,9 @@ input[type='password']::-webkit-textfield-decoration-container {
 .field .aksi-field {
   margin-left: auto;
   display: flex;
+  /* penting: perisai (22px) dan tombol mata (32px) harus sepusat.
+     Tanpa ini keduanya menempel ke atas dan perisai terlihat naik 5px. */
+  align-items: center;
   gap: var(--jarak-1);
 }
 
