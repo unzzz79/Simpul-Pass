@@ -8,6 +8,8 @@ type Props = {
   label: string
   /** lebar kartu mengambang */
   lebar?: number
+  /** kelas tambahan untuk kartu, mis. "brankas" agar gayanya sama dengan sidebar */
+  kelas?: string
   children: ReactNode
 }
 
@@ -21,7 +23,7 @@ type Props = {
  * karena `.halaman` memakai transform sehingga position: fixed di dalamnya
  * dihitung dari kartu, bukan dari layar.
  */
-export function MenuKecil({ ikon, label, lebar = 264, children }: Props) {
+export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) {
   const [buka, setBuka] = useState(false)
   const [pos, setPos] = useState({ kiri: 8, atas: 8 })
   const tombol = useRef<HTMLButtonElement>(null)
@@ -43,7 +45,10 @@ export function MenuKecil({ ikon, label, lebar = 264, children }: Props) {
       })
     }
     const tutup = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest('.menu-kecil')) setBuka(false)
+      // kartu dirender lewat portal ke <body>, jadi bukan keturunan .menu-kecil.
+      // Tanpa menyebut .menu-kecil-kartu di sini, mousedown di dalam kartu
+      // dianggap klik luar: kartu menutup sebelum click sempat menusuk tombol.
+      if (!(e.target as HTMLElement).closest('.menu-kecil, .menu-kecil-kartu')) setBuka(false)
     }
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setBuka(false)
@@ -76,7 +81,7 @@ export function MenuKecil({ ikon, label, lebar = 264, children }: Props) {
       {buka &&
         createPortal(
           <div
-            className="menu-kecil-kartu"
+            className={'menu-kecil-kartu' + (kelas ? ' ' + kelas : '')}
             style={{ left: pos.kiri, top: pos.atas, width: lebar }}
             onClick={() => setBuka(false)}
           >

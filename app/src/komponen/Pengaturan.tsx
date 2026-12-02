@@ -386,7 +386,16 @@ export function Pengaturan({
         </h4>
         <div className="baris-meta">
           <span className="label-meta">{t('setelan.versi')}</span>
-          <span className="nilai-meta ada">0.1.0</span>
+          <span className="nilai-meta ada">
+            {__APP_VERSI__} · build {__BUILD_COMMIT__} ·{' '}
+            {new Date(__BUILD_WAKTU__).toLocaleString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </span>
         </div>
         <div className="baris-meta">
           <span className="label-meta">{t('setelan.format')}</span>

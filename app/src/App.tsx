@@ -273,7 +273,7 @@ export default function App() {
         onBuat={tombolBuat}
         kecil={
           <>
-            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={264}>
+            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={288} kelas="brankas">
               <div className="menu-kecil-judul">{t('nav.brankas')}</div>
               <button
                 className={'nav-item' + (layar === 'brankas' && brankasAktif === null ? ' aktif' : '')}
@@ -310,6 +310,20 @@ export default function App() {
                     <span className="nav-jumlah">
                       {jumlahItem(vault.items.filter((x) => x.brankas === b).length)}
                     </span>
+                  </span>
+                  <span className="nav-aksi">
+                    <button
+                      className="nav-edit"
+                      type="button"
+                      title={`Ubah ${b}`}
+                      aria-label={`Ubah brankas ${b}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setModalBrankas({ mode: 'ubah', nama: b })
+                      }}
+                    >
+                      <Ikon ikon={IKON.pensil} size={13} />
+                    </button>
                   </span>
                 </button>
               ))}

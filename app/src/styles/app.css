@@ -541,6 +541,10 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .kontrol .kanan {
   margin-left: auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .daftar-isi {
@@ -3229,6 +3233,41 @@ textarea:focus-visible,
   color: var(--teks-3);
 }
 
+/* kartu brankas mengambang memakai ukuran yang sama dengan sidebar:
+   kartu 52px, kotak ikon 32px, judul + jumlah bertumpuk */
+.menu-kecil-kartu.brankas .nav-item {
+  height: 52px;
+  border-radius: var(--sudut-panel);
+  padding: 0 8px 0 9px;
+  gap: 9px;
+}
+
+.menu-kecil-kartu.brankas .nav-item .ikon-kat {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 8px;
+}
+
+.menu-kecil-kartu.brankas .nav-aksi {
+  margin-left: auto;
+  width: 22px;
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+}
+
+.menu-kecil-kartu.brankas .nav-edit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.menu-kecil-kartu.brankas .nav-item.aktif .nav-edit {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* rapikan daftar di kartu mengambang: baris 40px, kotak ikon 26px */
 .menu-kecil-kartu .nav-item {
   height: 40px;
@@ -3261,6 +3300,13 @@ textarea:focus-visible,
     grid-template-areas:
       'semat semat'
       'daftar detail';
+  }
+
+  /* Monitor, Sampah, dan Setelan memakai dua kolom sekaligus. Tanpa ini
+     halamannya hanya menempati kolom kanan dan menyisakan kekosongan di kiri. */
+  .kolom-penuh {
+    grid-column: 1 / -1;
+    grid-row: 1 / 3;
   }
 
   .sidebar {
