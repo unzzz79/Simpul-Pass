@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBahasa } from './hook/useBahasa'
 import { usePengaturan } from './hook/usePengaturan'
 import { useTema, type Tema } from './hook/useTema'
-import { useTotp } from './hook/useTotp'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
 import { jumlahItem, t } from './lib/bahasa'
@@ -73,7 +72,6 @@ export default function App() {
   }, [])
 
   const itemAktif = vault.items.find((i) => i.id === dipilih) ?? vault.items[0] ?? null
-  const { kode, sisa } = useTotp(itemAktif?.totp)
 
   /* ---------- kunci otomatis ---------- */
 
@@ -423,8 +421,6 @@ export default function App() {
               item={itemAktif}
               items={vault.items}
               gaya={vault.gayaBrankas}
-              kode={kode}
-              sisa={sisa}
               idBrankas={vault.idBrankas}
               onSunting={() => itemAktif && setForm(itemAktif)}
               onHapus={() => itemAktif && void buang(itemAktif)}

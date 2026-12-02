@@ -5,6 +5,7 @@ import { bukaTautan } from '../jembatan'
 import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
+import { useTotp } from '../hook/useTotp'
 import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { Ikon, IKON } from './Ikon'
@@ -15,8 +16,6 @@ type Props = {
   items: Item[]
   /** rupa brankas: nama → ikon + warna, sama seperti di sidebar */
   gaya: Record<string, { ikon: string; warna: string }>
-  kode: string | null
-  sisa: number
   idBrankas: string
   onSunting: () => void
   onHapus: () => void
@@ -31,8 +30,6 @@ export function PanelDetail({
   item,
   items,
   gaya,
-  kode,
-  sisa,
   idBrankas,
   onSunting,
   onHapus,
@@ -44,6 +41,19 @@ export function PanelDetail({
   const [menu, setMenu] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
   const [infoBuka, setInfoBuka] = useState(true)
+
+  // TOTP dihitung di sini, bukan di App: kalau di App, setiap detik seluruh
+  // pohon (termasuk ratusan baris daftar) ikut dirender ulang.
+  const { kode, sisa } = useTotp(item?.totp)
+
+  // beri kilau singkat tiap kode 2FA berganti (tiap 30 detik, bukan tiap detik)
+  const [kilau, setKilau] = useState(false)
+  useEffect(() => {
+    if (!kode) return
+    setKilau(true)
+    const t = window.setTimeout(() => setKilau(false), 450)
+    return () => window.clearTimeout(t)
+  }, [kode])
 
   useEffect(() => {
     setTampilSandi(false)
@@ -61,14 +71,6 @@ export function PanelDetail({
 
   const salin = (teks: string) => void salinAman(teks)
 
-  // beri kilau singkat tiap kode 2FA berganti, supaya mata tahu angkanya baru
-  const [kilau, setKilau] = useState(false)
-  useEffect(() => {
-    if (!kode) return
-    setKilau(true)
-    const t = window.setTimeout(() => setKilau(false), 450)
-    return () => window.clearTimeout(t)
-  }, [kode])
   const domainUtama = item.domain[0] ?? ''
   const sandiKembar = items.some((x) => x.id !== item.id && x.sandi && x.sandi === item.sandi)
   const nilai = item.sandi ? nilaiSandi(item.sandi, item.diubah, sandiKembar) : null

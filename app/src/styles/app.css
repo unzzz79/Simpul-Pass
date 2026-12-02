@@ -1361,7 +1361,9 @@ select.input {
   stroke: var(--aksen-teks);
   stroke-width: 4.5;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear;
+  /* dulu transition 1 detik: animasinya berjalan terus-menerus setiap detik.
+     Untuk sementara dimatikan supaya bisa dipastikan apakah itu sumber goyang. */
+  transition: none;
 }
 
 .spin {
