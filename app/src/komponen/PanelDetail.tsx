@@ -5,11 +5,14 @@ import { bukaTautan } from '../jembatan'
 import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
+import { nilaiSandi } from '../lib/sandi'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 
 type Props = {
   item: Item | null
+  /** seluruh item, untuk mendeteksi sandi yang dipakai ulang */
+  items: Item[]
   kode: string | null
   sisa: number
   idBrankas: string
@@ -24,6 +27,7 @@ type Props = {
 /** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
 export function PanelDetail({
   item,
+  items,
   kode,
   sisa,
   idBrankas,
@@ -63,6 +67,15 @@ export function PanelDetail({
     return () => window.clearTimeout(t)
   }, [kode])
   const domainUtama = item.domain[0] ?? ''
+  const sandiKembar = items.some((x) => x.id !== item.id && x.sandi && x.sandi === item.sandi)
+  const nilai = item.sandi ? nilaiSandi(item.sandi, item.diubah, sandiKembar) : null
+  const perisai =
+    nilai?.status === 'aman'
+      ? IKON.perisaiAman
+      : nilai?.status === 'waspada'
+        ? IKON.perisaiWaspada
+        : IKON.perisaiBahaya
+  const alasan = nilai && nilai.kode ? t(`detail.sandi.${nilai.kode}`, { n: nilai.angka }) : ''
 
   return (
     <div className="detail">
@@ -178,6 +191,16 @@ export function PanelDetail({
               <div className="nilai mono">
                 {tampilSandi ? item.sandi : '••••••••••'}
                 <span className="aksi-field">
+                  {nilai && (
+                    <span
+                      className={'perisai-sandi perisai-' + nilai.status}
+                      role="img"
+                      aria-label={[t(`detail.sandi.${nilai.status}`), alasan].filter(Boolean).join(' · ')}
+                      title={[t(`detail.sandi.${nilai.status}`), alasan].filter(Boolean).join(' · ')}
+                    >
+                      <Ikon ikon={perisai} size={15} />
+                    </span>
+                  )}
                   <button
                     className="btn-ikon tombol-mata"
                     onClick={() => setTampilSandi((v) => !v)}

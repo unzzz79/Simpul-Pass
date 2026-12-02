@@ -319,6 +319,7 @@ export default function App() {
             <PanelDetail
               key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}
+              items={vault.items}
               kode={kode}
               sisa={sisa}
               idBrankas={vault.idBrankas}

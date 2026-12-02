@@ -142,7 +142,22 @@ Lima bayangan ad-hoc masih ada di CSS; belum dipetakan.
 
 ---
 
-## 7. Pengecualian yang disengaja
+## 7. Penanda kekuatan sandi
+
+Ikon perisai di samping ikon mata pada baris Kata sandi di panel detail.
+Bukan tombol — hanya penanda, tidak bisa diklik.
+
+| warna | status | syarat |
+|---|---|---|
+| merah `--bahaya` | Sandi lemah | kurang dari 12 karakter |
+| kuning `--waspada` | Perlu diperhatikan | 12–15 karakter, dipakai di item lain, atau lebih dari 180 hari |
+| biru `--aksen-teks` | Sandi kuat | 16 karakter ke atas, unik, dan masih segar |
+
+Alasan ditampilkan sebagai tooltip, mis. "Sandi lemah · 6 karakter".
+Ambang 12 karakter dan 180 hari mengikuti SIMPUL Monitor supaya tidak ada
+dua definisi berbeda.
+
+## 8. Pengecualian yang disengaja
 
 | hal | nilai | alasan |
 |---|---|---|
@@ -152,7 +167,7 @@ Lima bayangan ad-hoc masih ada di CSS; belum dipetakan.
 
 ---
 
-## 8. Status
+## 9. Status
 
 Sudah dikerjakan:
 

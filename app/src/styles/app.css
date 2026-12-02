@@ -3051,3 +3051,25 @@ textarea:focus-visible,
   outline: none;
   box-shadow: var(--cincin);
 }
+
+/* penanda kekuatan sandi di samping ikon mata: biru aman, kuning waspada,
+   merah lemah. Bukan tombol — hanya penanda, jadi tidak bisa diklik. */
+.perisai-sandi {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--sudut-kontrol);
+}
+
+.perisai-aman {
+  color: var(--aksen-teks);
+}
+
+.perisai-waspada {
+  color: var(--waspada);
+}
+
+.perisai-bahaya {
+  color: var(--bahaya);
+}
