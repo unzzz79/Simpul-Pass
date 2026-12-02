@@ -408,6 +408,7 @@ export default function App() {
               key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}
               items={vault.items}
+              gaya={vault.gayaBrankas}
               kode={kode}
               sisa={sisa}
               idBrankas={vault.idBrankas}

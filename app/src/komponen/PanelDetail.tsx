@@ -6,13 +6,15 @@ import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
 import { nilaiSandi } from '../lib/sandi'
+import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { Ikon, IKON } from './Ikon'
-import { Tile } from './Tile'
 
 type Props = {
   item: Item | null
   /** seluruh item, untuk mendeteksi sandi yang dipakai ulang */
   items: Item[]
+  /** rupa brankas: nama → ikon + warna, sama seperti di sidebar */
+  gaya: Record<string, { ikon: string; warna: string }>
   kode: string | null
   sisa: number
   idBrankas: string
@@ -28,6 +30,7 @@ type Props = {
 export function PanelDetail({
   item,
   items,
+  gaya,
   kode,
   sisa,
   idBrankas,
@@ -80,17 +83,32 @@ export function PanelDetail({
   return (
     <div className="detail">
       <div className="detail-kepala">
-        <Tile kategori={item.kategori} ikon={item.ikon} domain={item.domain[0]} besar />
-        <div style={{ minWidth: 0 }}>
-          <h2>{item.judul}</h2>
+        <div className="detail-judul">
+          <h2 title={item.judul}>{item.judul}</h2>
           <div className="sub-baris">
-            <span>
-              <Ikon ikon={IKON.pindah} size={13} />
-              {item.brankas || t('detail.tanpa.brankas')}
-            </span>
-            <span>
-              <Ikon ikon={IKON.kunci} size={13} />
-              {t('detail.lokal')}
+            <span className="detail-brankas">
+              {item.brankas ? (
+                <>
+                  <span
+                    className="ikon-brankas-mini"
+                    style={{
+                      background: warnaBrankas(gaya[item.brankas]?.warna) + '1A',
+                      color: warnaBrankas(gaya[item.brankas]?.warna),
+                    }}
+                  >
+                    {(() => {
+                      const Simbol = ikonBrankas(gaya[item.brankas]?.ikon)
+                      return <Simbol size={12} strokeWidth={2} />
+                    })()}
+                  </span>
+                  {item.brankas}
+                </>
+              ) : (
+                <>
+                  <Ikon ikon={IKON.pindah} size={13} />
+                  {t('detail.tanpa.brankas')}
+                </>
+              )}
             </span>
             {item.semat && (
               <span style={{ color: 'var(--aksen)' }}>

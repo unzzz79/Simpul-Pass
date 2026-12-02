@@ -637,13 +637,10 @@ input[type='password']::-webkit-textfield-decoration-container {
   margin-bottom: 18px;
 }
 
-.detail-kepala .tile-besar {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--sudut-panel);
-  display: grid;
-  place-items: center;
-  flex: none;
+/* judul boleh menyusut; tombol di kanan tidak boleh terdorong keluar */
+.detail-judul {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .detail-kepala h2 {
@@ -651,6 +648,26 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-size: var(--huruf-besar);
   font-weight: 600;
   letter-spacing: -0.01em;
+  /* satu baris saja: judul panjang dipotong dengan elipsis, tidak turun
+     ke bawah dan tidak menabrak tombol Sunting */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-brankas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ikon-brankas-mini {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  flex: none;
 }
 
 .sub-baris {
