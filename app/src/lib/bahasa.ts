@@ -37,6 +37,7 @@ const TEKS: Record<string, Empat> = {
   /* ---------- sidebar ---------- */
   'nav.item': ['item', 'items', '件', '项'],
   'nav.semua': ['Semua item', 'All items', 'すべての項目', '全部项目'],
+  'nav.menu': ['Menu', 'Menu', 'メニュー', '菜单'],
   'nav.brankas': ['BRANKAS', 'VAULTS', '保管庫', '保险库'],
   'nav.monitor': ['SIMPUL Monitor', 'SIMPUL Monitor', 'SIMPUL モニター', 'SIMPUL 监控'],
   'nav.kunci': ['Kunci SIMPUL', 'Lock SIMPUL', 'SIMPUL をロック', '锁定 SIMPUL'],

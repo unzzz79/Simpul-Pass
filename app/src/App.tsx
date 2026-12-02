@@ -5,15 +5,18 @@ import { useTema, type Tema } from './hook/useTema'
 import { useTotp } from './hook/useTotp'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
-import { t } from './lib/bahasa'
+import { jumlahItem, t } from './lib/bahasa'
 import { kabar } from './lib/kabar'
 import { hariSejak } from './lib/format'
+import { ikonBrankas } from './lib/brankas-ikon'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
 import { Kabar } from './komponen/Kabar'
+import { Ikon, IKON } from './komponen/Ikon'
 import { Konfirmasi } from './komponen/Konfirmasi'
+import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
@@ -264,7 +267,92 @@ export default function App() {
 
   return (
     <div className="jendela">
-      <Kepala cari={cari} onCari={setCari} onBuat={tombolBuat} />
+      <Kepala
+        cari={cari}
+        onCari={setCari}
+        onBuat={tombolBuat}
+        kecil={
+          <>
+            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={264}>
+              <div className="menu-kecil-judul">{t('nav.brankas')}</div>
+              <button
+                className={'nav-item' + (layar === 'brankas' && brankasAktif === null ? ' aktif' : '')}
+                onClick={() => {
+                  setLayar('brankas')
+                  setBrankasAktif(null)
+                }}
+              >
+                <span className="ikon-kat ikon-semua">
+                  <Ikon ikon={IKON.simpul} size={16} />
+                </span>
+                <span className="nav-teks">
+                  <span className="nav-nama">{t('nav.semua')}</span>
+                  <span className="nav-jumlah">{jumlahItem(vault.items.length)}</span>
+                </span>
+              </button>
+              {vault.brankas.map((b) => (
+                <button
+                  key={b}
+                  className={'nav-item' + (layar === 'brankas' && brankasAktif === b ? ' aktif' : '')}
+                  onClick={() => {
+                    setLayar('brankas')
+                    setBrankasAktif(b)
+                  }}
+                >
+                  <span
+                    className="ikon-kat"
+                    style={{ background: (vault.gayaBrankas[b]?.warna ?? '#1f4fd8') + '1A', color: vault.gayaBrankas[b]?.warna ?? '#1f4fd8' }}
+                  >
+                    <Ikon ikon={ikonBrankas(vault.gayaBrankas[b]?.ikon)} size={15} />
+                  </span>
+                  <span className="nav-teks">
+                    <span className="nav-nama">{b}</span>
+                    <span className="nav-jumlah">
+                      {jumlahItem(vault.items.filter((x) => x.brankas === b).length)}
+                    </span>
+                  </span>
+                </button>
+              ))}
+              <button className="nav-item" onClick={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}>
+                <span className="ikon-kat">
+                  <Ikon ikon={IKON.tambah} size={15} />
+                </span>
+                <span className="nav-teks">
+                  <span className="nav-nama">{t('nav.brankas.baru')}</span>
+                </span>
+              </button>
+            </MenuKecil>
+
+            <MenuKecil ikon={IKON.daftarCentang} label={t('nav.menu')} lebar={232}>
+              <div className="menu-kecil-judul">{t('nav.menu')}</div>
+              <button className={'nav-item' + (layar === 'monitor' ? ' aktif' : '')} onClick={() => setLayar('monitor')}>
+                <span className="ikon-kat"><Ikon ikon={IKON.monitor} size={15} /></span>
+                <span className="nav-teks"><span className="nav-nama">{t('nav.monitor')}</span></span>
+              </button>
+              <button className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')} onClick={() => setLayar('sampah')}>
+                <span className="ikon-kat"><Ikon ikon={IKON.sampah} size={15} /></span>
+                <span className="nav-teks"><span className="nav-nama">{t('nav.sampah')}</span></span>
+              </button>
+              <button className="nav-item" onClick={() => void vault.kunci()}>
+                <span className="ikon-kat"><Ikon ikon={IKON.kunci} size={15} /></span>
+                <span className="nav-teks"><span className="nav-nama">{t('nav.kunci')}</span></span>
+              </button>
+              <button className="nav-item" onClick={balikTema}>
+                <span className="ikon-kat">
+                  <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={15} />
+                </span>
+                <span className="nav-teks">
+                  <span className="nav-nama">{tema === 'gelap' ? t('nav.terang') : t('nav.gelap')}</span>
+                </span>
+              </button>
+              <button className={'nav-item' + (layar === 'setelan' ? ' aktif' : '')} onClick={() => setLayar('setelan')}>
+                <span className="ikon-kat"><Ikon ikon={IKON.gerigi} size={15} /></span>
+                <span className="nav-teks"><span className="nav-nama">{t('nav.setelan')}</span></span>
+              </button>
+            </MenuKecil>
+          </>
+        }
+      />
 
       <div className="isi">
         <Sidebar

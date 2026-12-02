@@ -1,0 +1,89 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import type { LucideIcon } from 'lucide-react'
+import { Ikon } from './Ikon'
+
+type Props = {
+  ikon: LucideIcon
+  label: string
+  /** lebar kartu mengambang */
+  lebar?: number
+  children: ReactNode
+}
+
+/**
+ * Tombol ikon di header yang membuka kartu mengambang.
+ *
+ * Dipakai di layar sempit (di bawah 900px), saat sidebar brankas disembunyikan
+ * dan digantikan dua tombol: daftar brankas dan menu.
+ *
+ * Kartu dirender lewat portal ke document.body — sama seperti dropdown Pilihan —
+ * karena `.halaman` memakai transform sehingga position: fixed di dalamnya
+ * dihitung dari kartu, bukan dari layar.
+ */
+export function MenuKecil({ ikon, label, lebar = 264, children }: Props) {
+  const [buka, setBuka] = useState(false)
+  const [pos, setPos] = useState({ kiri: 8, atas: 8 })
+  const tombol = useRef<HTMLButtonElement>(null)
+
+  // hanya satu kartu yang boleh terbuka: membuka satu menutup yang lain
+  useEffect(() => {
+    const tutup = () => setBuka(false)
+    window.addEventListener('simpul:tutup-menu-kecil', tutup)
+    return () => window.removeEventListener('simpul:tutup-menu-kecil', tutup)
+  }, [])
+
+  useEffect(() => {
+    if (!buka) return
+    const r = tombol.current?.getBoundingClientRect()
+    if (r) {
+      setPos({
+        kiri: Math.max(8, Math.min(r.left, window.innerWidth - lebar - 8)),
+        atas: r.bottom + 6,
+      })
+    }
+    const tutup = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest('.menu-kecil')) setBuka(false)
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBuka(false)
+    }
+    document.addEventListener('mousedown', tutup)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', tutup)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [buka, lebar])
+
+  return (
+    <span className="menu-kecil">
+      <button
+        ref={tombol}
+        type="button"
+        className={'btn-ikon' + (buka ? ' aktif' : '')}
+        aria-label={label}
+        aria-expanded={buka}
+        title={label}
+        onClick={() => {
+          const bukaBaru = !buka
+          if (bukaBaru) window.dispatchEvent(new Event('simpul:tutup-menu-kecil'))
+          setBuka(bukaBaru)
+        }}
+      >
+        <Ikon ikon={ikon} size={16} />
+      </button>
+      {buka &&
+        createPortal(
+          <div
+            className="menu-kecil-kartu"
+            style={{ left: pos.kiri, top: pos.atas, width: lebar }}
+            onClick={() => setBuka(false)}
+          >
+            {children}
+          </div>,
+          document.body,
+        )}
+    </span>
+  )
+}

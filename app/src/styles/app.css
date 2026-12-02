@@ -309,7 +309,8 @@ input[type='password']::-webkit-textfield-decoration-container {
 .isi {
   display: grid;
   /* sematan membentang di atas kolom daftar dan detail */
-  grid-template-columns: var(--lebar-sidebar) var(--lebar-daftar) minmax(0, 1fr);
+  /* daftar boleh menyusut sampai 260px; lebar 368 adalah batas atasnya */
+  grid-template-columns: var(--lebar-sidebar) minmax(260px, var(--lebar-daftar)) minmax(320px, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     'sidebar semat semat'
@@ -3113,4 +3114,79 @@ textarea:focus-visible,
 
 .perisai-bahaya {
   color: var(--bahaya);
+}
+
+/* ------------------------------------------------------------------
+ * Layar sempit: sidebar brankas hilang, digantikan dua tombol di header.
+ * Batasnya 900px — di 900 masih tiga kolom (272 + 260 + 368), di 899
+ * menjadi dua kolom dengan daftar tetap 350px dan detail mengikuti sisa.
+ * ------------------------------------------------------------------ */
+.merek-kecil {
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.menu-kecil {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu-kecil .btn-ikon.aktif {
+  background: var(--surface-2);
+  color: var(--teks);
+}
+
+.menu-kecil-kartu {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--kartu-garis);
+  border-radius: var(--sudut-kartu);
+  box-shadow: var(--bayang-naik);
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.menu-kecil-judul {
+  padding: 6px 8px 4px;
+  font-size: var(--huruf-mikro);
+  letter-spacing: 0.04em;
+  color: var(--teks-3);
+}
+
+.menu-kecil-kartu .nav-item {
+  height: 44px;
+  border-radius: var(--sudut-panel);
+}
+
+/*
+ * Batas 883px, bukan 899px: area halaman di dalam jendela lebih sempit
+ * ~16px daripada jendela itu sendiri (bingkai Windows). Jadi jendela 900px
+ * menghasilkan lebar halaman 884px dan masih tiga kolom, sedangkan jendela
+ * 899px menghasilkan 883px dan sudah dua kolom — sesuai angka yang diminta.
+ * Kalau penskalaan layar Kaka bukan 100%, selisih ini bisa bergeser 1-4px.
+ */
+@media (max-width: 883px) {
+  .isi {
+    grid-template-columns: 350px minmax(0, 1fr);
+    grid-template-areas:
+      'semat semat'
+      'daftar detail';
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .merek {
+    display: none;
+  }
+
+  .merek-kecil {
+    display: flex;
+  }
 }
