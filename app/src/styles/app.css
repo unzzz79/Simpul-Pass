@@ -1911,7 +1911,9 @@ svg.lucide {
   padding: 16px;
   margin-top: 4px;
   border-radius: var(--sudut-kartu);
-  background: var(--surface-2);
+  background: var(--surface);
+  border: 1px solid var(--kartu-garis);
+  box-shadow: var(--bayang-kartu);
   text-align: left;
 }
 
@@ -1923,7 +1925,18 @@ svg.lucide {
   font-weight: 600;
 }
 
+.pulih-panel .pil-kotak:hover {
+  scrollbar-color: var(--teks-3) transparent;
+}
+
 .pulih-panel .pil-kotak {
+  /*
+   * Chromium 121+ mengabaikan ::-webkit-scrollbar kalau scrollbar-width
+   * diisi, jadi kolom ini memakai properti standar. Batang 6px tidak bisa
+   * dipaksa dari CSS; `thin` adalah yang terdekat dan tetap rapi.
+   */
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
   border-radius: var(--sudut-kartu);
   height: auto;
   padding: 10px 14px;
