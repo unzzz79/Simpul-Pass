@@ -279,6 +279,46 @@ const TEKS: Record<string, Empat> = {
   'brankas.buat.tombol': ['Buat brankas', 'Create vault', '保管庫を作成', '创建保险库'],
 
   /* ---------- monitor ---------- */
+  'monitor.skor.aman': ['Aman', 'Secure', '安全', '安全'],
+  'monitor.skor.perhatian': ['Perlu perhatian', 'Needs attention', '要注意', '需注意'],
+  'monitor.skor.rentan': ['Rentan', 'Vulnerable', '脆弱', '脆弱'],
+  'monitor.diperiksa': [
+    'Diperiksa dari {n} item di {b} brankas · semuanya di perangkat ini',
+    'Checked across {n} items in {b} vaults · all on this device',
+    '{b}個の保管庫の{n}件を検査 · すべてこの端末内',
+    '已检查 {b} 个保险库中的 {n} 个项目 · 全部在本机',
+  ],
+  'monitor.penjelasan': [
+    'Skor turun karena sandi lemah, sandi dipakai ulang, item tanpa 2FA, dan item yang lama tidak diubah.',
+    'The score drops for weak passwords, reused passwords, items without 2FA, and stale items.',
+    '弱いパスワード、使い回し、2FA未設定、長期間未更新の項目でスコアが下がります。',
+    '弱密码、重复使用、未启用 2FA 以及长期未更新的项目会拉低分数。',
+  ],
+  'detail.tanpa.brankas': ['tanpa brankas', 'no vault', '保管庫なし', '无保险库'],
+  'setelan.galat.spasi': [
+    'Kunci master tidak boleh ada spasi.',
+    'The master key cannot contain spaces.',
+    'マスターキーに空白は使えません。',
+    '主密码不能包含空格。',
+  ],
+  'setelan.galat.syarat': [
+    'Kunci master belum memenuhi semua syarat.',
+    'The master key does not meet every requirement yet.',
+    'マスターキーが条件を満たしていません。',
+    '主密码尚未满足全部要求。',
+  ],
+  'setelan.galat.ulang': [
+    'Ulangi kata sandi tidak sama.',
+    'The repeated password does not match.',
+    '確認用パスワードが一致しません。',
+    '两次输入的密码不一致。',
+  ],
+  'setelan.sukses.sandi': [
+    'Kata sandi utama berhasil diganti.',
+    'Master password changed.',
+    'マスターパスワードを変更しました。',
+    '主密码已更改。',
+  ],
   'monitor.judul': ['SIMPUL Monitor', 'SIMPUL Monitor', 'SIMPUL モニター', 'SIMPUL 监控'],
   'monitor.perlu': ['Perlu perhatian', 'Needs attention', '要確認', '需要注意'],
   'monitor.total': ['Total item', 'Total items', '項目数', '项目总数'],

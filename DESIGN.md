@@ -39,7 +39,8 @@ Urutan sudah diperbaiki: `--teks-2` `#565f6b` (6.47:1) lebih kuat dari
 
 | token | terang | gelap |
 |---|---|---|
-| `--aksen` | `#1f4fd8` | `#5b82e8` |
+| `--aksen-latar` | `#1f4fd8` | `#1f4fd8` |
+| `--aksen-teks` | `#1f4fd8` | `#5b82e8` |
 | `--aksen-tekan` | `#173fb0` | `#4c7be8` |
 | `--aksen-muda` | `#eef2fe` | `#182142` |
 | `--aksen-garis` | `#c3d0f7` | `#2e4585` |
@@ -47,8 +48,16 @@ Urutan sudah diperbaiki: `--teks-2` `#565f6b` (6.47:1) lebih kuat dari
 | `--bahaya` | `#dc2626` | `#f87171` |
 | `--waspada` | `#d97706` | `#fbbf24` (belum dipakai) |
 
-Satu biru sesuai spesifikasi: `#1F4FD8` (6.63:1 di atas putih). Versi gelap
-`#5B82E8` diturunkan dari warna yang sama, bukan biru lain (4.81:1 di atas `#161A23`).
+Satu biru sesuai spesifikasi: `#1F4FD8` (6.63:1 di atas putih).
+
+Aksen dipisah dua peran karena satu nilai tidak bisa memenuhi keduanya:
+
+| peran | tema gelap | alasan |
+|---|---|---|
+| `--aksen-latar` (latar tombol, item aktif) | `#1F4FD8` | teks putih di atasnya 6.63:1 |
+| `--aksen-teks` (tautan, ikon, kode 2FA) | `#5B82E8` | 4.81:1 di atas `#161A23`; `#1F4FD8` hanya 2.63:1 |
+
+`#5B82E8` adalah rona yang sama (224° vs 223°) yang dinaikkan terangnya.
 
 ---
 

@@ -61,7 +61,7 @@ input {
   height: 52px;
   display: grid;
   place-items: center;
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
   border-radius: var(--sudut-panel);
 }
@@ -161,7 +161,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .btn-utama {
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
 }
 
@@ -252,7 +252,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   width: 26px;
   height: 26px;
   border-radius: var(--sudut-kontrol);
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
   display: grid;
   place-items: center;
@@ -385,7 +385,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .nav-item.aktif {
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
 }
 
@@ -443,7 +443,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
   display: grid;
   place-items: center;
@@ -608,7 +608,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--aksen);
+  background: var(--aksen-latar);
   flex: none;
 }
 
@@ -1208,7 +1208,7 @@ select.input {
 }
 
 .segmen button.aktif {
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
 }
 
@@ -1278,7 +1278,7 @@ select.input {
   padding: 0;
   font: inherit;
   font-size: var(--huruf-dasar);
-  color: var(--aksen);
+  color: var(--aksen-teks);
   text-decoration: none;
   text-align: left;
   overflow-wrap: anywhere;
@@ -1293,7 +1293,7 @@ select.input {
   font-size: var(--huruf-sedang);
   letter-spacing: 0.06em;
   font-weight: 500;
-  color: var(--aksen);
+  color: var(--aksen-teks);
 }
 
 .totp-sisa {
@@ -1319,7 +1319,7 @@ select.input {
 
 .totp-lingkaran .isi {
   fill: none;
-  stroke: var(--aksen);
+  stroke: var(--aksen-teks);
   stroke-width: 4.5;
   stroke-linecap: round;
   transition: stroke-dashoffset 1s linear;
@@ -1555,7 +1555,7 @@ select.input {
 }
 
 .tombol-saring.aktif {
-  background: var(--aksen);
+  background: var(--aksen-latar);
   color: var(--di-aksen);
 }
 
@@ -1593,8 +1593,8 @@ select.input {
 }
 
 .saring-menu button.dipilih {
-  color: var(--aksen);
-  background: color-mix(in srgb, var(--aksen) 8%, transparent);
+  color: var(--aksen-teks);
+  background: color-mix(in srgb, var(--aksen-latar) 8%, transparent);
 }
 
 .saring-menu strong {
@@ -1606,7 +1606,7 @@ select.input {
 }
 
 .saring-menu button.dipilih strong {
-  color: var(--aksen);
+  color: var(--aksen-teks);
 }
 
 .saring-menu em {
@@ -1656,7 +1656,7 @@ select.input {
 
 .terpilih-info {
   font-size: var(--huruf-mikro);
-  color: var(--aksen);
+  color: var(--aksen-teks);
   font-weight: 500;
 }
 
@@ -1675,8 +1675,8 @@ select.input {
 }
 
 .kotak-pilih.isi {
-  background: var(--aksen);
-  border-color: var(--aksen);
+  background: var(--aksen-latar);
+  border-color: var(--aksen-teks);
 }
 
 .kotak-pilih.isi::after {
@@ -1694,7 +1694,7 @@ select.input {
 }
 
 .baris.dicentang {
-  background: color-mix(in srgb, var(--aksen) 7%, transparent);
+  background: color-mix(in srgb, var(--aksen-latar) 7%, transparent);
 }
 
 .tanda-2fa {
@@ -1704,8 +1704,8 @@ select.input {
   letter-spacing: 0.06em;
   padding: 2px 5px;
   border-radius: var(--sudut-kontrol);
-  color: var(--aksen);
-  background: color-mix(in srgb, var(--aksen) 12%, transparent);
+  color: var(--aksen-teks);
+  background: color-mix(in srgb, var(--aksen-latar) 12%, transparent);
 }
 
 .baris .titik {
@@ -1891,7 +1891,7 @@ svg.lucide {
 
 .tautan-biru {
   background: none;
-  color: var(--aksen);
+  color: var(--aksen-teks);
   font-size: var(--huruf-dasar);
   padding: 4px 8px;
   border-radius: var(--sudut-pil);
@@ -2062,7 +2062,7 @@ svg.lucide {
 }
 
 .syarat-baris.ok {
-  color: var(--aksen);
+  color: var(--aksen-teks);
 }
 
 .syarat-kotak {
@@ -2080,8 +2080,8 @@ svg.lucide {
 }
 
 .syarat-baris.ok .syarat-kotak {
-  background: var(--aksen);
-  border-color: var(--aksen);
+  background: var(--aksen-latar);
+  border-color: var(--aksen-teks);
   color: var(--di-aksen);
   transform: scale(1.06);
 }
@@ -2153,7 +2153,7 @@ svg.lucide {
 .kotak-centang {
   width: 15px;
   height: 15px;
-  accent-color: var(--aksen);
+  accent-color: var(--aksen-teks);
   cursor: pointer;
 }
 
@@ -2516,7 +2516,7 @@ svg.lucide {
 }
 
 .pilih-tombol.buka {
-  border-color: var(--aksen);
+  border-color: var(--aksen-teks);
   box-shadow: var(--cincin);
 }
 
@@ -2534,7 +2534,7 @@ svg.lucide {
 
 .pilih-tombol.buka .pilih-panah {
   transform: rotate(180deg);
-  color: var(--aksen);
+  color: var(--aksen-teks);
 }
 
 .pilih-menu {
@@ -2591,7 +2591,7 @@ svg.lucide {
 }
 
 .pilih-opsi.aktif {
-  color: var(--aksen);
+  color: var(--aksen-teks);
   font-weight: 500;
 }
 
@@ -3004,7 +3004,7 @@ svg.lucide {
 }
 
 .daftar-nav .nav-item .ikon-kat.ikon-semua {
-  color: var(--aksen);
+  color: var(--aksen-teks);
   background: rgba(31, 79, 216, 0.1);
 }
 

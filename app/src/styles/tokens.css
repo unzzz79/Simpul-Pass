@@ -19,8 +19,16 @@
   --teks-3: #6b7280;
 
   /* aksen */
-  /* satu biru sesuai spesifikasi SIMPUL: #1F4FD8 (6.63:1 di atas putih) */
+  /*
+   * Aksen dipisah dua peran:
+   *   --aksen-latar : latar tombol, lencana, item aktif (teks putih di atasnya)
+   *   --aksen-teks  : warna huruf, ikon, garis, dan tautan di atas latar biasa
+   * Di tema terang keduanya sama; di tema gelap harus berbeda karena biru tua
+   * tidak terbaca di atas latar gelap (2.63:1).
+   */
   --aksen: #1f4fd8;
+  --aksen-latar: #1f4fd8;
+  --aksen-teks: #1f4fd8;
   --aksen-tekan: #173fb0;
   --aksen-muda: #eef2fe;
   --aksen-garis: #c3d0f7;
@@ -107,8 +115,11 @@
   --teks-2: #b8c1cf;
   --teks-3: #9aa4b5;
 
-  /* versi terang dari #1F4FD8 supaya tetap terbaca di atas #161a23 (4.81:1) */
+  /* latar tetap biru tua (teks putih 6.63:1); teks/ikon memakai versi terang
+     dari rona yang sama (4.81:1 di atas #161a23) */
   --aksen: #5b82e8;
+  --aksen-latar: #1f4fd8;
+  --aksen-teks: #5b82e8;
   --aksen-tekan: #4c7be8;
   --aksen-muda: #182142;
   --aksen-garis: #2e4585;

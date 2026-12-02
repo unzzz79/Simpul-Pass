@@ -109,12 +109,12 @@ export function Pengaturan({
     setGalat('')
     setPesan('')
     const syarat = periksaSandi(baru)
-    if (!sandiLulus(syarat)) return setGalat(syarat.spasi ? 'Kunci master tidak boleh ada spasi.' : 'Kunci master belum memenuhi semua syarat.')
-    if (baru !== ulang) return setGalat('Ulangi kata sandi tidak sama.')
+    if (!sandiLulus(syarat)) return setGalat(syarat.spasi ? t('setelan.galat.spasi') : t('setelan.galat.syarat'))
+    if (baru !== ulang) return setGalat(t('setelan.galat.ulang'))
     setSibuk(true)
     try {
       await onGantiSandi(lama, baru)
-      setPesan('Kata sandi utama berhasil diganti.')
+      setPesan(t('setelan.sukses.sandi'))
       setLama('')
       setBaru('')
       setUlang('')
@@ -144,7 +144,7 @@ export function Pengaturan({
       <FrasePemulihan
         frasa={frasaBaru}
         judul={t('frasa.judul.baru')}
-        teksTombol={sibukFrasa ? 'Menyimpan…' : 'Simpan frasa ini'}
+        teksTombol={sibukFrasa ? t('umum.menyimpan') : t('frasa.simpan')}
         onSelesai={() => void simpanFrasa()}
       />
     )

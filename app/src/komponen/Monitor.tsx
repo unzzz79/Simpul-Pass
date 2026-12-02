@@ -50,9 +50,9 @@ function warnaSkor(skor: number): string {
 }
 
 function sebutanSkor(skor: number): string {
-  if (skor >= 85) return 'Aman'
-  if (skor >= 65) return 'Perlu perhatian'
-  return 'Rentan'
+  if (skor >= 85) return t('monitor.skor.aman')
+  if (skor >= 65) return t('monitor.skor.perhatian')
+  return t('monitor.skor.rentan')
 }
 
 function DaftarMasalah({
@@ -105,7 +105,7 @@ export function Monitor({ items, brankas, onBuka }: Props) {
         <div>
           <h2>{t('monitor.judul')}</h2>
           <p className="label" style={{ margin: 0 }}>
-            Diperiksa dari {m.total} item di {brankas.length} brankas · semuanya di perangkat ini
+            {t('monitor.diperiksa', { n: m.total, b: brankas.length })}
           </p>
         </div>
       </div>
@@ -121,8 +121,7 @@ export function Monitor({ items, brankas, onBuka }: Props) {
             <span style={{ width: `${m.skor}%`, background: warnaSkor(m.skor) }} />
           </div>
           <div className="label" style={{ marginTop: 8 }}>
-            Skor turun karena sandi lemah, sandi dipakai ulang, item tanpa 2FA, dan item yang lama
-            tidak diubah.
+            {t('monitor.penjelasan')}
           </div>
         </div>
       </div>

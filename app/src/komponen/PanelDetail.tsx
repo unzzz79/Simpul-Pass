@@ -73,7 +73,7 @@ export function PanelDetail({
           <div className="sub-baris">
             <span>
               <Ikon ikon={IKON.pindah} size={13} />
-              {item.brankas || 'tanpa brankas'}
+              {item.brankas || t('detail.tanpa.brankas')}
             </span>
             <span>
               <Ikon ikon={IKON.kunci} size={13} />
@@ -181,8 +181,8 @@ export function PanelDetail({
                   <button
                     className="btn-ikon tombol-mata"
                     onClick={() => setTampilSandi((v) => !v)}
-                    aria-label={tampilSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
-                    title={tampilSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+                    aria-label={tampilSandi ? t('detail.sembunyikan.sandi') : t('detail.tampilkan.sandi')}
+                    title={tampilSandi ? t('detail.sembunyikan.sandi') : t('detail.tampilkan.sandi')}
                   >
                     {/* dua ikon bertumpuk, berganti dengan animasi */}
                     <Ikon
