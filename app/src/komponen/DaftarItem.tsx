@@ -161,7 +161,7 @@ export function DaftarItem(props: Props) {
               <span className="teks">
                 <div className="nama">
                   {i.semat && <Ikon ikon={IKON.bintang} size={12} />}
-                  {i.judul}
+                  <span className="nama-teks">{i.judul}</span>
                 </div>
                 <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>
               </span>

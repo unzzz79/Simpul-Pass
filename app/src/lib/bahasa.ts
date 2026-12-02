@@ -35,6 +35,13 @@ const TEKS: Record<string, Empat> = {
   'umum.tersalin': ['Tersalin', 'Copied', 'コピーしました', '已复制'],
 
   /* ---------- sidebar ---------- */
+  'semat.judul': ['Disematkan', 'Pinned', 'ピン留め', '已固定'],
+  'semat.lainnya': [
+    '{n} sematan lainnya',
+    '{n} more pinned',
+    '他{n}件のピン',
+    '另有 {n} 个固定项',
+  ],
   'nav.item': ['item', 'items', '件', '项'],
   'nav.semua': ['Semua item', 'All items', 'すべての項目', '全部项目'],
   'nav.menu': ['Menu', 'Menu', 'メニュー', '菜单'],
