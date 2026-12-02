@@ -837,7 +837,8 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-family: var(--font-mono);
   font-size: var(--huruf-mikro);
   color: var(--teks-2);
-  background: var(--surface);
+  /* samakan dengan latar halaman, seperti kolom frasa di layar buka kunci */
+  background: var(--latar);
   border: 1px solid var(--garis);
   border-radius: var(--radius);
   padding: 8px 10px;
@@ -1929,14 +1930,38 @@ svg.lucide {
   scrollbar-color: var(--teks-3) transparent;
 }
 
+/* kolom frasa: batang 6px dan dipendekkan 10px di ujung atas-bawah supaya
+   tidak menembus lengkungan kolom */
+.pulih-panel .pil-kotak::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pulih-panel .pil-kotak::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 10px 0;
+}
+
+.pulih-panel .pil-kotak::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border-radius: var(--sudut-pil);
+}
+
+.pulih-panel .pil-kotak::-webkit-scrollbar-thumb:hover {
+  background: var(--teks-3);
+}
+
 .pulih-panel .pil-kotak {
   /*
-   * Chromium 121+ mengabaikan ::-webkit-scrollbar kalau scrollbar-width
-   * diisi, jadi kolom ini memakai properti standar. Batang 6px tidak bisa
-   * dipaksa dari CSS; `thin` adalah yang terdekat dan tetap rapi.
+   * Kolom ini sengaja menyimpang dari aturan global: latarnya memakai
+   * --latar (sama dengan halaman) dan tanpa tepi, jadi terlihat cekung di
+   * dalam kartu. `scrollbar-width: auto` diperlukan karena Chromium
+   * mengabaikan ::-webkit-scrollbar begitu scrollbar-width diisi.
    */
-  scrollbar-width: thin;
-  scrollbar-color: var(--surface-3) transparent;
+  background: var(--latar);
+  border: 0;
+  color: var(--teks);
+  scrollbar-width: auto;
+  scrollbar-color: auto;
   border-radius: var(--sudut-kartu);
   height: auto;
   padding: 10px 14px;
