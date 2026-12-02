@@ -271,8 +271,20 @@ export default function App() {
         onBuat={tombolBuat}
         kecil={
           <>
-            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={288} kelas="brankas">
-              <div className="menu-kecil-judul">{t('nav.brankas')}</div>
+            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
+              {/* kepala kartu memakai kelas yang sama dengan sidebar, supaya
+                  huruf, jarak, dan tombol tambah persis sama */}
+              <div className="judul-bagian">
+                {t('nav.brankas')}
+                <button
+                  className="btn-ikon"
+                  style={{ width: 22, height: 22 }}
+                  onClick={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}
+                  title={t('nav.brankas.baru')}
+                >
+                  <Ikon ikon={IKON.tambah} size={13} />
+                </button>
+              </div>
               <button
                 className={'nav-item' + (layar === 'brankas' && brankasAktif === null ? ' aktif' : '')}
                 onClick={() => {
@@ -325,14 +337,6 @@ export default function App() {
                   </span>
                 </button>
               ))}
-              <button className="nav-item" onClick={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}>
-                <span className="ikon-kat">
-                  <Ikon ikon={IKON.tambah} size={15} />
-                </span>
-                <span className="nav-teks">
-                  <span className="nav-nama">{t('nav.brankas.baru')}</span>
-                </span>
-              </button>
             </MenuKecil>
 
             <MenuKecil ikon={IKON.daftarCentang} label={t('nav.menu')} lebar={232}>

@@ -3237,11 +3237,57 @@ textarea:focus-visible,
 
 /* kartu brankas mengambang memakai ukuran yang sama dengan sidebar:
    kartu 52px, kotak ikon 32px, judul + jumlah bertumpuk */
+.menu-kecil-kartu.brankas {
+  /* 272 - 2x12 = 248, sama dengan lebar baris di sidebar */
+  padding: 12px;
+}
+
+.menu-kecil-kartu.brankas .judul-bagian {
+  padding: 6px 8px;
+}
+
 .menu-kecil-kartu.brankas .nav-item {
   height: 52px;
   border-radius: var(--sudut-panel);
   padding: 0 8px 0 9px;
-  gap: 9px;
+  gap: 8px;
+}
+
+/* teks kartu mengambang harus bertumpuk seperti sidebar: nama di atas,
+   jumlah di bawah. Tanpa ini keduanya berjajar dan terbaca "Kerja2 item". */
+.menu-kecil-kartu.brankas .nav-teks {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.menu-kecil-kartu.brankas .nav-nama {
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-kecil-kartu.brankas .nav-jumlah {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  line-height: 1.25;
+}
+
+.menu-kecil-kartu.brankas .nav-item.aktif .nav-jumlah {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.menu-kecil-kartu.brankas .ikon-kat.ikon-semua {
+  color: var(--aksen-teks);
+  background: rgba(31, 79, 216, 0.1);
+}
+
+.menu-kecil-kartu.brankas .nav-item.aktif .ikon-kat {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--di-aksen);
 }
 
 .menu-kecil-kartu.brankas .nav-item .ikon-kat {
