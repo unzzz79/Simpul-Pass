@@ -325,6 +325,17 @@ pub fn buka_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
     Ok(status_dari(kondisi))
 }
 
+/// Periksa apakah kunci master benar, tanpa mengubah brankas yang sedang terbuka.
+///
+/// Dipakai sebelum menyalin frasa pemulihan dompet: membuka vault sementara
+/// lalu membuangnya lagi, jadi status terbuka/terkunci tidak berubah.
+pub fn periksa_kunci_inti(kondisi: &Kondisi, password: &str) -> Result<bool, String> {
+    let teks = std::fs::read_to_string(&kondisi.lokasi)
+        .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
+    let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
+    Ok(Vault::unlock(file, password).is_ok())
+}
+
 pub fn kunci_inti(kondisi: &Kondisi) -> Result<(), String> {
     // Drop pada Vault men-zeroize kunci.
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = None;
@@ -538,6 +549,11 @@ pub fn periksa_frasa(frasa: String) -> Result<Vec<String>, String> {
 #[tauri::command]
 pub fn ganti_frasa(kondisi: tauri::State<Kondisi>, frasa: String) -> Result<(), String> {
     ganti_frasa_inti(&kondisi, &frasa)
+}
+
+#[tauri::command]
+pub fn periksa_kunci(kondisi: tauri::State<Kondisi>, password: String) -> Result<bool, String> {
+    periksa_kunci_inti(&kondisi, &password)
 }
 
 #[tauri::command]

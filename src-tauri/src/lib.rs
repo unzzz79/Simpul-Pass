@@ -11,6 +11,7 @@ pub fn run() {
         .manage(Kondisi::default())
         .invoke_handler(tauri::generate_handler![
             buka_tautan,
+            periksa_kunci,
             status_vault,
             buat_vault,
             buat_vault_frasa,

@@ -56,6 +56,9 @@ export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' i
 export const bukaTautan = (url: string) => invoke<void>('buka_tautan', { url })
 
 export const statusVault = () => invoke<Status>('status_vault')
+
+/** memeriksa kunci master tanpa mengubah status brankas */
+export const periksaKunci = (password: string) => invoke<boolean>('periksa_kunci', { password })
 export const buatVault = (password: string) => invoke<Status>('buat_vault', { password })
 
 export type HasilBuat = { status: Status; frasa: string }

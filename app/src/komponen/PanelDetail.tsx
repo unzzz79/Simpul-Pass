@@ -6,6 +6,7 @@ import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
 import { useTotp } from '../hook/useTotp'
+import { MedanSeed } from './MedanSeed'
 import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { Ikon, IKON } from './Ikon'
@@ -245,6 +246,9 @@ export function PanelDetail({
           .filter((m) => (item.tambahan[m.kunci] ?? '').trim() !== '')
           .map((m) => {
             const nilai = item.tambahan[m.kunci]
+            if (m.seed) {
+              return <MedanSeed key={m.kunci} label={m.label} nilai={nilai} onSalin={salin} />
+            }
             return (
               <div className="field" key={m.kunci}>
                 <span className="ikon-field">

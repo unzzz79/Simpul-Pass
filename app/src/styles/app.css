@@ -1116,11 +1116,11 @@ select.input {
   flex-wrap: wrap;
 }
 
-/* ---------- scrollbar: tipis, samar, muncul saat kursor di area itu ---------- */
+/* ---------- scrollbar: tipis, selalu terlihat samar, tebal saat disentuh ---------- */
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+  scrollbar-color: color-mix(in srgb, var(--teks-3) 42%, transparent) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -1132,31 +1132,21 @@ select.input {
   background: transparent;
 }
 
+/* garis tepi transparan 3px membuat ujung batang tidak menembus sudut melengkung */
 ::-webkit-scrollbar-thumb {
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--teks-3) 38%, transparent);
   border: 3px solid transparent;
   border-radius: var(--sudut-pil);
   background-clip: content-box;
   transition: background-color 140ms ease;
 }
 
-/* hanya tampak saat kursor berada di area yang bisa digulir */
-.detail:hover::-webkit-scrollbar-thumb,
-.daftar-isi:hover::-webkit-scrollbar-thumb,
-.daftar-nav:hover::-webkit-scrollbar-thumb,
-.modal:hover::-webkit-scrollbar-thumb,
-.detail::-webkit-scrollbar-thumb:active,
-.daftar-isi::-webkit-scrollbar-thumb:active,
-.daftar-nav::-webkit-scrollbar-thumb:active,
-.modal::-webkit-scrollbar-thumb:active {
-  background-color: rgba(15, 23, 42, 0.22);
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--teks-3) 62%, transparent);
 }
 
-.detail:hover::-webkit-scrollbar-thumb:hover,
-.daftar-isi:hover::-webkit-scrollbar-thumb:hover,
-.daftar-nav:hover::-webkit-scrollbar-thumb:hover,
-.modal:hover::-webkit-scrollbar-thumb:hover {
-  background-color: var(--tirai);
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 :root[data-tema='gelap'] * {
@@ -3589,4 +3579,98 @@ textarea:focus-visible,
   font-family: var(--mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
   line-height: 1.5;
   padding: 10px 12px;
+}
+
+
+/* ---------- frasa pemulihan dompet ---------- */
+.field-seed .isi-field {
+  width: 100%;
+}
+
+.seed-kata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.seed-kotak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 66px;
+  padding: 6px 9px;
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-kontrol);
+  background: var(--surface-2);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--huruf-mikro);
+  color: var(--teks);
+}
+
+.seed-kotak em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--teks-3);
+  min-width: 10px;
+}
+
+.seed-kata:not(.terbuka) .seed-kotak {
+  color: var(--teks-3);
+  letter-spacing: .1em;
+}
+
+.seed-sisa {
+  margin-left: 6px;
+  font-size: 10px;
+  color: var(--aksen-teks);
+}
+
+.seed-aksi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* tombol tahan: isi bergerak mengisi selama 1,5 detik */
+.tahan {
+  position: relative;
+  overflow: hidden;
+  min-width: 168px;
+  justify-content: center;
+}
+
+.tahan .isi-tahan {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: color-mix(in srgb, var(--aksen) 16%, transparent);
+  pointer-events: none;
+}
+
+.tahan.menahan .isi-tahan {
+  animation: isi-tahan 1.5s linear forwards;
+}
+
+@keyframes isi-tahan {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+.modal-kecil {
+  width: min(360px, 92vw);
+}
+
+.modal-kaki {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tahan.menahan .isi-tahan {
+    animation: none;
+    width: 100%;
+  }
 }
