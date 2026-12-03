@@ -24,6 +24,8 @@ export type Kategori = {
   warna: string
   /** latar pastel tile */
   latar: string
+  /** kelompok pada panel pilih kategori */
+  kelompok: string
 }
 
 /** 13 kategori sesuai docs/DESIGN.md bagian 6e, warna mengikuti mockup */
@@ -34,6 +36,7 @@ export const KATEGORI: Kategori[] = [
     ikon: LogIn,
     warna: '#2563EB',
     latar: '#EFF6FF',
+    kelompok: 'Umum',
   },
   {
     id: 'wifi',
@@ -41,6 +44,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Wifi,
     warna: '#0D9488',
     latar: '#CCFBF1',
+    kelompok: 'Teknologi',
   },
   {
     id: 'kontak',
@@ -48,6 +52,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Users,
     warna: '#DB2777',
     latar: '#FCE7F3',
+    kelompok: 'Umum',
   },
   {
     id: 'alamat',
@@ -55,6 +60,7 @@ export const KATEGORI: Kategori[] = [
     ikon: MapPin,
     warna: '#D97706',
     latar: '#FEF3C7',
+    kelompok: 'Identitas',
   },
   {
     id: 'kartu',
@@ -62,6 +68,7 @@ export const KATEGORI: Kategori[] = [
     ikon: CreditCard,
     warna: '#7C3AED',
     latar: '#EDE9FE',
+    kelompok: 'Keuangan',
   },
   {
     id: 'bank',
@@ -69,6 +76,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Landmark,
     warna: '#059669',
     latar: '#D1FAE5',
+    kelompok: 'Keuangan',
   },
   {
     id: 'identitas',
@@ -76,6 +84,7 @@ export const KATEGORI: Kategori[] = [
     ikon: IdCard,
     warna: '#4F46E5',
     latar: '#E0E7FF',
+    kelompok: 'Identitas',
   },
   {
     id: 'crypto',
@@ -83,6 +92,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Bitcoin,
     warna: '#EA580C',
     latar: '#FFEDD5',
+    kelompok: 'Crypto',
   },
   {
     id: 'ssh',
@@ -90,6 +100,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Terminal,
     warna: '#475569',
     latar: '#E2E8F0',
+    kelompok: 'Teknologi',
   },
   {
     id: 'apikey',
@@ -97,6 +108,7 @@ export const KATEGORI: Kategori[] = [
     ikon: KeyRound,
     warna: '#9333EA',
     latar: '#F3E8FF',
+    kelompok: 'Teknologi',
   },
   {
     id: 'medis',
@@ -104,6 +116,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Stethoscope,
     warna: '#DC2626',
     latar: '#FEE2E2',
+    kelompok: 'Kesehatan',
   },
   {
     id: 'lisensi',
@@ -111,6 +124,7 @@ export const KATEGORI: Kategori[] = [
     ikon: BadgeCheck,
     warna: '#0891B2',
     latar: '#CFFAFE',
+    kelompok: 'Teknologi',
   },
   {
     id: 'passkey',
@@ -118,6 +132,7 @@ export const KATEGORI: Kategori[] = [
     ikon: Fingerprint,
     warna: '#2563EB',
     latar: '#DBEAFE',
+    kelompok: 'Umum',
   },
 ]
 

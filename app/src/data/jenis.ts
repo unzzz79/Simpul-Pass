@@ -3,6 +3,10 @@ export type Medan = {
   label: string
   /** nilai disamarkan di panel detail */
   rahasia?: boolean
+  /** isian panjang (kunci privat, frasa seed) memakai kotak teks multi-baris */
+  panjang?: boolean
+  /** frasa pemulihan: selalu tersembunyi di panel detail, perlu konfirmasi */
+  seed?: boolean
   placeholder?: string
 }
 
@@ -52,13 +56,13 @@ export const MEDAN: Record<string, Medan[]> = {
   crypto: [
     { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum' },
     { kunci: 'alamat', label: 'Alamat wallet' },
-    { kunci: 'frasa', label: 'Frasa pemulihan', rahasia: true },
+    { kunci: 'frasa', label: 'Frasa pemulihan', rahasia: true, panjang: true, seed: true },
   ],
   ssh: [
     { kunci: 'host', label: 'Host', placeholder: '192.168.1.1' },
     { kunci: 'port', label: 'Port', placeholder: '22' },
     { kunci: 'pengguna', label: 'Pengguna' },
-    { kunci: 'kunci_privat', label: 'Kunci privat', rahasia: true },
+    { kunci: 'kunci_privat', label: 'Kunci privat', rahasia: true, panjang: true },
   ],
   apikey: [
     { kunci: 'layanan', label: 'Layanan', placeholder: 'GitHub' },
@@ -86,3 +90,23 @@ export const MEDAN: Record<string, Medan[]> = {
 }
 
 export const medanKategori = (id: string): Medan[] => MEDAN[id] ?? []
+
+/** Isian umum yang relevan per kategori. Di luar daftar ini tidak ditampilkan. */
+const UMUM: Record<string, string[]> = {
+  login: ['pengguna', 'sandi', 'situs', 'seed'],
+  wifi: ['sandi'],
+  kontak: ['pengguna'],
+  alamat: [],
+  kartu: [],
+  bank: [],
+  identitas: [],
+  crypto: ['sandi'],
+  ssh: ['pengguna', 'sandi'],
+  apikey: ['pengguna', 'sandi'],
+  medis: [],
+  lisensi: ['sandi'],
+  passkey: ['pengguna', 'situs'],
+}
+
+export const medanUmum = (kategori: string) =>
+  new Set(UMUM[kategori] ?? ['pengguna', 'sandi', 'situs', 'seed'])

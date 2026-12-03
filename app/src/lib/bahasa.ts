@@ -150,6 +150,15 @@ const TEKS: Record<string, Empat> = {
   'detail.tag.baru': ['Nama tag baru', 'New tag name', '新しいタグ名', '新标签名称'],
 
   /* ---------- form item ---------- */
+  'form.pilih.kategori': ['Buat item baru', 'Create a new item', '新しい項目を作成', '新建条目'],
+  'form.pilih.kategori.ket': [
+    'Pilih jenisnya dulu — isian menyesuaikan jenis.',
+    'Pick a type first — the fields follow the type.',
+    '先に種類を選んでください — 入力欄が変わります。',
+    '先选择类型 — 字段会随之变化。',
+  ],
+  'form.isian': ['{n} isian khusus', '{n} extra fields', '専用{n}項目', '{n} 个专属字段'],
+  'form.isian.umum': ['Isian umum', 'Standard fields', '一般項目', '通用字段'],
   'form.item.baru': ['Item baru', 'New item', '新しい項目', '新项目'],
   'form.sunting': ['Sunting item', 'Edit item', '項目を編集', '编辑项目'],
   'form.judul': ['Judul', 'Title', 'タイトル', '标题'],

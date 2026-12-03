@@ -10,6 +10,7 @@ import { hariSejak } from './lib/format'
 import { ikonBrankas } from './lib/brankas-ikon'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { FormItem } from './komponen/FormItem'
+import { PilihKategori } from './komponen/PilihKategori'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
 import { Kabar } from './komponen/Kabar'
@@ -56,6 +57,7 @@ export default function App() {
   const [cari, setCari] = useState('')
   const [urutNaik, setUrutNaik] = useState(true)
   const [form, setForm] = useState<Item | null>(null)
+  const [pilihKat, setPilihKat] = useState(false)
   const [pindah, setPindah] = useState<Item | null>(null)
   const [saring, setSaring] = useState<Saring>(null)
   const [pilihMode, setPilihMode] = useState(false)
@@ -150,7 +152,7 @@ export default function App() {
       setModalBrankas({ mode: 'baru', asal: 'item' })
       return
     }
-    setForm(jb.itemKosong('login', brankasAktif ?? vault.brankas[0]))
+    setPilihKat(true)
   }
 
   const simpanItem = async (item: Item) => {
@@ -513,6 +515,16 @@ export default function App() {
           bahaya={konfirmasi.bahaya}
           onYa={konfirmasi.aksi}
           onTutup={() => setKonfirmasi(null)}
+        />
+      )}
+
+      {pilihKat && (
+        <PilihKategori
+          onTutup={() => setPilihKat(false)}
+          onPilih={(id) => {
+            setPilihKat(false)
+            setForm(jb.itemKosong(id, brankasAktif ?? vault.brankas[0]))
+          }}
         />
       )}
 

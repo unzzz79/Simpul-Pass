@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { KATEGORI, cariKategori } from '../data/kategori'
-import { medanKategori } from '../data/jenis'
+import { medanKategori, medanUmum } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
@@ -41,6 +41,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
     setTambahan((p) => ({ ...p, [kunci]: nilai }))
 
   const kategoriNama = cariKategori(awal.kategori)?.nama ?? awal.kategori
+  const umum = medanUmum(kategori)
 
   const pilihIkon = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const berkas = e.target.files?.[0]
@@ -113,36 +114,62 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
           <label className="label">{t('form.judul')}</label>
           <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
 
-          <label className="label">{t('form.pengguna')}</label>
-          <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
+          {umum.has('pengguna') && (
+            <>
+              <label className="label">{t('form.pengguna')}</label>
+              <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
+            </>
+          )}
 
-          <label className="label">{t('form.sandi')}</label>
-          <input className="input mono" value={f.sandi} onChange={ubah('sandi')} placeholder="boleh dikosongkan" />
+          {umum.has('sandi') && (
+            <>
+              <label className="label">{t('form.sandi')}</label>
+              <input className="input mono" value={f.sandi} onChange={ubah('sandi')} placeholder="boleh dikosongkan" />
+            </>
+          )}
 
           {/* isian khas jenis item */}
           {medanKategori(kategori).map((m) => (
             <div key={m.kunci} style={{ display: 'grid', gap: 6 }}>
               <label className="label">{m.label}</label>
-              <input
-                className="input"
-                type={m.rahasia ? 'password' : 'text'}
-                value={tambahan[m.kunci] ?? ''}
-                onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
-                placeholder={m.placeholder}
-              />
+              {m.panjang ? (
+                <textarea
+                  className="input area-panjang"
+                  rows={4}
+                  value={tambahan[m.kunci] ?? ''}
+                  onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
+                  placeholder={m.placeholder}
+                />
+              ) : (
+                <input
+                  className="input"
+                  type={m.rahasia ? 'password' : 'text'}
+                  value={tambahan[m.kunci] ?? ''}
+                  onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
+                  placeholder={m.placeholder}
+                />
+              )}
             </div>
           ))}
 
-          <label className="label">{t('form.situs')}</label>
-          <input
-            className="input"
-            value={f.domain}
-            onChange={ubah('domain')}
-            placeholder="github.com, gist.github.com"
-          />
+          {umum.has('situs') && (
+            <>
+              <label className="label">{t('form.situs')}</label>
+              <input
+                className="input"
+                value={f.domain}
+                onChange={ubah('domain')}
+                placeholder="github.com, gist.github.com"
+              />
+            </>
+          )}
 
-          <label className="label">{t('form.seed')}</label>
-          <input className="input mono" value={f.totp} onChange={ubah('totp')} placeholder="JBSWY3DPEHPK3PXP" />
+          {umum.has('seed') && (
+            <>
+              <label className="label">{t('form.seed')}</label>
+              <input className="input mono" value={f.totp} onChange={ubah('totp')} placeholder="JBSWY3DPEHPK3PXP" />
+            </>
+          )}
 
           <label className="label">{t('form.catatan')}</label>
           <input className="input" value={f.catatan} onChange={ubah('catatan')} />

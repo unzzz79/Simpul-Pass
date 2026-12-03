@@ -25,6 +25,14 @@ type Props = {
  */
 export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) {
   const [buka, setBuka] = useState(false)
+  const [pergi, setPergi] = useState(false)
+  const tutupHalus = () => {
+    setPergi(true)
+    window.setTimeout(() => {
+      setBuka(false)
+      setPergi(false)
+    }, 100)
+  }
   const [pos, setPos] = useState({ kiri: 8, atas: 8 })
   const tombol = useRef<HTMLButtonElement>(null)
 
@@ -48,10 +56,10 @@ export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) 
       // kartu dirender lewat portal ke <body>, jadi bukan keturunan .menu-kecil.
       // Tanpa menyebut .menu-kecil-kartu di sini, mousedown di dalam kartu
       // dianggap klik luar: kartu menutup sebelum click sempat menusuk tombol.
-      if (!(e.target as HTMLElement).closest('.menu-kecil, .menu-kecil-kartu')) setBuka(false)
+      if (!(e.target as HTMLElement).closest('.menu-kecil, .menu-kecil-kartu')) tutupHalus()
     }
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setBuka(false)
+      if (e.key === 'Escape') tutupHalus()
     }
     document.addEventListener('mousedown', tutup)
     document.addEventListener('keydown', esc)
@@ -81,7 +89,7 @@ export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) 
       {buka &&
         createPortal(
           <div
-            className={'menu-kecil-kartu' + (kelas ? ' ' + kelas : '')}
+            className={'menu-kecil-kartu' + (kelas ? ' ' + kelas : '') + (pergi ? ' pergi' : '')}
             style={{ left: pos.kiri, top: pos.atas, width: lebar }}
             onClick={() => setBuka(false)}
           >

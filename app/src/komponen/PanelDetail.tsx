@@ -88,7 +88,7 @@ export function PanelDetail({
         <div className="detail-judul">
           <h2 title={item.judul}>{item.judul}</h2>
           <div className="sub-baris">
-            <span className="detail-brankas">
+            <span className={'detail-brankas' + (item.brankas ? '' : ' tanpa')}>
               {item.brankas ? (
                 <>
                   <span

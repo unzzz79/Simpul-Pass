@@ -639,11 +639,6 @@ input[type='password']::-webkit-textfield-decoration-container {
   transition: transform 140ms ease;
 }
 
-/* hanya menyusut kalau judulnya benar-benar terpotong */
-.baris.sempit .ikon-semat {
-  transform: scale(0.78);
-  margin-right: -2px;
-}
 
 .baris .nama {
   font-size: var(--huruf-dasar);
@@ -724,6 +719,22 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--teks-2);
+  font-size: var(--huruf-mikro);
+  line-height: 1;
+}
+
+/* tanpa brankas: pil tetap sama bentuknya, hanya isinya ikon pindah */
+.detail-brankas.tanpa {
+  padding: 0 10px 0 8px;
+  gap: 6px;
+  background: transparent;
+  border: 1px dashed var(--garis);
+  color: var(--teks-3);
 }
 
 .ikon-brankas-mini {
@@ -731,7 +742,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   place-items: center;
   width: 18px;
   height: 18px;
-  border-radius: 6px;
+  border-radius: 999px;
   flex: none;
 }
 
@@ -3419,4 +3430,163 @@ textarea:focus-visible,
   .merek-kecil {
     display: flex;
   }
+}
+
+
+/* ---------- panel pilih kategori ---------- */
+.modal-kategori {
+  width: min(640px, 92vw);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  animation: modal-muncul 150ms ease-out;
+}
+
+@keyframes modal-muncul {
+  from { opacity: 0; transform: translateY(6px) scale(.99); }
+  to   { opacity: 1; transform: none; }
+}
+
+.daftar-kategori {
+  overflow-y: auto;
+  margin-top: 4px;
+  padding-right: 4px;
+}
+
+.kelompok-kategori + .kelompok-kategori {
+  margin-top: 16px;
+}
+
+.judul-kelompok {
+  margin: 0 0 8px;
+  font-size: var(--huruf-mikro);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--teks-3);
+}
+
+.grid-kategori {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+  gap: 8px;
+}
+
+.kartu-kategori-pilih {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-panel);
+  background: var(--surface);
+  text-align: left;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.kartu-kategori-pilih:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--aksen) 45%, var(--garis));
+  background: var(--surface-2);
+}
+
+.kartu-kategori-pilih:active {
+  transform: scale(.99);
+}
+
+.ikon-kategori {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.teks-kategori {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.nama-kategori {
+  font-size: var(--huruf-dasar);
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.jumlah-medan {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+}
+
+/* ---------- kartu mengambang: masuk & keluar halus ---------- */
+.menu-kecil-kartu {
+  animation: kartu-masuk 140ms cubic-bezier(.2, .8, .3, 1);
+  transform-origin: top left;
+}
+
+.menu-kecil-kartu.pergi {
+  animation: kartu-pergi 100ms ease-in forwards;
+}
+
+@keyframes kartu-masuk {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes kartu-pergi {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(-3px) scale(.985); }
+}
+
+/* isi kartu semat lainnya */
+.menu-kecil-kartu.semat-lain {
+  padding: 8px;
+  width: 280px;
+}
+
+.menu-kecil-kartu.semat-lain .nav-item {
+  height: 46px;
+  border-radius: 10px;
+  padding: 0 8px;
+  gap: 9px;
+}
+
+.menu-kecil-kartu.semat-lain .ikon-kat {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+}
+
+.menu-kecil-kartu.semat-lain .nav-nama {
+  font-size: var(--huruf-dasar);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-kecil-kartu.semat-lain .menu-kecil-judul {
+  padding: 2px 8px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-kategori,
+  .menu-kecil-kartu,
+  .menu-kecil-kartu.pergi {
+    animation: none;
+  }
+}
+
+
+/* isian panjang: kunci privat SSH, frasa seed */
+.area-panjang {
+  min-height: 96px;
+  resize: vertical;
+  font-family: var(--mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
+  line-height: 1.5;
+  padding: 10px 12px;
 }
