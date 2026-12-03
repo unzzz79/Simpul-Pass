@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="id" data-tema="terang">
+<head>
+<meta charset="utf-8" />
+<title>SIMPUL — pratinjau tampilan node</title>
+<style>
+  :root {
+    --latar: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --garis: #e5e7eb;
+    --teks: #111827;
+    --teks-2: #565f6b;
+    --teks-3: #6b7280;
+    --aksen: #1f4fd8;
+    --aksen-teks: #1f4fd8;
+    --di-aksen: #ffffff;
+    --node-akun: #1f4fd8;
+    --node-domain: #7c8698;
+    --node-tag: #6b7280;
+    --node-bahaya: #a33a34;
+    --bayang: 0 10px 30px rgba(15, 23, 42, .12), 0 1px 2px rgba(15, 23, 42, .08);
+    --pil: 999px;
+    --sudut-kartu: 21px;
+    --sudut-panel: 13px;
+  }
+  html[data-tema="gelap"] {
+    --latar: #0f1219;
+    --surface: #161a23;
+    --surface-2: #1e2430;
+    --garis: #262d3a;
+    --teks: #f1f3f7;
+    --teks-2: #b8c1cf;
+    --teks-3: #9aa4b5;
+    --aksen: #5b82e8;
+    --aksen-teks: #8aa6f2;
+    --di-aksen: #0f1219;
+    --node-akun: #5b82e8;
+    --node-domain: #8b95a8;
+    --node-tag: #b8c1cf;
+    --node-bahaya: #c0554d;
+    --bayang: 0 16px 40px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--latar); color: var(--teks);
+    font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 18px; padding: 10px 16px;
+    border-bottom: 1px solid var(--garis);
+  }
+  .merek { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .04em; }
+  .merek svg { display: block; }
+  .cari {
+    flex: 1; max-width: 520px; height: 34px; border-radius: var(--pil);
+    border: 1px solid var(--garis); background: var(--surface);
+    display: flex; align-items: center; padding: 0 14px; color: var(--teks-3);
+  }
+  .segmen { display: flex; gap: 2px; background: var(--surface-2); padding: 3px; border-radius: var(--pil); }
+  .segmen button {
+    border: 0; background: transparent; color: var(--teks-2); font: inherit;
+    padding: 6px 14px; border-radius: var(--pil); cursor: pointer;
+  }
+  .segmen button.aktif { background: var(--aksen); color: var(--di-aksen); font-weight: 600; }
+  .buat {
+    margin-left: auto; border: 0; background: var(--aksen); color: var(--di-aksen);
+    font: inherit; font-weight: 600; padding: 8px 16px; border-radius: var(--sudut-panel);
+  }
+  .bar {
+    display: flex; align-items: center; gap: 10px; padding: 10px 16px 6px;
+  }
+  .bar h1 { font-size: 15px; margin: 0 10px 0 0; font-weight: 600; }
+  .chip {
+    border: 1px solid var(--garis); background: var(--surface); color: var(--teks-2);
+    padding: 5px 12px; border-radius: var(--pil); font: inherit; cursor: pointer;
+  }
+  .chip.aktif { background: color-mix(in srgb, var(--aksen) 10%, transparent); color: var(--aksen-teks); border-color: transparent; }
+  .kanvas {
+    position: relative; flex: 1; margin: 6px 16px 16px; border-radius: var(--sudut-kartu);
+    overflow: hidden; display: grid; grid-template-columns: 1fr 264px;
+    border: 1px solid var(--garis); background: var(--surface);
+  }
+  .kanvas .panggung { position: relative; overflow: hidden; }
+  svg { display: block; width: 100%; height: 100%; }
+  .kartu {
+    width: 264px; background: var(--surface); padding: 14px 14px;
+    border-left: 1px solid var(--garis); position: relative; display: flex; flex-direction: column;
+  }
+  .kartu .judul { font-weight: 600; font-size: 13px; }
+  .kartu .sub { color: var(--teks-3); font-size: 11.5px; margin-top: 1px; }
+  .kartu .baris { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; }
+  .kartu .label { color: var(--teks-3); }
+  .kartu .mono { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .kartu .tanda { display: inline-flex; align-items: center; gap: 5px; margin-top: 9px; font-size: 11.5px; color: var(--node-bahaya); }
+  .kaki {
+    position: absolute; left: 16px; bottom: 14px; display: flex; gap: 14px;
+    color: var(--teks-3); font-size: 11.5px; align-items: center;
+  }
+  .kaki i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .zoom {
+    position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--garis); border-radius: var(--sudut-panel); overflow: hidden;
+  }
+  .zoom button { border: 0; background: transparent; color: var(--teks-2); width: 30px; height: 30px; font-size: 16px; cursor: pointer; }
+  .zoom button + button { border-top: 1px solid var(--garis); }
+</style>
+</head>
+<body>
+<header>
+  <div class="merek">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M9 7a5 5 0 1 0 0 10M15 7a5 5 0 1 1 0 10"/>
+    </svg>
+    SIMPUL
+  </div>
+  <div class="cari">Cari di semua item…</div>
+  <div class="segmen">
+    <button>Daftar</button>
+    <button class="aktif">Node</button>
+  </div>
+  <button class="buat">+ Buat</button>
+</header>
+
+<div class="bar">
+  <h1>Graf</h1>
+  <button class="chip aktif">Semua</button>
+  <button class="chip">Risiko</button>
+  <span style="color:var(--teks-3);font-size:11.5px">19 akun · 6 domain · 4 tag · 3 sandi dipakai ulang</span>
+</div>
+
+<div class="kanvas">
+  <div class="panggung">
+  <svg id="graf"></svg>
+  <div class="kaki">
+    <span><i style="background:var(--node-akun)"></i>akun</span>
+    <span><i style="background:var(--node-domain)"></i>domain</span>
+    <span><i style="background:transparent;border:1.5px solid var(--node-tag)"></i>tag</span>
+    <span><i style="width:16px;height:0;border-top:2px dashed var(--node-bahaya);border-radius:0;background:none"></i>sandi dipakai ulang</span>
+  </div>
+  <div class="zoom"><button>+</button><button>−</button></div>
+  </div>
+  <div class="kartu" id="kartu">
+    <button style="position:absolute;top:10px;right:10px;width:24px;height:24px;border:0;background:var(--surface-2);color:var(--teks-2);border-radius:7px;cursor:pointer">×</button>
+    <div class="judul">GitHub Enterprise</div>
+    <div class="sub">github.com · Kerja</div>
+    <div class="baris"><span class="label">Email</span><span>akun@contoh.id</span></div>
+    <div class="baris"><span class="label">Sandi</span><span class="mono">••••••••</span></div>
+    <div class="baris"><span class="label">2FA</span><span class="mono">418 902 · 21s</span></div>
+    <div class="tanda">⚠ Sandi sama dengan 2 akun lain</div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--garis)">
+      <div style="color:var(--teks-3);font-size:11.5px;margin-bottom:6px">Dipakai juga oleh</div>
+      <div style="display:flex;align-items:center;gap:7px;padding:5px 0;font-size:12px"><span style="width:6px;height:6px;border-radius:50%;background:var(--node-bahaya)"></span>Shopee Pembeli</div>
+      <div style="display:flex;align-items:center;gap:7px;padding:5px 0;font-size:12px"><span style="width:6px;height:6px;border-radius:50%;background:var(--node-bahaya)"></span>Steam</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:auto;padding-top:14px">
+      <button style="flex:1;border:0;background:var(--aksen);color:var(--di-aksen);font:inherit;font-weight:600;padding:8px;border-radius:8px">Buka detail</button>
+      <button style="flex:1;border:1px solid var(--garis);background:transparent;color:var(--teks);font:inherit;padding:8px;border-radius:8px">Salin</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const gelap = new URLSearchParams(location.search).get('tema') === 'gelap';
+  if (gelap) document.documentElement.setAttribute('data-tema', 'gelap');
+
+  // --- data contoh yang mencerminkan isi vault nyata ---
+  const akun = [
+    ['github', 'GitHub Enterprise', 'github.com', 'Kerja', true],
+    ['gmail', 'Gmail Pribadi', 'google.com', 'Kerja', false],
+    ['figma', 'Figma Tim', 'figma.com', 'Kerja', true],
+    ['pixiv', 'Pixiv PassKey', 'pixiv.net', 'Website', false],
+    ['bcas', 'Bank Central Asia', 'bca.co.id', 'Bank', false],
+    ['bni', 'BNI Taplus', 'bni.co.id', 'Bank', false],
+    ['shopee', 'Shopee Pembeli', 'shopee.co.id', 'Website', true],
+    ['tokped', 'Tokopedia', 'tokopedia.com', 'Website', false],
+    ['aws', 'AWS Root', 'aws.amazon.com', 'Kerja', true],
+    ['cf', 'Cloudflare', 'cloudflare.com', 'Kerja', false],
+    ['x', 'X / Twitter', 'x.com', 'Website', false],
+    ['ig', 'Instagram', 'instagram.com', 'Website', true],
+    ['discord', 'Discord', 'discord.com', 'Game', false],
+    ['steam', 'Steam', 'steampowered.com', 'Game', true],
+    ['epic', 'Epic Games', 'epicgames.com', 'Game', false],
+    ['jago', 'Bank Jago', 'jago.com', 'Bank', false],
+    ['notion', 'Notion', 'notion.so', 'Kerja', false],
+    ['spotify', 'Spotify', 'spotify.com', 'Hiburan', false],
+    ['netflix', 'Netflix', 'netflix.com', 'Hiburan', true],
+  ];
+  const tag = ['kerja', 'pribadi', 'keuangan', 'hiburan'];
+
+  const simpul = [];
+  akun.forEach(([id, judul, domain, brankas, bahaya]) =>
+    simpul.push({ id, jenis: 'akun', judul, domain, brankas, bahaya }));
+  const domains = [...new Set(akun.map((a) => a[2]))];
+  domains.forEach((d) => simpul.push({ id: 'd:' + d, jenis: 'domain', judul: d }));
+  // tag dibuat menempel ke beberapa akun saja supaya kanvas tidak penuh
+  const tagKe = { kerja: ['github', 'figma', 'aws', 'cf', 'notion'], pribadi: ['gmail', 'x'], keuangan: ['bcas', 'bni', 'jago'], hiburan: ['spotify', 'netflix', 'steam'] };
+  tag.forEach((t) => simpul.push({ id: 't:' + t, jenis: 'tag', judul: t }));
+
+  const garis = [];
+  akun.forEach(([id, , domain]) => {
+    garis.push({ a: id, b: 'd:' + domain, jenis: 'domain' });
+    const t = Object.entries(tagKe).find(([, daftar]) => daftar.includes(id));
+    if (t) garis.push({ a: id, b: 't:' + t[0], jenis: 'tag' });
+  });
+  // sandi dipakai ulang: github–shopee–steam
+  garis.push({ a: 'github', b: 'shopee', jenis: 'ulang' });
+  garis.push({ a: 'github', b: 'steam', jenis: 'ulang' });
+  garis.push({ a: 'ig', b: 'netflix', jenis: 'ulang' });
+
+  // --- simulasi gaya sederhana ---
+  const W = 1240, H = 620, P = new Map();
+  let s = 12345;
+  const acak = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  simpul.forEach((n) => P.set(n.id, { x: W / 2 + (acak() - .5) * 420, y: H / 2 + (acak() - .5) * 320, vx: 0, vy: 0 }));
+
+  for (let it = 0; it < 500; it++) {
+    for (let i = 0; i < simpul.length; i++) {
+      const a = P.get(simpul[i].id);
+      for (let j = i + 1; j < simpul.length; j++) {
+        const b = P.get(simpul[j].id);
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d2 = dx * dx + dy * dy || 1;
+        const d = Math.sqrt(d2);
+        const g = Math.min(5200 / d2, 26);
+        a.vx -= (dx / d) * g; a.vy -= (dy / d) * g;
+        b.vx += (dx / d) * g; b.vy += (dy / d) * g;
+      }
+    }
+    for (const g of garis) {
+      const a = P.get(g.a), b = P.get(g.b);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const k = (d - 126) * 0.05;
+      a.vx += (dx / d) * k; a.vy += (dy / d) * k;
+      b.vx -= (dx / d) * k; b.vy -= (dy / d) * k;
+    }
+    simpul.forEach((n) => {
+      const p = P.get(n.id);
+      p.vx += (W / 2 - p.x) * 0.005; p.vy += (H / 2 - p.y) * 0.005;
+      p.vx *= .84; p.vy *= .84; p.x += p.vx; p.y += p.vy;
+      p.x = Math.max(50, Math.min(W - 50, p.x)); p.y = Math.max(50, Math.min(H - 50, p.y));
+    });
+  }
+
+  // --- gambar ---
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('graf');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  const cs = getComputedStyle(document.documentElement);
+  const warna = (n) => cs.getPropertyValue(n).trim();
+
+  const defs = document.createElementNS(NS, 'defs');
+  defs.innerHTML = `
+    <pattern id="titik" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="${warna('--garis')}"/>
+    </pattern>
+    <filter id="cahaya" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>`;
+  svg.appendChild(defs);
+
+  const latar = document.createElementNS(NS, 'rect');
+  latar.setAttribute('width', W); latar.setAttribute('height', H);
+  latar.setAttribute('fill', warna('--latar'));
+  svg.appendChild(latar);
+  const pola = document.createElementNS(NS, 'rect');
+  pola.setAttribute('width', W); pola.setAttribute('height', H);
+  pola.setAttribute('fill', 'url(#titik)');
+  svg.appendChild(pola);
+
+  // saat satu akun dipilih, hanya tetangganya yang tetap terang
+  const terpilih = 'github';
+  const tetangga = new Set([terpilih]);
+  garis.forEach((g) => {
+    if (g.a === terpilih) tetangga.add(g.b);
+    if (g.b === terpilih) tetangga.add(g.a);
+  });
+
+  const grupGaris = document.createElementNS(NS, 'g');
+  svg.appendChild(grupGaris);
+  garis.forEach((g) => {
+    const a = P.get(g.a), b = P.get(g.b);
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', a.x); l.setAttribute('y1', a.y);
+    l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+    const ulang = g.jenis === 'ulang';
+    l.setAttribute('stroke', ulang ? warna('--node-bahaya') : g.jenis === 'tag' ? warna('--garis') : warna('--node-domain'));
+    l.setAttribute('stroke-width', ulang ? 2.4 : 1.2);
+    l.setAttribute('opacity', ulang ? .95 : g.jenis === 'tag' ? .45 : .34);
+    if (ulang) { l.setAttribute('stroke-dasharray', '6 5'); l.setAttribute('stroke-linecap', 'round'); }
+    const berhubungan = g.a === terpilih || g.b === terpilih || (tetangga.has(g.a) && tetangga.has(g.b));
+    if (!berhubungan) l.setAttribute('opacity', .18);
+    grupGaris.appendChild(l);
+  });
+
+  const r = { akun: 7, domain: 4, tag: 3.5 };
+  const grupNode = document.createElementNS(NS, 'g');
+  svg.appendChild(grupNode);
+
+  simpul.forEach((n) => {
+    const p = P.get(n.id);
+    if (n.jenis === 'akun' && n.bahaya) {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 11);
+      c.setAttribute('fill', warna('--node-akun')); c.setAttribute('opacity', .16);
+      if (!tetangga.has(n.id)) c.setAttribute('opacity', .45);
+    grupNode.appendChild(c);
+    }
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', r[n.jenis]);
+    if (n.jenis === 'tag') {
+      c.setAttribute('fill', warna('--latar'));
+      c.setAttribute('stroke', warna('--node-tag'));
+      c.setAttribute('stroke-width', 1.5);
+    } else {
+      c.setAttribute('fill', n.jenis === 'akun' ? warna('--node-akun') : warna('--node-domain'));
+    }
+    if (!tetangga.has(n.id)) c.setAttribute('opacity', .45);
+    grupNode.appendChild(c);
+    if (n.jenis === 'akun') {
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', p.x + 12); t.setAttribute('y', p.y + 4);
+      t.setAttribute('fill', warna('--teks'));
+      t.setAttribute('font-size', '11.5');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke', warna('--latar'));
+      t.setAttribute('stroke-width', '3.5');
+      t.setAttribute('stroke-linejoin', 'round');
+      t.setAttribute('font-family', 'Segoe UI, system-ui, sans-serif');
+      t.textContent = n.judul;
+      if (!tetangga.has(n.id)) t.setAttribute('opacity', .5);
+      grupNode.appendChild(t);
+    }
+  });
+
+  // satu node terpilih: cincin + cahaya
+  const sel = P.get('github');
+  const cincin = document.createElementNS(NS, 'circle');
+  cincin.setAttribute('cx', sel.x); cincin.setAttribute('cy', sel.y); cincin.setAttribute('r', 12);
+  cincin.setAttribute('fill', 'none'); cincin.setAttribute('stroke', warna('--aksen'));
+  cincin.setAttribute('stroke-width', 2); cincin.setAttribute('filter', 'url(#cahaya)');
+  svg.appendChild(cincin);
+
+  // kartu ringkasan di dekat node terpilih
+
+</script>
+</body>
+</html>

@@ -121,7 +121,8 @@ export function DaftarItem(props: Props) {
             onClick={props.onMasukPilih}
             title={t('daftar.pilih')}
           >
-            <Ikon ikon={IKON.daftarCentang} size={14} /> {t('daftar.pilih')}
+            <Ikon ikon={IKON.daftarCentang} size={14} />{' '}
+            <span className="teks-pilih">{t('daftar.pilih')}</span>
           </button>
         ) : (
           <span className="kanan terpilih-info">{t('daftar.terpilih', { n: terpilih.length })}</span>

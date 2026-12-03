@@ -310,7 +310,11 @@ input[type='password']::-webkit-textfield-decoration-container {
   display: grid;
   /* sematan membentang di atas kolom daftar dan detail */
   /* daftar boleh menyusut sampai 260px; lebar 368 adalah batas atasnya */
-  grid-template-columns: var(--lebar-sidebar) minmax(260px, var(--lebar-daftar)) minmax(320px, 1fr);
+  /* Perbandingan kolom mengikuti Proton Pass pada 1920px:
+     270 brankas (tetap) + 695 daftar + 955 detail.
+     Daftar dan detail tumbuh sebanding (695:955) saat jendela melebar,
+     detail tidak pernah lebih sempit dari 425px. */
+  grid-template-columns: var(--lebar-sidebar) minmax(190px, 695fr) minmax(425px, 955fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     'sidebar semat semat'
@@ -537,6 +541,34 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .kontrol > button:hover {
   background: color-mix(in srgb, var(--aksen-latar) 16%, transparent);
+}
+
+.daftar {
+  container-type: inline-size;
+}
+
+/* kolom daftar sempit (apa pun lebar jendelanya) → tombol jadi ikon */
+@container (max-width: 300px) {
+  .kontrol .kanan .teks-pilih {
+    display: none;
+  }
+
+  .kontrol .kanan {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 899px) {
+  /* jendela 915px = halaman 899px (bingkai Windows ~16px), jadi tombol
+     hanya ikon mulai 915px ke bawah */
+  /* di bawah 915px tombol hanya ikon, supaya kolom daftar tidak tergencet */
+  .kontrol .kanan .teks-pilih {
+    display: none;
+  }
+
+  .kontrol .kanan {
+    padding: 0 8px;
+  }
 }
 
 .kontrol .kanan {
@@ -3342,9 +3374,12 @@ textarea:focus-visible,
  * 899px menghasilkan 883px dan sudah dua kolom — sesuai angka yang diminta.
  * Kalau penskalaan layar Kaka bukan 100%, selisih ini bisa bergeser 1-4px.
  */
-@media (max-width: 883px) {
+/* Tiga kolom bertahan selama masih muat: 270 + 190 + 425 = 885px.
+   Di bawah itu brankas pindah jadi tombol dan tinggal dua kolom. */
+@media (max-width: 884px) {
   .isi {
-    grid-template-columns: 350px minmax(0, 1fr);
+    /* dua kolom: perbandingan 350:499 pada 865px, detail tetap minimal 425px */
+    grid-template-columns: minmax(190px, 350fr) minmax(425px, 499fr);
     grid-template-areas:
       'semat semat'
       'daftar detail';

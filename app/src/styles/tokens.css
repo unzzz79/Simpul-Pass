@@ -64,7 +64,7 @@
 
   /* ukuran tetap */
   --tinggi-header: 56px;
-  --lebar-sidebar: 272px;
+  --lebar-sidebar: 270px;
   --lebar-daftar: 368px;
   /* nilai lama, dipertahankan sampai tahap 2 memetakannya ke skala baru */
   --radius: var(--sudut-kontrol);
