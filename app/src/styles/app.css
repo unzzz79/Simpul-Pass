@@ -547,36 +547,39 @@ input[type='password']::-webkit-textfield-decoration-container {
   container-type: inline-size;
 }
 
-/* kolom daftar sempit (apa pun lebar jendelanya) → tombol jadi ikon */
-@container (max-width: 300px) {
-  .kontrol .kanan .teks-pilih {
-    display: none;
-  }
-
-  .kontrol .kanan {
-    padding: 0 8px;
-  }
+/* ikon tidak pernah menyusut; hanya labelnya yang memendek */
+.kontrol > button,
+.kontrol .kanan {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
-@media (max-width: 899px) {
-  /* jendela 915px = halaman 899px (bingkai Windows ~16px), jadi tombol
-     hanya ikon mulai 915px ke bawah */
-  /* di bawah 915px tombol hanya ikon, supaya kolom daftar tidak tergencet */
-  .kontrol .kanan .teks-pilih {
-    display: none;
-  }
+.kontrol > button svg,
+.kontrol .kanan svg {
+  flex: 0 0 auto;
+}
 
-  .kontrol .kanan {
-    padding: 0 8px;
-  }
+.teks-pilih,
+.teks-urut {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .kontrol .kanan {
   margin-left: auto;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding: 0 8px;
+}
+
+/* kolom daftar sangat sempit: label habis, tinggal ikon */
+@container (max-width: 215px) {
+  .kontrol .kanan .teks-pilih,
+  .kontrol .teks-urut {
+    display: none;
+  }
 }
 
 .daftar-isi {
@@ -627,6 +630,19 @@ input[type='password']::-webkit-textfield-decoration-container {
 .baris .teks {
   min-width: 0;
   flex: 1;
+}
+
+.ikon-semat {
+  display: inline-flex;
+  color: var(--aksen-teks);
+  flex: 0 0 auto;
+  transition: transform 140ms ease;
+}
+
+/* hanya menyusut kalau judulnya benar-benar terpotong */
+.baris.sempit .ikon-semat {
+  transform: scale(0.78);
+  margin-right: -2px;
 }
 
 .baris .nama {

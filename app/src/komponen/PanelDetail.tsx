@@ -112,12 +112,6 @@ export function PanelDetail({
                 </>
               )}
             </span>
-            {item.semat && (
-              <span style={{ color: 'var(--aksen)' }}>
-                <Ikon ikon={IKON.bintang} size={13} />
-                {t('detail.disematkan')}
-              </span>
-            )}
           </div>
         </div>
 

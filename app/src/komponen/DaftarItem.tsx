@@ -60,6 +60,24 @@ export function DaftarItem(props: Props) {
     }
   }, [bukaSaring])
 
+  // tandai baris yang judulnya terpotong: ikon semat hanya menyusut di situ
+  const isi = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = isi.current
+    if (!el) return
+    const tanda = () => {
+      el.querySelectorAll<HTMLElement>('.baris').forEach((b) => {
+        const judul = b.querySelector<HTMLElement>('.nama-teks')
+        if (!judul) return
+        b.classList.toggle('sempit', judul.scrollWidth > judul.clientWidth + 1)
+      })
+    }
+    tanda()
+    const ro = new ResizeObserver(tanda)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [daftar, pilihMode])
+
   return (
     <section className="daftar">
       <div className="kontrol">
@@ -112,7 +130,8 @@ export function DaftarItem(props: Props) {
         </div>
 
         <button onClick={props.onBalikUrut} title={t('daftar.urut')}>
-          <Ikon ikon={IKON.urut} size={14} /> {urutNaik ? 'A-Z' : 'Z-A'}
+          <Ikon ikon={IKON.urut} size={14} />
+          <span className="teks-urut">{urutNaik ? 'A-Z' : 'Z-A'}</span>
         </button>
 
         {!pilihMode ? (
@@ -143,7 +162,7 @@ export function DaftarItem(props: Props) {
         </div>
       )}
 
-      <div className="daftar-isi">
+      <div className="daftar-isi" ref={isi}>
         {daftar.map((i) => {
           const dicentang = terpilih.includes(i.id)
           return (
@@ -161,12 +180,15 @@ export function DaftarItem(props: Props) {
               )}
               <span className="teks">
                 <div className="nama">
-                  {i.semat && <Ikon ikon={IKON.bintang} size={12} />}
+                  {i.semat && (
+                    <span className="ikon-semat">
+                      <Ikon ikon={IKON.bintang} size={12} />
+                    </span>
+                  )}
                   <span className="nama-teks">{i.judul}</span>
                 </div>
                 <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>
               </span>
-              {i.totp && <span className="tanda-2fa" title={t('saring.2fa')}>2FA</span>}
               {!pilihMode && aktifId === i.id && <span className="titik" />}
             </button>
           )
