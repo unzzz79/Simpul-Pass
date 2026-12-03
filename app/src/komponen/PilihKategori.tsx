@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { KATEGORI } from '../data/kategori'
+import { KATEGORI_BARU } from '../data/kategori'
 import { MEDAN } from '../data/jenis'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -9,7 +9,7 @@ type Props = {
   onTutup: () => void
 }
 
-const URUTAN = ['Umum', 'Identitas', 'Keuangan', 'Crypto', 'Teknologi', 'Kesehatan']
+const URUTAN = ['Umum', 'Keuangan', 'Teknologi']
 
 /**
  * Panel pilih kategori sebelum formulir item terbuka.
@@ -43,7 +43,7 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
 
         <div className="daftar-kategori">
           {URUTAN.map((grup) => {
-            const isi = KATEGORI.filter((k) => k.kelompok === grup)
+            const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
             if (!isi.length) return null
             return (
               <section key={grup} className="kelompok-kategori">

@@ -7,6 +7,7 @@ import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
 import { useTotp } from '../hook/useTotp'
 import { MedanSeed } from './MedanSeed'
+import { LampiranDaftar, bacaLampiran } from './Lampiran'
 import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { Ikon, IKON } from './Ikon'
@@ -242,32 +243,51 @@ export function PanelDetail({
           </div>
         </div>
 
-        {medanKategori(item.kategori)
-          .filter((m) => (item.tambahan[m.kunci] ?? '').trim() !== '')
-          .map((m) => {
-            const nilai = item.tambahan[m.kunci]
-            if (m.seed) {
-              return <MedanSeed key={m.kunci} label={m.label} nilai={nilai} onSalin={salin} />
-            }
-            return (
-              <div className="field" key={m.kunci}>
-                <span className="ikon-field">
-                  <Ikon ikon={IKON.dokumen} size={17} />
-                </span>
-                <div className="isi-field">
-                  <div className="label">{m.label}</div>
-                  <div className="nilai">
-                    {m.rahasia ? '••••••••' : nilai}
-                    <span className="aksi-field">
-                      <button className="btn-ikon" onClick={() => salin(nilai)} aria-label={`Salin ${m.label}`}>
-                        <Ikon ikon={IKON.salin} size={15} />
-                      </button>
+        {[...new Set(medanKategori(item.kategori).map((m) => m.bagian ?? ''))].map((bagian) => {
+          const isi = medanKategori(item.kategori)
+            .filter((m) => (m.bagian ?? '') === bagian)
+            .filter((m) => (item.tambahan[m.kunci] ?? '').trim() !== '')
+          if (!isi.length) return null
+          return (
+            <div key={bagian || 'utama'} className="bagian-detail">
+              {bagian && <h4 className="judul-bagian">{bagian}</h4>}
+              {isi.map((m) => {
+                const nilai = item.tambahan[m.kunci]
+                if (m.seed) {
+                  return <MedanSeed key={m.kunci} label={m.label} nilai={nilai} onSalin={salin} />
+                }
+                return (
+                  <div className="field" key={m.kunci}>
+                    <span className="ikon-field">
+                      <Ikon ikon={IKON.dokumen} size={17} />
                     </span>
+                    <div className="isi-field">
+                      <div className="label">{m.label}</div>
+                      <div className="nilai">
+                        {m.rahasia ? '••••••••' : nilai}
+                        <span className="aksi-field">
+                          <button
+                            className="btn-ikon"
+                            onClick={() => salin(nilai)}
+                            aria-label={`Salin ${m.label}`}
+                          >
+                            <Ikon ikon={IKON.salin} size={15} />
+                          </button>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            )
-          })}
+                )
+              })}
+            </div>
+          )
+        })}
+
+        {bacaLampiran(item.tambahan['lampiran']).length > 0 && (
+          <div className="bagian-detail">
+            <LampiranDaftar nilai={item.tambahan['lampiran']} />
+          </div>
+        )}
 
         <div className="field">
           <span className="ikon-field">

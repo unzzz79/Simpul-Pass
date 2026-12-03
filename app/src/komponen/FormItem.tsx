@@ -7,6 +7,7 @@ import { pecahDaftar } from '../lib/format'
 import { bacaIkon } from '../lib/ikon'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
+import { LampiranMedan } from './Lampiran'
 import { Tile } from './Tile'
 
 type Props = {
@@ -64,7 +65,22 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
           className="form-grid"
           onSubmit={async (e) => {
             e.preventDefault()
-            if (!f.judul.trim()) return
+            if (!f.judul.trim()) {
+              setGalat('Judul belum diisi.')
+              return
+            }
+            // kolom inti yang wajib untuk kategori ini
+            if (kategori === 'login' && !f.email.trim()) {
+              setGalat('Email wajib diisi untuk Login.')
+              return
+            }
+            const kurang = medanKategori(kategori).filter(
+              (m) => m.wajib && !(tambahan[m.kunci] ?? '').trim(),
+            )
+            if (kurang.length) {
+              setGalat(`Wajib diisi: ${kurang.map((m) => m.label).join(', ')}`)
+              return
+            }
             setSibuk(true)
             setGalat('')
             try {
@@ -128,27 +144,37 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             </>
           )}
 
-          {/* isian khas jenis item */}
-          {medanKategori(kategori).map((m) => (
-            <div key={m.kunci} style={{ display: 'grid', gap: 6 }}>
-              <label className="label">{m.label}</label>
-              {m.panjang ? (
-                <textarea
-                  className="input area-panjang"
-                  rows={4}
-                  value={tambahan[m.kunci] ?? ''}
-                  onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
-                  placeholder={m.placeholder}
-                />
-              ) : (
-                <input
-                  className="input"
-                  type={m.rahasia ? 'password' : 'text'}
-                  value={tambahan[m.kunci] ?? ''}
-                  onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
-                  placeholder={m.placeholder}
-                />
-              )}
+          {/* isian khas jenis item, dikelompokkan per bagian */}
+          {[...new Set(medanKategori(kategori).map((m) => m.bagian ?? ''))].map((bagian) => (
+            <div key={bagian || 'utama'} className="medan-bagian">
+              {bagian && <h4 className="judul-bagian-form">{bagian}</h4>}
+              {medanKategori(kategori)
+                .filter((m) => (m.bagian ?? '') === bagian)
+                .map((m) => (
+                  <div key={m.kunci} className="medan-satu">
+                    <label className="label">
+                      {m.label}
+                      {m.wajib && <span className="tanda-wajib"> *</span>}
+                    </label>
+                    {m.panjang ? (
+                      <textarea
+                        className="input area-panjang"
+                        rows={4}
+                        value={tambahan[m.kunci] ?? ''}
+                        onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
+                        placeholder={m.placeholder}
+                      />
+                    ) : (
+                      <input
+                        className="input"
+                        type={m.rahasia ? 'password' : (m.jenis ?? 'text')}
+                        value={tambahan[m.kunci] ?? ''}
+                        onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
+                        placeholder={m.placeholder}
+                      />
+                    )}
+                  </div>
+                ))}
             </div>
           ))}
 
@@ -170,6 +196,8 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
               <input className="input mono" value={f.totp} onChange={ubah('totp')} placeholder="JBSWY3DPEHPK3PXP" />
             </>
           )}
+
+          <LampiranMedan nilai={tambahan['lampiran']} onChange={(json) => ubahTambahan('lampiran', json)} />
 
           <label className="label">{t('form.catatan')}</label>
           <input className="input" value={f.catatan} onChange={ubah('catatan')} />

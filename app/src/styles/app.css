@@ -3674,3 +3674,116 @@ textarea:focus-visible,
     width: 100%;
   }
 }
+
+
+/* ---------- formulir: bagian dan tanda wajib ---------- */
+.medan-bagian {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.judul-bagian-form {
+  margin: 10px 0 0;
+  font-size: var(--huruf-mikro);
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--teks-3);
+}
+
+.medan-satu {
+  display: grid;
+  gap: 6px;
+}
+
+.tanda-wajib {
+  color: var(--bahaya);
+}
+
+/* ---------- panel detail: bagian ---------- */
+.bagian-detail {
+  display: grid;
+  gap: var(--jarak-2);
+}
+
+.bagian-detail + .bagian-detail {
+  margin-top: 6px;
+}
+
+.judul-bagian {
+  margin: 8px 0 2px;
+  font-size: var(--huruf-mikro);
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--teks-3);
+}
+
+/* ---------- lampiran ---------- */
+.lampiran-medan {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--garis);
+}
+
+.lampiran-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.btn-kecil {
+  padding: 5px 10px;
+  font-size: var(--huruf-mikro);
+  height: 28px;
+}
+
+.lampiran-kosong {
+  margin: 0;
+}
+
+.lampiran-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lampiran-daftar li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-kontrol);
+  background: var(--surface-2);
+  font-size: var(--huruf-mikro);
+}
+
+.lampiran-nama {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--teks);
+  text-decoration: none;
+}
+
+a.lampiran-nama:hover {
+  text-decoration: underline;
+}
+
+.lampiran-ukuran {
+  color: var(--teks-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lampiran-detail .lampiran-daftar li {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}

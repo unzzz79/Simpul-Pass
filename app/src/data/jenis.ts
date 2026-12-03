@@ -7,16 +7,86 @@ export type Medan = {
   panjang?: boolean
   /** frasa pemulihan: selalu tersembunyi di panel detail, perlu konfirmasi */
   seed?: boolean
+  /** wajib diisi sebelum item bisa disimpan */
+  wajib?: boolean
+  /** pengelompok isian, mis. "Detail pribadi" */
+  bagian?: string
+  /** jenis masukan HTML */
+  jenis?: 'text' | 'date' | 'email' | 'tel' | 'url'
   placeholder?: string
 }
 
 /**
- * Isian khusus per jenis item. Kredensial umum (nama pengguna, kata sandi,
- * situs web, 2FA, catatan) dipakai semua jenis; daftar ini menambah yang khas
- * seperti SSID untuk WiFi atau nomor kartu.
+ * Isian khas per kategori, sesuai daftar Kaka 3 Des 2026.
+ *
+ * Kredensial umum (email, sandi, domain, 2FA) tetap memakai kolom inti supaya
+ * tombol salin dan kode 2FA bekerja; daftar ini menambah sisanya.
  */
 export const MEDAN: Record<string, Medan[]> = {
-  login: [],
+  login: [
+    { kunci: 'pengguna', label: 'Username', placeholder: 'boleh dikosongkan' },
+  ],
+
+  identitas: [
+    { kunci: 'nama_lengkap', label: 'Nama lengkap', bagian: 'Detail pribadi', wajib: true },
+    { kunci: 'tgl_lahir', label: 'Tanggal lahir', bagian: 'Detail pribadi', wajib: true, jenis: 'date' },
+    { kunci: 'jenis_kelamin', label: 'Jenis kelamin', bagian: 'Detail pribadi', wajib: true, placeholder: 'Laki-laki / Perempuan' },
+    { kunci: 'email', label: 'Email', bagian: 'Detail pribadi', wajib: true, jenis: 'email' },
+    { kunci: 'telepon', label: 'No. telepon', bagian: 'Detail pribadi', wajib: true, jenis: 'tel' },
+
+    { kunci: 'organisasi', label: 'Organisasi', bagian: 'Detail alamat', wajib: true },
+    { kunci: 'alamat', label: 'Alamat jalan, P.O Box', bagian: 'Detail alamat', wajib: true },
+    { kunci: 'kode_pos', label: 'Kode pos', bagian: 'Detail alamat', wajib: true },
+    { kunci: 'kota', label: 'Kota', bagian: 'Detail alamat', wajib: true },
+    { kunci: 'provinsi', label: 'Negara bagian / provinsi', bagian: 'Detail alamat', wajib: true },
+    { kunci: 'negara', label: 'Negara / wilayah', bagian: 'Detail alamat', wajib: true },
+
+    { kunci: 'ssn', label: 'Nomor jaminan sosial', bagian: 'Detail kontak', rahasia: true },
+    { kunci: 'sim', label: 'Nomor SIM', bagian: 'Detail kontak' },
+    { kunci: 'paspor', label: 'Nomor paspor', bagian: 'Detail kontak' },
+    { kunci: 'situs', label: 'Situs web', bagian: 'Detail kontak', jenis: 'url' },
+    { kunci: 'linkedin', label: 'LinkedIn', bagian: 'Detail kontak', jenis: 'url' },
+    { kunci: 'instagram', label: 'Nama pengguna Instagram', bagian: 'Detail kontak' },
+    { kunci: 'x', label: 'Nama pengguna X', bagian: 'Detail kontak' },
+    { kunci: 'reddit', label: 'Nama pengguna Reddit', bagian: 'Detail kontak' },
+  ],
+
+  catatan: [],
+
+  kartu: [
+    { kunci: 'nama_kartu', label: 'Nama pada kartu' },
+    { kunci: 'nomor', label: 'Nomor kartu', placeholder: '4111 1111 1111 1111' },
+    { kunci: 'berlaku', label: 'Masa berlaku', placeholder: '09/28' },
+    { kunci: 'cvv', label: 'CVV (kode keamanan)', rahasia: true },
+  ],
+
+  apikey: [
+    { kunci: 'kunci', label: 'Kunci API', rahasia: true, panjang: true, wajib: true },
+    { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date' },
+  ],
+
+  bank: [
+    { kunci: 'nama_bank', label: 'Nama bank', wajib: true },
+    { kunci: 'norek', label: 'No. rekening', wajib: true },
+    { kunci: 'tipe', label: 'Tipe rekening', placeholder: 'Tabungan / Giro' },
+  ],
+
+  crypto: [
+    { kunci: 'nama_dompet', label: 'Nama dompet' },
+    { kunci: 'alamat', label: 'Alamat' },
+    { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum / Solana' },
+    { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true },
+    { kunci: 'frasa', label: 'Frasa pemulihan (12/24 kata)', rahasia: true, panjang: true, seed: true },
+  ],
+
+  produk: [
+    { kunci: 'lisensi', label: 'Lisensi key', wajib: true, panjang: true },
+    { kunci: 'produk', label: 'Produk' },
+    { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date' },
+    { kunci: 'pemilik', label: 'Pemilik' },
+  ],
+
+  // --- kategori lama, susunan lama dipertahankan ---
   wifi: [
     { kunci: 'ssid', label: 'Nama jaringan (SSID)', placeholder: 'WiFi-Rumah' },
     { kunci: 'keamanan', label: 'Keamanan', placeholder: 'WPA2 / WPA3' },
@@ -34,41 +104,11 @@ export const MEDAN: Record<string, Medan[]> = {
     { kunci: 'kode_pos', label: 'Kode pos' },
     { kunci: 'negara', label: 'Negara' },
   ],
-  kartu: [
-    { kunci: 'nomor', label: 'Nomor kartu', placeholder: '4111 1111 1111 1111' },
-    { kunci: 'atas_nama', label: 'Nama pada kartu' },
-    { kunci: 'kedaluwarsa', label: 'Masa berlaku', placeholder: '09/28' },
-    { kunci: 'cvv', label: 'CVV', rahasia: true },
-    { kunci: 'pin', label: 'PIN', rahasia: true },
-  ],
-  bank: [
-    { kunci: 'bank', label: 'Bank' },
-    { kunci: 'nomor', label: 'Nomor rekening' },
-    { kunci: 'atas_nama', label: 'Atas nama' },
-    { kunci: 'cabang', label: 'Cabang' },
-    { kunci: 'swift', label: 'Kode SWIFT' },
-  ],
-  identitas: [
-    { kunci: 'jenis', label: 'Jenis', placeholder: 'KTP / SIM / Paspor' },
-    { kunci: 'nomor', label: 'Nomor' },
-    { kunci: 'berlaku', label: 'Berlaku sampai' },
-  ],
-  crypto: [
-    { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum' },
-    { kunci: 'alamat', label: 'Alamat wallet' },
-    { kunci: 'frasa', label: 'Frasa pemulihan', rahasia: true, panjang: true, seed: true },
-  ],
   ssh: [
     { kunci: 'host', label: 'Host', placeholder: '192.168.1.1' },
     { kunci: 'port', label: 'Port', placeholder: '22' },
     { kunci: 'pengguna', label: 'Pengguna' },
     { kunci: 'kunci_privat', label: 'Kunci privat', rahasia: true, panjang: true },
-  ],
-  apikey: [
-    { kunci: 'layanan', label: 'Layanan', placeholder: 'GitHub' },
-    { kunci: 'kunci', label: 'Kunci API', rahasia: true },
-    { kunci: 'lingkup', label: 'Lingkup izin' },
-    { kunci: 'kedaluwarsa', label: 'Kedaluwarsa' },
   ],
   medis: [
     { kunci: 'dokter', label: 'Dokter' },
@@ -78,35 +118,30 @@ export const MEDAN: Record<string, Medan[]> = {
     { kunci: 'nomor_rekam', label: 'Nomor rekam medis' },
   ],
   lisensi: [
+    { kunci: 'lisensi', label: 'Lisensi key', panjang: true },
     { kunci: 'produk', label: 'Produk' },
-    { kunci: 'kunci_lisensi', label: 'Kunci lisensi', rahasia: true },
-    { kunci: 'kursi', label: 'Jumlah kursi' },
-    { kunci: 'kedaluwarsa', label: 'Kedaluwarsa' },
+    { kunci: 'kedaluwarsa', label: 'Kadaluarsa' },
+    { kunci: 'pemilik', label: 'Pemilik' },
   ],
-  passkey: [
-    { kunci: 'akun', label: 'Akun' },
-    { kunci: 'perangkat', label: 'Perangkat', placeholder: 'Laptop / ponsel' },
-  ],
+  passkey: [],
 }
 
-export const medanKategori = (id: string): Medan[] => MEDAN[id] ?? []
+export const medanKategori = (kategori: string): Medan[] => MEDAN[kategori] ?? []
 
-/** Isian umum yang relevan per kategori. Di luar daftar ini tidak ditampilkan. */
+/**
+ * Kolom inti yang ditampilkan per kategori: email, sandi, domain, 2FA.
+ * Kategori yang tidak butuh sandi tidak dipaksa mengisinya.
+ */
 const UMUM: Record<string, string[]> = {
-  login: ['pengguna', 'sandi', 'situs', 'seed'],
+  login: ['email', 'sandi', 'domain', 'totp'],
+  bank: ['email', 'sandi'],
+  crypto: ['totp'],
   wifi: ['sandi'],
   kontak: ['pengguna'],
-  alamat: [],
-  kartu: [],
-  bank: [],
-  identitas: [],
-  crypto: ['sandi'],
   ssh: ['pengguna', 'sandi'],
   apikey: ['pengguna', 'sandi'],
-  medis: [],
   lisensi: ['sandi'],
-  passkey: ['pengguna', 'situs'],
+  passkey: ['pengguna', 'domain'],
 }
 
-export const medanUmum = (kategori: string) =>
-  new Set(UMUM[kategori] ?? ['pengguna', 'sandi', 'situs', 'seed'])
+export const medanUmum = (kategori: string) => new Set(UMUM[kategori] ?? [])
