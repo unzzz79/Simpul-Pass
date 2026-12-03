@@ -35,9 +35,6 @@ export function Kepala({ cari, onCari, onBuat, kecil }: Props) {
       </div>
 
       <div className="aksi">
-        <button className="btn btn-sekunder" disabled title={t('kepala.node.menyusul')} style={{ opacity: 0.55 }}>
-          <Ikon ikon={IKON.jaringan} size={14} /> {t('kepala.node')}
-        </button>
         <button className="btn btn-utama" onClick={onBuat}>
           <Ikon ikon={IKON.tambah} size={14} /> {t('umum.buat')}
         </button>

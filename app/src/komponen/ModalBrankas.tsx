@@ -101,7 +101,7 @@ export function ModalBrankas({
                 : t('brankas.ket.ubah', { n: jumlahItem })}
             </p>
           </div>
-          <button className="btn-ikon" type="button" onClick={tutup} aria-label="Tutup">
+          <button className="btn-ikon" type="button" onClick={tutup} aria-label={t('umum.tutup')}>
             <Ikon ikon={IKON.silang} size={16} />
           </button>
         </div>

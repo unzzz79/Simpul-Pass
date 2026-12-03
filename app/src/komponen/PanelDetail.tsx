@@ -150,9 +150,6 @@ export function PanelDetail({
               >
                 <Ikon ikon={IKON.duplikat} size={15} /> {t('detail.gandakan')}
               </button>
-              <button disabled title={t('detail.ekstensi')}>
-                <Ikon ikon={IKON.tautan} size={15} /> {t('detail.tulis.otomatis')}
-              </button>
               <button
                 onClick={() => {
                   setMenu(false)
@@ -417,7 +414,7 @@ export function PanelDetail({
             className="kanan"
             onClick={() => setInfoBuka((v) => !v)}
             style={{ background: 'none' }}
-            aria-label={infoBuka ? 'Tutup info' : 'Buka info'}
+            aria-label={infoBuka ? t('detail.info.tutup') : t('detail.info.buka')}
           >
             <Ikon ikon={IKON.panah} size={14} />
           </button>
