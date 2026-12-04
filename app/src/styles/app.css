@@ -3538,11 +3538,12 @@ textarea:focus-visible,
   min-width: 0;
 }
 
-/* berjalan hanya saat kursor di atas kartu dan teksnya memang terpotong */
-.kartu-kategori-pilih:hover .nama-kategori.lebih,
-.kartu-kategori-pilih:focus-visible .nama-kategori.lebih {
+/* nama yang tidak muat berjalan terus — tidak ada teks yang dipotong */
+.nama-kategori.lebih {
   text-overflow: clip;
   animation: jalan-teks var(--durasi-jalan, 4s) ease-in-out infinite alternate;
+  animation-delay: 0.7s;
+  will-change: transform;
 }
 
 @keyframes jalan-teks {
@@ -3550,9 +3551,9 @@ textarea:focus-visible,
   to   { transform: translateX(calc(-1 * var(--lebih-px, 0px))); }
 }
 
+/* pengguna yang meminta animasi dikurangi: teks tetap utuh, dipotong elipsis */
 @media (prefers-reduced-motion: reduce) {
-  .kartu-kategori-pilih:hover .nama-kategori.lebih,
-  .kartu-kategori-pilih:focus-visible .nama-kategori.lebih {
+  .nama-kategori.lebih {
     animation: none;
     text-overflow: ellipsis;
   }
