@@ -6,7 +6,7 @@ import {
   IdCard,
   KeyRound,
   Landmark,
-  LogIn,
+  LockKeyhole,
   MapPin,
   StickyNote,
   Terminal,
@@ -35,7 +35,7 @@ export type Kategori = {
  * Sisanya kategori lama: hanya untuk menampilkan item yang sudah tersimpan.
  */
 export const KATEGORI: Kategori[] = [
-  { id: 'login', nama: 'Login', ikon: LogIn, warna: '#2563EB', latar: '#EFF6FF', kelompok: 'Umum' },
+  { id: 'login', nama: 'Login', ikon: LockKeyhole, warna: '#2563EB', latar: '#EFF6FF', kelompok: 'Umum' },
   { id: 'identitas', nama: 'Identitas', ikon: IdCard, warna: '#4F46E5', latar: '#E0E7FF', kelompok: 'Umum' },
   { id: 'catatan', nama: 'Catatan', ikon: StickyNote, warna: '#64748B', latar: '#E2E8F0', kelompok: 'Umum' },
   { id: 'kartu', nama: 'Kartu kredit', ikon: CreditCard, warna: '#7C3AED', latar: '#EDE9FE', kelompok: 'Keuangan' },

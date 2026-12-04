@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id" data-tema="terang">
+<head>
+<meta charset="utf-8" />
+<title>Pilihan ikon Login</title>
+<style>
+  :root {
+    --latar: #f8fafc; --surface: #fff; --surface-2: #f1f5f9; --garis: #e5e7eb;
+    --teks: #111827; --teks-3: #6b7280; --aksen: #2563eb; --latar-ikon: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 22px 24px; background: var(--latar); color: var(--teks);
+    font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size: 13px; font-weight: 600; margin: 0 0 14px; color: var(--teks-3);
+       letter-spacing: .08em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; max-width: 520px; }
+  .kartu {
+    display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+    border: 1px solid var(--garis); border-radius: 13px; background: var(--surface);
+  }
+  .kartu.pilih { border-color: var(--aksen); box-shadow: 0 0 0 1px var(--aksen) inset; }
+  .ikon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+          background: var(--latar-ikon); color: var(--aksen); flex: none; }
+  .nama { font-weight: 600; font-size: 13px; }
+  .ket { font-size: 11px; color: var(--teks-3); }
+  .tanda { margin-left: auto; font-size: 10.5px; color: var(--aksen); font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Pilihan ikon kategori Login</h1>
+<div class="grid">
+  <div class="kartu pilih">
+    <span class="ikon" id="i1"></span>
+    <span><span class="nama">LockKeyhole</span><br><span class="ket">gembok dengan lubang kunci</span></span>
+    <span class="tanda">sekarang</span>
+  </div>
+  <div class="kartu">
+    <span class="ikon" id="i2"></span>
+    <span><span class="nama">KeyRound</span><br><span class="ket">anak kunci bulat</span></span>
+  </div>
+  <div class="kartu">
+    <span class="ikon" id="i3"></span>
+    <span><span class="nama">DoorOpen</span><br><span class="ket">pintu terbuka</span></span>
+  </div>
+  <div class="kartu">
+    <span class="ikon" id="i4"></span>
+    <span><span class="nama">CircleUserRound</span><br><span class="ket">kepala dalam lingkaran</span></span>
+  </div>
+  <div class="kartu">
+    <span class="ikon" id="i5"></span>
+    <span><span class="nama">SquareAsterisk</span><br><span class="ket">kotak dengan tanda sandi</span></span>
+  </div>
+  <div class="kartu">
+    <span class="ikon" id="i6"></span>
+    <span><span class="nama">ScanFace</span><br><span class="ket">pindai wajah</span></span>
+  </div>
+</div>
+
+<script type="module">
+  import { createIcons, LockKeyhole, KeyRound, DoorOpen, CircleUserRound, SquareAsterisk, ScanFace } from
+    'https://esm.sh/lucide@0.454.0?bundle';
+  const peta = { i1: LockKeyhole, i2: KeyRound, i3: DoorOpen, i4: CircleUserRound, i5: SquareAsterisk, i6: ScanFace };
+  for (const [id, Komponen] of Object.entries(peta)) {
+    const el = document.getElementById(id);
+    const svg = Komponen.toSvg({ width: 19, height: 19, 'stroke-width': 1.9 });
+    el.innerHTML = svg;
+  }
+</script>
+</body>
+</html>
