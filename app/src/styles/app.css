@@ -3442,6 +3442,7 @@ textarea:focus-visible,
 /* ---------- panel pilih kategori ---------- */
 .modal-kategori {
   width: min(920px, 95vw);
+  max-width: min(920px, 95vw);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
@@ -3466,6 +3467,13 @@ textarea:focus-visible,
 
 .kelompok-kategori + .kelompok-kategori {
   margin-top: 0;
+}
+
+/* jendela sempit: dua kolom supaya nama kategori tetap utuh satu baris */
+@media (max-width: 980px) {
+  .daftar-kategori {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .judul-kelompok {
@@ -3538,11 +3546,16 @@ textarea:focus-visible,
   min-width: 0;
 }
 
-/* nama yang tidak muat berjalan terus — tidak ada teks yang dipotong */
+/* diam: elipsis. berjalan hanya saat kursor di kartu (dan teksnya terpotong) */
 .nama-kategori.lebih {
+  text-overflow: ellipsis;
+}
+
+.kartu-kategori-pilih:hover .nama-kategori.lebih,
+.kartu-kategori-pilih:focus-visible .nama-kategori.lebih {
   text-overflow: clip;
   animation: jalan-teks var(--durasi-jalan, 4s) ease-in-out infinite alternate;
-  animation-delay: 0.7s;
+  animation-delay: 0.25s;
   will-change: transform;
 }
 
@@ -3553,7 +3566,8 @@ textarea:focus-visible,
 
 /* pengguna yang meminta animasi dikurangi: teks tetap utuh, dipotong elipsis */
 @media (prefers-reduced-motion: reduce) {
-  .nama-kategori.lebih {
+  .kartu-kategori-pilih:hover .nama-kategori.lebih,
+  .kartu-kategori-pilih:focus-visible .nama-kategori.lebih {
     animation: none;
     text-overflow: ellipsis;
   }
