@@ -158,15 +158,17 @@ export function DaftarItem(props: Props) {
               {pilihMode ? (
                 <span className={'kotak-pilih' + (dicentang ? ' isi' : '')} aria-hidden="true" />
               ) : (
-                <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
+                <span className="ikon-baris">
+                  <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
+                  {i.semat && (
+                    <span className="badge-semat" aria-label={t('semat.judul')}>
+                      <Ikon ikon={IKON.bintang} size={8} />
+                    </span>
+                  )}
+                </span>
               )}
               <span className="teks">
                 <div className="nama">
-                  {i.semat && (
-                    <span className="ikon-semat">
-                      <Ikon ikon={IKON.bintang} size={12} />
-                    </span>
-                  )}
                   <span className="nama-teks">{i.judul}</span>
                 </div>
                 <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>

@@ -1,7 +1,42 @@
-import { useEffect } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { KATEGORI_BARU } from '../data/kategori'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
+
+/** Nama kategori satu baris; berjalan hanya bila terpotong dan kursor di atasnya. */
+function NamaKategori({ teks }: { teks: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [lebih, setLebih] = useState(0)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ukur = () => setLebih(Math.max(0, el.scrollWidth - el.clientWidth))
+    ukur()
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [teks])
+
+  return (
+    <span
+      ref={ref}
+      className={'nama-kategori' + (lebih > 0 ? ' lebih' : '')}
+      style={
+        lebih > 0
+          ? ({
+              '--lebih-px': `${lebih}px`,
+              '--durasi-jalan': `${Math.min(9, Math.max(2.5, lebih / 28)).toFixed(1)}s`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {teks}
+    </span>
+  )
+}
+
 
 type Props = {
   onPilih: (kategori: string) => void
@@ -57,7 +92,7 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
                         <k.ikon size={17} strokeWidth={1.9} />
                       </span>
                       <span className="teks-kategori">
-                        <span className="nama-kategori">{k.nama}</span>
+                        <NamaKategori teks={k.nama} />
                       </span>
                     </button>
                   ))}

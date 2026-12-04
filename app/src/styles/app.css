@@ -3487,6 +3487,7 @@ textarea:focus-visible,
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 6px 8px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-panel);
@@ -3515,6 +3516,9 @@ textarea:focus-visible,
 }
 
 .teks-kategori {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -3524,14 +3528,34 @@ textarea:focus-visible,
 .nama-kategori {
   font-size: var(--huruf-mikro);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   color: var(--teks);
-  /* nama panjang boleh dua baris: dipotong elipsis hanya bila lebih */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  /* satu baris untuk semua kartu: seragam tingginya */
+  display: block;
+  white-space: nowrap;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* berjalan hanya saat kursor di atas kartu dan teksnya memang terpotong */
+.kartu-kategori-pilih:hover .nama-kategori.lebih,
+.kartu-kategori-pilih:focus-visible .nama-kategori.lebih {
+  text-overflow: clip;
+  animation: jalan-teks var(--durasi-jalan, 4s) ease-in-out infinite alternate;
+}
+
+@keyframes jalan-teks {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-1 * var(--lebih-px, 0px))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu-kategori-pilih:hover .nama-kategori.lebih,
+  .kartu-kategori-pilih:focus-visible .nama-kategori.lebih {
+    animation: none;
+    text-overflow: ellipsis;
+  }
 }
 
 .jumlah-medan {
@@ -3923,4 +3947,27 @@ a.lampiran-nama:hover {
 .btn-hapus-siap:hover {
   background: color-mix(in srgb, var(--bahaya) 88%, #000000);
   border-color: color-mix(in srgb, var(--bahaya) 88%, #000000);
+}
+
+
+/* ---------- badge semat: 14px, menempel sudut kiri bawah ikon ---------- */
+.ikon-baris {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+}
+
+.badge-semat {
+  position: absolute;
+  left: -3px;
+  bottom: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--aksen);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px var(--surface);
+  pointer-events: none;
 }
