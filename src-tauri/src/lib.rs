@@ -16,6 +16,7 @@ pub fn run() {
             buat_vault,
             buat_vault_frasa,
             pulihkan_vault,
+            pulihkan_vault_ganti_kunci,
             buat_frasa,
             periksa_frasa,
             ganti_frasa,

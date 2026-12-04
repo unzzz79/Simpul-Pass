@@ -93,6 +93,21 @@ export function useVault() {
   }
 
   /** Buka brankas dengan frasa pemulihan, bukan kata sandi. */
+  /** pulihkan dengan frasa, sekaligus memasang kunci master baru */
+  const pulihDenganKunciBaru = async (frasa: string, kunciBaru: string) => {
+    setSibuk(true)
+    setGalat('')
+    try {
+      if (jb.DI_TAURI) await jb.pulihkanGantiKunci(frasa, kunciBaru)
+      setGerbang(null)
+      await muat()
+    } catch (e) {
+      setGalat(jb.pesanError(e))
+    } finally {
+      setSibuk(false)
+    }
+  }
+
   const pulihDengan = async (frasa: string) => {
     setSibuk(true)
     setGalat('')
@@ -286,6 +301,7 @@ export function useVault() {
     bukaDengan,
     selesaiFrasa,
     pulihDengan,
+    pulihDenganKunciBaru,
     kunci,
     buatBrankas,
     ubahBrankas,

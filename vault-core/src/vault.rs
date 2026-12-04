@@ -341,6 +341,37 @@ impl Vault {
         Ok(())
     }
 
+    /// Pasang kunci master baru **setelah brankas dibuka lewat frasa pemulihan**.
+    ///
+    /// Dipakai saat pengguna lupa kunci master tapi masih memegang frasa.
+    /// `vault_key` sudah di tangan (dari frasa), jadi cukup membuat `user_key`
+    /// baru dan membungkusnya dengan kunci master baru. Item tidak disentuh
+    /// sama sekali karena dienkripsi oleh `vault_key`.
+    pub fn set_password_setelah_pulihkan(&mut self, password_baru: &str) -> Result<()> {
+        crate::policy::wajib_lulus(password_baru)?;
+
+        let salt = kdf::random_salt();
+        let mut master = kdf::derive(
+            password_baru,
+            &salt,
+            kdf::DEFAULT_M_KIB,
+            kdf::DEFAULT_T,
+            kdf::DEFAULT_P,
+        )?;
+
+        let mut user_key = crypto::random_key();
+        self.file.wrapped_user_key = Sealed::buat(&master, &user_key, AAD_USER_KEY)?;
+        self.file.wrapped_vault_key = Sealed::buat(&user_key, &self.vault_key, AAD_VAULT_KEY)?;
+        self.file.kdf_salt = B64.encode(salt);
+        self.file.kdf_m_kib = kdf::DEFAULT_M_KIB;
+        self.file.kdf_t = kdf::DEFAULT_T;
+        self.file.kdf_p = kdf::DEFAULT_P;
+
+        master.zeroize();
+        user_key.zeroize();
+        Ok(())
+    }
+
     /// Pasang (atau ganti) kunci pemulihan dengan frasa baru.
     ///
     /// Frasa lama otomatis tidak berlaku lagi, jadi kunci baru selalu dibuat

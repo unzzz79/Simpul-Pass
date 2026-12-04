@@ -178,6 +178,22 @@ const TEKS: Record<string, Empat> = {
     '错误三次，请等待 5 秒。',
   ],
   'seed.tunggu': ['Tunggu', 'Wait', '待機', '请稍候'],
+  'gerbang.pulih.kunci': [
+    'Kunci master baru',
+    'New master key',
+    '新しいマスターキー',
+    '新的主密钥'],
+  'gerbang.pulih.kunci.ket': [
+    'Frasa benar. Sekarang buat kunci master baru — frasa lama tetap berlaku sebagai cadangan.',
+    'Phrase accepted. Now set a new master key — the phrase stays valid as a backup.',
+    'フレーズを確認しました。新しいマスターキーを設定してください。',
+    '短语已验证。请设置新的主密钥。'],
+  'gerbang.pulih.pasang': [
+    'Pulihkan dan pasang kunci',
+    'Restore and set key',
+    '復元して設定',
+    '恢复并设置'],
+  'gerbang.pulih.ulangi': ['Ulangi kunci baru', 'Repeat new key', '新しいキーを再入力', '再次输入'],
   'form.item.baru': ['Item baru', 'New item', '新しい項目', '新项目'],
   'form.sunting': ['Sunting item', 'Edit item', '項目を編集', '编辑项目'],
   'form.judul': ['Judul', 'Title', 'タイトル', '标题'],

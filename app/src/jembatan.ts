@@ -70,6 +70,10 @@ export const buatVaultFrasa = (password: string, jumlahKata: number) =>
 /** Buka brankas dengan frasa pemulihan. */
 export const pulihkanVault = (frasa: string) => invoke<Status>('pulihkan_vault', { frasa })
 
+/** pulihkan dengan frasa sekaligus memasang kunci master baru */
+export const pulihkanGantiKunci = (frasa: string, kunciBaru: string) =>
+  invoke<Status>('pulihkan_vault_ganti_kunci', { frasa, kunciBaru })
+
 /** Buat frasa acak tanpa menyentuh brankas. */
 export const buatFrasa = (jumlahKata: number) => invoke<string>('buat_frasa', { jumlahKata })
 

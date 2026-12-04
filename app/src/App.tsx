@@ -259,6 +259,7 @@ export default function App() {
         mode={vault.gerbang}
         onKirim={vault.bukaDengan}
         onPulih={vault.pulihDengan}
+        onPulihBaru={vault.pulihDenganKunciBaru}
         galat={vault.galat}
         sibuk={vault.sibuk}
         key={vault.gerbang}

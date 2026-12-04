@@ -298,6 +298,23 @@ pub fn pulihkan_inti(kondisi: &Kondisi, frasa: &str) -> Result<Status, String> {
     Ok(status_dari(kondisi))
 }
 
+/// Pulihkan dengan frasa **dan** pasang kunci master baru sekaligus.
+///
+/// Tanpa ini, pengguna yang lupa kunci master hanya bisa melihat isi brankas
+/// sekali, lalu terkunci lagi pada pembukaan berikutnya.
+pub fn pulihkan_ganti_inti(kondisi: &Kondisi, frasa: &str, kunci_baru: &str) -> Result<Status, String> {
+    let teks = std::fs::read_to_string(&kondisi.lokasi)
+        .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
+    let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
+    let mut vault = Vault::pulihkan(file, frasa).map_err(|e| e.to_string())?;
+    vault
+        .set_password_setelah_pulihkan(kunci_baru)
+        .map_err(|e| e.to_string())?;
+    simpan(kondisi, &vault)?;
+    *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
+    Ok(status_dari(kondisi))
+}
+
 /// Buat frasa pemulihan baru tanpa menyentuh brankas sama sekali.
 pub fn frasa_baru_inti(jumlah_kata: usize) -> Result<String, String> {
     vault_core::frasa::buat(jumlah_kata).map_err(|e| e.to_string())
@@ -529,6 +546,15 @@ pub fn buat_vault_frasa(
     jumlah_kata: Option<usize>,
 ) -> Result<HasilBuat, String> {
     buat_inti_frasa(&kondisi, &password, jumlah_kata.unwrap_or(12))
+}
+
+#[tauri::command]
+pub fn pulihkan_vault_ganti_kunci(
+    kondisi: tauri::State<Kondisi>,
+    frasa: String,
+    kunci_baru: String,
+) -> Result<Status, String> {
+    pulihkan_ganti_inti(&kondisi, &frasa, &kunci_baru)
 }
 
 #[tauri::command]

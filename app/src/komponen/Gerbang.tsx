@@ -10,12 +10,13 @@ type Props = {
   mode: 'buat' | 'buka'
   onKirim: (sandi: string, jumlahKata: number) => void
   onPulih: (frasa: string) => void
+  onPulihBaru: (frasa: string, kunci: string) => void
   galat: string
   sibuk: boolean
 }
 
 /** Layar buat / buka brankas. */
-export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
+export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: Props) {
   const [sandi, setSandi] = useState('')
   const [ulang, setUlang] = useState('')
   const [tampil, setTampil] = useState(false)
@@ -23,6 +24,9 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
   const [pulih, setPulih] = useState(false)
   const [pulihTutup, setPulihTutup] = useState(false)
   const [frasa, setFrasa] = useState('')
+  const [langkahPulih, setLangkahPulih] = useState<'frasa' | 'kunci'>('frasa')
+  const [kunciBaru, setKunciBaru] = useState('')
+  const [ulangBaru, setUlangBaru] = useState('')
   /** kolom kunci master — dipakai supaya fokus tidak lepas saat mata diklik */
   const isian = useRef<HTMLInputElement>(null)
   /** pembungkus kolom, untuk denyut halus tiap ketukan */
@@ -174,14 +178,51 @@ export function Gerbang({ mode, onKirim, onPulih, galat, sibuk }: Props) {
               value={frasa}
               onChange={(e) => setFrasa(e.target.value)}
             />
-            <button
-              className="btn btn-utama pil"
-              type="button"
-              disabled={sibuk || frasa.trim().split(/\s+/).filter(Boolean).length === 0}
-              onClick={() => onPulih(frasa)}
-            >
-              {sibuk ? t('gerbang.membuka') : t('gerbang.pulih.tombol')}
-            </button>
+            {langkahPulih === 'frasa' ? (
+              <button
+                className="btn btn-utama pil"
+                type="button"
+                disabled={sibuk || frasa.trim().split(/\s+/).filter(Boolean).length === 0}
+                onClick={() => setLangkahPulih('kunci')}
+              >
+                {t('gerbang.pulih.tombol')}
+              </button>
+            ) : (
+              <>
+                <p className="sub kecil" style={{ textAlign: 'left', margin: '4px 0 0' }}>
+                  {t('gerbang.pulih.kunci.ket')}
+                </p>
+                <input
+                  className="input"
+                  type="password"
+                  placeholder={t('gerbang.pulih.kunci')}
+                  value={kunciBaru}
+                  onChange={(e) => setKunciBaru(e.target.value)}
+                  autoFocus
+                />
+                <input
+                  className="input"
+                  type="password"
+                  placeholder={t('gerbang.pulih.ulangi')}
+                  value={ulangBaru}
+                  onChange={(e) => setUlangBaru(e.target.value)}
+                />
+                <KriteriaSandi sandi={kunciBaru} />
+                <button
+                  className="btn btn-utama pil"
+                  type="button"
+                  disabled={
+                    sibuk ||
+                    kunciBaru.length === 0 ||
+                    kunciBaru !== ulangBaru ||
+                    !sandiLulus(periksaSandi(kunciBaru))
+                  }
+                  onClick={() => onPulihBaru(frasa, kunciBaru)}
+                >
+                  {sibuk ? t('gerbang.memproses') : t('gerbang.pulih.pasang')}
+                </button>
+              </>
+            )}
             <button className="tautan-biru" type="button" onClick={tutupPulih}>
               {t('gerbang.kembali')}
             </button>
