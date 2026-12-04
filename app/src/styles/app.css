@@ -3441,8 +3441,7 @@ textarea:focus-visible,
 
 /* ---------- panel pilih kategori ---------- */
 .modal-kategori {
-  width: min(920px, 95vw);
-  max-width: min(920px, 95vw);
+  width: min(760px, 94vw);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
@@ -3469,12 +3468,6 @@ textarea:focus-visible,
   margin-top: 0;
 }
 
-/* jendela sempit: dua kolom supaya nama kategori tetap utuh satu baris */
-@media (max-width: 980px) {
-  .daftar-kategori {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
 .judul-kelompok {
   margin: 0 0 8px;
@@ -3549,6 +3542,10 @@ textarea:focus-visible,
 /* diam: elipsis. berjalan hanya saat kursor di kartu (dan teksnya terpotong) */
 .nama-kategori.lebih {
   text-overflow: ellipsis;
+}
+
+.nama-kategori.lebih {
+  display: block;
 }
 
 .kartu-kategori-pilih:hover .nama-kategori.lebih,
