@@ -8,6 +8,7 @@ import {
   Landmark,
   LockKeyhole,
   MapPin,
+  Stethoscope,
   StickyNote,
   Terminal,
   Users,
@@ -49,7 +50,7 @@ export const KATEGORI: Kategori[] = [
   { id: 'kontak', nama: 'Kontak', ikon: Users, warna: '#DB2777', latar: '#FCE7F3', kelompok: 'Lama', lama: true },
   { id: 'alamat', nama: 'Alamat', ikon: MapPin, warna: '#D97706', latar: '#FEF3C7', kelompok: 'Lama', lama: true },
   { id: 'ssh', nama: 'SSH', ikon: Terminal, warna: '#475569', latar: '#E2E8F0', kelompok: 'Lama', lama: true },
-  { id: 'medis', nama: 'Rekam Medis', ikon: StickyNote, warna: '#DC2626', latar: '#FEE2E2', kelompok: 'Lama', lama: true },
+  { id: 'medis', nama: 'Rekam medis', ikon: Stethoscope, warna: '#DC2626', latar: '#FEE2E2', kelompok: 'Kesehatan' },
   { id: 'lisensi', nama: 'Lisensi Software', ikon: BadgeCheck, warna: '#0891B2', latar: '#CFFAFE', kelompok: 'Lama', lama: true },
   { id: 'passkey', nama: 'Passkey', ikon: Fingerprint, warna: '#2563EB', latar: '#DBEAFE', kelompok: 'Lama', lama: true },
 ]

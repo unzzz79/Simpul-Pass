@@ -3797,39 +3797,30 @@ a.lampiran-nama:hover {
 }
 
 
-/* kaki panel pilih kategori: satu tombol batal, tanpa isian lain */
-.kaki-kategori {
+
+
+/* kepala panel pilih kategori: panah kembali di kiri, judul di sampingnya */
+.kepala-kategori {
   display: flex;
-  justify-content: flex-end;
-  padding-top: 12px;
-  margin-top: 4px;
-  border-top: 1px solid var(--garis);
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-/* netral, bukan merah: merah di sini berarti "menghapus", padahal Batal
-   hanya menutup panel. Warna mengikuti permukaan, jadi ikut tema. */
-.btn-batal-teks {
-  border: 1px solid var(--garis);
+.kepala-kategori h3 {
+  margin: 0;
+}
+
+.tombol-balik {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--sudut-kontrol);
+  color: var(--teks-2);
+}
+
+.tombol-balik:hover {
   background: var(--surface-2);
   color: var(--teks);
-  font: inherit;
-  font-weight: 500;
-  padding: 8px 18px;
-  border-radius: var(--sudut-kontrol);
-  cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
-}
-
-.btn-batal-teks:hover {
-  background: var(--surface-3);
-  border-color: color-mix(in srgb, var(--teks-3) 35%, var(--garis));
-}
-
-.btn-batal-teks:active {
-  background: color-mix(in srgb, var(--surface-3) 80%, var(--teks-3) 20%);
-}
-
-.btn-batal-teks:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--aksen) 45%, transparent);
-  outline-offset: 2px;
 }
