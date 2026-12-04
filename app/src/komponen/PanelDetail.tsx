@@ -446,13 +446,13 @@ export function PanelDetail({
             <div style={{ paddingTop: 8 }}>
               <div className="label">{t('detail.id.item')}</div>
               <div className="id-mono" title={item.id}>
-                {item.id || '—'}
+                {item.id || '·'}
               </div>
             </div>
             <div style={{ paddingTop: 8 }}>
               <div className="label">{t('detail.id.brankas')}</div>
               <div className="id-mono" title={idBrankas}>
-                {idBrankas || '—'}
+                {idBrankas || '·'}
               </div>
             </div>
           </>

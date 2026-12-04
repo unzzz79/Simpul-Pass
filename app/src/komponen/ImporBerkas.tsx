@@ -139,8 +139,8 @@ export function ImporBerkas({ brankas, onSelesai, onTutup }: Props) {
                     <span className={'kotak-pilih' + (pilih.includes(b.indeks) ? ' isi' : '')} />
                   </button>
                   <span className="impor-sel">{b.judul}</span>
-                  <span className="impor-sel mono">{b.pengguna || '—'}</span>
-                  <span className="impor-sel">{b.domain.join(', ') || '—'}</span>
+                  <span className="impor-sel mono">{b.pengguna || '·'}</span>
+                  <span className="impor-sel">{b.domain.join(', ') || '·'}</span>
                 </div>
               ))}
             </div>

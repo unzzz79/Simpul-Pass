@@ -29,6 +29,8 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
   const [kunciBaru, setKunciBaru] = useState('')
   const [ulangBaru, setUlangBaru] = useState('')
   const [pesanLokal, setPesanLokal] = useState('')
+  const [tampilKunciBaru, setTampilKunciBaru] = useState(false)
+  const [tampilUlangBaru, setTampilUlangBaru] = useState(false)
   const [memeriksa, setMemeriksa] = useState(false)
   /** kolom kunci master — dipakai supaya fokus tidak lepas saat mata diklik */
   const isian = useRef<HTMLInputElement>(null)
@@ -213,27 +215,33 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
                 <p className="sub kecil" style={{ textAlign: 'left', margin: '4px 0 0' }}>
                   {t('gerbang.pulih.kunci.ket')}
                 </p>
-                <input
-                  className="input"
-                  type="password"
-                  placeholder={t('gerbang.pulih.kunci')}
-                  value={kunciBaru}
-                  onChange={(e) => {
-                    onBersih?.()
-                    setKunciBaru(e.target.value)
-                  }}
-                  autoFocus
-                />
-                <input
-                  className="input"
-                  type="password"
-                  placeholder={t('gerbang.pulih.ulangi')}
-                  value={ulangBaru}
-                  onChange={(e) => {
-                    onBersih?.()
-                    setUlangBaru(e.target.value)
-                  }}
-                />
+                <div className="input-pil">
+                  <input
+                    className="input"
+                    type={tampilKunciBaru ? 'text' : 'password'}
+                    placeholder={t('gerbang.pulih.kunci')}
+                    value={kunciBaru}
+                    onChange={(e) => {
+                      onBersih?.()
+                      setKunciBaru(e.target.value)
+                    }}
+                    autoFocus
+                  />
+                  <TombolMata tampil={tampilKunciBaru} onKlik={() => setTampilKunciBaru((v) => !v)} />
+                </div>
+                <div className="input-pil">
+                  <input
+                    className="input"
+                    type={tampilUlangBaru ? 'text' : 'password'}
+                    placeholder={t('gerbang.pulih.ulangi')}
+                    value={ulangBaru}
+                    onChange={(e) => {
+                      onBersih?.()
+                      setUlangBaru(e.target.value)
+                    }}
+                  />
+                  <TombolMata tampil={tampilUlangBaru} onKlik={() => setTampilUlangBaru((v) => !v)} />
+                </div>
                 <KriteriaSandi sandi={kunciBaru} />
                 <button
                   className="btn btn-utama pil"

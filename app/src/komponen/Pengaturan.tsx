@@ -11,6 +11,8 @@ import type { Bahasa } from '../lib/bahasa'
 import { BAHASA } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Pilihan } from './Pilihan'
+import { TombolMata } from './TombolMata'
+import { Konfirmasi } from './Konfirmasi'
 
 type Props = {
   pengaturan: NilaiPengaturan
@@ -71,6 +73,10 @@ export function Pengaturan({
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [konfirmasi, setKonfirmasi] = useState('')
+  const [tanyaHapus, setTanyaHapus] = useState(false)
+  const [tampilLama, setTampilLama] = useState(false)
+  const [tampilBaru, setTampilBaru] = useState(false)
+  const [tampilUlang, setTampilUlang] = useState(false)
   const [frasaBaru, setFrasaBaru] = useState('')
   const [frasaCatat, setFrasaCatat] = useState('')
   const [sibukFrasa, setSibukFrasa] = useState(false)
@@ -284,7 +290,7 @@ export function Pengaturan({
           <div style={{ minWidth: 0 }}>
             <div className="set-label">{t('setelan.lokasi')}</div>
             <div className="id-mono" style={{ maxWidth: 420 }}>
-              {lokasi || '—'}
+              {lokasi || '·'}
             </div>
           </div>
           <span className="label">
@@ -321,27 +327,36 @@ export function Pengaturan({
               {t('setelan.ganti.ket')}
             </div>
             <div className="form-grid" style={{ marginTop: 8, maxWidth: 320 }}>
-              <input
-                className="input"
-                type="password"
-                placeholder={t('setelan.sandi.lama')}
-                value={lama}
-                onChange={(e) => setLama(e.target.value)}
-              />
-              <input
-                className="input"
-                type="password"
-                placeholder={t('setelan.sandi.baru')}
-                value={baru}
-                onChange={(e) => setBaru(e.target.value)}
-              />
-              <input
-                className="input"
-                type="password"
-                placeholder={t('setelan.sandi.ulang')}
-                value={ulang}
-                onChange={(e) => setUlang(e.target.value)}
-              />
+              <div className="input-pil">
+                <input
+                  className="input"
+                  type={tampilLama ? 'text' : 'password'}
+                  placeholder={t('setelan.sandi.lama')}
+                  value={lama}
+                  onChange={(e) => setLama(e.target.value)}
+                />
+                <TombolMata tampil={tampilLama} onKlik={() => setTampilLama((v) => !v)} />
+              </div>
+              <div className="input-pil">
+                <input
+                  className="input"
+                  type={tampilBaru ? 'text' : 'password'}
+                  placeholder={t('setelan.sandi.baru')}
+                  value={baru}
+                  onChange={(e) => setBaru(e.target.value)}
+                />
+                <TombolMata tampil={tampilBaru} onKlik={() => setTampilBaru((v) => !v)} />
+              </div>
+              <div className="input-pil">
+                <input
+                  className="input"
+                  type={tampilUlang ? 'text' : 'password'}
+                  placeholder={t('setelan.sandi.ulang')}
+                  value={ulang}
+                  onChange={(e) => setUlang(e.target.value)}
+                />
+                <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
+              </div>
             </div>
             <KriteriaSandi sandi={baru} />
             {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{galat}</p>}
@@ -369,16 +384,26 @@ export function Pengaturan({
             style={{ maxWidth: 260 }}
           />
           <button
-            className="btn btn-sekunder"
-            style={{ color: 'var(--bahaya)', borderColor: 'var(--bahaya)' }}
+            className={'btn ' + (konfirmasi === 'HAPUS' ? 'btn-hapus-siap' : 'btn-sekunder btn-hapus-tunggu')}
             disabled={konfirmasi !== 'HAPUS'}
-            onClick={() => void onHapus()}
+            onClick={() => setTanyaHapus(true)}
             type="button"
           >
             {t('setelan.hapus.permanen')}
           </button>
         </div>
       </div>
+
+      {tanyaHapus && (
+        <Konfirmasi
+          judul={t('setelan.hapus.tanya.judul')}
+          pesan={t('setelan.hapus.tanya.pesan')}
+          teksYa={t('setelan.hapus.tanya.ya')}
+          bahaya
+          onYa={() => void onHapus()}
+          onTutup={() => setTanyaHapus(false)}
+        />
+      )}
 
       <div className="kartu">
         <h4>

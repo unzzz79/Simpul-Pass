@@ -126,8 +126,8 @@ const TEKS: Record<string, Empat> = {
   'detail.semat': ['Sematkan item', 'Pin item', 'ピン留めする', '固定此项目'],
   'detail.lepas.semat': ['Lepas sematan', 'Unpin', 'ピン留めを解除', '取消固定'],
   'detail.menu.lain': ['Menu lain', 'More actions', 'その他の操作', '更多操作'],
-  'detail.bagikan': ['Bagikan — belum ada di versi ini', 'Share — not in this version yet', '共有 — この版では未対応', '分享 — 此版本尚未提供'],
-  'detail.ekstensi': ['Butuh ekstensi peramban — belum ada', 'Needs a browser extension — not yet', 'ブラウザ拡張が必要 — 未対応', '需要浏览器扩展 — 尚未提供'],
+  'detail.bagikan': ['Bagikan: belum tersedia di versi ini', 'Share: not available in this version yet', '共有：この版では未対応', '分享：此版本尚未提供'],
+  'detail.ekstensi': ['Perlu ekstensi peramban: belum tersedia', 'Needs a browser extension: not available yet', 'ブラウザ拡張が必要：未対応', '需要浏览器扩展：尚未提供'],
   'detail.pemantauan': ['Pemantauan kebocoran belum ada', 'Breach monitoring not yet available', '漏えい監視は未対応', '尚未提供泄露监控'],
   'detail.sandi.aman': ['Sandi kuat', 'Strong password', '強いパスワード', '强密码'],
   'detail.sandi.waspada': ['Perlu diperhatikan', 'Needs attention', '注意が必要', '需要注意'],
@@ -152,10 +152,10 @@ const TEKS: Record<string, Empat> = {
   /* ---------- form item ---------- */
   'form.pilih.kategori': ['Buat item baru', 'Create a new item', '新しい項目を作成', '新建条目'],
   'form.pilih.kategori.ket': [
-    'Pilih jenisnya dulu — isian menyesuaikan jenis.',
-    'Pick a type first — the fields follow the type.',
-    '先に種類を選んでください — 入力欄が変わります。',
-    '先选择类型 — 字段会随之变化。',
+    'Pilih jenisnya lebih dulu. Isian menyesuaikan jenis.',
+    'Pick a type first. The fields follow the type.',
+    '先に種類を選んでください。入力欄が変わります。',
+    '请先选择类型。字段会随之变化。',
   ],
   'form.isian': ['{n} isian khusus', '{n} extra fields', '専用{n}項目', '{n} 个专属字段'],
   'form.isian.umum': ['Isian umum', 'Standard fields', '一般項目', '通用字段'],
@@ -184,8 +184,8 @@ const TEKS: Record<string, Empat> = {
     '新しいマスターキー',
     '新的主密钥'],
   'gerbang.pulih.kunci.ket': [
-    'Frasa benar. Sekarang buat kunci master baru — frasa lama tetap berlaku sebagai cadangan.',
-    'Phrase accepted. Now set a new master key — the phrase stays valid as a backup.',
+    'Frasa benar. Sekarang buat kunci master baru. Frasa lama tetap berlaku sebagai cadangan.',
+    'Phrase accepted. Now create a new master key. The phrase stays valid as a backup.',
     'フレーズを確認しました。新しいマスターキーを設定してください。',
     '短语已验证。请设置新的主密钥。'],
   'gerbang.pulih.pasang': [
@@ -231,8 +231,8 @@ const TEKS: Record<string, Empat> = {
   'setelan.klip.ket': ['Isi clipboard dihapus otomatis setelah disalin.', 'Clipboard is cleared automatically after copying.', 'コピー後にクリップボードを自動で消去します。', '复制后自动清除剪贴板。'],
   'setelan.frasa': ['Frasa pemulihan', 'Recovery phrase', 'リカバリーフレーズ', '恢复短语'],
   'setelan.frasa.ket': [
-    'Jalur masuk kalau kunci master lupa. Hanya kunci turunannya yang disimpan — frasanya sendiri tidak ada di berkas mana pun.',
-    'The way back in if you forget your master key. Only its derived key is stored — the phrase itself is in no file.',
+    'Jalur masuk bila kunci master lupa. Hanya kunci turunannya yang disimpan. Frasa itu sendiri tidak tersimpan di berkas mana pun.',
+    'The way back in if you forget your master key. Only its derived key is stored. The phrase itself is in no file.',
     'マスターキーを忘れたときの入口。保存されるのは派生キーだけで、フレーズ自体はどこにも保存されません。',
     '忘记主密码时的入口。只保存派生密钥，短语本身不存在于任何文件。',
   ],
@@ -253,7 +253,7 @@ const TEKS: Record<string, Empat> = {
   'setelan.cadangkan.ket': ['Menyalin berkas brankas (tetap terenkripsi) ke folder Documents.', 'Copies the vault file (still encrypted) to Documents.', '保管庫ファイル（暗号化のまま）を Documents にコピーします。', '将保险库文件（仍加密）复制到“文档”文件夹。'],
   'setelan.cadangkan.tombol': ['Cadangkan', 'Back up', 'バックアップ', '备份'],
   'setelan.ganti.sandi': ['Ganti kata sandi utama', 'Change master password', 'マスターパスワードを変更', '更改主密码'],
-  'setelan.ganti.ket': ['Item tidak dienkripsi ulang — hanya kunci pembungkusnya yang berganti.', 'Items are not re-encrypted — only the wrapping key changes.', '項目は再暗号化されず、ラッピングキーだけが変わります。', '不会重新加密条目，只更换包装密钥。'],
+  'setelan.ganti.ket': ['Item tidak dienkripsi ulang. Hanya kunci pembungkusnya yang berganti.', 'Items are not re-encrypted. Only the wrapping key changes.', '項目は再暗号化されません。ラッピングキーだけが変わります。', '不会重新加密条目，只更换包装密钥。'],
   'setelan.sandi.lama': ['Kata sandi lama', 'Current password', '現在のパスワード', '当前密码'],
   'setelan.sandi.baru': ['Kata sandi baru', 'New password', '新しいパスワード', '新密码'],
   'setelan.sandi.ulang': ['Ulangi kata sandi baru', 'Repeat new password', '新しいパスワードを再入力', '再次输入新密码'],
@@ -261,6 +261,21 @@ const TEKS: Record<string, Empat> = {
   'setelan.hapus': ['Hapus brankas', 'Delete vault', '保管庫を削除', '删除保险库'],
   'setelan.hapus.ket': ['Menghapus berkas brankas dari perangkat ini. Tanpa cadangan, isinya hilang selamanya.', 'Removes the vault file from this device. Without a backup, its contents are gone forever.', 'この端末から保管庫ファイルを削除します。バックアップがないと復元できません。', '从本设备删除保险库文件。没有备份将永远丢失。'],
   'setelan.hapus.ketik': ['Ketik HAPUS untuk mengaktifkan', 'Type HAPUS to enable', 'HAPUS と入力して有効化', '输入 HAPUS 以启用'],
+  'setelan.hapus.tanya.judul': [
+    'Hapus semua data?',
+    'Delete all data?',
+    'すべてのデータを削除しますか？',
+    '删除全部数据？'],
+  'setelan.hapus.tanya.pesan': [
+    'Seluruh item, brankas, dan pengaturan di perangkat ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+    'All items, vaults and settings on this device will be deleted. This cannot be undone.',
+    'この端末のすべての項目、保管庫、設定が削除されます。元に戻せません。',
+    '此设备上的全部条目、保险库和设置都将被删除，且无法恢复。'],
+  'setelan.hapus.tanya.ya': [
+    'Ya, hapus permanen',
+    'Yes, delete permanently',
+    'はい、完全に削除',
+    '是，永久删除'],
   'setelan.hapus.permanen': ['Hapus permanen', 'Delete permanently', '完全に削除', '永久删除'],
   'setelan.tentang': ['Tentang', 'About', 'このアプリについて', '关于'],
   'setelan.versi': ['Versi', 'Version', 'バージョン', '版本'],
@@ -300,7 +315,7 @@ const TEKS: Record<string, Empat> = {
   'gerbang.pulih.tombol': ['Pulihkan brankas', 'Recover vault', '保管庫を復元', '恢复保险库'],
   'gerbang.membuka': ['Membuka…', 'Unlocking…', '解除中…', '解锁中…'],
   'gerbang.kembali': ['Kembali ke kunci master', 'Back to master key', 'マスターキーに戻る', '返回主密码'],
-  'gerbang.contoh': ['Mode contoh di browser — data tidak disimpan.', 'Demo mode in browser — nothing is saved.', 'ブラウザのデモモード — 保存されません。', '浏览器演示模式 — 不会保存数据。'],
+  'gerbang.contoh': ['Mode contoh di browser. Data tidak disimpan.', 'Demo mode in browser. Nothing is saved.', 'ブラウザのデモモード。保存されません。', '浏览器演示模式，不会保存数据。'],
 
   /* ---------- kriteria sandi ---------- */
   'sandi.panjang': ['Minimal 15 karakter', 'At least 15 characters', '15文字以上', '至少 15 个字符'],
@@ -312,8 +327,8 @@ const TEKS: Record<string, Empat> = {
   /* ---------- frasa ---------- */
   'frasa.judul': ['Frasa pemulihan brankas', 'Vault recovery phrase', '保管庫のリカバリーフレーズ', '保险库恢复短语'],
   'frasa.ket': [
-    '{n} kata ini satu-satunya jalan masuk bila kunci master lupa. Tidak tersimpan di mana pun — begitu layar ini ditutup, Aca juga tidak bisa menampilkannya lagi.',
-    'These {n} words are the only way in if you forget the master key. They are stored nowhere — once this screen closes, they cannot be shown again.',
+    '{n} kata ini satu-satunya jalan masuk bila kunci master lupa. Tidak tersimpan di mana pun. Begitu layar ini ditutup, frasa tidak dapat ditampilkan lagi.',
+    'These {n} words are the only way in if you forget the master key. They are stored nowhere. Once this screen closes, the phrase cannot be shown again.',
     'この{n}語はマスターキーを忘れたときの唯一の入口です。どこにも保存されないため、この画面を閉じると再表示できません。',
     '这 {n} 个词是忘记主密码时唯一的入口。它们不保存在任何地方，关闭此页面后无法再次显示。',
   ],
@@ -403,8 +418,8 @@ const TEKS: Record<string, Empat> = {
     '少于 12 个字符。长密码比短而复杂的密码更强。',
   ],
   'monitor.catatan': [
-    'Catatan jujur: SIMPUL Monitor belum memeriksa kebocoran di internet — itu butuh jaringan keluar, dan Aca sengaja belum membuatnya supaya tidak ada data yang dikirim diam-diam.',
-    'Honest note: SIMPUL Monitor does not check online breaches yet — that needs outbound network, and it is deliberately left out so nothing is sent silently.',
+    'SIMPUL Monitor belum memeriksa kebocoran data di internet. Pemeriksaan itu memerlukan koneksi keluar, dan fitur tersebut belum disertakan agar tidak ada data yang dikirim tanpa sepengetahuan Anda.',
+    'SIMPUL Monitor does not check online breaches yet. That check needs outbound network, and the feature is not included so nothing is sent without your knowledge.',
     '正直な注記：SIMPUL Monitor はまだオンライン漏えいを確認していません。外部通信が必要で、無断送信を避けるため意図的に未実装です。',
     '实话：SIMPUL Monitor 尚未检查网络泄露，这需要外网连接，为避免静默发送数据而有意未实现。',
   ],
