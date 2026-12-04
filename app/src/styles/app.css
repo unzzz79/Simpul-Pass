@@ -3593,7 +3593,17 @@ textarea:focus-visible,
   height: 46px;
   border-radius: 10px;
   padding: 0 8px;
-  gap: 9px;
+  gap: 11px;
+  min-width: 0;
+}
+
+/* tanpa ini teks nowrap tidak boleh menyusut: ellipsis tak pernah aktif */
+.menu-kecil-kartu.semat-lain .nav-teks {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .menu-kecil-kartu.semat-lain .ikon-kat {
