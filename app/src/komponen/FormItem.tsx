@@ -8,6 +8,7 @@ import { bacaIkon } from '../lib/ikon'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
+import { GeneratorSandi } from './GeneratorSandi'
 import { Tile } from './Tile'
 
 type Props = {
@@ -135,6 +136,10 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
               <label className="label">{t('form.pengguna')}</label>
               <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />
             </>
+          )}
+
+          {kategori === 'katasandi' && (
+            <GeneratorSandi onHasil={(sandi) => setF((p) => ({ ...p, sandi }))} />
           )}
 
           {umum.has('sandi') && (

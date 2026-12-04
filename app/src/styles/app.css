@@ -3824,3 +3824,62 @@ a.lampiran-nama:hover {
   background: var(--surface-2);
   color: var(--teks);
 }
+
+
+/* ---------- generator sandi ---------- */
+.generator-sandi {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-panel);
+  background: var(--surface-2);
+}
+
+.generator-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.generator-panjang {
+  display: grid;
+  gap: 4px;
+}
+
+.generator-panjang input[type='range'] {
+  width: 100%;
+  accent-color: var(--aksen);
+}
+
+.generator-pilihan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: var(--huruf-mikro);
+  color: var(--teks-2);
+}
+
+.generator-pilihan label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.generator-pilihan input {
+  accent-color: var(--aksen);
+}
+
+.generator-pratinjau {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--sudut-kontrol);
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--huruf-mikro);
+  word-break: break-all;
+  color: var(--teks);
+}

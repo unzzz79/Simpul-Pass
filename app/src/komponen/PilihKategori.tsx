@@ -8,7 +8,7 @@ type Props = {
   onTutup: () => void
 }
 
-const URUTAN = ['Umum', 'Teknologi', 'Kesehatan', 'Keuangan']
+const URUTAN = ['Umum', 'Teknologi', 'Keuangan', 'Pribadi']
 
 /**
  * Panel pilih kategori sebelum formulir item terbuka.
