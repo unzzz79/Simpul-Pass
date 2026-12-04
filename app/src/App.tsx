@@ -260,6 +260,7 @@ export default function App() {
         onKirim={vault.bukaDengan}
         onPulih={vault.pulihDengan}
         onPulihBaru={vault.pulihDenganKunciBaru}
+        onBersih={vault.bersihkanGalat}
         galat={vault.galat}
         sibuk={vault.sibuk}
         key={vault.gerbang}

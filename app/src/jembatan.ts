@@ -140,6 +140,14 @@ export function pesanError(e: unknown): string {
   if (teks.includes('password salah atau vault rusak')) {
     return 'Kata sandi salah. Coba lagi.'
   }
+  if (
+    teks.includes('kata tidak dikenal') ||
+    teks.includes('serialisasi gagal') ||
+    teks.includes('frasa pemulihan tidak cocok')
+  )
+    return 'Frasa pemulihan tidak cocok. Periksa urutan dan ejaan katanya.'
+  if (teks.includes('frasa harus') || teks.includes('frasa pemulihan harus'))
+    return 'Frasa pemulihan harus 12 atau 24 kata.'
   if (teks.includes('vault belum ada')) return 'Belum ada vault di perangkat ini.'
   if (teks.includes('vault terkunci')) return 'Vault terkunci. Buka dulu dengan kata sandi.'
   if (teks.includes('judul tidak boleh kosong')) return 'Judul tidak boleh kosong.'

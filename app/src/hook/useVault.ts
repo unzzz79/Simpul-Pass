@@ -93,6 +93,9 @@ export function useVault() {
   }
 
   /** Buka brankas dengan frasa pemulihan, bukan kata sandi. */
+  /** buang pesan galat lama — dipakai saat pindah langkah di gerbang */
+  const bersihkanGalat = () => setGalat('')
+
   /** pulihkan dengan frasa, sekaligus memasang kunci master baru */
   const pulihDenganKunciBaru = async (frasa: string, kunciBaru: string) => {
     setSibuk(true)
@@ -301,6 +304,7 @@ export function useVault() {
     bukaDengan,
     selesaiFrasa,
     pulihDengan,
+    bersihkanGalat,
     pulihDenganKunciBaru,
     kunci,
     buatBrankas,

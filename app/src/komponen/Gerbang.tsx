@@ -11,12 +11,13 @@ type Props = {
   onKirim: (sandi: string, jumlahKata: number) => void
   onPulih: (frasa: string) => void
   onPulihBaru: (frasa: string, kunci: string) => void
+  onBersih?: () => void
   galat: string
   sibuk: boolean
 }
 
 /** Layar buat / buka brankas. */
-export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: Props) {
+export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, sibuk }: Props) {
   const [sandi, setSandi] = useState('')
   const [ulang, setUlang] = useState('')
   const [tampil, setTampil] = useState(false)
@@ -27,6 +28,8 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: P
   const [langkahPulih, setLangkahPulih] = useState<'frasa' | 'kunci'>('frasa')
   const [kunciBaru, setKunciBaru] = useState('')
   const [ulangBaru, setUlangBaru] = useState('')
+  const [pesanLokal, setPesanLokal] = useState('')
+  const [memeriksa, setMemeriksa] = useState(false)
   /** kolom kunci master — dipakai supaya fokus tidak lepas saat mata diklik */
   const isian = useRef<HTMLInputElement>(null)
   /** pembungkus kolom, untuk denyut halus tiap ketukan */
@@ -156,7 +159,13 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: P
         )}
 
         {mode === 'buka' && !pulih && (
-          <button className="tautan-biru masuk" type="button" onClick={() => setPulih(true)}>
+          <button className="tautan-biru masuk" type="button" onClick={() => {
+                    onBersih?.()
+                    setLangkahPulih('frasa')
+                    setKunciBaru('')
+                    setUlangBaru('')
+                    setPulih(true)
+                  }}>
             {t('gerbang.lupa')}
           </button>
         )}
@@ -182,8 +191,20 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: P
               <button
                 className="btn btn-utama pil"
                 type="button"
-                disabled={sibuk || frasa.trim().split(/\s+/).filter(Boolean).length === 0}
-                onClick={() => setLangkahPulih('kunci')}
+                disabled={sibuk || memeriksa || frasa.trim().split(/\s+/).filter(Boolean).length === 0}
+                onClick={async () => {
+                  onBersih?.()
+                  setPesanLokal('')
+                  setMemeriksa(true)
+                  try {
+                    await jb.periksaFrasa(frasa)
+                    setLangkahPulih('kunci')
+                  } catch (e) {
+                    setPesanLokal(jb.pesanError(e))
+                  } finally {
+                    setMemeriksa(false)
+                  }
+                }}
               >
                 {t('gerbang.pulih.tombol')}
               </button>
@@ -197,7 +218,10 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: P
                   type="password"
                   placeholder={t('gerbang.pulih.kunci')}
                   value={kunciBaru}
-                  onChange={(e) => setKunciBaru(e.target.value)}
+                  onChange={(e) => {
+                    onBersih?.()
+                    setKunciBaru(e.target.value)
+                  }}
                   autoFocus
                 />
                 <input
@@ -205,7 +229,10 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: P
                   type="password"
                   placeholder={t('gerbang.pulih.ulangi')}
                   value={ulangBaru}
-                  onChange={(e) => setUlangBaru(e.target.value)}
+                  onChange={(e) => {
+                    onBersih?.()
+                    setUlangBaru(e.target.value)
+                  }}
                 />
                 <KriteriaSandi sandi={kunciBaru} />
                 <button
@@ -229,9 +256,9 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, galat, sibuk }: P
           </div>
         )}
 
-        {galat && (
-          <p className="sub" style={{ color: 'var(--bahaya)' }}>
-            {galat}
+        {(galat || pesanLokal) && (
+          <p className="sub" role="alert" style={{ color: 'var(--bahaya)' }}>
+            {galat || pesanLokal}
           </p>
         )}
 

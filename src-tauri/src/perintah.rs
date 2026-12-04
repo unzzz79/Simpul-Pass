@@ -293,7 +293,8 @@ pub fn pulihkan_inti(kondisi: &Kondisi, frasa: &str) -> Result<Status, String> {
     let teks = std::fs::read_to_string(&kondisi.lokasi)
         .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
     let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
-    let vault = Vault::pulihkan(file, frasa).map_err(|e| e.to_string())?;
+    let vault = Vault::pulihkan(file, frasa)
+        .map_err(|_| "frasa pemulihan tidak cocok".to_string())?;
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(status_dari(kondisi))
 }
@@ -306,7 +307,8 @@ pub fn pulihkan_ganti_inti(kondisi: &Kondisi, frasa: &str, kunci_baru: &str) -> 
     let teks = std::fs::read_to_string(&kondisi.lokasi)
         .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
     let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
-    let mut vault = Vault::pulihkan(file, frasa).map_err(|e| e.to_string())?;
+    let mut vault = Vault::pulihkan(file, frasa)
+        .map_err(|_| "frasa pemulihan tidak cocok".to_string())?;
     vault
         .set_password_setelah_pulihkan(kunci_baru)
         .map_err(|e| e.to_string())?;
