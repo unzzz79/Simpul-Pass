@@ -19,7 +19,7 @@ type Props = {
  *
  * Panel diposisikan `fixed` supaya tidak terpotong kartu yang `overflow: hidden`.
  */
-export function Pilihan({ nilai, opsi, onPilih, lebar = 170, judul }: Props) {
+export function Pilihan({ nilai, opsi, onPilih, lebar = 200, judul }: Props) {
   const [buka, setBuka] = useState(false)
   const [tutup, setTutup] = useState(false)
   const [pos, setPos] = useState({ top: 0, left: 0 })

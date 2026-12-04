@@ -14,9 +14,14 @@ body,
 body {
   font-family: var(--font-ui);
   font-size: var(--huruf-dasar);
+  font-weight: var(--tebal-isi);
   color: var(--teks);
   background: var(--latar);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.006em;
 }
 
 button {
@@ -126,14 +131,22 @@ input[type='password']::-webkit-textfield-decoration-container {
 /* ---------- input & tombol ---------- */
 
 .input {
-  height: 38px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--garis);
   border-radius: var(--radius);
   background: var(--surface);
   outline: none;
   width: 100%;
+  font-size: 14.5px;
+  font-weight: 460;
+  letter-spacing: -0.004em;
   transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.input::placeholder {
+  font-weight: 420;
+  color: var(--teks-2);
 }
 
 .input:focus {
@@ -142,7 +155,9 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .label {
-  font-size: var(--huruf-dasar);
+  font-size: var(--huruf-kecil);
+  font-weight: var(--tebal-label);
+  letter-spacing: 0.002em;
   color: var(--teks-2);
   display: block;
 }
@@ -2010,7 +2025,8 @@ svg.lucide {
 .buka .input-pil .input {
   height: 46px;
   border-radius: var(--sudut-pil);
-  font-size: var(--huruf-dasar);
+  font-size: 15px;
+  font-weight: 470;
   padding: 0 60px 0 20px;
   text-overflow: ellipsis;
 }
@@ -3425,7 +3441,7 @@ textarea:focus-visible,
 
 /* ---------- panel pilih kategori ---------- */
 .modal-kategori {
-  width: min(760px, 94vw);
+  width: min(920px, 95vw);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
@@ -3508,10 +3524,14 @@ textarea:focus-visible,
 .nama-kategori {
   font-size: var(--huruf-mikro);
   font-weight: 600;
+  line-height: 1.25;
   color: var(--teks);
-  white-space: nowrap;
+  /* nama panjang boleh dua baris: dipotong elipsis hanya bila lebih */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .jumlah-medan {
