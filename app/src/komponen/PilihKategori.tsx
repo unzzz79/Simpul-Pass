@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { KATEGORI_BARU } from '../data/kategori'
 import { MEDAN } from '../data/jenis'
 import { t } from '../lib/bahasa'
-import { Ikon, IKON } from './Ikon'
 
 type Props = {
   onPilih: (kategori: string) => void
@@ -31,9 +30,6 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
       <div className="modal modal-kategori" onClick={(e) => e.stopPropagation()}>
         <div className="modal-kepala">
           <h3>{t('form.pilih.kategori')}</h3>
-          <button className="btn-ikon" type="button" onClick={onTutup} aria-label={t('umum.tutup')}>
-            <Ikon ikon={IKON.silang} size={16} />
-          </button>
         </div>
 
         <div className="daftar-kategori">
@@ -71,6 +67,12 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
               </section>
             )
           })}
+        </div>
+
+        <div className="kaki-kategori">
+          <button className="btn-batal-teks" type="button" onClick={onTutup}>
+            {t('umum.batal')}
+          </button>
         </div>
       </div>
     </div>

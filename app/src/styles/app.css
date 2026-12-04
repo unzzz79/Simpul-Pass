@@ -3787,3 +3787,39 @@ a.lampiran-nama:hover {
 .lampiran-detail .lampiran-daftar li {
   grid-template-columns: 16px minmax(0, 1fr) auto;
 }
+
+
+/* kaki panel pilih kategori: satu tombol batal, tanpa isian lain */
+.kaki-kategori {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--garis);
+}
+
+.btn-batal-teks {
+  border: 1px solid #b91c1c;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: var(--sudut-kontrol);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.btn-batal-teks:hover {
+  background: #b91c1c;
+  border-color: #991b1b;
+}
+
+.btn-batal-teks:active {
+  background: #991b1b;
+}
+
+.btn-batal-teks:focus-visible {
+  outline: 2px solid color-mix(in srgb, #dc2626 45%, transparent);
+  outline-offset: 2px;
+}
