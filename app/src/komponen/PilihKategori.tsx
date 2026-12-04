@@ -30,12 +30,7 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
     <div className="tirai" onClick={onTutup}>
       <div className="modal modal-kategori" onClick={(e) => e.stopPropagation()}>
         <div className="modal-kepala">
-          <div>
-            <h3>{t('form.pilih.kategori')}</h3>
-            <p className="label" style={{ margin: 0 }}>
-              {t('form.pilih.kategori.ket')}
-            </p>
-          </div>
+          <h3>{t('form.pilih.kategori')}</h3>
           <button className="btn-ikon" type="button" onClick={onTutup} aria-label={t('umum.tutup')}>
             <Ikon ikon={IKON.silang} size={16} />
           </button>
