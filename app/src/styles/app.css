@@ -3798,12 +3798,14 @@ a.lampiran-nama:hover {
   border-top: 1px solid var(--garis);
 }
 
+/* netral, bukan merah: merah di sini berarti "menghapus", padahal Batal
+   hanya menutup panel. Warna mengikuti permukaan, jadi ikut tema. */
 .btn-batal-teks {
-  border: 1px solid #b91c1c;
-  background: #dc2626;
-  color: #fff;
+  border: 1px solid var(--garis);
+  background: var(--surface-2);
+  color: var(--teks);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   padding: 8px 18px;
   border-radius: var(--sudut-kontrol);
   cursor: pointer;
@@ -3811,15 +3813,15 @@ a.lampiran-nama:hover {
 }
 
 .btn-batal-teks:hover {
-  background: #b91c1c;
-  border-color: #991b1b;
+  background: var(--surface-3);
+  border-color: color-mix(in srgb, var(--teks-3) 35%, var(--garis));
 }
 
 .btn-batal-teks:active {
-  background: #991b1b;
+  background: color-mix(in srgb, var(--surface-3) 80%, var(--teks-3) 20%);
 }
 
 .btn-batal-teks:focus-visible {
-  outline: 2px solid color-mix(in srgb, #dc2626 45%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--aksen) 45%, transparent);
   outline-offset: 2px;
 }
