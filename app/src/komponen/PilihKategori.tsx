@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { KATEGORI_BARU } from '../data/kategori'
-import { MEDAN } from '../data/jenis'
 import { t } from '../lib/bahasa'
 
 type Props = {
@@ -8,7 +7,7 @@ type Props = {
   onTutup: () => void
 }
 
-const URUTAN = ['Umum', 'Keuangan', 'Teknologi']
+const URUTAN = ['Umum', 'Teknologi', 'Kesehatan', 'Keuangan']
 
 /**
  * Panel pilih kategori sebelum formulir item terbuka.
@@ -55,11 +54,6 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
                       </span>
                       <span className="teks-kategori">
                         <span className="nama-kategori">{k.nama}</span>
-                        <span className="jumlah-medan">
-                          {MEDAN[k.id]?.length
-                            ? t('form.isian', { n: MEDAN[k.id].length })
-                            : t('form.isian.umum')}
-                        </span>
                       </span>
                     </button>
                   ))}

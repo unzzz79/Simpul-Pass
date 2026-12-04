@@ -3425,7 +3425,7 @@ textarea:focus-visible,
 
 /* ---------- panel pilih kategori ---------- */
 .modal-kategori {
-  width: min(640px, 92vw);
+  width: min(760px, 94vw);
   max-height: 82vh;
   display: flex;
   flex-direction: column;
@@ -3437,14 +3437,19 @@ textarea:focus-visible,
   to   { opacity: 1; transform: none; }
 }
 
+/* empat kolom kelompok berdampingan: Umum · Teknologi · Kesehatan · Keuangan */
 .daftar-kategori {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 6px 16px;
   overflow-y: auto;
   margin-top: 4px;
   padding-right: 4px;
 }
 
 .kelompok-kategori + .kelompok-kategori {
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 .judul-kelompok {
@@ -3458,15 +3463,15 @@ textarea:focus-visible,
 
 .grid-kategori {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
 }
 
 .kartu-kategori-pilih {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
+  gap: 8px;
+  padding: 6px 8px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-panel);
   background: var(--surface);
@@ -3485,10 +3490,10 @@ textarea:focus-visible,
 }
 
 .ikon-kategori {
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 7px;
   display: grid;
   place-items: center;
 }
@@ -3501,9 +3506,12 @@ textarea:focus-visible,
 }
 
 .nama-kategori {
-  font-size: var(--huruf-dasar);
+  font-size: var(--huruf-mikro);
   font-weight: 600;
   color: var(--teks);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .jumlah-medan {
