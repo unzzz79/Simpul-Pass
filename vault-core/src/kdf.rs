@@ -12,8 +12,14 @@ use argon2::{Algorithm, Argon2, Params, Version};
 use crate::crypto::Key;
 use crate::error::{Result, VaultError};
 
-/// 64 MiB — cukup berat untuk penyerang, masih wajar di desktop dan HP modern.
-pub const DEFAULT_M_KIB: u32 = 65_536;
+/// 128 MiB — dinaikkan 4 Des 2026: dua kali lebih mahal untuk penyerang,
+/// masih wajar di desktop dan HP modern (buka brankas ±0,8 detik).
+pub const DEFAULT_M_KIB: u32 = 131_072;
+
+/// Parameter lama untuk kunci pemulihan pada brankas yang dibuat sebelum
+/// kenaikan ini. Disimpan per berkas (lihat `frasa_m_kib`), jadi frasa lama
+/// tetap bisa membuka brankas lama.
+pub const FRASA_M_KIB_LAMA: u32 = 65_536;
 /// 3 iterasi.
 pub const DEFAULT_T: u32 = 3;
 /// 4 lane paralel.

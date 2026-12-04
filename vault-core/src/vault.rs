@@ -123,8 +123,16 @@ pub struct VaultFile {
     /// Salt untuk menurunkan kunci dari frasa pemulihan. Salt memang publik.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub pemulihan_salt: String,
+    /// Memori Argon2id untuk kunci pemulihan. Berkas lama tidak punya bidang
+    /// ini, jadi bawaannya 64 MiB supaya frasa lama tetap bisa dipakai.
+    #[serde(default = "frasa_m_bawaan")]
+    pub frasa_m_kib: u32,
     #[serde(default)]
     pub items: Vec<ItemRecord>,
+}
+
+fn frasa_m_bawaan() -> u32 {
+    kdf::FRASA_M_KIB_LAMA
 }
 
 /// Rupa brankas: ikon dan warnanya. Disimpan per nama brankas.
@@ -194,7 +202,7 @@ impl Vault {
         let (pemulihan, pemulihan_salt) = match frasa {
             Some(f) => {
                 let s = kdf::random_salt();
-                let mut kunci_frasa = crate::frasa::kunci(f, &s)?;
+                let mut kunci_frasa = crate::frasa::kunci(f, &s, kdf::DEFAULT_M_KIB)?;
                 let blob = Sealed::buat(&kunci_frasa, &vault_key, AAD_PEMULIHAN);
                 kunci_frasa.zeroize();
                 (Some(blob?), B64.encode(s))
@@ -217,6 +225,7 @@ impl Vault {
                 meta: Some(meta_blob),
                 pemulihan,
                 pemulihan_salt,
+                frasa_m_kib: kdf::DEFAULT_M_KIB,
                 items: Vec::new(),
             },
             meta,
@@ -273,7 +282,7 @@ impl Vault {
             .decode(&file.pemulihan_salt)
             .map_err(|e| VaultError::Corrupt(format!("salt pemulihan rusak: {e}")))?;
 
-        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt)?;
+        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt, file.frasa_m_kib)?;
         let hasil = blob.buka(&kunci_frasa, AAD_PEMULIHAN);
         kunci_frasa.zeroize();
         let vault_key_mentah = hasil.map_err(|_| VaultError::WrongPassword)?;
@@ -335,7 +344,7 @@ impl Vault {
     /// Pasang (atau ganti) kunci pemulihan dengan frasa baru.
     pub fn set_pemulihan(&mut self, frasa: &str) -> Result<()> {
         let salt = kdf::random_salt();
-        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt)?;
+        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt, self.file.frasa_m_kib)?;
         let blob = Sealed::buat(&kunci_frasa, &self.vault_key, AAD_PEMULIHAN);
         kunci_frasa.zeroize();
         self.file.pemulihan = Some(blob?);

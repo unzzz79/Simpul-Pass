@@ -113,10 +113,10 @@ pub fn periksa(frasa: &str) -> Result<Vec<String>> {
 ///
 /// Memakai Argon2id dengan salt tersendiri (`SALT_FRASA`), jadi kunci ini
 /// tidak bisa dipakai silang dengan kunci master.
-pub fn kunci(frasa: &str, salt: &[u8]) -> Result<crate::crypto::Key> {
+pub fn kunci(frasa: &str, salt: &[u8], m_kib: u32) -> Result<crate::crypto::Key> {
     let bersih = rapikan(frasa);
     periksa(&bersih)?;
-    kdf::derive(&bersih, salt, kdf::DEFAULT_M_KIB, kdf::DEFAULT_T, kdf::DEFAULT_P)
+    kdf::derive(&bersih, salt, m_kib, kdf::DEFAULT_T, kdf::DEFAULT_P)
 }
 
 #[cfg(test)]
@@ -162,8 +162,8 @@ mod tests {
 
     #[test]
     fn dua_frasa_berbeda_menghasilkan_kunci_berbeda() {
-        let a = kunci(&buat(12).unwrap(), b"0123456789abcdef").unwrap();
-        let b = kunci(&buat(12).unwrap(), b"0123456789abcdef").unwrap();
+        let a = kunci(&buat(12).unwrap(), b"0123456789abcdef", kdf::DEFAULT_M_KIB).unwrap();
+        let b = kunci(&buat(12).unwrap(), b"0123456789abcdef", kdf::DEFAULT_M_KIB).unwrap();
         assert_ne!(a, b);
     }
 }
