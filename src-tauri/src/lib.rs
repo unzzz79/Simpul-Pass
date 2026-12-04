@@ -19,6 +19,7 @@ pub fn run() {
             pulihkan_vault_ganti_kunci,
             buat_frasa,
             periksa_frasa,
+            cocokkan_frasa,
             ganti_frasa,
             buka_vault,
             kunci_vault,

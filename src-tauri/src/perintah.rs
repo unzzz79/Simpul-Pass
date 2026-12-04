@@ -335,6 +335,21 @@ pub fn periksa_frasa_inti(frasa: &str) -> Result<Vec<String>, String> {
     vault_core::frasa::periksa(frasa).map_err(|e| e.to_string())
 }
 
+/// Cocokkan frasa dengan brankas di perangkat: benar-benar bisa membuka?
+///
+/// Berbeda dari `periksa_frasa` yang hanya memeriksa ejaan kata. Perintah ini
+/// menurunkan kunci dan mencoba membuka bungkus pemulihan — tanpa membuka
+/// brankas atau mengubah isinya.
+pub fn cocokkan_frasa_inti(kondisi: &Kondisi, frasa: &str) -> Result<bool, String> {
+    let teks = std::fs::read_to_string(&kondisi.lokasi)
+        .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
+    let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
+    match Vault::pulihkan(file, frasa) {
+        Ok(_) => Ok(true),
+        Err(_) => Err("frasa pemulihan tidak cocok".to_string()),
+    }
+}
+
 pub fn buka_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
     let teks = std::fs::read_to_string(&kondisi.lokasi)
         .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
@@ -548,6 +563,11 @@ pub fn buat_vault_frasa(
     jumlah_kata: Option<usize>,
 ) -> Result<HasilBuat, String> {
     buat_inti_frasa(&kondisi, &password, jumlah_kata.unwrap_or(12))
+}
+
+#[tauri::command]
+pub fn cocokkan_frasa(kondisi: tauri::State<Kondisi>, frasa: String) -> Result<bool, String> {
+    cocokkan_frasa_inti(&kondisi, &frasa)
 }
 
 #[tauri::command]

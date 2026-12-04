@@ -197,7 +197,7 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
                   setPesanLokal('')
                   setMemeriksa(true)
                   try {
-                    await jb.periksaFrasa(frasa)
+                    await jb.cocokkanFrasa(frasa)
                     setLangkahPulih('kunci')
                   } catch (e) {
                     setPesanLokal(jb.pesanError(e))

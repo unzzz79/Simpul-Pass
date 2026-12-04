@@ -80,6 +80,9 @@ export const buatFrasa = (jumlahKata: number) => invoke<string>('buat_frasa', { 
 /** Periksa frasa; melempar galat bila jumlah kata atau katanya salah. */
 export const periksaFrasa = (frasa: string) => invoke<string[]>('periksa_frasa', { frasa })
 
+/** benar-benar cocok dengan brankas ini? (beda dari periksaFrasa yang cuma ejaan) */
+export const cocokkanFrasa = (frasa: string) => invoke<boolean>('cocokkan_frasa', { frasa })
+
 /** Ganti frasa pemulihan brankas yang sedang terbuka. */
 export const gantiFrasa = (frasa: string) => invoke<void>('ganti_frasa', { frasa })
 export const bukaVault = (password: string) => invoke<Status>('buka_vault', { password })
