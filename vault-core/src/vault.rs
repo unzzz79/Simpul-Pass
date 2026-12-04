@@ -342,13 +342,18 @@ impl Vault {
     }
 
     /// Pasang (atau ganti) kunci pemulihan dengan frasa baru.
+    ///
+    /// Frasa lama otomatis tidak berlaku lagi, jadi kunci baru selalu dibuat
+    /// dengan parameter terbaru — brankas lama ikut naik ke 128 MiB saat
+    /// frasa pemulihannya dibuat ulang.
     pub fn set_pemulihan(&mut self, frasa: &str) -> Result<()> {
         let salt = kdf::random_salt();
-        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt, self.file.frasa_m_kib)?;
+        let mut kunci_frasa = crate::frasa::kunci(frasa, &salt, kdf::DEFAULT_M_KIB)?;
         let blob = Sealed::buat(&kunci_frasa, &self.vault_key, AAD_PEMULIHAN);
         kunci_frasa.zeroize();
         self.file.pemulihan = Some(blob?);
         self.file.pemulihan_salt = B64.encode(salt);
+        self.file.frasa_m_kib = kdf::DEFAULT_M_KIB;
         Ok(())
     }
 
