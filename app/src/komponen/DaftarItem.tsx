@@ -3,6 +3,7 @@ import { cariKategori } from '../data/kategori'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
+import { IkonKosong } from './IkonKosong'
 import { Tile } from './Tile'
 
 export type Saring = null | '2fa' | 'baru3' | 'baruBaru' | 'passkey'
@@ -185,7 +186,7 @@ export function DaftarItem(props: Props) {
             /* brankas benar-benar kosong: keadaan awal, bukan hasil saringan */
             <div className="kosong-awal">
               <span className="kosong-ikon">
-                <Ikon ikon={IKON.kosong} size={34} />
+                <IkonKosong size={32} />
               </span>
               <h3 className="kosong-judul">{t('daftar.kosong.judul')}</h3>
               <p className="kosong-ket">{t('daftar.kosong.ket')}</p>

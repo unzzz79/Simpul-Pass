@@ -706,13 +706,24 @@ input[type='password']::-webkit-textfield-decoration-container {
   animation: kosong-muncul 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
-/* Ikon polos tanpa wadah: latar kotak/lingkaran membuat keadaan kosong
-   terasa seperti kartu kecil, padahal isinya hanya satu lambang. */
+/* Wadah lambang keadaan kosong: kotak 64px bersudut 16px, latar aksen
+   lembut. Latarnya sengaja tipis supaya tidak bersaing dengan tombol
+   impor yang ada tepat di bawahnya. */
 .kosong-ikon {
   display: grid;
   place-items: center;
-  margin-bottom: 2px;
-  color: var(--teks-3);
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: rgb(31 79 216 / 0.08);
+  color: var(--aksen-teks);
+}
+
+:root[data-tema='gelap'] .kosong-ikon {
+  /* 8% di atas latar gelap hampir hilang; dinaikkan supaya wadahnya terlihat */
+  background: rgb(31 79 216 / 0.24);
+  color: #8ea9f5;
 }
 
 .kosong-judul {
