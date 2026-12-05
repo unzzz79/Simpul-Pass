@@ -854,13 +854,16 @@ input[type='password']::-webkit-textfield-decoration-container {
 .detail-brankas {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 24px;
-  padding: 0 10px 0 4px;
+  /* kiri 8px = 5px jarak + tepi ikon; tanpa lingkaran latar, ikon tidak perlu
+     diberi ruang bantalan lagi */
+  padding: 0 10px 0 8px;
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--teks-2);
   font-size: var(--huruf-mikro);
+  font-weight: 550;
   line-height: 1;
 }
 
@@ -873,13 +876,13 @@ input[type='password']::-webkit-textfield-decoration-container {
   color: var(--teks-3);
 }
 
+/* ikon brankas: tanpa lingkaran latar — warnanya datang dari pil induk */
 .ikon-brankas-mini {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  line-height: 0;
 }
 
 .sub-baris {
@@ -1502,6 +1505,18 @@ select.input {
   box-shadow:
     var(--bayang-kartu),
     inset 0 0 0 2px #6c3030;
+}
+
+/* kolom konfirmasi hapus: tepi merah begitu ada isi, supaya jelas bahwa
+   yang diketik menyangkut tindakan merusak */
+.input-bahaya {
+  border-color: var(--bahaya);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bahaya) 14%, transparent);
+}
+
+.input-bahaya:focus {
+  border-color: var(--bahaya);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bahaya) 20%, transparent);
 }
 
 /* ---------- aksen biru: tautan domain, kode 2FA, indikator memuat ---------- */

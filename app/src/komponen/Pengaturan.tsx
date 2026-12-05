@@ -403,11 +403,12 @@ export function Pengaturan({
         </p>
         <div className="set-baris">
           <input
-            className="input"
+            className={'input' + (konfirmasi ? ' input-bahaya' : '')}
             placeholder={t('setelan.hapus.ketik')}
             value={konfirmasi}
             onChange={(e) => setKonfirmasi(e.target.value)}
             style={{ maxWidth: 260 }}
+            aria-invalid={konfirmasi ? true : undefined}
           />
           <button
             className={'btn ' + (konfirmasi === 'HAPUS' ? 'btn-hapus-siap' : 'btn-sekunder btn-hapus-tunggu')}

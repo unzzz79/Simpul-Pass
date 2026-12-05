@@ -32,14 +32,14 @@ type Props = {
 
 const PILIHAN_SARING: { nilai: Exclude<Saring, null>; judul: string; ket: string; ikon: keyof typeof IKON }[] = [
   { nilai: '2fa', judul: 'saring.2fa', ket: 'saring.2fa.ket', ikon: 'perisai' },
-  { nilai: 'baru3', judul: 'saring.ubah3', ket: 'saring.ubah3.ket', ikon: 'pensil' },
+  { nilai: 'baru3', judul: 'saring.diubah', ket: 'saring.diubah.ket', ikon: 'pensil' },
   { nilai: 'baruBaru', judul: 'saring.baru', ket: 'saring.baru.ket', ikon: 'tambah' },
   { nilai: 'passkey', judul: 'saring.passkey', ket: 'saring.passkey.ket', ikon: 'kunciKecil' },
 ]
 
 const LABEL_SARING: Record<Exclude<Saring, null>, string> = {
-  '2fa': '2FA',
-  baru3: 'daftar.hari3',
+  '2fa': 'saring.2fa',
+  baru3: 'saring.diubah',
   baruBaru: 'saring.baru',
   passkey: 'saring.passkey',
 }
@@ -90,8 +90,8 @@ export function DaftarItem(props: Props) {
               >
                 <Ikon ikon={IKON.grid} size={15} />
                 <span>
-                  <strong>{t('nav.semua')}</strong>
-                  <em>{t('daftar.tanpa.saringan')}</em>
+                  <strong>{t('saring.semua')}</strong>
+                  <em>{t('saring.tanpa.filter')}</em>
                 </span>
                 {!saring && <Ikon ikon={IKON.centang} size={14} />}
               </button>

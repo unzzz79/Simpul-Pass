@@ -92,19 +92,25 @@ export function PanelDetail({
         <div className="detail-judul">
           <h2 title={item.judul}>{item.judul}</h2>
           <div className="sub-baris">
-            <span className={'detail-brankas' + (item.brankas ? '' : ' tanpa')}>
+            <span
+              className={'detail-brankas' + (item.brankas ? '' : ' tanpa')}
+              style={
+                item.brankas
+                  ? {
+                      /* ikon dan judul memakai warna brankas yang sama — satu
+                         warna untuk satu penanda, tanpa lingkaran latar */
+                      color: warnaBrankas(gaya[item.brankas]?.warna),
+                      background: warnaBrankas(gaya[item.brankas]?.warna) + '14',
+                    }
+                  : undefined
+              }
+            >
               {item.brankas ? (
                 <>
-                  <span
-                    className="ikon-brankas-mini"
-                    style={{
-                      background: warnaBrankas(gaya[item.brankas]?.warna) + '1A',
-                      color: warnaBrankas(gaya[item.brankas]?.warna),
-                    }}
-                  >
+                  <span className="ikon-brankas-mini" aria-hidden="true">
                     {(() => {
                       const Simbol = ikonBrankas(gaya[item.brankas]?.ikon)
-                      return <Simbol size={12} strokeWidth={2} />
+                      return <Simbol size={13} strokeWidth={2} />
                     })()}
                   </span>
                   {item.brankas}
