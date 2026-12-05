@@ -15,11 +15,12 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ### Diperbaiki
 - **Kotak catatan di panel detail** berlatar sendiri (`--surface-2`) sehingga
-  terlihat sebagai kotak gelap di dalam kartu yang lebih terang
-  (mode gelap: `#1e2430` di atas `#161a23`). Sekarang latarnya transparan,
-  ikut kartu; padding dihapus supaya terbaca seperti kolom nilai lain.
+  terlihat sebagai kotak gelap di dalam kartu. Sekarang memakai `--latar`
+  (`#f8fafc` di tema terang, `#0f1219` di tema gelap) — warna latar halaman
+  detail, bukan warna kartu (`--surface` `#ffffff`). Padding 8/10px
+  dikembalikan supaya tetap terbaca sebagai kotak.
 - **Frasa seed dompet crypto** pada panel detail punya kasus yang sama:
-  tiap kata memakai latar `--surface-2` + tepi. Latarnya kini ikut panel,
+  tiap kata memakai latar `--surface-2` + tepi. Latarnya kini `--latar`,
   tepi tetap dipertahankan sebagai pemisah antar kata.
   Terukur: `.seed-kotak` `rgba(0,0,0,0)` di atas kartu `rgb(255,255,255)`,
   tepi `rgb(229,231,235)`, 12 kata.
