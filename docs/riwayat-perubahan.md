@@ -1,0 +1,153 @@
+# Riwayat perubahan SIMPUL
+
+Catatan setiap build: apa yang berubah, apa yang diperbaiki, dan apa yang masih
+terbuka. Urutan terbaru di atas.
+
+Berkas installer selalu `docs/SIMPUL-0.1.0-x64-setup.exe` — nama berkas tidak
+berganti, jadi versi diukur dari commit terakhir.
+
+---
+
+## Build 05 Des 2026 · 23:1x — contoh isi, kalender sendiri, catatan berbaris
+
+**Commit kode:** `contoh isi semua kolom` → `catatan berbaris + contoh`
+**Ukuran installer:** 1,40 MiB
+
+### Ditambahkan
+- **Kalender sendiri** (`app/src/komponen/Kalender.tsx`) menggantikan kalender
+  bawaan peramban. Kalender bawaan tidak bisa diatur: ikonnya selalu hitam
+  sehingga hilang di tema gelap, sudutnya kotak, tombolnya berbahasa Inggris.
+- Kunci bahasa baru: `umum.contoh`, `umum.pilih.tanggal`, `umum.kosongkan`,
+  `umum.hari.ini`, `umum.bulan.sebelum`, `umum.bulan.sesudah`.
+- Fungsi `contoh()` di `app/src/lib/bahasa.ts` — awalan contoh isian mengikuti
+  bahasa aktif (`contoh` / `e.g.` / `例:` / `例如`).
+
+### Diperbaiki
+- **Kolom Catatan tidak bisa Enter.** Penyebabnya kolom itu memakai `<input>`,
+  bukan `<textarea>`. Sekarang `<textarea>` 4 baris, bisa diubah tingginya, dan
+  baris baru tersimpan serta tampil di panel detail (`white-space: pre-wrap`).
+- **Contoh isian memakai kata "mis."** Diganti kata "contoh" sesuai bahasa.
+  Sebanyak 72 awalan `mis.` dibuang dari data; awalannya kini diberikan saat
+  render, bukan disimpan di data.
+- **Contoh isian terlalu mirip teks asli.** Placeholder dibuat lebih samar
+  (`--teks-3` dengan campuran transparan 12%) dan bobot huruf diturunkan.
+- **Panel detail menampilkan kolom yang tidak dimiliki kategori.** Catatan
+  tidak lagi menampilkan Nama pengguna, Kata sandi, Situs web, atau tulisan
+  "Tidak ada".
+- **`Kadaluarsa` pada Produk** masih teks bebas; sekarang memakai kalender.
+- **Placeholder Alamat pada Kontak** berisi contoh crypto (`0xabc123…`);
+  diperbaiki menjadi contoh alamat.
+
+### Terukur
+- Placeholder: `contoh GitHub`, `contoh aku@contoh.id`, `contoh kerja, kode`.
+- Catatan: 3 baris tersimpan, tinggi kotak 67 px, `white-space: pre-wrap`.
+- Panel detail Catatan: label `['Catatan', 'ID Item', 'ID Brankas']`,
+  elemen "Tidak ada" = 0.
+- Panel detail Identitas: tetap menampilkan Email dan Situs web di kelompok
+  `Detail pribadi` dan `Detail kontak` — tidak ada data yang hilang.
+- Kalender: radius 13 px, 42 sel, hari Sen–Min, tombol Kosongkan / Hari ini,
+  `input[type=date]` = 0.
+
+### Masih terbuka
+- Passkey belum dibuat; filter Passkey akan kosong sampai ada item passkey.
+- Graf node di aplikasi belum ada.
+- NDK Android belum terpasang.
+
+---
+
+## Build 05 Des 2026 · 23:06 — contoh isi semua kolom
+
+**Commit kode:** `e599702`
+**Installer:** `411eb9f`
+
+- 66 kolom formulir mendapat contoh isi (identitas, teknologi, keuangan,
+  crypto, dokumen, kontak, alamat, produk).
+- `Kadaluarsa` pada kategori Produk dijadikan jenis tanggal.
+- Placeholder Alamat pada Kontak dibetulkan.
+- Tag: `kerja, kode` → contoh isi.
+
+Terukur per kategori: Identitas 19 kolom, SIM 8, Akun bank 8, Kartu kredit 7,
+Basis data 9 — semuanya berisi contoh.
+
+---
+
+## Build 05 Des 2026 · 22:39 — kalender sendiri, detail hanya kolom formulir
+
+**Commit kode:** `3da9608`
+**Installer:** `76f3c4f`
+
+- `Kalender.tsx` dibuat: nama bulan Indonesia, minggu mulai Senin, 42 sel,
+  isian manual (`5/12/2026`, `05-12-2026`, `2026-12-05`), kaki Kosongkan /
+  Hari ini, Esc dan klik luar menutup.
+- CSS `.kalender-*`: popup 292 px, radius panel, z-index 40, input diberi
+  ruang kanan 42 px.
+- Panel detail: blok hanya muncul bila kolom ada di formulir kategori dan
+  terisi.
+
+---
+
+## Build 05 Des 2026 · 21:53 — setelan, saringan, pil brankas
+
+**Commit kode:** `8c34ed9`
+**Installer:** `8f05ea3`
+
+- Garis tepi merah pada kolom konfirmasi hapus brankas saat salah ketik.
+- Label saringan diperjelas: Semua (Tanpa Filter), 2FA (Akun dengan seed TOTP
+  aktif), Diubah, Baru (3 hari terakhir), Passkey.
+- Pil brankas pada panel detail dirapikan; warna judul mengikuti warna ikon.
+- Label dan ikon brankas di bawah judul dirapikan.
+- Kolom formulir yang tidak diisi tidak ditampilkan di panel detail.
+
+---
+
+## Build 05 Des 2026 · 20:50 — 2FA otpauth
+
+**Commit kode:** `23c8734`
+**Installer:** `7dae358`
+
+- Seed 2FA menerima format `otpauth://` selain base32 biasa.
+- Seed rusak tidak lagi gagal diam: muncul pesan galat yang jelas.
+- Perbaikan bug: kode 2FA tidak bisa disalin dan nomornya tidak terlihat.
+
+---
+
+## Build 05 Des 2026 · 20:27 — ikon domain
+
+**Commit kode:** `92c80d4`
+**Installer:** `44938c4`
+
+- Ikon dari domain memakai pelat putih netral + cincin abu (`.tile-gambar`).
+- Alasan: dari 15 favicon yang diukur, 6 berwarna hitam dan hilang di tile
+  gelap; hanya 2 yang putih. Pelat putih lolos 8 dari 13 contoh.
+
+---
+
+## Build 05 Des 2026 · 18:57 — impor tanpa pilih brankas
+
+**Commit kode:** `ce67881`
+**Installer:** `328cd36`
+
+- Dialog impor tidak lagi menanyakan brankas tujuan; semua item masuk
+  "Semua item".
+
+---
+
+## Build 05 Des 2026 · 18:29 — brankas awal
+
+**Commit kode:** `8cdcdc7`
+**Installer:** `fd5a88c`
+
+- Brankas baru langsung berisi satu brankas "Pribadi" dengan ikon hati.
+- Berlaku juga untuk brankas hasil pemulihan frasa dan brankas yang dibuat
+  ulang setelah dihapus.
+- Uji `vault-core`: 36 + 7 + 7 + 10 + 1 lulus.
+
+---
+
+## Cara membaca catatan ini
+
+- **Commit kode** — commit di branch `master` yang berisi perubahan aplikasi.
+- **Installer** — commit yang menambahkan berkas `.exe` hasil build.
+- **Terukur** — angka yang benar-benar dibaca dari aplikasi atau uji, bukan
+  perkiraan.
+- **Masih terbuka** — hal yang diketahui belum selesai, supaya tidak terlupa.

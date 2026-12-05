@@ -6,7 +6,7 @@ import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
 import { bacaIkon } from '../lib/ikon'
-import { t } from '../lib/bahasa'
+import { contoh, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
@@ -67,11 +67,13 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const bersihkan = (kunci: string) =>
     setKurang((p) => (p.includes(kunci) ? p.filter((k) => k !== kunci) : p))
 
-  const ubah = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    hapusGalat()
-    bersihkan(String(k))
-    setF((p) => ({ ...p, [k]: e.target.value }))
-  }
+  const ubah =
+    (k: keyof typeof f) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      hapusGalat()
+      bersihkan(String(k))
+      setF((p) => ({ ...p, [k]: e.target.value }))
+    }
 
   const ubahTambahan = (kunci: string, nilai: string) => {
     hapusGalat()
@@ -194,7 +196,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         autoFocus
         value={f.judul}
         onChange={ubah('judul')}
-        placeholder="mis. GitHub"
+        placeholder={contoh('GitHub')}
       />
 
       {(umum.has('pengguna') || umum.has('email')) && (
@@ -204,7 +206,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             className={kelas('input', 'email')}
             value={f.email}
             onChange={ubah('email')}
-            placeholder="nama@contoh.id"
+            placeholder={contoh('nama@contoh.id')}
           />
         </>
       )}
@@ -220,7 +222,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             className={kelas('input mono', 'sandi')}
             value={f.sandi}
             onChange={ubah('sandi')}
-            placeholder="mis. KudaBiru#2026"
+            placeholder={contoh('KudaBiru#2026')}
           />
         </>
       )}
@@ -240,7 +242,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
                     rows={4}
                     value={tambahan[m.kunci] ?? ''}
                     onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
-                    placeholder={m.placeholder}
+                    placeholder={m.placeholder ? contoh(m.placeholder) : undefined}
                   />
                 ) : m.jenis === 'date' ? (
                   <Kalender
@@ -253,7 +255,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
                     type={m.rahasia ? 'password' : (m.jenis ?? 'text')}
                     value={tambahan[m.kunci] ?? ''}
                     onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
-                    placeholder={m.placeholder}
+                    placeholder={m.placeholder ? contoh(m.placeholder) : undefined}
                   />
                 )}
               </div>
@@ -268,7 +270,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             className={kelas('input', 'domain')}
             value={f.domain}
             onChange={ubah('domain')}
-            placeholder="github.com, gist.github.com"
+            placeholder={contoh('github.com, gist.github.com')}
           />
         </>
       )}
@@ -280,7 +282,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             className={kelas('input mono', 'totp')}
             value={f.totp}
             onChange={ubah('totp')}
-            placeholder="JBSWY3DPEHPK3PXP"
+            placeholder={contoh('JBSWY3DPEHPK3PXP')}
           />
         </>
       )}
@@ -288,10 +290,15 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       <LampiranMedan nilai={tambahan['lampiran']} onChange={(json) => ubahTambahan('lampiran', json)} />
 
       <Label teks={t('form.catatan')} kunci="catatan" />
-      <input
-        className={kelas('input', 'catatan')}
+      {/* textarea, bukan input: catatan perlu baris baru */}
+      <textarea
+        className={kelas('input area-catatan', 'catatan')}
+        rows={4}
         value={f.catatan}
         onChange={ubah('catatan')}
+        placeholder={contoh(
+          'catatan bebas: nomor darurat, langkah pemulihan, atau hal yang perlu diingat',
+        )}
       />
 
       <Label teks={t('form.tag')} kunci="tags" />
@@ -299,7 +306,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         className={kelas('input', 'tags')}
         value={f.tags}
         onChange={ubah('tags')}
-        placeholder="mis. kerja, kode"
+        placeholder={contoh('kerja, kode')}
       />
 
       <label className="label">{t('form.ikon')}</label>

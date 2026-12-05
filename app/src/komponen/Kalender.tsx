@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { t } from '../lib/bahasa'
+import { contoh, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -172,7 +172,7 @@ export function Kalender({ nilai, onChange, id }: Props) {
           id={id}
           className="input"
           value={ketik}
-          placeholder="5 Desember 2026"
+          placeholder={contoh('5 Desember 2026')}
           autoComplete="off"
           onChange={(e) => {
             setKetik(e.target.value)

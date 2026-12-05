@@ -35,6 +35,7 @@ const TEKS: Record<string, Empat> = {
   'umum.hari.ini': ['Hari ini', 'Today', '今日', '今天'],
   'umum.bulan.sebelum': ['Bulan sebelumnya', 'Previous month', '前の月', '上个月'],
   'umum.bulan.sesudah': ['Bulan berikutnya', 'Next month', '次の月', '下个月'],
+  'umum.contoh': ['contoh {isi}', 'e.g. {isi}', '例: {isi}', '例如 {isi}'],
   'umum.kembali': ['Kembali', 'Back', '戻る', '返回'],
   'umum.sunting': ['Sunting', 'Edit', '編集', '编辑'],
   'umum.salin': ['Salin', 'Copy', 'コピー', '复制'],
@@ -639,4 +640,14 @@ export function jumlahItem(n: number): string {
 
 export function jumlahTeks(): number {
   return Object.keys(TEKS).length
+}
+
+/**
+ * Awalan contoh isian pada formulir.
+ * Bahasa Indonesia memakai "contoh", bahasa lain memakai padanannya.
+ * Dipakai untuk placeholder supaya teks contoh tidak tertukar dengan
+ * nilai yang benar-benar diisi pengguna.
+ */
+export function contoh(isi: string): string {
+  return t('umum.contoh', { isi })
 }

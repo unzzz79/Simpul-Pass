@@ -145,8 +145,14 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .input::placeholder {
-  font-weight: 420;
-  color: var(--teks-2);
+  font-weight: 400;
+  /*
+   * Contoh isian dibuat sedikit lebih samar daripada teks yang benar-benar
+   * diketik, supaya jelas ini hanya petunjuk. --teks-3 dicampur transparan
+   * 12% agar tetap terbaca (di atas 4:1) tanpa terlihat seperti nilai terisi.
+   */
+  color: color-mix(in srgb, var(--teks-3) 88%, transparent);
+  opacity: 1; /* Firefox menurunkan opasitas placeholder; matikan agar warna di atas berlaku */
 }
 
 .input:focus {
@@ -3946,6 +3952,15 @@ textarea:focus-visible,
 
 
 /* isian panjang: kunci privat SSH, frasa seed */
+.area-catatan {
+  min-height: 104px;
+  resize: vertical;
+  line-height: 1.55;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: var(--huruf-dasar);
+}
+
 .area-panjang {
   min-height: 96px;
   resize: vertical;

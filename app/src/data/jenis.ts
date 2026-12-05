@@ -24,7 +24,7 @@ export type Medan = {
  */
 export const MEDAN: Record<string, Medan[]> = {
   login: [
-    { kunci: 'pengguna', label: 'Username', placeholder: 'mis. aku@contoh.id' },
+    { kunci: 'pengguna', label: 'Username', placeholder: 'aku@contoh.id' },
   ],
 
   // generator sandi: kolom sandi inti + catatan; tanpa isian tambahan
@@ -33,59 +33,59 @@ export const MEDAN: Record<string, Medan[]> = {
   catatan: [],
 
   identitas: [
-    { kunci: 'nama_lengkap', label: 'Nama lengkap', bagian: 'Detail pribadi', wajib: true, placeholder: 'mis. Nama Contoh' },
-    { kunci: 'tgl_lahir', label: 'Tanggal lahir', bagian: 'Detail pribadi', wajib: true, jenis: 'date', placeholder: 'mis. 12 Mei 1996' },
+    { kunci: 'nama_lengkap', label: 'Nama lengkap', bagian: 'Detail pribadi', wajib: true, placeholder: 'Nama Contoh' },
+    { kunci: 'tgl_lahir', label: 'Tanggal lahir', bagian: 'Detail pribadi', wajib: true, jenis: 'date', placeholder: '12 Mei 1996' },
     { kunci: 'jenis_kelamin', label: 'Jenis kelamin', bagian: 'Detail pribadi', wajib: true, placeholder: 'Laki-laki / Perempuan' },
-    { kunci: 'email', label: 'Email', bagian: 'Detail pribadi', wajib: true, jenis: 'email', placeholder: 'mis. aku@contoh.id' },
-    { kunci: 'telepon', label: 'No. telepon', bagian: 'Detail pribadi', wajib: true, jenis: 'tel', placeholder: 'mis. 0812 3456 7890' },
+    { kunci: 'email', label: 'Email', bagian: 'Detail pribadi', wajib: true, jenis: 'email', placeholder: 'aku@contoh.id' },
+    { kunci: 'telepon', label: 'No. telepon', bagian: 'Detail pribadi', wajib: true, jenis: 'tel', placeholder: '0812 3456 7890' },
 
-    { kunci: 'organisasi', label: 'Organisasi', bagian: 'Detail alamat', wajib: true, placeholder: 'mis. PT Contoh Jaya' },
-    { kunci: 'alamat', label: 'Alamat jalan, P.O Box', bagian: 'Detail alamat', wajib: true, placeholder: 'mis. 0xabc123…' },
-    { kunci: 'kode_pos', label: 'Kode pos', bagian: 'Detail alamat', wajib: true, placeholder: 'mis. 12345' },
-    { kunci: 'kota', label: 'Kota', bagian: 'Detail alamat', wajib: true, placeholder: 'mis. Jakarta Selatan' },
-    { kunci: 'provinsi', label: 'Negara bagian / provinsi', bagian: 'Detail alamat', wajib: true, placeholder: 'mis. DKI Jakarta' },
-    { kunci: 'negara', label: 'Negara / wilayah', bagian: 'Detail alamat', wajib: true, placeholder: 'mis. Indonesia' },
+    { kunci: 'organisasi', label: 'Organisasi', bagian: 'Detail alamat', wajib: true, placeholder: 'PT Contoh Jaya' },
+    { kunci: 'alamat', label: 'Alamat jalan, P.O Box', bagian: 'Detail alamat', wajib: true, placeholder: '0xabc123…' },
+    { kunci: 'kode_pos', label: 'Kode pos', bagian: 'Detail alamat', wajib: true, placeholder: '12345' },
+    { kunci: 'kota', label: 'Kota', bagian: 'Detail alamat', wajib: true, placeholder: 'Jakarta Selatan' },
+    { kunci: 'provinsi', label: 'Negara bagian / provinsi', bagian: 'Detail alamat', wajib: true, placeholder: 'DKI Jakarta' },
+    { kunci: 'negara', label: 'Negara / wilayah', bagian: 'Detail alamat', wajib: true, placeholder: 'Indonesia' },
 
-    { kunci: 'situs', label: 'Situs web', bagian: 'Detail kontak', jenis: 'url', placeholder: 'mis. contoh.id' },
-    { kunci: 'linkedin', label: 'LinkedIn', bagian: 'Detail kontak', jenis: 'url', placeholder: 'mis. linkedin.com/in/rizky' },
-    { kunci: 'instagram', label: 'Nama pengguna Instagram', bagian: 'Detail kontak', placeholder: 'mis. @rizkyunzzz' },
-    { kunci: 'x', label: 'Nama pengguna X', bagian: 'Detail kontak', placeholder: 'mis. @rizkyunzzz' },
-    { kunci: 'reddit', label: 'Nama pengguna Reddit', bagian: 'Detail kontak', placeholder: 'mis. u/rizkyunzzz' },
+    { kunci: 'situs', label: 'Situs web', bagian: 'Detail kontak', jenis: 'url', placeholder: 'contoh.id' },
+    { kunci: 'linkedin', label: 'LinkedIn', bagian: 'Detail kontak', jenis: 'url', placeholder: 'linkedin.com/in/rizky' },
+    { kunci: 'instagram', label: 'Nama pengguna Instagram', bagian: 'Detail kontak', placeholder: '@rizkyunzzz' },
+    { kunci: 'x', label: 'Nama pengguna X', bagian: 'Detail kontak', placeholder: '@rizkyunzzz' },
+    { kunci: 'reddit', label: 'Nama pengguna Reddit', bagian: 'Detail kontak', placeholder: 'u/rizkyunzzz' },
   ],
 
   apikey: [
-    { kunci: 'kunci', label: 'Kunci API', rahasia: true, panjang: true, wajib: true, placeholder: 'mis. sk-proj-abc123…' },
-    { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date', placeholder: 'mis. 31 Desember 2027' },
+    { kunci: 'kunci', label: 'Kunci API', rahasia: true, panjang: true, wajib: true, placeholder: 'sk-proj-abc123…' },
+    { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date', placeholder: '31 Desember 2027' },
   ],
 
   lisensi: [
-    { kunci: 'lisensi', label: 'Lisensi key', wajib: true, panjang: true, placeholder: 'mis. XXXX-XXXX-XXXX-XXXX' },
-    { kunci: 'produk', label: 'Software', placeholder: 'mis. Adobe Photoshop 2026' },
-    { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date', placeholder: 'mis. 31 Desember 2027' },
-    { kunci: 'pemilik', label: 'Pemilik', placeholder: 'mis. Nama Contoh' },
+    { kunci: 'lisensi', label: 'Lisensi key', wajib: true, panjang: true, placeholder: 'XXXX-XXXX-XXXX-XXXX' },
+    { kunci: 'produk', label: 'Software', placeholder: 'Adobe Photoshop 2026' },
+    { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date', placeholder: '31 Desember 2027' },
+    { kunci: 'pemilik', label: 'Pemilik', placeholder: 'Nama Contoh' },
   ],
 
   basisdata: [
     { kunci: 'mesin', label: 'Mesin', placeholder: 'MySQL / PostgreSQL / MongoDB' },
-    { kunci: 'host', label: 'Host', placeholder: 'mis. db.contoh.id:5432' },
+    { kunci: 'host', label: 'Host', placeholder: 'db.contoh.id:5432' },
     { kunci: 'port', label: 'Port', placeholder: '3306' },
-    { kunci: 'nama_db', label: 'Nama basis data', placeholder: 'mis. produksi' },
-    { kunci: 'pengguna', label: 'Pengguna', placeholder: 'mis. admin' },
+    { kunci: 'nama_db', label: 'Nama basis data', placeholder: 'produksi' },
+    { kunci: 'pengguna', label: 'Pengguna', placeholder: 'admin' },
   ],
 
   server: [
-    { kunci: 'host', label: 'Alamat / IP server', wajib: true, placeholder: 'mis. db.contoh.id:5432' },
+    { kunci: 'host', label: 'Alamat / IP server', wajib: true, placeholder: 'db.contoh.id:5432' },
     { kunci: 'port', label: 'Port SSH', placeholder: '22' },
     { kunci: 'sistem', label: 'Sistem operasi', placeholder: 'Ubuntu 24.04' },
-    { kunci: 'pengguna', label: 'Pengguna', placeholder: 'mis. admin' },
+    { kunci: 'pengguna', label: 'Pengguna', placeholder: 'admin' },
     { kunci: 'penyedia', label: 'Penyedia', placeholder: 'VPS / AWS / Hetzner' },
   ],
 
   ssh: [
     { kunci: 'host', label: 'Host', placeholder: '192.168.1.1' },
     { kunci: 'port', label: 'Port', placeholder: '22' },
-    { kunci: 'pengguna', label: 'Pengguna', placeholder: 'mis. admin' },
-    { kunci: 'kunci_privat', label: 'Kunci privat', rahasia: true, panjang: true, placeholder: 'mis. -----BEGIN OPENSSH PRIVATE KEY-----' },
+    { kunci: 'pengguna', label: 'Pengguna', placeholder: 'admin' },
+    { kunci: 'kunci_privat', label: 'Kunci privat', rahasia: true, panjang: true, placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----' },
   ],
 
   wifi: [
@@ -95,87 +95,87 @@ export const MEDAN: Record<string, Medan[]> = {
   ],
 
   bank: [
-    { kunci: 'nama_bank', label: 'Nama bank', wajib: true, placeholder: 'mis. Bank Central Asia' },
-    { kunci: 'norek', label: 'No. rekening', wajib: true, placeholder: 'mis. 1234567890' },
+    { kunci: 'nama_bank', label: 'Nama bank', wajib: true, placeholder: 'Bank Central Asia' },
+    { kunci: 'norek', label: 'No. rekening', wajib: true, placeholder: '1234567890' },
     { kunci: 'tipe', label: 'Tipe rekening', placeholder: 'Tabungan / Giro' },
   ],
 
   kartu: [
-    { kunci: 'nama_kartu', label: 'Nama pada kartu', placeholder: 'mis. RIZKY UNZZZ' },
+    { kunci: 'nama_kartu', label: 'Nama pada kartu', placeholder: 'RIZKY UNZZZ' },
     { kunci: 'nomor', label: 'Nomor kartu', placeholder: '4111 1111 1111 1111' },
     { kunci: 'berlaku', label: 'Masa berlaku', placeholder: '09/28' },
-    { kunci: 'cvv', label: 'CVV (kode keamanan)', rahasia: true, placeholder: 'mis. 123' },
+    { kunci: 'cvv', label: 'CVV (kode keamanan)', rahasia: true, placeholder: '123' },
   ],
 
   crypto: [
-    { kunci: 'nama_dompet', label: 'Nama dompet', placeholder: 'mis. Dompet Utama' },
-    { kunci: 'alamat', label: 'Alamat', placeholder: 'mis. Jl. Melati 5' },
+    { kunci: 'nama_dompet', label: 'Nama dompet', placeholder: 'Dompet Utama' },
+    { kunci: 'alamat', label: 'Alamat', placeholder: 'Jl. Melati 5' },
     { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum / Solana' },
-    { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true, placeholder: 'mis. -----BEGIN OPENSSH PRIVATE KEY-----' },
-    { kunci: 'frasa', label: 'Frasa pemulihan (12/24 kata)', rahasia: true, panjang: true, seed: true, placeholder: 'mis. 12 atau 24 kata, dipisah spasi' },
+    { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true, placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----' },
+    { kunci: 'frasa', label: 'Frasa pemulihan (12/24 kata)', rahasia: true, panjang: true, seed: true, placeholder: '12 atau 24 kata, dipisah spasi' },
   ],
 
   sim: [
-    { kunci: 'nomor', label: 'Nomor SIM', wajib: true, placeholder: 'mis. 1234-5678-901234' },
-    { kunci: 'golongan', label: 'Golongan', placeholder: 'mis. B1' },
-    { kunci: 'terbit', label: 'Tanggal terbit', jenis: 'date', placeholder: 'mis. 12 Mei 2022' },
-    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: 'mis. 12 Mei 2027' },
+    { kunci: 'nomor', label: 'Nomor SIM', wajib: true, placeholder: '1234-5678-901234' },
+    { kunci: 'golongan', label: 'Golongan', placeholder: 'B1' },
+    { kunci: 'terbit', label: 'Tanggal terbit', jenis: 'date', placeholder: '12 Mei 2022' },
+    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: '12 Mei 2027' },
     { kunci: 'penerbit', label: 'Penerbit', placeholder: 'Polres Jakarta Selatan' },
   ],
 
   medis: [
-    { kunci: 'dokter', label: 'Dokter', placeholder: 'mis. dr. Andi Saputra' },
-    { kunci: 'klinik', label: 'Klinik / rumah sakit', placeholder: 'mis. Klinik Sehat Sentosa' },
-    { kunci: 'gol_darah', label: 'Golongan darah', placeholder: 'mis. O+' },
-    { kunci: 'alergi', label: 'Alergi', placeholder: 'mis. udang, debu' },
-    { kunci: 'nomor_rekam', label: 'Nomor rekam medis', placeholder: 'mis. RM-0012345' },
+    { kunci: 'dokter', label: 'Dokter', placeholder: 'dr. Andi Saputra' },
+    { kunci: 'klinik', label: 'Klinik / rumah sakit', placeholder: 'Klinik Sehat Sentosa' },
+    { kunci: 'gol_darah', label: 'Golongan darah', placeholder: 'O+' },
+    { kunci: 'alergi', label: 'Alergi', placeholder: 'udang, debu' },
+    { kunci: 'nomor_rekam', label: 'Nomor rekam medis', placeholder: 'RM-0012345' },
   ],
 
   keanggotaan: [
-    { kunci: 'organisasi', label: 'Organisasi / klub', wajib: true, placeholder: 'mis. Klub Lari Senayan' },
-    { kunci: 'nomor', label: 'Nomor anggota', placeholder: 'mis. 00123456' },
-    { kunci: 'tingkat', label: 'Tingkat', placeholder: 'mis. Gold' },
-    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: 'mis. 12 Mei 2027' },
+    { kunci: 'organisasi', label: 'Organisasi / klub', wajib: true, placeholder: 'Klub Lari Senayan' },
+    { kunci: 'nomor', label: 'Nomor anggota', placeholder: '00123456' },
+    { kunci: 'tingkat', label: 'Tingkat', placeholder: 'Gold' },
+    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: '12 Mei 2027' },
   ],
 
   paspor: [
-    { kunci: 'nomor', label: 'Nomor paspor', wajib: true, placeholder: 'mis. A1234567' },
-    { kunci: 'negara', label: 'Negara penerbit', placeholder: 'mis. Indonesia' },
-    { kunci: 'terbit', label: 'Tanggal terbit', jenis: 'date', placeholder: 'mis. 12 Mei 2022' },
-    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: 'mis. 12 Mei 2027' },
+    { kunci: 'nomor', label: 'Nomor paspor', wajib: true, placeholder: 'A1234567' },
+    { kunci: 'negara', label: 'Negara penerbit', placeholder: 'Indonesia' },
+    { kunci: 'terbit', label: 'Tanggal terbit', jenis: 'date', placeholder: '12 Mei 2022' },
+    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: '12 Mei 2027' },
   ],
 
   hadiah: [
-    { kunci: 'program', label: 'Program', placeholder: 'mis. Stamp kopi' },
-    { kunci: 'nomor', label: 'Nomor kartu / kode', placeholder: 'mis. 0012 3456 7890' },
-    { kunci: 'poin', label: 'Poin terkumpul', jenis: 'number', placeholder: 'mis. 1250' },
-    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: 'mis. 12 Mei 2027' },
+    { kunci: 'program', label: 'Program', placeholder: 'Stamp kopi' },
+    { kunci: 'nomor', label: 'Nomor kartu / kode', placeholder: '0012 3456 7890' },
+    { kunci: 'poin', label: 'Poin terkumpul', jenis: 'number', placeholder: '1250' },
+    { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date', placeholder: '12 Mei 2027' },
   ],
 
   ssn: [
-    { kunci: 'nomor', label: 'Nomor jaminan sosial', rahasia: true, wajib: true, placeholder: 'mis. 123-45-6789' },
-    { kunci: 'negara', label: 'Negara penerbit', placeholder: 'mis. Indonesia' },
+    { kunci: 'nomor', label: 'Nomor jaminan sosial', rahasia: true, wajib: true, placeholder: '123-45-6789' },
+    { kunci: 'negara', label: 'Negara penerbit', placeholder: 'Indonesia' },
   ],
 
   // ---------- kategori lama ----------
   kontak: [
-    { kunci: 'nama_lengkap', label: 'Nama lengkap', placeholder: 'mis. Nama Contoh' },
-    { kunci: 'telepon', label: 'Telepon', placeholder: 'mis. 0812 3456 7890' },
-    { kunci: 'alamat', label: 'Alamat', placeholder: 'mis. Jl. Melati 5' },
+    { kunci: 'nama_lengkap', label: 'Nama lengkap', placeholder: 'Nama Contoh' },
+    { kunci: 'telepon', label: 'Telepon', placeholder: '0812 3456 7890' },
+    { kunci: 'alamat', label: 'Alamat', placeholder: 'Jl. Melati 5' },
   ],
   alamat: [
-    { kunci: 'jalan', label: 'Jalan dan nomor', placeholder: 'mis. Jl. Melati 5' },
-    { kunci: 'kota', label: 'Kota', placeholder: 'mis. Jakarta Selatan' },
-    { kunci: 'provinsi', label: 'Provinsi', placeholder: 'mis. DKI Jakarta' },
-    { kunci: 'kode_pos', label: 'Kode pos', placeholder: 'mis. 12345' },
-    { kunci: 'negara', label: 'Negara', placeholder: 'mis. Indonesia' },
+    { kunci: 'jalan', label: 'Jalan dan nomor', placeholder: 'Jl. Melati 5' },
+    { kunci: 'kota', label: 'Kota', placeholder: 'Jakarta Selatan' },
+    { kunci: 'provinsi', label: 'Provinsi', placeholder: 'DKI Jakarta' },
+    { kunci: 'kode_pos', label: 'Kode pos', placeholder: '12345' },
+    { kunci: 'negara', label: 'Negara', placeholder: 'Indonesia' },
   ],
   passkey: [],
   produk: [
-    { kunci: 'lisensi', label: 'Lisensi key', panjang: true, placeholder: 'mis. XXXX-XXXX-XXXX-XXXX' },
-    { kunci: 'produk', label: 'Produk', placeholder: 'mis. SIMPUL Pro' },
+    { kunci: 'lisensi', label: 'Lisensi key', panjang: true, placeholder: 'XXXX-XXXX-XXXX-XXXX' },
+    { kunci: 'produk', label: 'Produk', placeholder: 'SIMPUL Pro' },
     { kunci: 'kedaluwarsa', label: 'Kadaluarsa', jenis: 'date' },
-    { kunci: 'pemilik', label: 'Pemilik', placeholder: 'mis. Nama Contoh' },
+    { kunci: 'pemilik', label: 'Pemilik', placeholder: 'Nama Contoh' },
   ],
 }
 
