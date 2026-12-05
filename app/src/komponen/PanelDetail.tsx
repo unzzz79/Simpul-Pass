@@ -46,7 +46,7 @@ export function PanelDetail({
 
   // TOTP dihitung di sini, bukan di App: kalau di App, setiap detik seluruh
   // pohon (termasuk ratusan baris daftar) ikut dirender ulang.
-  const { kode, sisa } = useTotp(item?.totp)
+  const { kode, sisa, galat: galatTotp } = useTotp(item?.totp)
 
   // beri kilau singkat tiap kode 2FA berganti (tiap 30 detik, bukan tiap detik)
   const [kilau, setKilau] = useState(false)
@@ -353,11 +353,22 @@ export function PanelDetail({
                 </svg>
                 <span className="totp-sisa">{sisa}s</span>
                 <span className="aksi-field">
-                  <button className="btn-ikon" onClick={() => kode && salin(kode)} aria-label={t('detail.salin.2fa')}>
+                  <button
+                    className="btn-ikon"
+                    onClick={() => kode && salin(kode)}
+                    aria-label={t('detail.salin.2fa')}
+                    disabled={!kode}
+                    title={kode ? t('detail.salin.2fa') : galatTotp || t('detail.2fa.galat')}
+                  >
                     <Ikon ikon={IKON.salin} size={15} />
                   </button>
                 </span>
               </div>
+              {!kode && galatTotp && (
+                <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
+                  {t('detail.2fa.galat')} {galatTotp}
+                </p>
+              )}
             </div>
           </div>
         )}

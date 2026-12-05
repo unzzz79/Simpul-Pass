@@ -12,11 +12,14 @@ import * as jb from '../jembatan'
 export function useTotp(seed: string | null | undefined) {
   const [kode, setKode] = useState<string | null>(null)
   const [sisa, setSisa] = useState(sisaDetik())
+  /** alasan kode tidak bisa dihitung; kosong = tidak ada masalah */
+  const [galat, setGalat] = useState('')
 
   useEffect(() => {
     let hidup = true
     if (!seed) {
       setKode(null)
+      setGalat('')
       return
     }
 
@@ -27,12 +30,17 @@ export function useTotp(seed: string | null | undefined) {
           if (!hidup) return
           setKode(r.kode)
           setSisa(Number(r.sisa))
-        } catch {
-          if (hidup) setKode(null)
+          setGalat('')
+        } catch (e) {
+          if (!hidup) return
+          setKode(null)
+          // dulu galat ditelan diam-diam: kode tampil "••• •••" tanpa sebab
+          setGalat(jb.pesanError(e) || 'Seed 2FA tidak dikenali')
         }
       } else {
         setKode(totpTiruan(seed))
         setSisa(sisaDetik())
+        setGalat('')
       }
     }
 
@@ -53,5 +61,5 @@ export function useTotp(seed: string | null | undefined) {
     }
   }, [seed])
 
-  return { kode, sisa }
+  return { kode, sisa, galat }
 }

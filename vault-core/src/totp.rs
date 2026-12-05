@@ -51,12 +51,39 @@ pub fn decode_base32(teks: &str) -> Result<Vec<u8>> {
     Ok(keluaran)
 }
 
+/// Ambil seed base32 dari apa pun yang biasanya tersimpan di item.
+///
+/// Ekspor dari Bitwarden, Proton Pass, 1Password, dan Aegis menaruh URI
+/// lengkap di kolom 2FA (`otpauth://totp/Issuer:akun?secret=BASE32&issuer=…`),
+/// bukan base32 polos. Tanpa ini kode gagal dihitung dan tampil sebagai
+/// "••• •••" tanpa penjelasan.
+pub fn seed_dari(teks: &str) -> String {
+    let t = teks.trim();
+    if !t.to_lowercase().starts_with("otpauth://") {
+        return t.to_string();
+    }
+    // ambil parameter `secret=` sampai `&`, `#`, atau akhir
+    let Some(pos) = t.to_lowercase().find("secret=") else {
+        return t.to_string();
+    };
+    let sesudah = &t[pos + "secret=".len()..];
+    let akhir = sesudah
+        .find(['&', '#'])
+        .unwrap_or(sesudah.len());
+    let seed = sesudah[..akhir].trim();
+    if seed.is_empty() {
+        t.to_string()
+    } else {
+        seed.to_string()
+    }
+}
+
 /// Hitung kode TOTP. `detik` adalah UNIX timestamp (detik).
 pub fn hitung(seed_base32: &str, detik: u64, digit: u32) -> Result<String> {
     if !(6..=8).contains(&digit) {
         return Err(VaultError::Corrupt("jumlah digit TOTP harus 6..8".into()));
     }
-    let kunci = decode_base32(seed_base32)?;
+    let kunci = decode_base32(&seed_dari(seed_base32))?;
     let langkah = detik / LANGKAH;
 
     let mut mac = HmacSha1::new_from_slice(&kunci)
@@ -113,6 +140,31 @@ mod tests {
         let delapan = hitung(SEED, 59, 8).unwrap();
         let enam = hitung(SEED, 59, 6).unwrap();
         assert_eq!(enam, delapan[2..]);
+    }
+
+    #[test]
+    fn seed_dari_uri_otpauth() {
+        // bentuk yang muncul di ekspor Bitwarden / Proton Pass / Aegis
+        assert_eq!(
+            seed_dari("otpauth://totp/GitHub:aku?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"),
+            "JBSWY3DPEHPK3PXP"
+        );
+        // tanpa parameter lain
+        assert_eq!(
+            seed_dari("otpauth://totp/X?secret=JBSWY3DPEHPK3PXP"),
+            "JBSWY3DPEHPK3PXP"
+        );
+        // base32 polos dibiarkan apa adanya
+        assert_eq!(seed_dari(" JBSWY3DPEHPK3PXP "), "JBSWY3DPEHPK3PXP");
+    }
+
+    #[test]
+    fn uri_otpauth_menghasilkan_kode_sama_dengan_seed_polos() {
+        let uri = "otpauth://totp/B?secret=JBSWY3DPEHPK3PXP&issuer=B";
+        assert_eq!(
+            hitung(uri, 1_700_000_000, 6).unwrap(),
+            hitung("JBSWY3DPEHPK3PXP", 1_700_000_000, 6).unwrap()
+        );
     }
 
     #[test]

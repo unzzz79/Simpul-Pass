@@ -117,6 +117,12 @@ const TEKS: Record<string, Empat> = {
   /* ---------- panel detail ---------- */
   'detail.pilih': ['Pilih satu item untuk melihat detail', 'Select an item to see details', '項目を選ぶと詳細が表示されます', '选择一项以查看详情'],
   'detail.lokal': ['Lokal · terenkripsi', 'Local · encrypted', 'ローカル・暗号化済み', '本地 · 已加密'],
+  'detail.2fa.galat': [
+    'Kode 2FA tidak bisa dihitung.',
+    'The 2FA code cannot be generated.',
+    '2FA コードを生成できません。',
+    '无法生成 2FA 验证码。',
+  ],
   'detail.disematkan': ['Disematkan', 'Pinned', 'ピン留め', '已固定'],
   'detail.pindah': ['Pindahkan ke brankas lain', 'Move to another vault', '別の保管庫へ移動', '移动到其他保险库'],
   'detail.gandakan': ['Gandakan', 'Duplicate', '複製', '复制'],

@@ -156,6 +156,10 @@ export function pesanError(e: unknown): string {
   if (teks.includes('vault belum ada')) return 'Belum ada vault di perangkat ini.'
   if (teks.includes('vault terkunci')) return 'Vault terkunci. Buka dulu dengan kata sandi.'
   if (teks.includes('judul tidak boleh kosong')) return 'Judul tidak boleh kosong.'
+  if (teks.includes('seed 2FA kosong')) return 'Seed 2FA kosong.'
+  if (teks.includes('karakter tidak sah'))
+    return 'Seed 2FA memuat karakter yang tidak sah. Periksa kembali kuncinya.'
+  if (teks.includes('seed 2FA')) return 'Seed 2FA tidak dikenali.'
   return teks
 }
 
