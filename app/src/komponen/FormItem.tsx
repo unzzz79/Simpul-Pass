@@ -131,7 +131,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
           <label className="label">{t('form.judul')}</label>
           <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
 
-          {umum.has('pengguna') && (
+          {(umum.has('pengguna') || umum.has('email')) && (
             <>
               <label className="label">{t('form.pengguna')}</label>
               <input className="input" value={f.email} onChange={ubah('email')} placeholder="nama@contoh.id" />

@@ -3967,7 +3967,8 @@ a.lampiran-nama:hover {
 
 
 /* ---------- badge semat: 14px, menempel sudut kiri bawah ikon ---------- */
-.ikon-baris {
+/* nama kelas sengaja beda dari .ikon-baris (baris ikon di formulir) */
+.ikon-daftar {
   position: relative;
   flex: 0 0 auto;
   display: inline-flex;
@@ -4022,6 +4023,11 @@ a.lampiran-nama:hover {
     opacity: 1;
     transform: none;
   }
+}
+
+/* kaki formulir: beri napas dari baris ikon di atasnya */
+.kaki-form {
+  padding-top: 4px;
 }
 
 /* pesan galat: masuk sambil kartu mengembang (tinggi lewat ResizeObserver) */

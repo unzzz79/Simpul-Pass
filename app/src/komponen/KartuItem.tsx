@@ -34,16 +34,28 @@ export function KartuItem({ awal, mulai = 'kategori', brankasList, onTutup, onSi
   const isiRef = useRef<HTMLDivElement>(null)
   const sudahUkur = useRef(false)
 
-  /* tinggi kartu mengikuti isi; ResizeObserver membuat galat ikut beranimasi */
+  /* tinggi kartu mengikuti isi; ResizeObserver membuat galat ikut beranimasi.
+     Tinggi baru dipasang setelah satu frame supaya tinggi lama sempat tergambar
+     dan transisi 280ms benar-benar berjalan (kalau dipasang di layout effect,
+     browser melompat langsung ke tinggi akhir). */
   useLayoutEffect(() => {
     const el = isiRef.current
     if (!el) return
-    const ukur = () => setTinggi(el.offsetHeight)
-    ukur()
     sudahUkur.current = true
-    const ro = new ResizeObserver(ukur)
+    let pertama = true
+    const ro = new ResizeObserver(() => {
+      if (pertama) {
+        pertama = false
+        return
+      }
+      setTinggi(el.offsetHeight)
+    })
     ro.observe(el)
-    return () => ro.disconnect()
+    const id = requestAnimationFrame(() => setTinggi(el.offsetHeight))
+    return () => {
+      cancelAnimationFrame(id)
+      ro.disconnect()
+    }
   }, [langkah])
 
   const tutup = useCallback(() => {

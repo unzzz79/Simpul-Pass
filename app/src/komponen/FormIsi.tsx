@@ -167,7 +167,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         placeholder="mis. GitHub"
       />
 
-      {umum.has('pengguna') && (
+      {(umum.has('pengguna') || umum.has('email')) && (
         <>
           <label className="label">{t('form.pengguna')}</label>
           <input

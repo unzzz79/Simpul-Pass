@@ -158,7 +158,7 @@ export function DaftarItem(props: Props) {
               {pilihMode ? (
                 <span className={'kotak-pilih' + (dicentang ? ' isi' : '')} aria-hidden="true" />
               ) : (
-                <span className="ikon-baris">
+                <span className="ikon-daftar">
                   <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
                   {i.semat && (
                     <span className="badge-semat" aria-label={t('semat.judul')}>
