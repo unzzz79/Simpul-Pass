@@ -33,8 +33,10 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
     <span
       className={besar ? 'tile-besar' : 'tile'}
       style={{
-        background: k?.latar ?? '#EFF6FF',
-        color: k?.warna ?? '#2563EB',
+        /* warna diserahkan ke CSS lewat variabel: tema gelap perlu meredupkan
+           latar pastel, dan itu tidak bisa dilakukan dari gaya sebaris */
+        ['--tile-latar' as string]: k?.latar ?? '#EFF6FF',
+        ['--tile-warna' as string]: k?.warna ?? '#2563EB',
         width: besar ? 44 : undefined,
         height: besar ? 44 : undefined,
         overflow: 'hidden',

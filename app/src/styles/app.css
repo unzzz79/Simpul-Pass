@@ -640,6 +640,28 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-size: var(--huruf-dasar);
   font-weight: 600;
   flex: none;
+  /*
+   * Latar pastel kategori (mis. #EFF6FF) hanya 1,09:1 terhadap putih, jadi
+   * kotaknya lenyap dan ikon tampak mengambang. Cincin dalam memakai warna
+   * ikonnya sendiri (currentColor) supaya batas kotak terlihat di tema terang
+   * tanpa harus mengubah 19 warna palet satu per satu, dan tetap ikut warna
+   * kategori apa pun.
+   */
+  background: var(--tile-latar, var(--surface-2));
+  color: var(--tile-warna, var(--aksen-teks));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+}
+
+/*
+ * Mode gelap: latar pastel kategori (mis. #EFF6FF) hampir putih, jadi di atas
+ * latar gelap ia menyilaukan. Latarnya dicampur ke permukaan gelap, memakai
+ * warna kategorinya sendiri sebagai rona—jadi 19 kategori tetap berbeda tanpa
+ * perlu daftar warna gelap terpisah.
+ */
+:root[data-tema='gelap'] .tile {
+  background: color-mix(in srgb, var(--tile-warna, #5b82e8) 22%, var(--surface));
+  color: color-mix(in srgb, var(--tile-warna, #5b82e8) 62%, #e8edfb);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
 }
 
 .baris .teks {
