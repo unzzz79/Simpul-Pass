@@ -10,7 +10,8 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ## Build 05 Des 2026 · 23:5x — kotak catatan & frasa seed menyatu dengan panel
 
-**Commit kode:** `catatan & seed: latar ikut panel detail`
+**Commit kode:** `ed51ab1` + `af35949`
+**Installer:** `4bb3bd0` (1,40 MiB)
 
 ### Diperbaiki
 - **Kotak catatan di panel detail** berlatar sendiri (`--surface-2`) sehingga
