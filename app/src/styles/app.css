@@ -4049,6 +4049,9 @@ a.lampiran-nama:hover {
 
 /* isi langkah baru masuk halus: naik 6px + pudar */
 .langkah-masuk {
+  /* margin anak (mis. .daftar-kategori) ikut dihitung di tinggi elemen ini,
+     jadi pengukuran scrollHeight tepat dan tidak ada 4px yang terpotong */
+  display: flow-root;
   animation: langkah-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 

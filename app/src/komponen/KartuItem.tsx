@@ -49,13 +49,13 @@ export function KartuItem({
      browser melompat langsung ke tinggi akhir). */
   useLayoutEffect(() => {
     const el = isiRef.current
-    const kotak = el?.parentElement
-    if (!el || !kotak) return
+    if (!el) return
     sudahUkur.current = true
     let pertama = true
-    /* ukur wadah, bukan isi: margin anak (mis. margin-top daftar kategori)
-       tidak ikut dihitung scrollHeight anak, tapi ikut di scrollHeight wadah */
-    const ukur = () => setTinggi(kotak.scrollHeight)
+    /* ukur elemen ISI, bukan wadah: scrollHeight wadah tidak pernah lebih kecil
+       dari clientHeight-nya, sehingga kartu bisa membesar tapi tidak menyusut.
+       .langkah-masuk memakai display:flow-root agar margin anak ikut terhitung. */
+    const ukur = () => setTinggi(el.scrollHeight)
     const ro = new ResizeObserver(() => {
       if (pertama) {
         pertama = false
