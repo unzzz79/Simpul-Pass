@@ -8,6 +8,50 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 06 Des 2026 · 02:xx — isi otomatis di peramban (tahap 1)
+
+**Commit kode:** `a638c71`
+
+### Ditambahkan
+- **Jembatan isi otomatis** untuk Brave/Chrome/Edge, model *klik ikon di kolom*
+  (bukan isi otomatis). Rantainya: ekstensi MV3 → `simpul-host.exe` (native
+  messaging) → TCP `127.0.0.1:<port acak>` → aplikasi.
+- `src-tauri/src/sambungan.rs`: aksi `status`, `cari`, `isi`. Token 64
+  heksadesimal ditulis ke `%APPDATA%\SIMPUL\jembatan.json` saat mulai dan
+  dihapus saat keluar; sandi hanya keluar bila brankas terbuka.
+- `jembatan/ekstensi`: ikon 24px di dalam kolom sandi, panel pilih akun,
+  pengisian email + sandi + kode 2FA lewat setter native (kompatibel React).
+  ID ekstensi dipatok `enjifmknnbbfpbmehdppkkabgacghbgj` lewat `key`.
+- `jembatan/pasang.ps1` dan `copot.ps1`: daftar/cabut registri HKCU untuk tiga
+  peramban, tanpa admin.
+- `docs/jembatan-isi-otomatis.md`: cara pasang, model keamanan, dan batas.
+
+### Diperbaiki (ditemukan saat uji jembatan)
+- **Kolom Situs web dan 2FA tidak pernah muncul di formulir item.** Gerbangnya
+  memakai `umum.has('situs')` dan `umum.has('seed')`, sedangkan `UMUM`
+  menyimpan `'domain'` dan `'totp'`. Akibatnya tidak ada item baru yang bisa
+  punya domain atau seed 2FA — dan isi otomatis tidak akan menemukan apa pun.
+- **Kolom sandi inti tampil sebagai teks biasa** tanpa tombol mata. Sekarang
+  `type="password"` + `TombolMata` (terukur: `password` → `text` saat diklik).
+
+### Terukur
+- `cargo test -p simpul --lib sambungan`: 2 lulus, termasuk penolakan
+  `contoh.id.evil.com` sebagai domain `contoh.id`.
+- E2E lewat TCP: `cari contoh.id` dan `cari https://login.contoh.id/masuk`
+  menemukan item; `cari lain.id` kosong; `isi` mengembalikan pengguna, sandi
+  12 karakter, dan kode `578730`; token salah → `token tidak sah`; setelah
+  brankas dikunci → `brankas terkunci`.
+- `content.js` di halaman login tiruan: ikon berada di dalam batas kolom sandi,
+  panel berisi 2 akun, pemilihan akun mengisi 3 kolom dan memicu 3 event input.
+
+### Masih terbuka
+- Ekstensi belum dimuat di peramban sungguhan oleh Kaka (langkah manual:
+  `pasang.ps1`, lalu Muat yang belum dikemas).
+- Belum ada tawaran simpan/ubah sandi setelah berhasil masuk.
+- Passkey belum didukung.
+
+---
+
 ## Build 05 Des 2026 · 23:5x — kotak catatan & frasa seed menyatu dengan panel
 
 **Commit kode:** `ed51ab1` + `af35949`
