@@ -706,14 +706,12 @@ input[type='password']::-webkit-textfield-decoration-container {
   animation: kosong-muncul 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 
+/* Ikon polos tanpa wadah: latar kotak/lingkaran membuat keadaan kosong
+   terasa seperti kartu kecil, padahal isinya hanya satu lambang. */
 .kosong-ikon {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
   margin-bottom: 2px;
-  border-radius: var(--sudut-baris);
-  background: var(--surface-2);
   color: var(--teks-3);
 }
 
@@ -735,7 +733,14 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .kosong-awal .btn {
-  margin-top: 6px;
+  margin-top: 8px;
+  height: 38px;
+}
+
+/* Ajakan impor adalah aksi utama di layar kosong, jadi memakai bobot
+   yang sama dengan tombol Buat — bukan gaya sekunder yang mudah terlewat. */
+.kosong-awal .btn-utama {
+  box-shadow: 0 1px 2px rgba(31, 79, 216, 0.24);
 }
 
 @keyframes kosong-muncul {

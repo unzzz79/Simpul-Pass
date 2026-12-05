@@ -185,11 +185,11 @@ export function DaftarItem(props: Props) {
             /* brankas benar-benar kosong: keadaan awal, bukan hasil saringan */
             <div className="kosong-awal">
               <span className="kosong-ikon">
-                <Ikon ikon={IKON.kosong} size={26} />
+                <Ikon ikon={IKON.kosong} size={34} />
               </span>
               <h3 className="kosong-judul">{t('daftar.kosong.judul')}</h3>
               <p className="kosong-ket">{t('daftar.kosong.ket')}</p>
-              <button className="btn btn-sekunder" type="button" onClick={props.onImpor}>
+              <button className="btn btn-utama" type="button" onClick={props.onImpor}>
                 <Ikon ikon={IKON.dokumen} size={14} /> {t('daftar.kosong.impor')}
               </button>
             </div>
