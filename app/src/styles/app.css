@@ -2699,7 +2699,7 @@ svg.lucide {
 }
 
 .btn-bahaya {
-  background: var(--bahaya);
+  background: var(--bahaya-latar);
   color: var(--di-aksen);
   border: none;
   padding: 9px 16px;
@@ -2707,7 +2707,7 @@ svg.lucide {
 }
 
 .btn-bahaya:hover:not(:disabled) {
-  filter: brightness(0.94);
+  background: var(--bahaya-latar-tekan);
 }
 
 .btn-bahaya:disabled {
@@ -4060,13 +4060,13 @@ a.lampiran-nama:hover {
 /* siap: solid merah, teks putih */
 .btn-hapus-siap {
   color: #ffffff;
-  background: var(--bahaya);
-  border-color: var(--bahaya);
+  background: var(--bahaya-latar);
+  border-color: var(--bahaya-latar);
 }
 
 .btn-hapus-siap:hover {
-  background: color-mix(in srgb, var(--bahaya) 88%, #000000);
-  border-color: color-mix(in srgb, var(--bahaya) 88%, #000000);
+  background: var(--bahaya-latar-tekan);
+  border-color: var(--bahaya-latar-tekan);
 }
 
 

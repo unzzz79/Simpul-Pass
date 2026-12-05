@@ -37,6 +37,11 @@
   --aman: #059669;
   --waspada: #d97706;
   --bahaya: #dc2626;
+  /* --bahaya dipakai sebagai WARNA TEKS; untuk LATAR tombol berteks putih
+     perlu token sendiri, karena di tema gelap keduanya butuh arah berlawanan:
+     teks harus terang, latar berteks putih harus tetap pekat. */
+  --bahaya-latar: #dc2626;
+  --bahaya-latar-tekan: #b91c1c;
 
   /* bayangan */
   --kartu-latar: var(--surface);
@@ -134,6 +139,10 @@
   --aman: #34d399;
   --waspada: #fbbf24;
   --bahaya: #f87171;
+  /* tetap #dc2626 di tema gelap: 4,83:1 terhadap teks putih. Kalau memakai
+     #f87171, teks putih hanya 2,77:1 — gagal terbaca. */
+  --bahaya-latar: #dc2626;
+  --bahaya-latar-tekan: #b91c1c;
 
   --kartu-latar: var(--surface);
   /* mode gelap: garis kartu dibuat sama dengan warna kartu, jadi tepinya
