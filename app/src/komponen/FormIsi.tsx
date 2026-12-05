@@ -299,7 +299,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         className={kelas('input', 'tags')}
         value={f.tags}
         onChange={ubah('tags')}
-        placeholder="kerja, kode"
+        placeholder="mis. kerja, kode"
       />
 
       <label className="label">{t('form.ikon')}</label>
