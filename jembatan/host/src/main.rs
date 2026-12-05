@@ -1,0 +1,98 @@
+//! Jembatan native messaging untuk ekstensi SIMPUL.
+//!
+//! Peramban menjalankan program ini dan berbicara lewat stdin/stdout dengan
+//! bingkai `[panjang u32 little-endian][JSON UTF-8]`. Program ini meneruskan
+//! permintaan ke aplikasi SIMPUL lewat TCP loopback memakai port dan token
+//! yang ditulis aplikasi di `%APPDATA%\SIMPUL\jembatan.json`.
+//!
+//! Program ini **tidak** memegang kunci brankas dan tidak bisa membuka apa pun
+//! sendiri. Kalau aplikasi mati atau brankas terkunci, jawabannya galat.
+
+use std::io::{self, Read, Write};
+use std::net::TcpStream;
+use std::path::PathBuf;
+use std::time::Duration;
+
+fn berkas_jembatan() -> PathBuf {
+    let dasar = std::env::var("APPDATA").unwrap_or_else(|_| ".".to_string());
+    PathBuf::from(dasar).join("SIMPUL").join("jembatan.json")
+}
+
+fn baca_bingkai() -> Option<serde_json::Value> {
+    let mut panjang = [0u8; 4];
+    io::stdin().read_exact(&mut panjang).ok()?;
+    let n = u32::from_le_bytes(panjang) as usize;
+    if n == 0 || n > 1024 * 1024 {
+        return None;
+    }
+    let mut isi = vec![0u8; n];
+    io::stdin().read_exact(&mut isi).ok()?;
+    serde_json::from_slice(&isi).ok()
+}
+
+fn tulis_bingkai(nilai: &serde_json::Value) {
+    let teks = serde_json::to_vec(nilai).unwrap_or_else(|_| b"{}".to_vec());
+    let mut keluar = io::stdout();
+    let _ = keluar.write_all(&(teks.len() as u32).to_le_bytes());
+    let _ = keluar.write_all(&teks);
+    let _ = keluar.flush();
+}
+
+/// Kirim satu permintaan ke aplikasi, kembalikan jawabannya apa adanya.
+fn teruskan(permintaan: &serde_json::Value) -> serde_json::Value {
+    let berkas = berkas_jembatan();
+    let isi = match std::fs::read_to_string(&berkas) {
+        Ok(t) => t,
+        Err(_) => {
+            return serde_json::json!({
+                "ok": false,
+                "galat": "Aplikasi SIMPUL tidak berjalan."
+            })
+        }
+    };
+    let meta: serde_json::Value = match serde_json::from_str(&isi) {
+        Ok(v) => v,
+        Err(_) => {
+            return serde_json::json!({ "ok": false, "galat": "Berkas jembatan rusak." })
+        }
+    };
+    let port = meta.get("port").and_then(|v| v.as_u64()).unwrap_or(0);
+    let token = meta.get("token").and_then(|v| v.as_str()).unwrap_or("");
+    if port == 0 || token.is_empty() {
+        return serde_json::json!({ "ok": false, "galat": "Berkas jembatan tidak lengkap." });
+    }
+
+    let mut aliran = match TcpStream::connect(("127.0.0.1", port as u16)) {
+        Ok(a) => a,
+        Err(_) => {
+            return serde_json::json!({ "ok": false, "galat": "Aplikasi SIMPUL tidak menjawab." })
+        }
+    };
+    let _ = aliran.set_read_timeout(Some(Duration::from_secs(15)));
+    let _ = aliran.set_write_timeout(Some(Duration::from_secs(5)));
+
+    // token selalu ditimpa oleh host, bukan dipercaya dari ekstensi
+    let mut kirim = permintaan.clone();
+    if let Some(obj) = kirim.as_object_mut() {
+        obj.insert("token".to_string(), serde_json::Value::String(token.to_string()));
+    }
+    let baris = format!("{kirim}\n");
+    if aliran.write_all(baris.as_bytes()).is_err() {
+        return serde_json::json!({ "ok": false, "galat": "Gagal mengirim permintaan." });
+    }
+
+    let mut pembaca = io::BufReader::new(aliran);
+    let mut jawab = String::new();
+    if io::BufRead::read_line(&mut pembaca, &mut jawab).is_err() || jawab.trim().is_empty() {
+        return serde_json::json!({ "ok": false, "galat": "Jawaban kosong dari aplikasi." });
+    }
+    serde_json::from_str(jawab.trim())
+        .unwrap_or_else(|_| serde_json::json!({ "ok": false, "galat": "Jawaban tidak terbaca." }))
+}
+
+fn main() {
+    while let Some(permintaan) = baca_bingkai() {
+        let jawaban = teruskan(&permintaan);
+        tulis_bingkai(&jawaban);
+    }
+}

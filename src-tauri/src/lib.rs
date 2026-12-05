@@ -1,6 +1,7 @@
 //! SIMPUL — lapisan aplikasi.
 
 pub mod perintah;
+pub mod sambungan;
 pub use perintah::*;
 
 /// Titik masuk aplikasi. Dipakai oleh `main.rs` desktop dan oleh
@@ -9,6 +10,11 @@ pub use perintah::*;
 pub fn run() {
     tauri::Builder::default()
         .manage(Kondisi::default())
+        .setup(|app| {
+            // jembatan isi otomatis: hanya hidup selama aplikasi berjalan
+            sambungan::mulai(app.handle().clone());
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             buka_tautan,
             periksa_kunci,

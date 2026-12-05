@@ -1,0 +1,12 @@
+[package]
+name = "simpul-host"
+version = "0.1.0"
+description = "Jembatan native messaging antara ekstensi SIMPUL dan aplikasi SIMPUL"
+edition = "2021"
+
+[[bin]]
+name = "simpul-host"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

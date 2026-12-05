@@ -183,7 +183,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             </div>
           ))}
 
-          {umum.has('situs') && (
+          {umum.has('domain') && (
             <>
               <label className="label">{t('form.situs')}</label>
               <input
@@ -195,7 +195,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
             </>
           )}
 
-          {umum.has('seed') && (
+          {umum.has('totp') && (
             <>
               <label className="label">{t('form.seed')}</label>
               <input className="input mono" value={f.totp} onChange={ubah('totp')} placeholder="JBSWY3DPEHPK3PXP" />

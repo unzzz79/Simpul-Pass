@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { cariKategori } from '../data/kategori'
 import { medanKategori, medanUmum } from '../data/jenis'
 import { Kalender } from './Kalender'
+import { TombolMata } from './TombolMata'
 import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
@@ -54,6 +55,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const [tambahan, setTambahan] = useState<Record<string, string>>({ ...awal.tambahan })
   const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
+  const [tampilSandi, setTampilSandi] = useState(false)
   const [galat, setGalat] = useState('')
   /* kunci kolom yang wajib tapi masih kosong saat Simpan ditekan */
   const [kurang, setKurang] = useState<string[]>([])
@@ -218,12 +220,17 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {umum.has('sandi') && (
         <>
           <Label teks={t('form.sandi')} kunci="sandi" />
-          <input
-            className={kelas('input mono', 'sandi')}
-            value={f.sandi}
-            onChange={ubah('sandi')}
-            placeholder={contoh('KudaBiru#2026')}
-          />
+          {/* wajib TombolMata: kolom sandi tanpa ini terlihat sebagai teks biasa */}
+          <div className="input-pil">
+            <input
+              className={kelas('input mono', 'sandi')}
+              type={tampilSandi ? 'text' : 'password'}
+              value={f.sandi}
+              onChange={ubah('sandi')}
+              placeholder={contoh('KudaBiru#2026')}
+            />
+            <TombolMata tampil={tampilSandi} onKlik={() => setTampilSandi((v) => !v)} />
+          </div>
         </>
       )}
 
@@ -263,7 +270,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         </div>
       ))}
 
-      {umum.has('situs') && (
+      {umum.has('domain') && (
         <>
           <Label teks={t('form.situs')} kunci="domain" />
           <input
@@ -275,7 +282,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         </>
       )}
 
-      {umum.has('seed') && (
+      {umum.has('totp') && (
         <>
           <Label teks={t('form.seed')} kunci="totp" />
           <input

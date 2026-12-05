@@ -302,7 +302,7 @@ export function PanelDetail({
           </div>
         )}
 
-        {umum.has('situs') && item.domain.length > 0 && (
+        {umum.has('domain') && item.domain.length > 0 && (
         <div className="field">
           <span className="ikon-field">
             <Ikon ikon={IKON.dunia} size={17} />

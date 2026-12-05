@@ -1,0 +1,25 @@
+/**
+ * Jembatan antara content script dan aplikasi SIMPUL.
+ *
+ * Peramban MV3 mematikan service worker saat menganggur, jadi setiap pesan
+ * membuat koneksi native baru. Itu memang disengaja: `sendNativeMessage`
+ * menutup proses host setiap kali, sehingga host tidak pernah menyimpan
+ * token atau sandi di memori lebih lama dari satu permintaan.
+ */
+
+const HOST = 'id.simpul.jembatan'
+
+chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
+  if (!pesan || pesan.sumber !== 'simpul-isi') return false
+
+  chrome.runtime.sendNativeMessage(HOST, pesan.isi, (jawaban) => {
+    if (chrome.runtime.lastError) {
+      balas({ ok: false, galat: chrome.runtime.lastError.message })
+      return
+    }
+    balas(jawaban ?? { ok: false, galat: 'Tidak ada jawaban dari SIMPUL.' })
+  })
+
+  // balasan asinkron
+  return true
+})
