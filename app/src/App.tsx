@@ -482,6 +482,7 @@ export default function App() {
               setBahasa={gantiBahasa}
               brankas={vault.brankas}
               onImporSelesai={vault.muat}
+              frasaDibuat={vault.frasaDibuat}
             />
           </div>
         )}

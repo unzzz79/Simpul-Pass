@@ -127,6 +127,11 @@ pub struct VaultFile {
     /// ini, jadi bawaannya 64 MiB supaya frasa lama tetap bisa dipakai.
     #[serde(default = "frasa_m_bawaan")]
     pub frasa_m_kib: u32,
+    /// Tanggal frasa pemulihan terakhir dibuat/diganti (YYYY-MM-DD).
+    /// Tanggal saja, bukan rahasia — disimpan terbuka supaya bisa ditampilkan
+    /// di Setelan tanpa perlu membuka brankas.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub frasa_dibuat: String,
     #[serde(default)]
     pub items: Vec<ItemRecord>,
 }
@@ -226,6 +231,7 @@ impl Vault {
                 pemulihan,
                 pemulihan_salt,
                 frasa_m_kib: kdf::DEFAULT_M_KIB,
+                frasa_dibuat: String::new(),
                 items: Vec::new(),
             },
             meta,
@@ -377,7 +383,7 @@ impl Vault {
     /// Frasa lama otomatis tidak berlaku lagi, jadi kunci baru selalu dibuat
     /// dengan parameter terbaru — brankas lama ikut naik ke 128 MiB saat
     /// frasa pemulihannya dibuat ulang.
-    pub fn set_pemulihan(&mut self, frasa: &str) -> Result<()> {
+    pub fn set_pemulihan(&mut self, frasa: &str, tanggal: &str) -> Result<()> {
         let salt = kdf::random_salt();
         let mut kunci_frasa = crate::frasa::kunci(frasa, &salt, kdf::DEFAULT_M_KIB)?;
         let blob = Sealed::buat(&kunci_frasa, &self.vault_key, AAD_PEMULIHAN);
@@ -385,7 +391,18 @@ impl Vault {
         self.file.pemulihan = Some(blob?);
         self.file.pemulihan_salt = B64.encode(salt);
         self.file.frasa_m_kib = kdf::DEFAULT_M_KIB;
+        self.file.frasa_dibuat = tanggal.to_string();
         Ok(())
+    }
+
+    /// Catat kapan frasa pemulihan terakhir dibuat (dipakai setelah `create`).
+    pub fn set_tanggal_frasa(&mut self, tanggal: &str) {
+        self.file.frasa_dibuat = tanggal.to_string();
+    }
+
+    /// Tanggal frasa pemulihan terakhir (kosong untuk brankas lama).
+    pub fn tanggal_frasa(&self) -> &str {
+        &self.file.frasa_dibuat
     }
 
     pub fn punya_pemulihan(&self) -> bool {

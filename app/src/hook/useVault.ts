@@ -22,6 +22,7 @@ export function useVault() {
   const [daftarBrankas, setDaftarBrankas] = useState<string[]>([])
   const [gayaBrankas, setGayaBrankas] = useState<Record<string, jb.Gaya>>({})
   const [idBrankas, setIdBrankas] = useState('')
+  const [frasaDibuat, setFrasaDibuat] = useState('')
   const [lokasi, setLokasi] = useState('')
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
@@ -42,6 +43,7 @@ export function useVault() {
       setDaftarBrankas(brankas)
       setGayaBrankas(gaya ?? {})
       setIdBrankas(status.id_brankas)
+      setFrasaDibuat(status.frasa_dibuat ?? '')
       setLokasi(status.lokasi)
     } else {
       setItems(ITEM_DEMO)
@@ -56,6 +58,7 @@ export function useVault() {
     jb.statusVault()
       .then((s) => {
         setIdBrankas(s.id_brankas)
+        setFrasaDibuat(s.frasa_dibuat ?? '')
         setGerbang(s.terbuka ? null : s.ada_file ? 'buka' : 'buat')
       })
       .catch(() => setGerbang('buat'))
@@ -296,6 +299,7 @@ export function useVault() {
     brankas: daftarBrankas,
     gayaBrankas,
     idBrankas,
+    frasaDibuat,
     lokasi,
     galat,
     sibuk,

@@ -73,7 +73,7 @@ fn frasa_bisa_diganti() {
     let lama = frasa::buat(12).unwrap();
     let baru = frasa::buat(24).unwrap();
     let mut v = Vault::create(SANDI, Some(&lama)).unwrap();
-    v.set_pemulihan(&baru).unwrap();
+    v.set_pemulihan(&baru, "2026-12-05").unwrap();
     let teks = v.to_json().unwrap();
     drop(v);
 

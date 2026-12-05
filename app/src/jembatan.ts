@@ -27,6 +27,8 @@ export type Status = {
   lokasi: string
   jumlah: number
   id_brankas: string
+  /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
+  frasa_dibuat: string
 }
 
 export type Kode2fa = { kode: string; sisa: number }

@@ -250,6 +250,21 @@ const TEKS: Record<string, Empat> = {
   ],
   'setelan.frasa.aktif': ['Aktif, baru diperbarui', 'Active, just updated', '有効・更新済み', '已启用，刚刚更新'],
   'setelan.frasa.baru': ['Buat frasa baru', 'Create a new phrase', '新しいフレーズを作成', '生成新短语'],
+  'setelan.frasa.tanggal': [
+    'Terakhir diperbarui {tgl}',
+    'Last updated {tgl}',
+    '最終更新 {tgl}',
+    '最后更新 {tgl}'],
+  'setelan.frasa.belum': [
+    'Belum pernah dibuat',
+    'Never created',
+    'まだ作成されていません',
+    '尚未创建'],
+  'setelan.sandi.tidak.cocok': [
+    'Kata sandi ulangan tidak cocok',
+    'Confirmation does not match',
+    '確認用パスワードが一致しません',
+    '两次输入的密码不一致'],
   'setelan.frasa.ket2': ['12 kata lebih ringkas, 24 kata lebih kuat.', '12 words is shorter, 24 words is stronger.', '12語は短く、24語はより強固です。', '12 个词更简短，24 个词更安全。'],
   'setelan.tampilan': ['Tampilan', 'Appearance', '外観', '外观'],
   'setelan.tema': ['Tema', 'Theme', 'テーマ', '主题'],

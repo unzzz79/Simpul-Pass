@@ -6,6 +6,7 @@ import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { FrasePemulihan } from './FrasePemulihan'
 import { ImporBerkas } from './ImporBerkas'
 import { PulihkanCadangan } from './PulihkanCadangan'
+import { tanggalIndo } from '../lib/format'
 import { t } from '../lib/bahasa'
 import type { Bahasa } from '../lib/bahasa'
 import { BAHASA } from '../lib/bahasa'
@@ -29,6 +30,16 @@ type Props = {
   setBahasa: (b: Bahasa) => void
   brankas: string[]
   onImporSelesai: () => Promise<void>
+  /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
+  frasaDibuat?: string
+}
+
+/** Tanggal hari ini dalam bentuk ISO lokal (YYYY-MM-DD). */
+function hariLokal() {
+  const d = new Date()
+  const bulan = String(d.getMonth() + 1).padStart(2, '0')
+  const hari = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${bulan}-${hari}`
 }
 
 const MENIT_KUNCI = [0, 1, 3, 5, 15, 30]
@@ -51,6 +62,7 @@ function opsiKlip() {
 
 /** Halaman Setelan: keamanan, tampilan, data, dan tentang. */
 export function Pengaturan({
+  frasaDibuat,
   pengaturan,
   ubah,
   temaPilihan,
@@ -207,8 +219,17 @@ export function Pengaturan({
         </p>
         <div className="set-baris">
           <div>
-            <div className="set-label">{frasaCatat ? t('setelan.frasa.aktif') : t('setelan.frasa.baru')}</div>
+            <div className="set-label">
+              {frasaCatat ? t('setelan.frasa.aktif') : t('setelan.frasa.baru')}
+            </div>
             <div className="label">{t('setelan.frasa.ket2')}</div>
+            <div className="label frasa-tanggal">
+              {frasaCatat
+                ? t('setelan.frasa.tanggal', { tgl: tanggalIndo(hariLokal()) })
+                : frasaDibuat
+                  ? t('setelan.frasa.tanggal', { tgl: tanggalIndo(frasaDibuat) })
+                  : t('setelan.frasa.belum')}
+            </div>
           </div>
           <div className="segmen">
             <button type="button" onClick={() => void gantiFrasa(12)}>
@@ -349,14 +370,22 @@ export function Pengaturan({
               </div>
               <div className="input-pil">
                 <input
-                  className="input"
+                  className={
+                    'input' + (ulang && ulang !== baru ? ' galat-medan' : '')
+                  }
                   type={tampilUlang ? 'text' : 'password'}
                   placeholder={t('setelan.sandi.ulang')}
                   value={ulang}
                   onChange={(e) => setUlang(e.target.value)}
+                  aria-invalid={ulang && ulang !== baru ? true : undefined}
                 />
                 <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
               </div>
+              {ulang && ulang !== baru && (
+                <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
+                  {t('setelan.sandi.tidak.cocok')}
+                </p>
+              )}
             </div>
             <KriteriaSandi sandi={baru} />
             {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{galat}</p>}

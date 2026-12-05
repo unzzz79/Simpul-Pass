@@ -84,6 +84,8 @@ pub struct Status {
     pub lokasi: String,
     pub jumlah: usize,
     pub id_brankas: String,
+    /// Tanggal frasa pemulihan terakhir (YYYY-MM-DD). Kosong = belum pernah.
+    pub frasa_dibuat: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -242,12 +244,18 @@ fn status_dari(kondisi: &Kondisi) -> Status {
         Some(v) => (Some(v.file.items.len()), v.id_vault()),
         None => (None, String::new()),
     };
+    let tanggal_frasa = slot
+        .as_ref()
+        .and_then(|v| v.as_ref())
+        .map(|v| v.tanggal_frasa().to_string())
+        .unwrap_or_default();
     Status {
         ada_file: kondisi.lokasi.exists(),
         terbuka: isi.is_some(),
         lokasi: kondisi.lokasi.display().to_string(),
         jumlah: isi.unwrap_or(0),
         id_brankas: id,
+        frasa_dibuat: tanggal_frasa,
     }
 }
 
@@ -279,7 +287,9 @@ pub fn buat_inti_frasa(
         return Err("vault sudah ada di perangkat ini".into());
     }
     let frasa = vault_core::frasa::buat(jumlah_kata).map_err(|e| e.to_string())?;
-    let vault = Vault::create(password, Some(&frasa)).map_err(|e| e.to_string())?;
+    let mut vault = Vault::create(password, Some(&frasa)).map_err(|e| e.to_string())?;
+    let hari = hari_ini();
+    vault.set_tanggal_frasa(&hari);
     simpan(kondisi, &vault)?;
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(HasilBuat {
@@ -326,7 +336,8 @@ pub fn frasa_baru_inti(jumlah_kata: usize) -> Result<String, String> {
 pub fn ganti_frasa_inti(kondisi: &Kondisi, frasa: &str) -> Result<(), String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
-    vault.set_pemulihan(frasa).map_err(|e| e.to_string())?;
+    let hari = hari_ini();
+    vault.set_pemulihan(frasa, &hari).map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
 }
 
