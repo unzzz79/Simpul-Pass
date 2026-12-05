@@ -4,18 +4,16 @@ import * as jb from '../jembatan'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
-  brankas: string[]
   onSelesai: () => Promise<void>
   onTutup: () => void
 }
 
 /** Kartu impor sandi dari berkas CSV peramban. */
-export function ImporBerkas({ brankas, onSelesai, onTutup }: Props) {
+export function ImporBerkas({ onSelesai, onTutup }: Props) {
   const [teks, setTeks] = useState('')
   const [nama, setNama] = useState('')
   const [pratinjau, setPratinjau] = useState<jb.PratinjauImpor | null>(null)
   const [pilih, setPilih] = useState<number[]>([])
-  const [tujuan, setTujuan] = useState(brankas[0] ?? '')
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [hasil, setHasil] = useState('')
@@ -51,11 +49,11 @@ export function ImporBerkas({ brankas, onSelesai, onTutup }: Props) {
   const semuaTerpilih = semua.length > 0 && semua.every((i) => pilih.includes(i))
 
   const jalankan = async () => {
-    if (!teks || pilih.length === 0 || !tujuan) return
+    if (!teks || pilih.length === 0) return
     setSibuk(true)
     setGalat('')
     try {
-      const h = await jb.jalankanImpor(teks, tujuan, pilih)
+      const h = await jb.jalankanImpor(teks, pilih)
       setHasil(t('impor.hasil', { masuk: h.masuk, lewat: h.dilewati }))
       await onSelesai()
       setPratinjau(null)
@@ -145,21 +143,6 @@ export function ImporBerkas({ brankas, onSelesai, onTutup }: Props) {
               ))}
             </div>
 
-            <div className="impor-tujuan">
-              <span className="kb-label">{t('impor.tujuan')}</span>
-              <div className="segmen">
-                {brankas.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    className={tujuan === b ? 'aktif' : ''}
-                    onClick={() => setTujuan(b)}
-                  >
-                    {b}
-                  </button>
-                ))}
-              </div>
-            </div>
           </>
         )}
 

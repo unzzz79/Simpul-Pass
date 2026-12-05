@@ -84,6 +84,12 @@ const TEKS: Record<string, Empat> = {
     '点击“新建”开始，或从 Bitwarden、1Password、Proton Pass 等导入备份。',
   ],
   'daftar.kosong.impor': ['Impor cadangan', 'Import backup', 'バックアップを読み込む', '导入备份'],
+  'daftar.kosong.brankas': [
+    'Brankas ini belum berisi item.',
+    'This vault has no items yet.',
+    'この保管庫にはまだ項目がありません。',
+    '此保险库尚无项目。',
+  ],
   'daftar.kosong.saring': [
     'Tidak ada item yang cocok dengan saringan ini.',
     'No items match this filter.',

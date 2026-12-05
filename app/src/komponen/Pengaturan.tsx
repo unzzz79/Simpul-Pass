@@ -28,7 +28,6 @@ type Props = {
   onGantiSandi: (lama: string, baru: string) => Promise<void>
   bahasa: Bahasa
   setBahasa: (b: Bahasa) => void
-  brankas: string[]
   onImporSelesai: () => Promise<void>
   /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
   frasaDibuat?: string
@@ -75,7 +74,6 @@ export function Pengaturan({
   onGantiSandi,
   bahasa,
   setBahasa,
-  brankas,
   onImporSelesai,
 }: Props) {
   const [lama, setLama] = useState('')
@@ -152,11 +150,7 @@ export function Pengaturan({
 
   if (bukaImpor)
     return (
-      <ImporBerkas
-        brankas={brankas}
-        onSelesai={onImporSelesai}
-        onTutup={() => setBukaImpor(false)}
-      />
+      <ImporBerkas onSelesai={onImporSelesai} onTutup={() => setBukaImpor(false)} />
     )
 
   if (frasaBaru)

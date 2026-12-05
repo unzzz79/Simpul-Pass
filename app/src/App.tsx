@@ -147,15 +147,10 @@ export default function App() {
     return true
   }
 
-  /** Buka impor dari keadaan kosong. Impor butuh brankas tujuan, jadi
-      brankas pertama dibuat dulu kalau memang belum ada. */
-  const bukaImporCadangan = async () => {
-    if (vault.brankas.length === 0) {
-      const jadi = await vault.buatBrankas('Pribadi')
-      if (!jadi) return
-    }
-    setBukaImpor(true)
-  }
+  /* Impor tidak lagi menuntut brankas tujuan — item masuk tanpa brankas dan
+     tampil di "Semua item". Jadi tidak perlu membuat brankas apa pun lebih
+     dulu, dan membuka lalu menutup layar impor tidak meninggalkan jejak. */
+  const bukaImporCadangan = () => setBukaImpor(true)
 
   const tombolBuat = () => {
     if (vault.brankas.length === 0) {
@@ -446,7 +441,8 @@ export default function App() {
                 setDipilih(id)
               }}
               onBuat={tombolBuat}
-              onImpor={() => void bukaImporCadangan()}
+              onImpor={bukaImporCadangan}
+              cari={cari}
             />
 
             <PanelDetail
@@ -507,7 +503,6 @@ export default function App() {
               onGantiSandi={gantiSandiUtama}
               bahasa={bahasa}
               setBahasa={gantiBahasa}
-              brankas={vault.brankas}
               onImporSelesai={vault.muat}
               frasaDibuat={vault.frasaDibuat}
             />
@@ -527,11 +522,7 @@ export default function App() {
       )}
 
       {bukaImpor && (
-        <ImporBerkas
-          brankas={vault.brankas}
-          onSelesai={vault.muat}
-          onTutup={() => setBukaImpor(false)}
-        />
+        <ImporBerkas onSelesai={vault.muat} onTutup={() => setBukaImpor(false)} />
       )}
 
       {pindahMassal && (

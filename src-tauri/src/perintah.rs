@@ -928,19 +928,18 @@ pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauIm
     })
 }
 
+/// Impor baris CSV peramban. Item masuk tanpa brankas — jadi hanya tampil di
+/// "Semua item", bukan di salah satu brankas buatan pemakai. Dulu fungsi ini
+/// menuntut brankas tujuan, sehingga pemakai harus memilih wadah lebih dulu
+/// sebelum impor bisa jalan.
 pub fn jalankan_impor_inti(
     kondisi: &Kondisi,
     teks: &str,
-    brankas: &str,
     pilih: &[usize],
 ) -> Result<HasilImpor, String> {
     let baca = vault_core::impor::baca(teks).map_err(|e| e.to_string())?;
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
-
-    if !vault.brankas_list().iter().any(|b| b == brankas) {
-        return Err("brankas tujuan tidak ada".into());
-    }
 
     let hari = hari_ini();
     let mut masuk = 0;
@@ -972,7 +971,7 @@ pub fn jalankan_impor_inti(
             dibuat: hari.clone(),
             ubah_kali: 0,
             semat: false,
-            brankas: brankas.to_string(),
+            brankas: String::new(),
             tambahan,
             ikon: String::new(),
         };
@@ -1059,10 +1058,9 @@ pub fn pratinjau_impor(kondisi: tauri::State<Kondisi>, teks: String) -> Result<P
 pub fn jalankan_impor(
     kondisi: tauri::State<Kondisi>,
     teks: String,
-    brankas: String,
     pilih: Vec<usize>,
 ) -> Result<HasilImpor, String> {
-    jalankan_impor_inti(&kondisi, &teks, &brankas, &pilih)
+    jalankan_impor_inti(&kondisi, &teks, &pilih)
 }
 
 #[tauri::command]

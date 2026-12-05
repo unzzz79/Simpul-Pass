@@ -108,9 +108,9 @@ export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })
 export const pratinjauImpor = (teks: string) =>
   invoke<PratinjauImpor>('pratinjau_impor', { teks })
 
-/** Masukkan baris terpilih ke brankas tujuan. */
-export const jalankanImpor = (teks: string, brankas: string, pilih: number[]) =>
-  invoke<HasilImpor>('jalankan_impor', { teks, brankas, pilih })
+/** Masukkan baris terpilih. Item masuk tanpa brankas → tampil di "Semua item". */
+export const jalankanImpor = (teks: string, pilih: number[]) =>
+  invoke<HasilImpor>('jalankan_impor', { teks, pilih })
 export const cadangkanVault = () => invoke<string>('cadangkan_vault')
 
 /** Baca amplop cadangan tanpa membuka isinya. */

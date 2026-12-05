@@ -26,6 +26,8 @@ type Props = {
   onPilih: (id: string) => void
   onBuat: () => void
   onImpor: () => void
+  /** kata kunci pencarian aktif; kosong berarti tidak sedang mencari */
+  cari: string
 }
 
 const PILIHAN_SARING: { nilai: Exclude<Saring, null>; judul: string; ket: string; ikon: keyof typeof IKON }[] = [
@@ -196,7 +198,11 @@ export function DaftarItem(props: Props) {
             </div>
           ) : (
             <div className="kosong-daftar">
-              {saring ? t('daftar.kosong.saring') : t('daftar.kosong.cari')}
+              {saring
+                ? t('daftar.kosong.saring')
+                : props.cari.trim()
+                  ? t('daftar.kosong.cari')
+                  : t('daftar.kosong.brankas')}
             </div>
           ))}
       </div>
