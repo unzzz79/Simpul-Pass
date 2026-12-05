@@ -129,8 +129,17 @@ export function useVault() {
 
   const hapusVault = async () => {
     if (jb.DI_TAURI) await jb.hapusVault()
+    /* bersihkan semua jejak brankas lama, bukan hanya daftar item:
+       kalau tidak, sampah/gaya/ID brankas lama masih terbawa ke brankas baru */
     setItems([])
+    setSampah([])
     setDaftarBrankas([])
+    setGayaBrankas({})
+    setIdBrankas('')
+    setFrasaDibuat('')
+    setFrasaBaru('')
+    setLokasi('')
+    setGalat('')
     setGerbang('buat')
   }
 

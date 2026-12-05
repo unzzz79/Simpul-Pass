@@ -234,7 +234,20 @@ export default function App() {
   const hapusBrankas = async () => {
     try {
       await vault.hapusVault()
+      /* semua yang menunjuk ke brankas lama dibuang, supaya setelah brankas
+         baru dibuat pemakai mendarat di daftar kosong — bukan di Setelan
+         atau di item lama yang sudah tidak ada */
       setLayar('brankas')
+      setDipilih(null)
+      setBrankasAktif(null)
+      setKartu(null)
+      setPindah(null)
+      setPindahMassal(false)
+      setTerpilih([])
+      setPilihMode(false)
+      setSaring(null)
+      setCari('')
+      setModalBrankas(null)
     } catch (e) {
       kabar(jb.pesanError(e), 'bahaya')
     }
