@@ -3542,6 +3542,8 @@ textarea:focus-visible,
    Jeda di dua ujung membuat teks sempat dibaca — bukan terus bergerak. */
 .nama-kategori.lebih {
   display: block;
+  /* teks boleh keluar dari kotaknya sendiri; clip ada di .teks-kategori */
+  overflow: visible;
   text-overflow: clip;
   animation: jalan-teks 6.8s cubic-bezier(0.45, 0.05, 0.25, 1) 1.1s infinite;
   will-change: transform;
@@ -3556,6 +3558,7 @@ textarea:focus-visible,
 /* pengguna yang meminta animasi dikurangi: teks tetap utuh, dipotong elipsis */
 @media (prefers-reduced-motion: reduce) {
   .nama-kategori.lebih {
+    overflow: hidden;
     animation: none;
     text-overflow: ellipsis;
   }
