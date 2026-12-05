@@ -10,6 +10,7 @@ import { hariSejak } from './lib/format'
 import { ikonBrankas } from './lib/brankas-ikon'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { KartuItem } from './komponen/KartuItem'
+import { ImporBerkas } from './komponen/ImporBerkas'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
 import { Kabar } from './komponen/Kabar'
@@ -61,6 +62,7 @@ export default function App() {
   const [pilihMode, setPilihMode] = useState(false)
   const [terpilih, setTerpilih] = useState<string[]>([])
   const [pindahMassal, setPindahMassal] = useState(false)
+  const [bukaImpor, setBukaImpor] = useState(false)
 
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)
@@ -143,6 +145,16 @@ export default function App() {
     setBrankasAktif(nama)
     if (modalBrankas.asal === 'item') setKartu({ awal: jb.itemKosong('login', nama), mulai: 'form' })
     return true
+  }
+
+  /** Buka impor dari keadaan kosong. Impor butuh brankas tujuan, jadi
+      brankas pertama dibuat dulu kalau memang belum ada. */
+  const bukaImporCadangan = async () => {
+    if (vault.brankas.length === 0) {
+      const jadi = await vault.buatBrankas('Pribadi')
+      if (!jadi) return
+    }
+    setBukaImpor(true)
   }
 
   const tombolBuat = () => {
@@ -433,6 +445,8 @@ export default function App() {
                 if (pilihMode) return
                 setDipilih(id)
               }}
+              onBuat={tombolBuat}
+              onImpor={() => void bukaImporCadangan()}
             />
 
             <PanelDetail
@@ -509,6 +523,14 @@ export default function App() {
           brankasAwal={brankasAktif ?? vault.brankas[0]}
           onTutup={() => setKartu(null)}
           onSimpan={simpanItem}
+        />
+      )}
+
+      {bukaImpor && (
+        <ImporBerkas
+          brankas={vault.brankas}
+          onSelesai={vault.muat}
+          onTutup={() => setBukaImpor(false)}
         />
       )}
 

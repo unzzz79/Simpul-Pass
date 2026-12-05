@@ -23,6 +23,8 @@ type Props = {
   onHapusTerpilih: () => void
   onPindahTerpilih: () => void
   onPilih: (id: string) => void
+  onBuat: () => void
+  onImpor: () => void
 }
 
 const PILIHAN_SARING: { nilai: Exclude<Saring, null>; judul: string; ket: string; ikon: keyof typeof IKON }[] = [
@@ -178,15 +180,24 @@ export function DaftarItem(props: Props) {
           )
         })}
 
-        {daftar.length === 0 && (
-          <div className="kosong-daftar">
-            {totalItem === 0
-              ? t('daftar.kosong')
-              : saring
-                ? t('daftar.kosong.saring')
-                : t('daftar.kosong.cari')}
-          </div>
-        )}
+        {daftar.length === 0 &&
+          (totalItem === 0 ? (
+            /* brankas benar-benar kosong: keadaan awal, bukan hasil saringan */
+            <div className="kosong-awal">
+              <span className="kosong-ikon">
+                <Ikon ikon={IKON.kotakEmpat} size={26} />
+              </span>
+              <h3 className="kosong-judul">{t('daftar.kosong.judul')}</h3>
+              <p className="kosong-ket">{t('daftar.kosong.ket')}</p>
+              <button className="btn btn-sekunder" type="button" onClick={props.onImpor}>
+                <Ikon ikon={IKON.dokumen} size={14} /> {t('daftar.kosong.impor')}
+              </button>
+            </div>
+          ) : (
+            <div className="kosong-daftar">
+              {saring ? t('daftar.kosong.saring') : t('daftar.kosong.cari')}
+            </div>
+          ))}
       </div>
     </section>
   )

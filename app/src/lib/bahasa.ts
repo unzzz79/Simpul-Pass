@@ -71,6 +71,19 @@ const TEKS: Record<string, Empat> = {
     '保管庫は空です。「作成」で最初の項目を追加できます。',
     '保险库为空。点击“新建”添加第一项。',
   ],
+  'daftar.kosong.judul': [
+    'Tidak ada item apa pun',
+    'There are no items yet',
+    '項目はまだありません',
+    '暂无任何项目',
+  ],
+  'daftar.kosong.ket': [
+    'Klik tombol Buat untuk memulai, atau impor cadangan dari Bitwarden, 1Password, Proton Pass, dan lainnya.',
+    'Press Create to get started, or import a backup from Bitwarden, 1Password, Proton Pass and others.',
+    '「作成」で開始するか、Bitwarden・1Password・Proton Pass などのバックアップを読み込めます。',
+    '点击“新建”开始，或从 Bitwarden、1Password、Proton Pass 等导入备份。',
+  ],
+  'daftar.kosong.impor': ['Impor cadangan', 'Import backup', 'バックアップを読み込む', '导入备份'],
   'daftar.kosong.saring': [
     'Tidak ada item yang cocok dengan saringan ini.',
     'No items match this filter.',

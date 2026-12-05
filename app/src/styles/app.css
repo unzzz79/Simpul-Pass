@@ -695,6 +695,66 @@ input[type='password']::-webkit-textfield-decoration-container {
   line-height: 1.6;
 }
 
+/* ---------- brankas benar-benar kosong (keadaan awal) ---------- */
+
+.kosong-awal {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 54px 24px;
+  text-align: center;
+  animation: kosong-muncul 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.kosong-ikon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 2px;
+  border-radius: var(--sudut-baris);
+  background: var(--surface-2);
+  color: var(--teks-3);
+}
+
+.kosong-judul {
+  margin: 0;
+  font-size: var(--huruf-besar);
+  font-weight: 650;
+  color: var(--teks);
+  letter-spacing: -0.01em;
+}
+
+.kosong-ket {
+  max-width: 380px;
+  margin: 0;
+  color: var(--teks-3);
+  font-size: var(--huruf-kecil);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.kosong-awal .btn {
+  margin-top: 6px;
+}
+
+@keyframes kosong-muncul {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kosong-awal {
+    animation: none;
+  }
+}
+
 /* ---------- panel detail ---------- */
 
 .detail {
