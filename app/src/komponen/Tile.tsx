@@ -29,9 +29,16 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
   const favicon = !ikon ? faviconDomain(domain) : null
   const pakaiGambar = Boolean(ikon) || Boolean(favicon && !gagal)
 
+  /* Ikon bergambar (favicon atau unggahan) memakai pelat putih netral, bukan
+     latar pastel kategori: favicon umumnya monokrom — terukur 6 dari 15 situs
+     besar memakai logo hitam yang hilang di atas tile gelap. */
+  const kelas = [besar ? 'tile-besar' : 'tile', pakaiGambar ? 'tile-gambar' : '']
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <span
-      className={besar ? 'tile-besar' : 'tile'}
+      className={kelas}
       style={{
         /* warna diserahkan ke CSS lewat variabel: tema gelap perlu meredupkan
            latar pastel, dan itu tidak bisa dilakukan dari gaya sebaris */

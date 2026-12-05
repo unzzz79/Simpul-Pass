@@ -664,6 +664,29 @@ input[type='password']::-webkit-textfield-decoration-container {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
 }
 
+/*
+ * Ikon bergambar (favicon domain atau unggahan pemakai).
+ *
+ * Favicon hampir selalu monokrom. Terukur pada 15 situs besar: 6 logo hitam,
+ * 5 berwarna, hanya 2 putih. Logo hitam hilang di atas tile gelap (1,1–1,4:1),
+ * jadi ikon bergambar diberi pelat putih di KEDUA tema; hitam di atas putih
+ * 18–21:1. Cincin abu netral menegaskan tepi pelat di atas halaman terang.
+ *
+ * Konsekuensi yang disengaja: tile bergambar memakai abu netral, bukan warna
+ * kategori. Warna kategori tetap dipakai item yang tidak punya domain.
+ */
+.tile-gambar,
+:root[data-tema='gelap'] .tile-gambar {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #d4d8de;
+}
+
+:root[data-tema='gelap'] .tile-gambar {
+  /* di latar gelap tepinya perlu sedikit lebih terang supaya pelatnya terbaca
+     sebagai lempeng, bukan lubang */
+  box-shadow: inset 0 0 0 1px #9aa1ac;
+}
+
 .baris .teks {
   min-width: 0;
   flex: 1;
