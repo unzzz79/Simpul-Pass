@@ -185,7 +185,7 @@ export function DaftarItem(props: Props) {
             /* brankas benar-benar kosong: keadaan awal, bukan hasil saringan */
             <div className="kosong-awal">
               <span className="kosong-ikon">
-                <Ikon ikon={IKON.kotakEmpat} size={26} />
+                <Ikon ikon={IKON.kosong} size={26} />
               </span>
               <h3 className="kosong-judul">{t('daftar.kosong.judul')}</h3>
               <p className="kosong-ket">{t('daftar.kosong.ket')}</p>

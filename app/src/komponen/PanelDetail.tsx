@@ -69,7 +69,9 @@ export function PanelDetail({
     return () => clearTimeout(t)
   }, [tampilSandi])
 
-  if (!item) return <div className="kosong-panel">{t('detail.pilih')}</div>
+  /* brankas kosong: panel dibiarkan bersih. Ajakan mengisi sudah ada di
+     kolom daftar, jadi tulisan "pilih satu item" hanya mengulang. */
+  if (!item) return <div className="kosong-panel" aria-hidden="true" />
 
   const salin = (teks: string) => void salinAman(teks)
 
