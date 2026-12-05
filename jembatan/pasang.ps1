@@ -45,7 +45,9 @@ $isi = [ordered]@{
     type            = "stdio"
     allowed_origins = @("chrome-extension://$EkstensiId/")
 }
-$isi | ConvertTo-Json -Depth 4 | Set-Content -Path $manifes -Encoding UTF8
+# Tulis tanpa BOM: Chrome menolak manifes yang diawali BOM.
+$teks = $isi | ConvertTo-Json -Depth 4
+[System.IO.File]::WriteAllText($manifes, $teks, (New-Object System.Text.UTF8Encoding($false)))
 
 $cabang = @(
     "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$Nama",
