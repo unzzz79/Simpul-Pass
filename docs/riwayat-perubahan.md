@@ -20,6 +20,11 @@ berganti, jadi versi diukur dari commit terakhir.
 - **Frasa seed dompet crypto** pada panel detail punya kasus yang sama:
   tiap kata memakai latar `--surface-2` + tepi. Latarnya kini ikut panel,
   tepi tetap dipertahankan sebagai pemisah antar kata.
+  Terukur: `.seed-kotak` `rgba(0,0,0,0)` di atas kartu `rgb(255,255,255)`,
+  tepi `rgb(229,231,235)`, 12 kata.
+- **Contoh isi Wallet crypto salah tempat**: kolom Alamat berisi contoh alamat
+  jalan (`Jl. Melati 5`) dan Kunci pribadi berisi contoh kunci SSH. Keduanya
+  kini memakai contoh crypto (`0xabc123…`).
 
 ### Tidak diubah
 - Frasa pemulihan 12/24 kata pada layar penuh (`.frasa-kata`) tetap memakai

@@ -109,9 +109,9 @@ export const MEDAN: Record<string, Medan[]> = {
 
   crypto: [
     { kunci: 'nama_dompet', label: 'Nama dompet', placeholder: 'Dompet Utama' },
-    { kunci: 'alamat', label: 'Alamat', placeholder: 'Jl. Melati 5' },
+    { kunci: 'alamat', label: 'Alamat', placeholder: '0xabc123…' },
     { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum / Solana' },
-    { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true, placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----' },
+    { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true, placeholder: '0xabc123…' },
     { kunci: 'frasa', label: 'Frasa pemulihan (12/24 kata)', rahasia: true, panjang: true, seed: true, placeholder: '12 atau 24 kata, dipisah spasi' },
   ],
 
