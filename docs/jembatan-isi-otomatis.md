@@ -71,7 +71,7 @@ powershell -ExecutionPolicy Bypass -File jembatan\copot.ps1
 
 1. Aplikasi SIMPUL terbuka dan brankasnya sudah dibuka kuncinya
 2. Buka halaman login
-3. Ikon kunci kecil muncul di dalam kolom sandi
+3. Ikon logo SIMPUL muncul di dalam kolom email/nama pengguna **dan** kolom sandi
 4. Klik → daftar akun untuk domain itu → pilih satu
 5. Nama pengguna, kata sandi, dan kode 2FA (kalau ada) terisi
 
@@ -85,6 +85,8 @@ Kalau brankas terkunci, ikon menampilkan pesan bahwa brankas perlu dibuka dulu.
   (posisinya relatif terhadap iframe, bukan halaman induk).
 - Situs yang menggambar kolom login dengan `contenteditable` atau shadow DOM
   sendiri tidak terdeteksi.
+- Pada halaman yang memisahkan langkah email dan sandi (mis. Google), ikon di
+  kolom email hanya mengisi email; sandi menyusul di langkah berikutnya.
 - Belum ada tawaran menyimpan sandi baru setelah berhasil masuk.
 - Passkey belum didukung.
 

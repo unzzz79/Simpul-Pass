@@ -2,8 +2,8 @@
  * Isi otomatis SIMPUL di halaman web.
  *
  * Aturan yang dipegang:
- * 1. Tidak pernah mengisi tanpa klik. Ikon dipasang di kolom sandi, pemakai
- *    yang memutuskan. Ini permintaan Kaka: "klik ikon di kolom, paling aman".
+ * 1. Tidak pernah mengisi tanpa klik. Ikon dipasang di kolom sandi DAN di kolom
+ *    nama pengguna/email, pemakai yang memutuskan.
  * 2. Tidak pernah mengirim sandi ke halaman lain. Domain dikirim lebih dulu,
  *    aplikasi memutuskan akun mana yang cocok.
  * 3. Semua UI di dalam shadow DOM supaya CSS situs tidak merusak tampilannya.
@@ -12,8 +12,10 @@
 const SUMBER = 'simpul-isi'
 const JEDA_PINDAI = 600
 
-/** Kumpulan ikon yang sudah dipasang, supaya tidak dobel saat DOM berubah. */
-const terpasang = new WeakSet()
+/** Kolom -> tombolnya, supaya tidak dobel dan bisa diposisikan ulang.
+ *  Map (bukan WeakMap) karena entri perlu ditelusuri saat menggulir dan saat
+ *  membuang ikon yang kolomnya sudah hilang; WeakMap tidak bisa diiterasi. */
+const ikonKolom = new Map()
 let timerPindai = null
 
 /* ------------------------------------------------------------------ */
@@ -48,27 +50,49 @@ function terlihat(el) {
   return gaya.visibility !== 'hidden' && gaya.display !== 'none' && Number(gaya.opacity) > 0.1
 }
 
+const siap = (el) => terlihat(el) && !el.disabled && !el.readOnly
+
 function kolomSandi() {
-  const semua = [...document.querySelectorAll('input[type="password"]')]
-  return semua.filter((el) => terlihat(el) && !el.disabled && !el.readOnly)
+  return [...document.querySelectorAll('input[type="password"]')].filter(siap)
 }
 
 /** Kolom nama pengguna: kandidat terdekat sebelum kolom sandi di form yang sama. */
 function kolomPengguna(sandi) {
-  const form = sandi.form
-  const lingkup = form ?? document
+  const lingkup = sandi.form ?? document
   const kandidat = [...lingkup.querySelectorAll(
     'input[type="email"], input[type="text"], input[type="tel"], input:not([type])',
-  )].filter((el) => terlihat(el) && !el.disabled && !el.readOnly)
+  )].filter(siap)
 
   const sebelum = kandidat.filter(
     (el) => el.compareDocumentPosition(sandi) & Node.DOCUMENT_POSITION_FOLLOWING,
   )
-  if (!sebelum.length) return null
+  const daftar = sebelum.length ? sebelum : kandidat
+  if (!daftar.length) return null
 
-  const email = sebelum.filter((el) => el.type === 'email')
-  if (email.length) return email[email.length - 1]
-  return sebelum[sebelum.length - 1]
+  const email = daftar.filter((el) => el.type === 'email')
+  return email.length ? email[email.length - 1] : daftar[daftar.length - 1]
+}
+
+/** Kolom yang jelas untuk nama pengguna/email, walau kolom sandi belum muncul. */
+function kolomPenggunaSendiri() {
+  const penanda = [
+    'input[type="email"]',
+    'input[autocomplete="username"]',
+    'input[autocomplete="email"]',
+    'input[name*="email" i]',
+    'input[id*="email" i]',
+    'input[name*="user" i]',
+    'input[id*="user" i]',
+    'input[name*="login" i]',
+    'input[id*="login" i]',
+  ]
+  const hasil = []
+  for (const pola of penanda) {
+    for (const el of document.querySelectorAll(pola)) {
+      if (siap(el) && !hasil.includes(el)) hasil.push(el)
+    }
+  }
+  return hasil
 }
 
 /** Kolom kode 2FA, dipakai setelah sandi terisi. */
@@ -81,7 +105,7 @@ function kolomOtp() {
     'input[inputmode="numeric"]',
   ]
   for (const pola of penanda) {
-    const el = [...document.querySelectorAll(pola)].find(terlihat)
+    const el = [...document.querySelectorAll(pola)].find(siap)
     if (el) return el
   }
   return null
@@ -114,15 +138,17 @@ const GAYA = `
   :host { all: initial; }
   .simpul-ikon {
     position: fixed; z-index: 2147483646; pointer-events: auto;
-    width: 24px; height: 24px; padding: 0;
+    width: 24px; height: 24px; padding: 2px;
     display: grid; place-items: center;
-    border: 1px solid #cbd5e1; border-radius: 7px;
-    background: #ffffff; color: #1f4fd8;
-    cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,.18);
-    transition: transform .12s ease, box-shadow .12s ease;
+    border: 0; border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    filter: drop-shadow(0 1px 2px rgba(15,23,42,.28));
+    transition: transform .12s ease, filter .12s ease;
   }
-  .simpul-ikon:hover { transform: scale(1.08); box-shadow: 0 4px 10px rgba(15,23,42,.25); }
-  .simpul-ikon[data-sibuk="1"] { opacity: .55; cursor: progress; }
+  .simpul-ikon:hover { transform: scale(1.1); filter: drop-shadow(0 2px 4px rgba(15,23,42,.4)); }
+  .simpul-ikon[data-sibuk="1"] { opacity: .5; cursor: progress; }
+  .simpul-ikon svg { width: 20px; height: 20px; display: block; }
   .simpul-panel {
     position: fixed; z-index: 2147483647; pointer-events: auto;
     min-width: 232px; max-width: 320px; padding: 6px;
@@ -153,32 +179,35 @@ tuan.attachShadow({ mode: 'open' }).innerHTML = `<style>${GAYA}</style>`
 document.documentElement.appendChild(tuan)
 const akar = tuan.shadowRoot
 
-const IKON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-  <rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
-</svg>`
+/* Logo SIMPUL, disisipkan langsung supaya tidak butuh web_accessible_resources */
+const IKON = `<svg width="16" height="16" viewBox="0 0 1024 1024" aria-hidden="true"><path fill="#1d3798" d="M686.82,536.76l114.76,114.76-150.09,150.09-24.73,24.77-100.55,100.55-13.76,13.76-.45.41v.04c-8.8,8.23-18.1,15.93-27.84,23.05-50.28,36.89-112.3,58.67-179.4,58.67C137.06,1022.85,1.14,886.92,1.14,719.23c0-67.1,21.78-129.13,58.67-179.4l117.58,117.58c-9.09,18.67-14.17,39.63-14.17,61.82,0,78.2,63.38,141.53,141.53,141.53,22.15,0,43.11-5.08,61.78-14.17,11.14-5.4,21.45-12.24,30.71-20.22v-.04l.12-.08c5.32-4.59,10.28-9.54,14.82-14.86l13.67-13.67,110.87-110.87,57.97-57.97,34.14-34.14,57.97-57.97Z"/><path fill="#2a54db" d="M536.76,337.18l114.76-114.76,150.09,150.09,24.77,24.73,100.55,100.55,13.76,13.76.41.45h.04c8.23,8.8,15.93,18.1,23.05,27.84,36.89,50.28,58.67,112.3,58.67,179.4,0,167.69-135.92,303.62-303.62,303.62-67.1,0-129.13-21.78-179.4-58.67l117.58-117.58c18.67,9.09,39.63,14.17,61.82,14.17,78.2,0,141.53-63.38,141.53-141.53,0-22.15-5.08-43.11-14.17-61.78-5.4-11.14-12.24-21.45-20.22-30.71h-.04l-.08-.12c-4.59-5.32-9.54-10.28-14.86-14.82l-13.67-13.67-110.87-110.87-57.97-57.97-34.14-34.14-57.97-57.97Z"/><path fill="#5cc5fc" d="M337.18,487.24l-114.76-114.76,150.09-150.09,24.73-24.77,100.55-100.55,13.76-13.76.45-.41v-.04c8.8-8.23,18.1-15.93,27.84-23.05C590.11,22.93,652.14,1.15,719.24,1.15c167.69,0,303.62,135.92,303.62,303.62,0,67.1-21.78,129.13-58.67,179.4l-117.58-117.58c9.09-18.67,14.17-39.63,14.17-61.82,0-78.2-63.38-141.53-141.53-141.53-22.15,0-43.11,5.08-61.78,14.17-11.14,5.4-21.45,12.24-30.71,20.22v.04l-.12.08c-5.32,4.59-10.28,9.54-14.82,14.86l-13.67,13.67-110.87,110.87-57.97,57.97-34.14,34.14-57.97,57.97Z"/><path fill="#318df1" d="M487.24,686.82l-114.76,114.76-150.09-150.09-24.77-24.73-100.55-100.55-13.76-13.76-.41-.45h-.04c-8.23-8.8-15.93-18.1-23.05-27.84C22.93,433.89,1.15,371.86,1.15,304.76,1.15,137.06,137.08,1.14,304.77,1.14c67.1,0,129.13,21.78,179.4,58.67l-117.58,117.58c-18.67-9.09-39.63-14.17-61.82-14.17-78.2,0-141.53,63.38-141.53,141.53,0,22.15,5.08,43.11,14.17,61.78,5.4,11.14,12.24,21.45,20.22,30.71h.04l.08.12c4.59,5.32,9.54,10.28,14.86,14.82l13.67,13.67,110.87,110.87,57.97,57.97,34.14,34.14,57.97,57.97Z"/></svg>`
 
-function tombol(sandi) {
+/**
+ * konteks: { sandi: <input|null>, pengguna: <input|null> }
+ * Ikon boleh dipasang di kolom sandi, di kolom nama pengguna, atau di keduanya.
+ */
+function pasangIkon(konteks, jangkar) {
   const b = document.createElement('button')
   b.className = 'simpul-ikon'
   b.type = 'button'
-  b.title = 'Isi dari SIMPUL'
-  b.setAttribute('aria-label', 'Isi dari SIMPUL')
+  b.title = konteks.sandi ? 'Isi dari SIMPUL' : 'Isi nama pengguna dari SIMPUL'
+  b.setAttribute('aria-label', b.title)
   b.innerHTML = IKON
   b.addEventListener('click', (e) => {
     e.preventDefault()
     e.stopPropagation()
-    buka(b, sandi)
+    buka(b, konteks)
   })
   akar.appendChild(b)
-  terpasang.add(sandi)
+  ikonKolom.set(jangkar, b)
   return b
 }
 
-/** Tempelkan ikon tepat di dalam tepi kanan kolom sandi. */
-function posisikan(ikon, sandi) {
-  const r = sandi.getBoundingClientRect()
-  if (r.width < 40) {
+/** Tempelkan ikon tepat di dalam tepi kanan kolom. */
+function posisikan(ikon, kolom) {
+  if (!ikon || !kolom || !kolom.isConnected) return
+  const r = kolom.getBoundingClientRect()
+  if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) {
     ikon.style.display = 'none'
     return
   }
@@ -197,7 +226,7 @@ function posisikanPanel(panel, ikon) {
   panel.style.top = `${Math.round(r.bottom + 6)}px`
 }
 
-async function buka(ikon, sandi) {
+async function buka(ikon, konteks) {
   if (ikon.dataset.sibuk === '1') return
   tutupPanel()
   ikon.dataset.sibuk = '1'
@@ -251,7 +280,7 @@ async function buka(ikon, sandi) {
     b.append(nama, ket)
     b.addEventListener('click', () => {
       tutupPanel()
-      pakai(akun.id, sandi, ikon)
+      pakai(akun.id, konteks, ikon)
     })
     panel.appendChild(b)
   })
@@ -260,7 +289,7 @@ async function buka(ikon, sandi) {
   posisikanPanel(panel, ikon)
 }
 
-async function pakai(id, sandi, ikon) {
+async function pakai(id, konteks, ikon) {
   ikon.dataset.sibuk = '1'
   const jawab = await tanya({ aksi: 'isi', id })
   ikon.dataset.sibuk = '0'
@@ -268,13 +297,14 @@ async function pakai(id, sandi, ikon) {
     console.warn('[SIMPUL]', jawab.galat)
     return
   }
-  const { pengguna, sandi: nilaiSandi, kode } = jawab.data ?? {}
-  const kolomNama = kolomPengguna(sandi)
+  const { pengguna, sandi, kode } = jawab.data ?? {}
+
+  const kolomNama = konteks.pengguna ?? (konteks.sandi ? kolomPengguna(konteks.sandi) : null)
   if (kolomNama && pengguna) isiNilai(kolomNama, pengguna)
-  if (nilaiSandi) isiNilai(sandi, nilaiSandi)
+  if (konteks.sandi && sandi) isiNilai(konteks.sandi, sandi)
   if (kode) {
     const otp = kolomOtp()
-    if (otp) isiNilai(otp, kode)
+    if (otp && otp !== kolomNama && otp !== konteks.sandi) isiNilai(otp, kode)
   }
 }
 
@@ -283,19 +313,38 @@ async function pakai(id, sandi, ikon) {
 /* ------------------------------------------------------------------ */
 
 function pindai() {
-  kolomSandi().forEach((sandi) => {
-    if (terpasang.has(sandi)) {
-      const ikon = akar.querySelector(`[data-untuk="${sandi.dataset.simpulId ?? ''}"]`)
-      if (ikon) posisikan(ikon, sandi)
-      return
+  const ditangani = new Set()
+
+  // 1. pasangan sandi + nama pengguna: ikon di kedua kolom
+  for (const sandi of kolomSandi()) {
+    const pengguna = kolomPengguna(sandi) ?? null
+    const konteks = { sandi, pengguna }
+
+    if (!ikonKolom.has(sandi)) pasangIkon(konteks, sandi)
+    posisikan(ikonKolom.get(sandi), sandi)
+    ditangani.add(sandi)
+
+    if (pengguna) {
+      if (!ikonKolom.has(pengguna)) pasangIkon(konteks, pengguna)
+      posisikan(ikonKolom.get(pengguna), pengguna)
+      ditangani.add(pengguna)
     }
-    if (!sandi.dataset.simpulId) {
-      sandi.dataset.simpulId = Math.random().toString(36).slice(2, 9)
-    }
-    const ikon = tombol(sandi)
-    ikon.dataset.untuk = sandi.dataset.simpulId
-    posisikan(ikon, sandi)
-  })
+  }
+
+  // 2. kolom email/nama pengguna yang berdiri sendiri, mis. langkah pertama
+  //    sebelum kolom sandi muncul
+  for (const el of kolomPenggunaSendiri()) {
+    if (ditangani.has(el) || ikonKolom.has(el)) continue
+    pasangIkon({ sandi: null, pengguna: el }, el)
+    posisikan(ikonKolom.get(el), el)
+  }
+
+  // 3. buang ikon yang kolomnya sudah hilang dari halaman
+  for (const [kolom, ikon] of [...ikonKolom]) {
+    if (kolom.isConnected) continue
+    if (ikon.isConnected) ikon.remove()
+    ikonKolom.delete(kolom)
+  }
 }
 
 function pindaiNanti() {
@@ -303,13 +352,13 @@ function pindaiNanti() {
   timerPindai = setTimeout(pindai, JEDA_PINDAI)
 }
 
-window.addEventListener('scroll', () => {
-  kolomSandi().forEach((sandi) => {
-    const ikon = akar.querySelector(`[data-untuk="${sandi.dataset.simpulId ?? ''}"]`)
-    if (ikon) posisikan(ikon, sandi)
-  })
-}, { passive: true })
+function posisikanSemua() {
+  for (const [kolom, ikon] of [...ikonKolom]) {
+    if (ikon.isConnected && kolom.isConnected) posisikan(ikon, kolom)
+  }
+}
 
+window.addEventListener('scroll', posisikanSemua, { passive: true })
 window.addEventListener('resize', pindaiNanti, { passive: true })
 
 document.addEventListener('mousedown', (e) => {

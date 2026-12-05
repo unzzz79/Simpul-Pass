@@ -19,7 +19,8 @@ berganti, jadi versi diukur dari commit terakhir.
 - `src-tauri/src/sambungan.rs`: aksi `status`, `cari`, `isi`. Token 64
   heksadesimal ditulis ke `%APPDATA%\SIMPUL\jembatan.json` saat mulai dan
   dihapus saat keluar; sandi hanya keluar bila brankas terbuka.
-- `jembatan/ekstensi`: ikon 24px di dalam kolom sandi, panel pilih akun,
+- `jembatan/ekstensi`: ikon **logo SIMPUL** 20px di dalam kolom sandi **dan**
+  kolom email/nama pengguna, panel pilih akun,
   pengisian email + sandi + kode 2FA lewat setter native (kompatibel React).
   ID ekstensi dipatok `enjifmknnbbfpbmehdppkkabgacghbgj` lewat `key`.
 - `jembatan/pasang.ps1` dan `copot.ps1`: daftar/cabut registri HKCU untuk tiga
@@ -44,9 +45,18 @@ berganti, jadi versi diukur dari commit terakhir.
 - `content.js` di halaman login tiruan: ikon berada di dalam batas kolom sandi,
   panel berisi 2 akun, pemilihan akun mengisi 3 kolom dan memicu 3 event input.
 
+### Diperbaiki setelah uji Brave
+- Ikon diganti dari gembok Lucide ke **logo SIMPUL** (4 path, disisipkan
+  langsung; tidak butuh `web_accessible_resources`).
+- Ikon juga dipasang di kolom email/nama pengguna, baik saat berpasangan dengan
+  kolom sandi maupun saat berdiri sendiri (langkah pertama sebelum sandi).
+- `ikonKolom` memakai `WeakMap` yang tidak bisa diiterasi sehingga `pindai()`
+  melempar `ikonKolom.entries is not a function` setiap kali dipanggil; diganti
+  `Map` dengan pemangkasan entri yang kolomnya sudah hilang.
+
 ### Masih terbuka
-- Ekstensi belum dimuat di peramban sungguhan oleh Kaka (langkah manual:
-  `pasang.ps1`, lalu Muat yang belum dikemas).
+- Ekstensi perlu dimuat manual di peramban Kaka (langkah manual: `pasang.ps1`,
+  lalu Muat yang belum dikemas).
 - Belum ada tawaran simpan/ubah sandi setelah berhasil masuk.
 - Passkey belum didukung.
 
