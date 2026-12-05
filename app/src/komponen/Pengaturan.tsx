@@ -85,6 +85,7 @@ export function Pengaturan({
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [konfirmasi, setKonfirmasi] = useState('')
+  const [galatUlang, setGalatUlang] = useState(false)
   const [tanyaHapus, setTanyaHapus] = useState(false)
   const [tampilLama, setTampilLama] = useState(false)
   const [tampilBaru, setTampilBaru] = useState(false)
@@ -126,9 +127,10 @@ export function Pengaturan({
     e.preventDefault()
     setGalat('')
     setPesan('')
+    setGalatUlang(false)
     const syarat = periksaSandi(baru)
     if (!sandiLulus(syarat)) return setGalat(syarat.spasi ? t('setelan.galat.spasi') : t('setelan.galat.syarat'))
-    if (baru !== ulang) return setGalat(t('setelan.galat.ulang'))
+    if (baru !== ulang) return setGalatUlang(true)
     setSibuk(true)
     try {
       await onGantiSandi(lama, baru)
@@ -370,14 +372,23 @@ export function Pengaturan({
               </div>
               <div className="input-pil">
                 <input
-                  className="input"
+                  className={'input' + (galatUlang ? ' galat-medan' : '')}
                   type={tampilUlang ? 'text' : 'password'}
                   placeholder={t('setelan.sandi.ulang')}
                   value={ulang}
-                  onChange={(e) => setUlang(e.target.value)}
+                  onChange={(e) => {
+                    setGalatUlang(false)
+                    setUlang(e.target.value)
+                  }}
+                  aria-invalid={galatUlang || undefined}
                 />
                 <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
               </div>
+              {galatUlang && (
+                <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
+                  {t('setelan.galat.ulang')}
+                </p>
+              )}
             </div>
             <KriteriaSandi sandi={baru} />
             {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{galat}</p>}

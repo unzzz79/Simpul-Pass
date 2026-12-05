@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
@@ -29,7 +30,10 @@ export function Konfirmasi({ judul, pesan, teksYa, bahaya, onYa, onTutup }: Prop
     tutup()
   }
 
-  return (
+  /* Portal ke body: .halaman memakai animasi yang menyisakan transform,
+     dan transform apa pun membuat position:fixed mengikuti elemen itu —
+     dialog jadi muncul di luar layar (pernah terjadi: y = 860). */
+  return createPortal(
     <div className={'tirai-brankas ' + (keluar ? 'keluar' : 'masuk')} onMouseDown={tutup}>
       <div
         className={'kartu-konfirmasi ' + (keluar ? 'keluar' : 'masuk')}
@@ -66,6 +70,7 @@ export function Konfirmasi({ judul, pesan, teksYa, bahaya, onYa, onTutup }: Prop
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
