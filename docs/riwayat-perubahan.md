@@ -22,6 +22,8 @@ berganti, jadi versi diukur dari commit terakhir.
   Terukur terang: kotak `rgb(248,250,252)` = latar halaman, kartu
   `rgb(255,255,255)`, padding `8px 10px`. Terukur gelap: kotak
   `rgb(15,18,25)` = latar halaman, kartu `rgb(22,26,35)`.
+  Kotak catatan juga diberi tepi `1px solid var(--garis)` seperti kotak
+    ID Item, supaya batasnya tetap terbaca meski latarnya hanya berbeda tipis.
 - **Frasa seed dompet crypto** pada panel detail punya kasus yang sama:
   tiap kata memakai latar `--surface-2` + tepi. Latarnya kini `--latar`,
   tepi tetap dipertahankan sebagai pemisah antar kata.

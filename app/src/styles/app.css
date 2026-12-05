@@ -1003,6 +1003,8 @@ input[type='password']::-webkit-textfield-decoration-container {
    * yang lebih gelap lagi. Jadi kotak ini terlihat cekung di dalam kartu.
    */
   background: var(--latar);
+  /* tepi tipis seperti kotak ID Item, supaya batas kotak tetap terbaca */
+  border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
   padding: 8px 10px;
   font-size: var(--huruf-dasar);
