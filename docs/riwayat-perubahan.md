@@ -8,6 +8,27 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 05 Des 2026 · 23:5x — kotak catatan & frasa seed menyatu dengan panel
+
+**Commit kode:** `catatan & seed: latar ikut panel detail`
+
+### Diperbaiki
+- **Kotak catatan di panel detail** berlatar sendiri (`--surface-2`) sehingga
+  terlihat sebagai kotak gelap di dalam kartu yang lebih terang
+  (mode gelap: `#1e2430` di atas `#161a23`). Sekarang latarnya transparan,
+  ikut kartu; padding dihapus supaya terbaca seperti kolom nilai lain.
+- **Frasa seed dompet crypto** pada panel detail punya kasus yang sama:
+  tiap kata memakai latar `--surface-2` + tepi. Latarnya kini ikut panel,
+  tepi tetap dipertahankan sebagai pemisah antar kata.
+
+### Tidak diubah
+- Frasa pemulihan 12/24 kata pada layar penuh (`.frasa-kata`) tetap memakai
+  latar sendiri. Kotak itu duduk langsung di atas latar halaman, bukan di
+  dalam kartu, jadi kasusnya berbeda; menghilangkan latarnya membuat kisi
+  kata kehilangan batas.
+
+---
+
 ## Build 05 Des 2026 · 23:1x — contoh isi, kalender sendiri, catatan berbaris
 
 **Commit kode:** `contoh isi semua kolom` → `catatan berbaris + contoh`

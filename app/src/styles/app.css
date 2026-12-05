@@ -997,10 +997,17 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .kotak-catatan {
-  background: var(--surface-2);
+  /*
+   * Menyatu dengan panel detail: latar kartu, bukan warna kotak sendiri.
+   * Sebelumnya --surface-2 sehingga terlihat sebagai kotak gelap di dalam
+   * kartu yang lebih terang (mode gelap: #1e2430 di atas #161a23).
+   * Tanpa latar dan tanpa padding, catatan terbaca seperti kolom nilai lain.
+   */
+  background: transparent;
   border-radius: var(--sudut-kontrol);
-  padding: 8px 10px;
+  padding: 0;
   font-size: var(--huruf-dasar);
+  line-height: 1.6;
   color: var(--teks-2);
   white-space: pre-wrap;
 }
@@ -3990,7 +3997,12 @@ textarea:focus-visible,
   padding: 6px 9px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
-  background: var(--surface-2);
+  /*
+   * Menyatu dengan panel detail, sama seperti kotak catatan: hanya tepi yang
+   * memisahkan, latarnya ikut kartu. Sebelumnya --surface-2 sehingga tiap kata
+   * tampak sebagai kotak berwarna di atas kartu yang lebih gelap.
+   */
+  background: transparent;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-size: var(--huruf-mikro);
   color: var(--teks);
