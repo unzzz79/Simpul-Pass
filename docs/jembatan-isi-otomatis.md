@@ -27,7 +27,7 @@ setiap kali dijalankan, lalu menghapusnya saat ditutup.
 | --- | --- |
 | Hanya `127.0.0.1` | tidak bisa dijangkau dari jaringan |
 | Port acak tiap jalan | tidak bisa ditebak proses lain |
-| Token 64 heksadesimal | permintaan tanpa token ditolak |
+| Token 32 heksadesimal (128 bit) | permintaan tanpa token ditolak |
 | Brankas harus terbuka | sandi tidak keluar saat terkunci |
 | `allowed_origins` | hanya ekstensi dengan ID SIMPUL yang boleh memanggil host |
 | Domain dicocokkan di aplikasi | sandi bank tidak bisa dikirim ke domain lain |

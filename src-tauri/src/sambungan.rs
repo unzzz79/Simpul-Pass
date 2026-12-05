@@ -13,7 +13,7 @@
 //!
 //! 1. hanya mendengarkan di `127.0.0.1` (tidak bisa dijangkau dari jaringan),
 //! 2. port acak setiap aplikasi dijalankan,
-//! 3. token acak 32 heksadesimal yang ditulis ke `%APPDATA%\SIMPUL\jembatan.json`
+//! 3. token acak 32 heksadesimal (128 bit) yang ditulis ke `%APPDATA%\SIMPUL\jembatan.json`
 //!    dan wajib disertakan di setiap permintaan,
 //! 4. sandi hanya keluar bila brankas sedang terbuka.
 //!
