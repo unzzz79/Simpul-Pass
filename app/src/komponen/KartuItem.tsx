@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { Item } from '../hook/useVault'
+import * as jb from '../jembatan'
+import { cariKategori } from '../data/kategori'
+import { t } from '../lib/bahasa'
+import { IsiKategori } from './PilihKategori'
+import { IsiForm } from './FormIsi'
+import { Ikon, IKON } from './Ikon'
+import { Konfirmasi } from './Konfirmasi'
+
+type Props = {
+  /** item awal; null = belum ada, mulai dari langkah kategori */
+  awal: Item | null
+  /** langkah pertama saat kartu dibuka */
+  mulai?: 'kategori' | 'form'
+  brankasList: string[]
+  onTutup: () => void
+  onSimpan: (item: Item) => Promise<void>
+}
+
+/**
+ * Satu kartu untuk dua langkah: pilih kategori lalu isi formulir.
+ *
+ * Tinggi kartu dianimasikan 280ms mengikuti isi langkah yang aktif, termasuk
+ * saat pesan galat muncul. Keluar di tengah pengisian selalu lewat konfirmasi.
+ */
+export function KartuItem({ awal, mulai = 'kategori', brankasList, onTutup, onSimpan }: Props) {
+  const [langkah, setLangkah] = useState<'kategori' | 'form'>(mulai)
+  const [kategori, setKategori] = useState(awal?.kategori ?? '')
+  const [kotor, setKotor] = useState(false)
+  const [tanya, setTanya] = useState<null | 'kategori' | 'tutup'>(null)
+  const [tinggi, setTinggi] = useState<number | null>(null)
+
+  const isiRef = useRef<HTMLDivElement>(null)
+  const sudahUkur = useRef(false)
+
+  /* tinggi kartu mengikuti isi; ResizeObserver membuat galat ikut beranimasi */
+  useLayoutEffect(() => {
+    const el = isiRef.current
+    if (!el) return
+    const ukur = () => setTinggi(el.offsetHeight)
+    ukur()
+    sudahUkur.current = true
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [langkah])
+
+  const tutup = useCallback(() => {
+    if (kotor) setTanya('tutup')
+    else onTutup()
+  }, [kotor, onTutup])
+
+  const kembali = useCallback(() => {
+    // di langkah kategori: panah = tutup
+    if (langkah === 'kategori') {
+      if (kotor) setTanya('tutup')
+      else onTutup()
+      return
+    }
+    // di langkah formulir, item baru: kembali ke kategori (konfirmasi bila kotor)
+    if (!awal?.id) {
+      if (kotor) setTanya('kategori')
+      else {
+        setKotor(false)
+        setLangkah('kategori')
+      }
+      return
+    }
+    // menyunting item lama: panah = keluar kartu
+    if (kotor) setTanya('tutup')
+    else onTutup()
+  }, [langkah, kotor, onTutup, awal])
+
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (tanya) setTanya(null)
+      else tutup()
+    }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [tutup, tanya])
+
+  const judul =
+    langkah === 'kategori'
+      ? t('form.pilih.kategori')
+      : awal?.id
+        ? t('form.sunting')
+        : `${t('form.item.baru')} · ${cariKategori(kategori)?.nama ?? kategori}`
+
+  return (
+    <>
+    <div className="tirai" onMouseDown={tutup}>
+      <div
+        className="modal modal-item"
+        onMouseDown={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="modal-kepala kepala-kategori">
+          <button
+            className="btn-ikon tombol-balik"
+            type="button"
+            onClick={kembali}
+            aria-label={langkah === 'kategori' ? t('umum.tutup') : t('umum.kembali')}
+            title={langkah === 'kategori' ? t('umum.tutup') : t('umum.kembali')}
+          >
+            <Ikon ikon={IKON.kiri} size={17} />
+          </button>
+          <h3>{judul}</h3>
+        </div>
+
+        <div
+          className={'isi-kartu-item' + (sudahUkur.current ? ' terukur' : '')}
+          style={tinggi !== null ? { height: tinggi } : undefined}
+        >
+          <div ref={isiRef} key={langkah} className="langkah-masuk">
+            {langkah === 'kategori' ? (
+              <IsiKategori
+                onPilih={(id) => {
+                  setKategori(id)
+                  setLangkah('form')
+                }}
+              />
+            ) : (
+              <IsiForm
+                awal={
+                  awal ?? jb.itemKosong(kategori || 'login', brankasList[0] ?? '')
+                }
+                brankasList={brankasList}
+                onTutup={tutup}
+                onSimpan={onSimpan}
+                onKotor={setKotor}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+      {tanya && (
+        <Konfirmasi
+          judul={t('kartu.buang.judul')}
+          pesan={t('kartu.buang.pesan')}
+          teksYa={t('kartu.buang.ya')}
+          bahaya
+          onYa={() => {
+            if (tanya === 'kategori') {
+              setKotor(false)
+              setTanya(null)
+              setLangkah('kategori')
+            } else {
+              setTanya(null)
+              onTutup()
+            }
+          }}
+          onTutup={() => setTanya(null)}
+        />
+      )}
+    </>
+  )
+}

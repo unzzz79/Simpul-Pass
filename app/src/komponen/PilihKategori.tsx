@@ -45,8 +45,45 @@ type Props = {
 
 const URUTAN = ['Umum', 'Teknologi', 'Keuangan', 'Pribadi']
 
+/** Isi panel kategori saja — dipakai kartu dua langkah. */
+export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }) {
+  return (
+    <div className="daftar-kategori">
+      {URUTAN.map((grup) => {
+        const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
+        if (!isi.length) return null
+        return (
+          <section key={grup} className="kelompok-kategori">
+            <h4 className="judul-kelompok">{grup}</h4>
+            <div className="grid-kategori">
+              {isi.map((k) => (
+                <button
+                  key={k.id}
+                  type="button"
+                  className="kartu-kategori-pilih"
+                  onClick={() => onPilih(k.id)}
+                >
+                  <span
+                    className="ikon-kategori"
+                    style={{ background: k.latar, color: k.warna }}
+                  >
+                    <k.ikon size={17} strokeWidth={1.9} />
+                  </span>
+                  <span className="teks-kategori">
+                    <NamaKategori teks={k.nama} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
 /**
- * Panel pilih kategori sebelum formulir item terbuka.
+ * Panel pilih kategori sebagai kartu mandiri (dipakai bila tidak lewat KartuItem).
  *
  * Kategori dikelompokkan supaya 13 pilihan tidak tampil sebagai satu grid
  * panjang tanpa arah. Tiap kartu memakai ikon dan warna kategorinya sendiri.
@@ -70,37 +107,7 @@ export function PilihKategori({ onPilih, onTutup }: Props) {
           <h3>{t('form.pilih.kategori')}</h3>
         </div>
 
-        <div className="daftar-kategori">
-          {URUTAN.map((grup) => {
-            const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
-            if (!isi.length) return null
-            return (
-              <section key={grup} className="kelompok-kategori">
-                <h4 className="judul-kelompok">{grup}</h4>
-                <div className="grid-kategori">
-                  {isi.map((k) => (
-                    <button
-                      key={k.id}
-                      type="button"
-                      className="kartu-kategori-pilih"
-                      onClick={() => onPilih(k.id)}
-                    >
-                      <span
-                        className="ikon-kategori"
-                        style={{ background: k.latar, color: k.warna }}
-                      >
-                        <k.ikon size={17} strokeWidth={1.9} />
-                      </span>
-                      <span className="teks-kategori">
-                        <NamaKategori teks={k.nama} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )
-          })}
-        </div>
+        <IsiKategori onPilih={onPilih} />
       </div>
     </div>
   )

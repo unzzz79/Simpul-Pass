@@ -9,8 +9,7 @@ import { kabar } from './lib/kabar'
 import { hariSejak } from './lib/format'
 import { ikonBrankas } from './lib/brankas-ikon'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
-import { FormItem } from './komponen/FormItem'
-import { PilihKategori } from './komponen/PilihKategori'
+import { KartuItem } from './komponen/KartuItem'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
 import { Kabar } from './komponen/Kabar'
@@ -56,8 +55,7 @@ export default function App() {
   const [dipilih, setDipilih] = useState<string | null>(null)
   const [cari, setCari] = useState('')
   const [urutNaik, setUrutNaik] = useState(true)
-  const [form, setForm] = useState<Item | null>(null)
-  const [pilihKat, setPilihKat] = useState(false)
+  const [kartu, setKartu] = useState<{ awal: Item | null; mulai: 'kategori' | 'form' } | null>(null)
   const [pindah, setPindah] = useState<Item | null>(null)
   const [saring, setSaring] = useState<Saring>(null)
   const [pilihMode, setPilihMode] = useState(false)
@@ -85,7 +83,7 @@ export default function App() {
     const pasang = () => {
       window.clearTimeout(jamKunci.current)
       jamKunci.current = window.setTimeout(() => {
-        setForm(null)
+        setKartu(null)
         setPindah(null)
         void vault.kunci()
       }, pengaturan.autoKunci * 60_000)
@@ -143,7 +141,7 @@ export default function App() {
     if (!jadi) return false
     setLayar('brankas')
     setBrankasAktif(nama)
-    if (modalBrankas.asal === 'item') setForm(jb.itemKosong('login', nama))
+    if (modalBrankas.asal === 'item') setKartu({ awal: jb.itemKosong('login', nama), mulai: 'form' })
     return true
   }
 
@@ -152,12 +150,12 @@ export default function App() {
       setModalBrankas({ mode: 'baru', asal: 'item' })
       return
     }
-    setPilihKat(true)
+    setKartu({ awal: null, mulai: 'kategori' })
   }
 
   const simpanItem = async (item: Item) => {
     await vault.simpan(item)
-    setForm(null)
+    setKartu(null)
   }
 
   const buang = (item: Item) => {
@@ -430,7 +428,7 @@ export default function App() {
               items={vault.items}
               gaya={vault.gayaBrankas}
               idBrankas={vault.idBrankas}
-              onSunting={() => itemAktif && setForm(itemAktif)}
+              onSunting={() => itemAktif && setKartu({ awal: itemAktif, mulai: 'form' })}
               onHapus={() => itemAktif && void buang(itemAktif)}
               onSemat={() => itemAktif && void sematkan(itemAktif)}
               onGandakan={() => itemAktif && void gandakan(itemAktif)}
@@ -489,11 +487,12 @@ export default function App() {
         )}
       </div>
 
-      {form && (
-        <FormItem
-          awal={form}
+      {kartu && (
+        <KartuItem
+          awal={kartu.awal}
+          mulai={kartu.mulai}
           brankasList={vault.brankas}
-          onTutup={() => setForm(null)}
+          onTutup={() => setKartu(null)}
           onSimpan={simpanItem}
         />
       )}
@@ -517,16 +516,6 @@ export default function App() {
           bahaya={konfirmasi.bahaya}
           onYa={konfirmasi.aksi}
           onTutup={() => setKonfirmasi(null)}
-        />
-      )}
-
-      {pilihKat && (
-        <PilihKategori
-          onTutup={() => setPilihKat(false)}
-          onPilih={(id) => {
-            setPilihKat(false)
-            setForm(jb.itemKosong(id, brankasAktif ?? vault.brankas[0]))
-          }}
         />
       )}
 

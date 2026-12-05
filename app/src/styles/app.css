@@ -3987,3 +3987,76 @@ a.lampiran-nama:hover {
   box-shadow: 0 0 0 2px var(--surface);
   pointer-events: none;
 }
+
+
+/* ---------- kartu dua langkah: kategori -> formulir ---------- */
+.modal-item {
+  width: min(620px, 94vw);
+  max-width: min(620px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: var(--pad-modal);
+  overscroll-behavior: contain;
+}
+
+/* tinggi kartu mengikuti isi langkah; 280ms supaya peralihan tidak melompat */
+.isi-kartu-item {
+  overflow: hidden;
+}
+
+.isi-kartu-item.terukur {
+  transition: height 280ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* isi langkah baru masuk halus: naik 6px + pudar */
+.langkah-masuk {
+  animation: langkah-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes langkah-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* pesan galat: masuk sambil kartu mengembang (tinggi lewat ResizeObserver) */
+.form-galat {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--bahaya);
+  animation: galat-masuk 150ms ease-out both;
+}
+
+@keyframes galat-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kaki-form {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isi-kartu-item.terukur {
+    transition: none;
+  }
+  .langkah-masuk,
+  .form-galat {
+    animation: none;
+  }
+}
