@@ -2079,10 +2079,6 @@ svg.lucide {
   font-weight: 600;
 }
 
-.pulih-panel .pil-kotak:hover {
-  scrollbar-color: var(--teks-3) transparent;
-}
-
 /* kolom frasa: batang 6px dan dipendekkan 10px di ujung atas-bawah supaya
    tidak menembus lengkungan kolom */
 .pulih-panel .pil-kotak::-webkit-scrollbar {
@@ -2107,14 +2103,14 @@ svg.lucide {
   /*
    * Kolom ini sengaja menyimpang dari aturan global: latarnya memakai
    * --latar (sama dengan halaman) dan tanpa tepi, jadi terlihat cekung di
-   * dalam kartu. `scrollbar-width: auto` diperlukan karena Chromium
-   * mengabaikan ::-webkit-scrollbar begitu scrollbar-width diisi.
+   * dalam kartu.
    */
   background: var(--latar);
   border: 0;
   color: var(--teks);
-  scrollbar-width: auto;
-  scrollbar-color: auto;
+  /* JANGAN isi scrollbar-width/scrollbar-color di sini: Chromium mengabaikan
+     ::-webkit-scrollbar begitu properti itu diisi, sehingga yang muncul
+     scrollbar Windows berpanah, bukan batang 6px di bawah. */
   border-radius: var(--sudut-kartu);
   height: auto;
   padding: 10px 14px;
@@ -4014,7 +4010,8 @@ a.lampiran-nama:hover {
 
 /* tinggi kartu mengikuti isi langkah; 280ms supaya peralihan tidak melompat */
 .isi-kartu-item::-webkit-scrollbar {
-  width: 12px;
+  /* 10 - 4 - 2 = 4px tebal batang, sama seperti halaman utama */
+  width: 10px;
 }
 
 .isi-kartu-item::-webkit-scrollbar-track {
