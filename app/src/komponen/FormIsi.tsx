@@ -12,21 +12,10 @@ import { GeneratorSandi } from './GeneratorSandi'
 import { Tile } from './Tile'
 
 /** Label kolom: tanda * bila wajib, catatan merah bila wajib tapi kosong. */
-function LabelMedan({
-  teks,
-  wajib,
-  salah,
-}: {
-  teks: string
-  wajib?: boolean
-  salah: boolean
-}) {
+function LabelMedan({ teks, salah }: { teks: string; salah: boolean }) {
   return (
     <label className="label label-medan">
-      <span>
-        {teks}
-        {wajib && !salah && <span className="tanda-wajib"> *</span>}
-      </span>
+      <span>{teks}</span>
       {salah && <span className="wajib-kurang">• Wajib diisi</span>}
     </label>
   )
@@ -101,8 +90,8 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const kelas = (dasar: string, kunci: string) =>
     dasar + (salah(kunci) ? ' galat-medan' : '')
 
-  const Label = ({ teks, wajib, kunci }: { teks: string; wajib?: boolean; kunci: string }) => (
-    <LabelMedan teks={teks} wajib={wajib} salah={salah(kunci)} />
+  const Label = ({ teks, kunci }: { teks: string; kunci: string }) => (
+    <LabelMedan teks={teks} salah={salah(kunci)} />
   )
 
   const umum = medanUmum(kategori)
@@ -198,7 +187,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         }
       }}
     >
-      <Label teks={t('form.judul')} wajib kunci="judul" />
+      <Label teks={t('form.judul')} kunci="judul" />
       <input
         className={kelas('input', 'judul')}
         autoFocus
@@ -209,11 +198,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
       {(umum.has('pengguna') || umum.has('email')) && (
         <>
-          <Label
-            teks={t('form.pengguna')}
-            wajib={kategori === 'login'}
-            kunci="email"
-          />
+          <Label teks={t('form.pengguna')} kunci="email" />
           <input
             className={kelas('input', 'email')}
             value={f.email}
@@ -247,7 +232,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             .filter((m) => (m.bagian ?? '') === bagian)
             .map((m) => (
               <div key={m.kunci} className="medan-satu">
-                <Label teks={m.label} wajib={m.wajib} kunci={m.kunci} />
+                <Label teks={m.label} kunci={m.kunci} />
                 {m.panjang ? (
                   <textarea
                     className={kelas('input area-panjang', m.kunci)}

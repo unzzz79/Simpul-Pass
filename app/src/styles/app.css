@@ -1169,8 +1169,13 @@ select.input {
   background: transparent;
 }
 
-:root[data-tema='gelap'] * {
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+/* di WebView2 aturan ini membuat ::-webkit-scrollbar diabaikan, jadi
+   scrollbar Windows klasik (berpanah) muncul di mode gelap saja.
+   Batang gelap sudah diatur lewat ::-webkit-scrollbar-thumb di bawah. */
+@supports not selector(::-webkit-scrollbar) {
+  :root[data-tema='gelap'] * {
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
 }
 
 :root[data-tema='gelap'] .detail:hover::-webkit-scrollbar-thumb,
