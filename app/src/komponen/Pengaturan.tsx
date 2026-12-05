@@ -370,22 +370,14 @@ export function Pengaturan({
               </div>
               <div className="input-pil">
                 <input
-                  className={
-                    'input' + (ulang && ulang !== baru ? ' galat-medan' : '')
-                  }
+                  className="input"
                   type={tampilUlang ? 'text' : 'password'}
                   placeholder={t('setelan.sandi.ulang')}
                   value={ulang}
                   onChange={(e) => setUlang(e.target.value)}
-                  aria-invalid={ulang && ulang !== baru ? true : undefined}
                 />
                 <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
               </div>
-              {ulang && ulang !== baru && (
-                <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
-                  {t('setelan.sandi.tidak.cocok')}
-                </p>
-              )}
             </div>
             <KriteriaSandi sandi={baru} />
             {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{galat}</p>}
