@@ -4,7 +4,10 @@ import { KATEGORI_BARU } from '../data/kategori'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
-/** Nama kategori satu baris; berjalan hanya bila terpotong dan kursor di atasnya. */
+/**
+ * Nama kategori satu baris. Bila tidak muat, teks bergeser sendiri sampai ujung
+ * lalu kembali — lebarnya diukur, bukan angka mati.
+ */
 function NamaKategori({ teks }: { teks: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [lebih, setLebih] = useState(0)
@@ -25,10 +28,7 @@ function NamaKategori({ teks }: { teks: string }) {
       className={'nama-kategori' + (lebih > 0 ? ' lebih' : '')}
       style={
         lebih > 0
-          ? ({
-              '--lebih-px': `${lebih}px`,
-              '--durasi-jalan': `${Math.min(9, Math.max(2.5, lebih / 28)).toFixed(1)}s`,
-            } as CSSProperties)
+          ? ({ '--lebih-px': `${lebih}px` } as CSSProperties)
           : undefined
       }
     >
