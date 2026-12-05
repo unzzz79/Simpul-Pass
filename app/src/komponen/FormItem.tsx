@@ -5,7 +5,7 @@ import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
 import { bacaIkon } from '../lib/ikon'
-import { t } from '../lib/bahasa'
+import { contoh, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
@@ -129,7 +129,7 @@ export function FormItem({ awal, brankasList, onTutup, onSimpan }: Props) {
           </select>
 
           <label className="label">{t('form.judul')}</label>
-          <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder="mis. GitHub" />
+          <input className="input" autoFocus value={f.judul} onChange={ubah('judul')} placeholder={contoh('GitHub')} />
 
           {(umum.has('pengguna') || umum.has('email')) && (
             <>

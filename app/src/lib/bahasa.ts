@@ -403,7 +403,7 @@ const TEKS: Record<string, Empat> = {
   'brankas.ket.baru': ['Wadah untuk mengelompokkan item.', 'A container for grouping items.', '項目をまとめるための入れ物です。', '用于归类条目的容器。'],
   'brankas.ket.ubah': ['{n} item di dalamnya ikut pindah kalau namanya diganti.', '{n} items move with it if you rename the vault.', '名前を変えると中の{n}件も一緒に移動します。', '重命名后其中的 {n} 个项目也会随之移动。'],
   'brankas.tanpa.nama': ['Brankas tanpa nama', 'Unnamed vault', '名前のない保管庫', '未命名保险库'],
-  'brankas.contoh': ['mis. Kerja, Game, Keuangan', 'e.g. Work, Games, Finance', '例：仕事、ゲーム、家計', '例如：工作、游戏、财务'],
+  'brankas.contoh': ['contoh Kerja, Game, Keuangan', 'e.g. Work, Games, Finance', '例：仕事、ゲーム、家計', '例如：工作、游戏、财务'],
   'brankas.pratinjau': ['Pratinjau tampilan di sidebar', 'Preview in the sidebar', 'サイドバーの表示プレビュー', '侧栏预览'],
   'brankas.kembar': ['Nama itu sudah dipakai brankas lain.', 'That name is already used by another vault.', 'その名前は別の保管庫で使われています。', '该名称已被其他保险库使用。'],
   'brankas.panjang': ['Maksimal 40 karakter.', 'Maximum 40 characters.', '最大40文字です。', '最多 40 个字符。'],
