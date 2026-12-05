@@ -9,9 +9,22 @@ const SANDI: &str = "KudaBiru#2026kuat";
 
 fn vault() -> Vault {
     let mut v = Vault::create(SANDI, None).unwrap();
+    // brankas baru selalu membawa satu brankas awal; uji di bawah menguji
+    // tambah/ubah/hapus, jadi brankas awal dilepas dulu supaya hitungannya jelas
+    v.hapus_brankas(vault_core::vault::BRANKAS_AWAL).unwrap();
     v.add_brankas("Kerja").unwrap();
     v.add_brankas("Game").unwrap();
     v
+}
+
+#[test]
+fn brankas_baru_membawa_satu_brankas_awal() {
+    let v = Vault::create(SANDI, None).unwrap();
+    assert_eq!(v.brankas_list(), vec!["Pribadi".to_string()]);
+    // dan ikon/warnanya sudah terpasang, tidak perlu diatur pemanggil
+    let gaya = v.gaya_brankas();
+    assert_eq!(gaya.get("Pribadi").unwrap().ikon, "hati");
+    assert_eq!(gaya.get("Pribadi").unwrap().warna, "#1F4FD8");
 }
 
 #[test]

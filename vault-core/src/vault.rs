@@ -28,6 +28,10 @@ use crate::crypto::{self, Key, NONCE_LEN};
 use crate::error::{Result, VaultError};
 use crate::kdf;
 
+/// Brankas yang otomatis ada saat brankas baru dibuat, supaya pemakai bisa
+/// langsung menambah item tanpa membuat brankas lebih dulu.
+pub const BRANKAS_AWAL: &str = "Pribadi";
+
 const FORMAT: &str = "simpul-vault";
 /// Versi yang ditulis saat menyimpan.
 const VERSION: u32 = 2;
@@ -197,10 +201,23 @@ impl Vault {
         let mut master_bersih = master;
         master_bersih.zeroize();
 
+        /* Brankas baru tidak dibiarkan kosong: satu brankas awal "Pribadi"
+           supaya pemakai bisa langsung menambah item tanpa harus membuat
+           brankas lebih dulu. Ditaruh di inti, bukan di UI, agar berlaku juga
+           untuk jalur pulih-frasa dan brankas yang dibuat ulang setelah
+           hapus permanen. */
+        let mut gaya = std::collections::BTreeMap::new();
+        gaya.insert(
+            BRANKAS_AWAL.to_string(),
+            Gaya {
+                ikon: "hati".to_string(),
+                warna: "#1F4FD8".to_string(),
+            },
+        );
         let meta = Meta {
             id: uuid::Uuid::new_v4().to_string(),
-            brankas: Vec::new(),
-            gaya: Default::default(),
+            brankas: vec![BRANKAS_AWAL.to_string()],
+            gaya,
         };
         let meta_blob = seal_meta(&vault_key, &meta)?;
 

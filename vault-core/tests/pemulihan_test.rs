@@ -44,6 +44,7 @@ fn id_vault_tidak_tertulis_di_tingkat_atas() {
 fn frasa_membuka_brankas_tanpa_kata_sandi() {
     let f = frasa::buat(12).unwrap();
     let mut v = Vault::create(SANDI, Some(&f)).unwrap();
+    v.hapus_brankas(vault_core::vault::BRANKAS_AWAL).unwrap();
     v.add_brankas("Kerja").unwrap();
     v.add_item(&item("Surel")).unwrap();
     let teks = v.to_json().unwrap();
