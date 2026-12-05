@@ -55,6 +55,7 @@
   /* jarak dalam kartu dan modal */
   --pad-kartu: 15px 19px;
   --pad-modal: 22px 24px;
+  --pad-modal-x: 24px;
 
   /* tipografi */
   /* Inter dibawa di dalam aplikasi: bentuk huruf sama di semua mesin */

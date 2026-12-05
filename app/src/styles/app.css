@@ -4019,7 +4019,9 @@ a.lampiran-nama:hover {
 
 .isi-kartu-item::-webkit-scrollbar-thumb {
   background-color: color-mix(in srgb, var(--teks-3) 34%, transparent);
+  /* 4px kiri, 2px kanan: batang hampir menempel garis tepi kartu */
   border: 4px solid transparent;
+  border-right-width: 2px;
   border-radius: 999px;
   background-clip: content-box;
 }
@@ -4035,11 +4037,15 @@ a.lampiran-nama:hover {
 .isi-kartu-item {
   flex: 1 1 auto;
   min-height: 0;
+  /* ditarik sampai tepi kartu supaya batang scrollbar menempel di sana;
+     padding dalam mengembalikan jarak teks ke tepi */
+  margin: 0 calc(-1 * var(--pad-modal-x, 24px));
+  padding: 0 var(--pad-modal-x, 24px);
   /* gulir di dalam: tidak ada kolom yang terpotong tepi kartu,
      dan gutter stabil mencegah isi bergeser saat scrollbar muncul */
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-gutter: stable both-edges;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
 
