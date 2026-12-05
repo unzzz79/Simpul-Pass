@@ -45,11 +45,20 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const [sibuk, setSibuk] = useState(false)
   const [galat, setGalat] = useState('')
 
-  const ubah = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setF((p) => ({ ...p, [k]: e.target.value }))
+  /* begitu pemakai menyunting apa pun, pesan galat lama dibuang:
+     pesannya memang menetap di tempatnya, tapi tidak boleh terus terlihat
+     setelah kesalahannya diperbaiki */
+  const hapusGalat = () => setGalat('')
 
-  const ubahTambahan = (kunci: string, nilai: string) =>
+  const ubah = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    hapusGalat()
+    setF((p) => ({ ...p, [k]: e.target.value }))
+  }
+
+  const ubahTambahan = (kunci: string, nilai: string) => {
+    hapusGalat()
     setTambahan((p) => ({ ...p, [kunci]: nilai }))
+  }
 
   const umum = medanUmum(kategori)
 
@@ -257,11 +266,15 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         </span>
       </div>
 
-      {galat && (
-        <p className="form-galat" key={galat} role="alert">
-          {galat}
-        </p>
-      )}
+      {/* ruang galat selalu ada: tinggi tidak berubah saat pesan muncul,
+          jadi kartu tidak melonjak. Teksnya hanya terlihat bila ada galat. */}
+      <p
+        className={'form-galat' + (galat ? ' tampil' : '')}
+        role="status"
+        aria-live="polite"
+      >
+        {galat || ' '}
+      </p>
 
       <div className="kaki-form">
         <button type="button" className="btn btn-sekunder" onClick={onTutup}>
