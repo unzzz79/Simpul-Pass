@@ -24,7 +24,7 @@ export type Medan = {
  */
 export const MEDAN: Record<string, Medan[]> = {
   login: [
-    { kunci: 'pengguna', label: 'Username', placeholder: 'boleh dikosongkan' },
+    { kunci: 'pengguna', label: 'Username', placeholder: 'mis. aku@contoh.id' },
   ],
 
   // generator sandi: kolom sandi inti + catatan; tanpa isian tambahan
@@ -117,7 +117,7 @@ export const MEDAN: Record<string, Medan[]> = {
 
   sim: [
     { kunci: 'nomor', label: 'Nomor SIM', wajib: true },
-    { kunci: 'golongan', label: 'Golongan', placeholder: 'A / B1 / C' },
+    { kunci: 'golongan', label: 'Golongan', placeholder: 'mis. B1' },
     { kunci: 'terbit', label: 'Tanggal terbit', jenis: 'date' },
     { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date' },
     { kunci: 'penerbit', label: 'Penerbit', placeholder: 'Polres Jakarta Selatan' },
@@ -132,9 +132,9 @@ export const MEDAN: Record<string, Medan[]> = {
   ],
 
   keanggotaan: [
-    { kunci: 'organisasi', label: 'Organisasi / klub', wajib: true },
+    { kunci: 'organisasi', label: 'Organisasi / klub', wajib: true, placeholder: 'mis. Klub Lari Senayan' },
     { kunci: 'nomor', label: 'Nomor anggota' },
-    { kunci: 'tingkat', label: 'Tingkat', placeholder: 'Reguler / Gold / Platinum' },
+    { kunci: 'tingkat', label: 'Tingkat', placeholder: 'mis. Gold' },
     { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date' },
   ],
 
@@ -146,7 +146,7 @@ export const MEDAN: Record<string, Medan[]> = {
   ],
 
   hadiah: [
-    { kunci: 'program', label: 'Program', placeholder: 'Poin / stamp / kupon' },
+    { kunci: 'program', label: 'Program', placeholder: 'mis. Stamp kopi' },
     { kunci: 'nomor', label: 'Nomor kartu / kode' },
     { kunci: 'poin', label: 'Poin terkumpul', jenis: 'number' },
     { kunci: 'berlaku', label: 'Berlaku sampai', jenis: 'date' },

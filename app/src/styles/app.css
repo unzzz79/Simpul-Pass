@@ -1519,6 +1519,169 @@ select.input {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--bahaya) 20%, transparent);
 }
 
+/* ---------- kalender ---------- */
+
+/*
+ * Pemilih tanggal sendiri, menggantikan yang bawaan peramban. Yang bawaan
+ * tidak bisa diatur: ikonnya selalu hitam (tak terbaca di tema gelap),
+ * sudutnya kotak, dan tombolnya berbahasa Inggris.
+ */
+
+.kalender-wadah {
+  position: relative;
+  width: 100%;
+}
+
+.kalender-kolom {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.kalender-kolom .input {
+  padding-right: 42px;
+}
+
+.kalender-tombol {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sudut-kontrol);
+  color: var(--teks-2);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.kalender-tombol:hover {
+  background: var(--surface-2);
+  color: var(--teks);
+}
+
+.kalender-pop {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 292px;
+  padding: 12px;
+  border-radius: var(--sudut-panel);
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  box-shadow: var(--bayang-naik);
+  animation: kalender-muncul 140ms ease both;
+}
+
+@keyframes kalender-muncul {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kalender-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.kalender-judul {
+  flex: 1;
+  text-align: center;
+  font-size: var(--huruf-dasar);
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.kalender-hari {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.kalender-hari span {
+  text-align: center;
+  font-size: var(--huruf-mikro);
+  font-weight: 600;
+  color: var(--teks-3);
+  padding: 4px 0;
+}
+
+.kalender-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.kalender-sel {
+  height: 34px;
+  border-radius: var(--sudut-kontrol);
+  font-size: var(--huruf-dasar);
+  color: var(--teks);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.kalender-sel:hover {
+  background: var(--surface-2);
+}
+
+/* tanggal dari bulan sebelah: tetap terlihat, tapi tidak menonjol */
+.kalender-sel.luar {
+  color: var(--teks-3);
+  opacity: 0.55;
+}
+
+/* hari ini: diberi cincin tipis supaya bisa dibedakan dari yang dipilih */
+.kalender-sel.kini {
+  box-shadow: inset 0 0 0 1px var(--aksen-garis);
+  color: var(--aksen-teks);
+  font-weight: 600;
+}
+
+.kalender-sel.dipilih,
+.kalender-sel.dipilih:hover {
+  background: var(--aksen-latar);
+  color: var(--di-aksen);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.kalender-kaki {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--garis-halus);
+}
+
+.tautan-kecil {
+  font-size: var(--huruf-kecil);
+  font-weight: 500;
+  color: var(--aksen-teks);
+  padding: 4px 6px;
+  border-radius: var(--sudut-kontrol);
+}
+
+.tautan-kecil:hover {
+  background: color-mix(in srgb, var(--aksen) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kalender-pop {
+    animation: none;
+  }
+}
+
 /* ---------- aksen biru: tautan domain, kode 2FA, indikator memuat ---------- */
 
 .tautan-domain {

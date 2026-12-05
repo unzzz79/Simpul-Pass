@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { cariKategori } from '../data/kategori'
 import { medanKategori, medanUmum } from '../data/jenis'
+import { Kalender } from './Kalender'
 import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
@@ -219,7 +220,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             className={kelas('input mono', 'sandi')}
             value={f.sandi}
             onChange={ubah('sandi')}
-            placeholder="boleh dikosongkan"
+            placeholder="mis. KudaBiru#2026"
           />
         </>
       )}
@@ -240,6 +241,11 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
                     value={tambahan[m.kunci] ?? ''}
                     onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
                     placeholder={m.placeholder}
+                  />
+                ) : m.jenis === 'date' ? (
+                  <Kalender
+                    nilai={tambahan[m.kunci] ?? ''}
+                    onChange={(v) => ubahTambahan(m.kunci, v)}
                   />
                 ) : (
                   <input

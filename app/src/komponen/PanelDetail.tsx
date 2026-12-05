@@ -10,6 +10,7 @@ import { MedanSeed } from './MedanSeed'
 import { LampiranDaftar, bacaLampiran } from './Lampiran'
 import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
+import { medanUmum } from '../data/jenis'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -76,6 +77,9 @@ export function PanelDetail({
   const salin = (teks: string) => void salinAman(teks)
 
   const domainUtama = item.domain[0] ?? ''
+  /* kolom inti yang dipakai formulir kategori ini; dipakai untuk menyembunyikan
+     blok yang memang tidak ada di formulir (mis. Catatan tidak punya email) */
+  const umum = medanUmum(item.kategori)
   const sandiKembar = items.some((x) => x.id !== item.id && x.sandi && x.sandi === item.sandi)
   const nilai = item.sandi ? nilaiSandi(item.sandi, item.diubah, sandiKembar) : null
   const perisai =
@@ -181,13 +185,16 @@ export function PanelDetail({
       </div>
 
       <div className="kartu">
-        <div className="field">
-          <span className="ikon-field">
-            <Ikon ikon={IKON.surat} size={17} />
-          </span>
-          <div className="isi-field">
-            <div className="label">Nama pengguna{domainUtama ? ` • ${domainUtama}` : ''}</div>
-            {item.email ? (
+        {/* Hanya kolom yang benar-benar ada di formulir kategori ini yang
+            ditampilkan. Catatan tidak punya email/sandi/situs, jadi blok itu
+            tidak muncul sama sekali — bukan diisi "Tidak ada". */}
+        {umum.has('email') && item.email && (
+          <div className="field">
+            <span className="ikon-field">
+              <Ikon ikon={IKON.surat} size={17} />
+            </span>
+            <div className="isi-field">
+              <div className="label">Nama pengguna{domainUtama ? ` • ${domainUtama}` : ''}</div>
               <div className="nilai">
                 {item.email}
                 <span className="aksi-field">
@@ -196,12 +203,11 @@ export function PanelDetail({
                   </button>
                 </span>
               </div>
-            ) : (
-              <div className="nilai kosong">{t('detail.tidak.ada')}</div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
+        {umum.has('sandi') && item.sandi && (
         <div className="field">
           <span className="ikon-field">
             <Ikon ikon={IKON.kunciKecil} size={17} />
@@ -245,11 +251,10 @@ export function PanelDetail({
                   </button>
                 </span>
               </div>
-            ) : (
-              <div className="nilai kosong">{t('detail.tidak.ada')}</div>
-            )}
+            ) : null}
           </div>
         </div>
+        )}
 
         {[...new Set(medanKategori(item.kategori).map((m) => m.bagian ?? ''))].map((bagian) => {
           const isi = medanKategori(item.kategori)
@@ -297,6 +302,7 @@ export function PanelDetail({
           </div>
         )}
 
+        {umum.has('situs') && item.domain.length > 0 && (
         <div className="field">
           <span className="ikon-field">
             <Ikon ikon={IKON.dunia} size={17} />
@@ -333,6 +339,7 @@ export function PanelDetail({
             )}
           </div>
         </div>
+        )}
 
         {item.totp && (
           <div className="field">
@@ -389,17 +396,7 @@ export function PanelDetail({
               <div className="kotak-catatan">{item.catatan}</div>
             </div>
           </div>
-        ) : (
-          <div className="field ringkas">
-            <span className="ikon-field">
-              <Ikon ikon={IKON.dokumen} size={17} />
-            </span>
-            <div className="isi-field ringkas-isi">
-              <span className="label">{t('detail.catatan')}</span>
-              <span className="nilai kosong ringkas-nilai">{t('detail.tidak.ada')}</span>
-            </div>
-          </div>
-        )}
+        ) : null}
       </div>
 
       <div className="kartu">
