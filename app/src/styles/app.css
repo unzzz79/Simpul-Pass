@@ -4123,3 +4123,36 @@ a.lampiran-nama:hover {
     transition: none;
   }
 }
+
+
+/* ---------- kolom wajib yang belum diisi ---------- */
+.label-medan {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* catatan merah di samping judul kolom */
+.wajib-kurang {
+  color: var(--bahaya);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* tepi kolom memerah tanpa mengubah ukuran (tidak ada pergeseran tata letak) */
+.input.galat-medan,
+textarea.galat-medan,
+select.galat-medan {
+  border-color: var(--bahaya);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bahaya) 14%, transparent);
+}
+
+.input.galat-medan:focus,
+textarea.galat-medan:focus {
+  border-color: var(--bahaya);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--bahaya) 18%, transparent),
+    var(--cincin);
+}

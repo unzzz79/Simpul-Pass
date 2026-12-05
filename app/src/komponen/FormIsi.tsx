@@ -11,6 +11,27 @@ import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
 import { Tile } from './Tile'
 
+/** Label kolom: tanda * bila wajib, catatan merah bila wajib tapi kosong. */
+function LabelMedan({
+  teks,
+  wajib,
+  salah,
+}: {
+  teks: string
+  wajib?: boolean
+  salah: boolean
+}) {
+  return (
+    <label className="label label-medan">
+      <span>
+        {teks}
+        {wajib && !salah && <span className="tanda-wajib"> *</span>}
+      </span>
+      {salah && <span className="wajib-kurang">• Wajib diisi</span>}
+    </label>
+  )
+}
+
 type Props = {
   awal: Item
   brankasList: string[]
@@ -44,21 +65,45 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
   const [galat, setGalat] = useState('')
+  /* kunci kolom yang wajib tapi masih kosong saat Simpan ditekan */
+  const [kurang, setKurang] = useState<string[]>([])
 
   /* begitu pemakai menyunting apa pun, pesan galat lama dibuang:
      pesannya memang menetap di tempatnya, tapi tidak boleh terus terlihat
      setelah kesalahannya diperbaiki */
   const hapusGalat = () => setGalat('')
 
+  /* kolom yang mulai diperbaiki langsung kehilangan tanda merahnya */
+  const bersihkan = (kunci: string) =>
+    setKurang((p) => (p.includes(kunci) ? p.filter((k) => k !== kunci) : p))
+
   const ubah = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => {
     hapusGalat()
+    bersihkan(String(k))
     setF((p) => ({ ...p, [k]: e.target.value }))
   }
 
   const ubahTambahan = (kunci: string, nilai: string) => {
     hapusGalat()
+    bersihkan(kunci)
     setTambahan((p) => ({ ...p, [kunci]: nilai }))
   }
+
+  /* pesan ringkas mengikuti jumlah kolom yang MASIH kurang, bukan angka
+     saat tombol ditekan — begitu satu kolom diisi, angkanya ikut turun */
+  const pesanTampil = kurang.length
+    ? kurang.length === 1
+      ? 'Satu kolom wajib belum diisi.'
+      : `${kurang.length} kolom wajib belum diisi.`
+    : galat
+
+  const salah = (kunci: string) => kurang.includes(kunci)
+  const kelas = (dasar: string, kunci: string) =>
+    dasar + (salah(kunci) ? ' galat-medan' : '')
+
+  const Label = ({ teks, wajib, kunci }: { teks: string; wajib?: boolean; kunci: string }) => (
+    <LabelMedan teks={teks} wajib={wajib} salah={salah(kunci)} />
+  )
 
   const umum = medanUmum(kategori)
 
@@ -105,21 +150,30 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       aria-hidden={nonaktif ? true : undefined}
       onSubmit={async (e) => {
         e.preventDefault()
-        if (!f.judul.trim()) {
-          setGalat('Judul belum diisi.')
+
+        /* kumpulkan semua kolom wajib yang masih kosong sekaligus,
+           supaya pemakai melihat seluruhnya, bukan satu per satu */
+        const kosong: string[] = []
+        if (!f.judul.trim()) kosong.push('judul')
+        if (kategori === 'login' && !f.email.trim()) kosong.push('email')
+        medanKategori(kategori).forEach((m) => {
+          if (m.wajib && !(tambahan[m.kunci] ?? '').trim()) kosong.push(m.kunci)
+        })
+
+        if (kosong.length) {
+          setKurang(kosong)
+          setGalat('')
+          requestAnimationFrame(() => {
+            const el = document.querySelector<HTMLElement>(
+              '.modal-item .galat-medan',
+            )
+            el?.focus({ preventScroll: true })
+            el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+          })
           return
         }
-        if (kategori === 'login' && !f.email.trim()) {
-          setGalat('Email wajib diisi untuk Login.')
-          return
-        }
-        const kurang = medanKategori(kategori).filter(
-          (m) => m.wajib && !(tambahan[m.kunci] ?? '').trim(),
-        )
-        if (kurang.length) {
-          setGalat(`Wajib diisi: ${kurang.map((m) => m.label).join(', ')}`)
-          return
-        }
+
+        setKurang([])
         setSibuk(true)
         setGalat('')
         try {
@@ -144,9 +198,9 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         }
       }}
     >
-      <label className="label">{t('form.judul')}</label>
+      <Label teks={t('form.judul')} wajib kunci="judul" />
       <input
-        className="input"
+        className={kelas('input', 'judul')}
         autoFocus
         value={f.judul}
         onChange={ubah('judul')}
@@ -155,9 +209,13 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
       {(umum.has('pengguna') || umum.has('email')) && (
         <>
-          <label className="label">{t('form.pengguna')}</label>
+          <Label
+            teks={t('form.pengguna')}
+            wajib={kategori === 'login'}
+            kunci="email"
+          />
           <input
-            className="input"
+            className={kelas('input', 'email')}
             value={f.email}
             onChange={ubah('email')}
             placeholder="nama@contoh.id"
@@ -171,9 +229,9 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
       {umum.has('sandi') && (
         <>
-          <label className="label">{t('form.sandi')}</label>
+          <Label teks={t('form.sandi')} kunci="sandi" />
           <input
-            className="input mono"
+            className={kelas('input mono', 'sandi')}
             value={f.sandi}
             onChange={ubah('sandi')}
             placeholder="boleh dikosongkan"
@@ -189,13 +247,10 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             .filter((m) => (m.bagian ?? '') === bagian)
             .map((m) => (
               <div key={m.kunci} className="medan-satu">
-                <label className="label">
-                  {m.label}
-                  {m.wajib && <span className="tanda-wajib"> *</span>}
-                </label>
+                <Label teks={m.label} wajib={m.wajib} kunci={m.kunci} />
                 {m.panjang ? (
                   <textarea
-                    className="input area-panjang"
+                    className={kelas('input area-panjang', m.kunci)}
                     rows={4}
                     value={tambahan[m.kunci] ?? ''}
                     onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
@@ -203,7 +258,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
                   />
                 ) : (
                   <input
-                    className="input"
+                    className={kelas('input', m.kunci)}
                     type={m.rahasia ? 'password' : (m.jenis ?? 'text')}
                     value={tambahan[m.kunci] ?? ''}
                     onChange={(e) => ubahTambahan(m.kunci, e.target.value)}
@@ -217,9 +272,9 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
       {umum.has('situs') && (
         <>
-          <label className="label">{t('form.situs')}</label>
+          <Label teks={t('form.situs')} kunci="domain" />
           <input
-            className="input"
+            className={kelas('input', 'domain')}
             value={f.domain}
             onChange={ubah('domain')}
             placeholder="github.com, gist.github.com"
@@ -229,9 +284,9 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
       {umum.has('seed') && (
         <>
-          <label className="label">{t('form.seed')}</label>
+          <Label teks={t('form.seed')} kunci="totp" />
           <input
-            className="input mono"
+            className={kelas('input mono', 'totp')}
             value={f.totp}
             onChange={ubah('totp')}
             placeholder="JBSWY3DPEHPK3PXP"
@@ -241,11 +296,20 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
       <LampiranMedan nilai={tambahan['lampiran']} onChange={(json) => ubahTambahan('lampiran', json)} />
 
-      <label className="label">{t('form.catatan')}</label>
-      <input className="input" value={f.catatan} onChange={ubah('catatan')} />
+      <Label teks={t('form.catatan')} kunci="catatan" />
+      <input
+        className={kelas('input', 'catatan')}
+        value={f.catatan}
+        onChange={ubah('catatan')}
+      />
 
-      <label className="label">{t('form.tag')}</label>
-      <input className="input" value={f.tags} onChange={ubah('tags')} placeholder="kerja, kode" />
+      <Label teks={t('form.tag')} kunci="tags" />
+      <input
+        className={kelas('input', 'tags')}
+        value={f.tags}
+        onChange={ubah('tags')}
+        placeholder="kerja, kode"
+      />
 
       <label className="label">{t('form.ikon')}</label>
       <div className="ikon-baris">
@@ -269,11 +333,11 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {/* ruang galat selalu ada: tinggi tidak berubah saat pesan muncul,
           jadi kartu tidak melonjak. Teksnya hanya terlihat bila ada galat. */}
       <p
-        className={'form-galat' + (galat ? ' tampil' : '')}
+        className={'form-galat' + (pesanTampil ? ' tampil' : '')}
         role="status"
         aria-live="polite"
       >
-        {galat || ' '}
+        {pesanTampil || '\u00A0'}
       </p>
 
       <div className="kaki-form">
