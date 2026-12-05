@@ -14,6 +14,8 @@ type Props = {
   /** langkah pertama saat kartu dibuka */
   mulai?: 'kategori' | 'form'
   brankasList: string[]
+  /** brankas tempat item baru disimpan (brankas yang sedang dipilih) */
+  brankasAwal?: string
   onTutup: () => void
   onSimpan: (item: Item) => Promise<void>
 }
@@ -24,7 +26,14 @@ type Props = {
  * Tinggi kartu dianimasikan 280ms mengikuti isi langkah yang aktif, termasuk
  * saat pesan galat muncul. Keluar di tengah pengisian selalu lewat konfirmasi.
  */
-export function KartuItem({ awal, mulai = 'kategori', brankasList, onTutup, onSimpan }: Props) {
+export function KartuItem({
+  awal,
+  mulai = 'kategori',
+  brankasList,
+  brankasAwal,
+  onTutup,
+  onSimpan,
+}: Props) {
   const [langkah, setLangkah] = useState<'kategori' | 'form'>(mulai)
   const [kategori, setKategori] = useState(awal?.kategori ?? '')
   const [kotor, setKotor] = useState(false)
@@ -40,18 +49,22 @@ export function KartuItem({ awal, mulai = 'kategori', brankasList, onTutup, onSi
      browser melompat langsung ke tinggi akhir). */
   useLayoutEffect(() => {
     const el = isiRef.current
-    if (!el) return
+    const kotak = el?.parentElement
+    if (!el || !kotak) return
     sudahUkur.current = true
     let pertama = true
+    /* ukur wadah, bukan isi: margin anak (mis. margin-top daftar kategori)
+       tidak ikut dihitung scrollHeight anak, tapi ikut di scrollHeight wadah */
+    const ukur = () => setTinggi(kotak.scrollHeight)
     const ro = new ResizeObserver(() => {
       if (pertama) {
         pertama = false
         return
       }
-      setTinggi(el.offsetHeight)
+      ukur()
     })
     ro.observe(el)
-    const id = requestAnimationFrame(() => setTinggi(el.offsetHeight))
+    const id = requestAnimationFrame(ukur)
     return () => {
       cancelAnimationFrame(id)
       ro.disconnect()
@@ -138,7 +151,7 @@ export function KartuItem({ awal, mulai = 'kategori', brankasList, onTutup, onSi
             ) : (
               <IsiForm
                 awal={
-                  awal ?? jb.itemKosong(kategori || 'login', brankasList[0] ?? '')
+                  awal ?? jb.itemKosong(kategori || 'login', brankasAwal ?? brankasList[0] ?? '')
                 }
                 brankasList={brankasList}
                 onTutup={tutup}

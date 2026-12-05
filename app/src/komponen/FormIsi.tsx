@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { KATEGORI, cariKategori } from '../data/kategori'
+import { cariKategori } from '../data/kategori'
 import { medanKategori, medanUmum } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
@@ -29,7 +29,7 @@ type Props = {
  * formulir berada dalam satu kartu yang sama.
  */
 export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonaktif }: Props) {
-  const [kategori, setKategori] = useState(awal.kategori || 'login')
+  const kategori = awal.kategori || 'login'
   const [f, setF] = useState({
     brankas: awal.brankas || brankasList[0] || '',
     judul: awal.judul,
@@ -61,7 +61,6 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       if ((asal[k] ?? '') !== (tambahan[k] ?? '')) return true
     }
     return (
-      kategori !== (awal.kategori || 'login') ||
       f.brankas !== (awal.brankas || brankasList[0] || '') ||
       f.judul !== awal.judul ||
       f.email !== (awal.email ?? '') ||
@@ -136,28 +135,6 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         }
       }}
     >
-      <label className="label">{t('form.brankas')}</label>
-      <select
-        className="input"
-        value={f.brankas}
-        onChange={(e) => setF((p) => ({ ...p, brankas: e.target.value }))}
-      >
-        {brankasList.map((b) => (
-          <option key={b} value={b}>
-            {b}
-          </option>
-        ))}
-      </select>
-
-      <label className="label">{t('form.jenis')}</label>
-      <select className="input" value={kategori} onChange={(e) => setKategori(e.target.value)}>
-        {KATEGORI.map((k) => (
-          <option key={k.id} value={k.id}>
-            {k.nama}
-          </option>
-        ))}
-      </select>
-
       <label className="label">{t('form.judul')}</label>
       <input
         className="input"

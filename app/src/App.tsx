@@ -492,6 +492,7 @@ export default function App() {
           awal={kartu.awal}
           mulai={kartu.mulai}
           brankasList={vault.brankas}
+          brankasAwal={brankasAktif ?? vault.brankas[0]}
           onTutup={() => setKartu(null)}
           onSimpan={simpanItem}
         />

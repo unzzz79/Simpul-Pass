@@ -3995,14 +3995,23 @@ a.lampiran-nama:hover {
   width: min(620px, 94vw);
   max-width: min(620px, 94vw);
   max-height: 88vh;
-  overflow: auto;
+  /* kartu sendiri tidak menggulir: yang menggulir isinya, supaya kepala tetap */
+  overflow: hidden;
   padding: var(--pad-modal);
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
 }
 
 /* tinggi kartu mengikuti isi langkah; 280ms supaya peralihan tidak melompat */
 .isi-kartu-item {
-  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* gulir di dalam: tidak ada kolom yang terpotong tepi kartu,
+     dan gutter stabil mencegah isi bergeser saat scrollbar muncul */
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable both-edges;
+  overscroll-behavior: contain;
 }
 
 .isi-kartu-item.terukur {
