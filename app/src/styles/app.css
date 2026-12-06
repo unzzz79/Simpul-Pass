@@ -1446,6 +1446,14 @@ select.input {
   font-weight: 500;
 }
 
+/* kalimat pelengkap di bawah deskripsi menu: fakta teknis, bukan ajakan */
+.set-catatan {
+  margin: 2px 0 0;
+  font-size: var(--huruf-mikro);
+  line-height: 1.5;
+  color: var(--teks-3);
+}
+
 .segmen {
   display: inline-flex;
   border: 1px solid var(--garis);

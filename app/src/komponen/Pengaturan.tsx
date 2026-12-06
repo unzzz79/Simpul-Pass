@@ -212,6 +212,7 @@ export function Pengaturan({
         <p className="label" style={{ marginTop: -8 }}>
           {t('setelan.frasa.ket')}
         </p>
+        <p className="set-catatan">{t('setelan.frasa.catatan')}</p>
         <div className="set-baris">
           <div>
             <div className="set-label">
@@ -305,6 +306,7 @@ export function Pengaturan({
         <div className="set-baris">
           <div style={{ minWidth: 0 }}>
             <div className="set-label">{t('setelan.lokasi')}</div>
+            <div className="label">{t('setelan.lokasi.ket')}</div>
             <div className="id-mono" style={{ maxWidth: 420 }}>
               {lokasi || '·'}
             </div>
@@ -330,6 +332,7 @@ export function Pengaturan({
           <div>
             <div className="set-label">{t('pulih.judul')}</div>
             <div className="label">{t('pulih.ket')}</div>
+            <div className="set-catatan">{t('pulih.catatan')}</div>
           </div>
           <button className="btn btn-sekunder" type="button" onClick={() => setBukaPulih(true)}>
             {t('pulih.buka')}
@@ -400,6 +403,7 @@ export function Pengaturan({
         <p className="label" style={{ marginTop: -8 }}>
           {t('setelan.hapus.ket')}
         </p>
+        <p className="set-catatan">{t('setelan.hapus.catatan')}</p>
         <div className="set-baris">
           <input
             className={'input' + (konfirmasi ? ' input-bahaya' : '')}
