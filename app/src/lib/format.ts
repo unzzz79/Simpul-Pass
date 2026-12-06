@@ -1,11 +1,31 @@
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+import { bahasaSekarang } from './bahasa'
 
-/** "2026-11-28" → "28 Nov 2026". Tanggal dari Rust selalu ISO; selain itu dikembalikan apa adanya. */
+const BULAN: Record<string, string[]> = {
+  id: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}
+
+/**
+ * "2026-11-28" → "28 Nov 2026".
+ *
+ * Tanggal dari Rust selalu ISO. Nama bulan ikut bahasa aktif: Indonesia dan
+ * English memakai singkatan tiga huruf, Jepang dan Mandarin memakai bentuk
+ * angka (2026年11月28日) karena itu yang lazim, bukan terjemahan "Nov".
+ * Selain bentuk ISO, nilai dikembalikan apa adanya.
+ */
 export function tanggalIndo(iso: string): string {
   const bagian = iso.trim().split('-')
   if (bagian.length !== 3) return iso || '—'
   const [y, m, d] = bagian
-  const bulan = BULAN[Number(m) - 1]
+  const nomorBulan = Number(m)
+  const bahasa = bahasaSekarang()
+
+  if (bahasa === 'jp' || bahasa === 'cn') {
+    if (!nomorBulan) return iso || '—'
+    return `${Number(y)}年${nomorBulan}月${Number(d)}日`
+  }
+
+  const bulan = BULAN[bahasa]?.[nomorBulan - 1]
   if (!bulan) return iso || '—'
   return `${Number(d)} ${bulan} ${y}`
 }

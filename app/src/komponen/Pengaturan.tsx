@@ -83,6 +83,8 @@ export function Pengaturan({
   const [galat, setGalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [konfirmasi, setKonfirmasi] = useState('')
+  /** kata yang harus diketik, mengikuti bahasa aktif */
+  const kataHapus = t('hapus.kata')
   const [galatUlang, setGalatUlang] = useState(false)
   const [tanyaHapus, setTanyaHapus] = useState(false)
   const [tampilLama, setTampilLama] = useState(false)
@@ -308,7 +310,7 @@ export function Pengaturan({
             </div>
           </div>
           <span className="label">
-            {jumlahItem} item · {jumlahBrankas} brankas
+            {jumlahItem} {t(jumlahItem === 1 ? 'setelan.item.1' : 'setelan.item.n')} · {jumlahBrankas} {t(jumlahBrankas === 1 ? 'setelan.brankas.1' : 'setelan.brankas.n')}
           </span>
         </div>
 
@@ -401,15 +403,15 @@ export function Pengaturan({
         <div className="set-baris">
           <input
             className={'input' + (konfirmasi ? ' input-bahaya' : '')}
-            placeholder={t('setelan.hapus.ketik')}
+            placeholder={t('setelan.hapus.ketik', { kata: kataHapus })}
             value={konfirmasi}
             onChange={(e) => setKonfirmasi(e.target.value)}
             style={{ maxWidth: 260 }}
             aria-invalid={konfirmasi ? true : undefined}
           />
           <button
-            className={'btn ' + (konfirmasi === 'HAPUS' ? 'btn-hapus-siap' : 'btn-sekunder btn-hapus-tunggu')}
-            disabled={konfirmasi !== 'HAPUS'}
+            className={'btn ' + (konfirmasi.trim() === kataHapus ? 'btn-hapus-siap' : 'btn-sekunder btn-hapus-tunggu')}
+            disabled={konfirmasi.trim() !== kataHapus}
             onClick={() => setTanyaHapus(true)}
             type="button"
           >
