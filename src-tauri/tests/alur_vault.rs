@@ -154,8 +154,11 @@ fn brankas_dibuat_dan_dipakai_item() {
     let sandi = "KudaBiru#2026kuat";
     perintah::buat_inti(&k, sandi).unwrap();
 
-    // vault baru belum punya brankas sama sekali
-    assert!(perintah::brankas_inti(&k).unwrap().is_empty());
+    // vault baru sudah membawa satu brankas awal "Pribadi"
+    assert_eq!(
+        perintah::brankas_inti(&k).unwrap(),
+        vec!["Pribadi".to_string()]
+    );
 
     // item tanpa brankas ditolak
     let mut tanpa = item_contoh();
@@ -163,7 +166,10 @@ fn brankas_dibuat_dan_dipakai_item() {
     assert!(perintah::tambah_inti(&k, tanpa).is_err());
 
     let daftar = perintah::buat_brankas_inti(&k, "Game").unwrap();
-    assert_eq!(daftar, vec!["Game".to_string()]);
+    assert_eq!(
+        daftar,
+        vec!["Pribadi".to_string(), "Game".to_string()]
+    );
     assert!(
         perintah::buat_brankas_inti(&k, "game").is_err(),
         "nama brankas tidak boleh kembar walau beda huruf"
@@ -181,7 +187,7 @@ fn brankas_dibuat_dan_dipakai_item() {
     perintah::buka_inti(&k, sandi).unwrap();
     assert_eq!(
         perintah::brankas_inti(&k).unwrap(),
-        vec!["Game".to_string()]
+        vec!["Pribadi".to_string(), "Game".to_string()]
     );
 
     // brankas baru dari item yang belum terdaftar ikut dibuat
