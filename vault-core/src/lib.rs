@@ -27,9 +27,11 @@ pub mod error;
 pub mod kdf;
 pub mod frasa;
 pub mod impor;
+pub mod lampiran;
 pub mod policy;
 pub mod totp;
 pub mod vault;
 
 pub use error::{Result, VaultError};
+pub use lampiran::LampiranMeta;
 pub use vault::{Item, ItemRecord, Sealed, Vault, VaultFile};

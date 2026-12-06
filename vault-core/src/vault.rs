@@ -51,7 +51,7 @@ pub struct Sealed {
 }
 
 impl Sealed {
-    fn buat(key: &Key, plaintext: &[u8], aad: &[u8]) -> Result<Sealed> {
+    pub(crate) fn buat(key: &Key, plaintext: &[u8], aad: &[u8]) -> Result<Sealed> {
         let (ct, nonce) = crypto::seal(key, plaintext, aad)?;
         Ok(Sealed {
             n: B64.encode(nonce),
@@ -59,7 +59,7 @@ impl Sealed {
         })
     }
 
-    fn buka(&self, key: &Key, aad: &[u8]) -> Result<Vec<u8>> {
+    pub(crate) fn buka(&self, key: &Key, aad: &[u8]) -> Result<Vec<u8>> {
         let nonce = B64
             .decode(&self.n)
             .map_err(|e| VaultError::Corrupt(format!("nonce bukan base64: {e}")))?;
@@ -542,6 +542,11 @@ impl Vault {
 
     pub fn brankas_list(&self) -> Vec<String> {
         self.meta.brankas.clone()
+    }
+
+    /// Kunci vault, dipakai modul lampiran untuk menyegel berkas terpisah.
+    pub(crate) fn kunci_vault(&self) -> Key {
+        self.vault_key
     }
 
     pub fn id_vault(&self) -> String {

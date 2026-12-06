@@ -10,6 +10,7 @@ import { hariSejak } from './lib/format'
 import { ikonBrankas } from './lib/brankas-ikon'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { KartuItem } from './komponen/KartuItem'
+import { bacaLampiran, pindahkanLampiran } from './komponen/Lampiran'
 import { ImporBerkas } from './komponen/ImporBerkas'
 import { Gerbang } from './komponen/Gerbang'
 import { FrasePemulihan } from './komponen/FrasePemulihan'
@@ -161,7 +162,30 @@ export default function App() {
   }
 
   const simpanItem = async (item: Item) => {
-    await vault.simpan(item)
+    const lama = item.id ? vault.items.find((x) => x.id === item.id) : undefined
+    const id = await vault.simpan(item)
+
+    // Lampiran dikumpulkan di formulir sebagai data URL, lalu dipindah menjadi
+    // berkas terenkripsi terpisah begitu item punya id.
+    const baru = await pindahkanLampiran(id, item.tambahan?.lampiran)
+    if (baru) {
+      await vault.simpan({ ...item, id, tambahan: { ...item.tambahan, lampiran: baru } })
+    }
+
+    // Lampiran yang dihapus di formulir ikut dibuang dari disk.
+    if (lama) {
+      const sisa = new Set(
+        bacaLampiran(baru ?? item.tambahan?.lampiran)
+          .map((l) => l.id)
+          .filter(Boolean),
+      )
+      for (const l of bacaLampiran(lama.tambahan?.lampiran)) {
+        if (l.id && !sisa.has(l.id)) {
+          await jb.hapusLampiran(id, l.id).catch(() => undefined)
+        }
+      }
+    }
+
     setKartu(null)
   }
 

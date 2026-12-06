@@ -8,6 +8,55 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 06 Des 2026 · 13:xx — lampiran keluar dari item
+
+**Commit kode:** (lihat `git log`)
+
+### Diubah
+- **Lampiran tidak lagi disimpan di dalam item.** Sebelumnya data URL base64
+  masuk ke `item.fields["lampiran"]`: foto 2 MB menjadi 2,7 MB di JSON, seluruh
+  vault didekripsi saat buka kunci, dan setiap simpan menulis ulang berkas
+  sebesar itu. Sekarang tiap berkas disegel sendiri di `<folder vault>/lampiran/<id>.enc`
+  (XChaCha20-Poly1305 + AAD `simpul:lampiran:v1`); item hanya menyimpan
+  metadata `id`, `nama`, `tipe`, `ukuran`, `kecil`.
+  Terukur: vault 3.076 byte untuk item berlampiran 3,5 KB + thumbnail 1,9 KB.
+- **Migrasi otomatis saat vault dibuka.** Lampiran bentuk lama dipindah ke
+  berkas terpisah sekali, lalu metadata ditulis ulang. Migrasi kedua tidak
+  mengulang apa pun (diuji).
+- **Pratinjau di dalam aplikasi.** Gambar tampil sebagai `<img>` dari data URL
+  di memori (tanpa berkas sementara di disk); teks (txt/md/csv/json/log/ini/yml/yaml)
+  ditampilkan sebagai `<pre>` maksimal 200 KB pertama. PDF/DOCX/XLSX tetap
+  unduh saja. Tutup lewat X, klik latar, atau Escape.
+- **Thumbnail 320 px** dibuat di sisi tampilan (canvas → WebP 0,8) dan disegel
+  bersama berkas aslinya, supaya daftar lampiran tidak perlu mendekripsi foto
+  penuh.
+- **Hapus lampiran ikut menghapus berkas.** Menghapus di formulir memanggil
+  `hapus_lampiran`; membuang item permanen memanggil `hapus_lampiran_item`
+  sehingga tidak ada berkas yatim.
+- **Tombol unduh** per berkas di panel detail (ikon unduh), terpisah dari nama
+  berkas yang kini berfungsi sebagai pembuka pratinjau.
+
+### Diperbaiki
+- **Semua placeholder menampilkan `umum.contoh`.** Pembersihan 43 kunci mati
+  ikut menghapus kunci yang dipakai helper `contoh()` di dalam `bahasa.ts`.
+  Kunci dipulihkan; `cek-bahasa.mjs` sekarang memeriksa `bahasa.ts` sebagai
+  pemakai juga (bukan hanya sebagai daftar kunci), sehingga kesalahan ini
+  tertangkap otomatis.
+- **Pratinjau teks menampilkan data URL mentah.** Perintah `baca_lampiran`
+  menebak tipe dari isi dan memberi `application/octet-stream` untuk berkas
+  teks. Sekarang perintah mengembalikan base64 saja; tipe diambil dari metadata
+  item, dan teks diurai UTF-8 di tampilan.
+
+### Terukur
+- `cargo test --workspace --release`: semua lulus, termasuk 5 uji baru
+  (`vault-core/tests/lampiran_test.rs`).
+- Uji aplikasi: unggah PNG 240×160 → berkas `.enc` 3.531 B + `.kecil.enc` 1.855 B;
+  pratinjau gambar 240×160; pratinjau teks `catatan-uji.txt` menampilkan tiga
+  baris apa adanya; Escape menutup; tema terang dan gelap sama.
+- `tsc --noEmit` bersih; `npm run cek:bahasa` 283 kunci, 0 mati.
+
+---
+
 ## Build 06 Des 2026 · 11:xx — audit menyeluruh, tujuh perbaikan
 
 **Commit kode:** `62c5d5f`

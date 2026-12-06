@@ -22,8 +22,18 @@ function berkas(dir) {
   return hasil
 }
 
-const kode = berkas(AKAR).map((f) => readFileSync(f, 'utf8')).join('\n')
 const bahasa = readFileSync(join(AKAR, 'lib/bahasa.ts'), 'utf8')
+
+// bahasa.ts ikut diperiksa sebagai PEMAKAI, bukan hanya sebagai daftar kunci:
+// helper seperti contoh() memanggil t('umum.contoh', …) dari dalam berkas ini,
+// dan kunci itu sempat dihapus sebagai "mati" lalu membuat semua placeholder
+// menampilkan nama kunci mentah.
+const bahasaSebagaiPemakai = bahasa
+  .split('\n')
+  .filter((baris) => !/^ {2}'[^']+': \[/.test(baris))
+  .join('\n')
+
+const kode = berkas(AKAR).map((f) => readFileSync(f, 'utf8')).join('\n') + '\n' + bahasaSebagaiPemakai
 
 const kunci = [...bahasa.matchAll(/^ {2}'([^']+)': \[/gm)].map((m) => m[1])
 const mati = kunci.filter((k) => !kode.includes(`'${k}'`))

@@ -13,6 +13,16 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use vault_core::{totp, Item, Vault};
 
+/// Folder tempat `vault.simpul` berada. Lampiran disimpan di subfolder
+/// `lampiran/` di sebelahnya, bukan di dalam payload item.
+fn dasar_lampiran(kondisi: &Kondisi) -> PathBuf {
+    kondisi
+        .lokasi
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
 pub struct Kondisi {
     pub vault: Mutex<Option<Vault>>,
     pub lokasi: PathBuf,
@@ -365,7 +375,12 @@ pub fn buka_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
     let teks = std::fs::read_to_string(&kondisi.lokasi)
         .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
     let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
-    let vault = Vault::unlock(file, password).map_err(|e| e.to_string())?;
+    let mut vault = Vault::unlock(file, password).map_err(|e| e.to_string())?;
+    // lampiran bentuk lama (data URL di dalam item) dipindah ke berkas terpisah
+    let dasar = dasar_lampiran(kondisi);
+    if vault.migrasi_lampiran(&dasar).unwrap_or(0) > 0 {
+        simpan(kondisi, &vault)?;
+    }
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(status_dari(kondisi))
 }
@@ -481,6 +496,10 @@ pub fn ambil_dari_sampah_inti(kondisi: &Kondisi, id: &str) -> Result<(), String>
 pub fn hapus_permanen_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
+    // berkas lampiran ikut dibuang, bukan hanya metadatanya
+    if let Ok(item) = vault.get_item(id) {
+        vault.hapus_lampiran_item(&dasar_lampiran(kondisi), &item);
+    }
     vault.hapus_permanen(id).map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
 }
@@ -1109,4 +1128,106 @@ pub fn buka_tautan(url: String) -> Result<(), String> {
     }
     #[allow(unreachable_code)]
     Err("sistem tidak didukung".into())
+}
+
+// ------------------------------------------------------------------
+// Lampiran
+// ------------------------------------------------------------------
+//
+// Isi lampiran tidak lagi ikut di dalam payload item. Tiap berkas disegel
+// sendiri di `<folder vault>/lampiran/<id>.enc`; item hanya menyimpan metadata.
+// UI tetap bekerja dengan data URL supaya unduhan dan pratinjau tidak perlu
+// format baru: data URL dibuat saat dibaca, tidak pernah disimpan.
+
+fn ke_base64(isi: &[u8]) -> String {
+    use base64::engine::general_purpose::STANDARD as B64;
+    use base64::Engine as _;
+    B64.encode(isi)
+}
+
+pub fn tambah_lampiran_inti(
+    kondisi: &Kondisi,
+    item_id: &str,
+    nama: &str,
+    data_url: &str,
+    kecil_url: Option<&str>,
+) -> Result<vault_core::LampiranMeta, String> {
+    let (tipe, isi) = vault_core::lampiran::urai_data_url(data_url).map_err(|e| e.to_string())?;
+    let kecil = match kecil_url {
+        Some(u) => Some(vault_core::lampiran::urai_data_url(u).map_err(|e| e.to_string())?.1),
+        None => None,
+    };
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault
+        .simpan_lampiran(
+            &dasar_lampiran(kondisi),
+            item_id,
+            nama,
+            &tipe,
+            &isi,
+            kecil.as_deref(),
+        )
+        .map_err(|e| e.to_string())
+}
+
+pub fn baca_lampiran_inti(kondisi: &Kondisi, id: &str) -> Result<String, String> {
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+    let isi = vault
+        .baca_lampiran(&dasar_lampiran(kondisi), id)
+        .map_err(|e| e.to_string())?;
+    // base64 saja, tanpa awalan data:. Tipe berkas diambil dari metadata item —
+    // menebak dari isi membuat berkas teks terbaca sebagai octet-stream dan
+    // pratinjau menampilkan data URL mentah.
+    Ok(ke_base64(&isi))
+}
+
+pub fn baca_lampiran_kecil_inti(kondisi: &Kondisi, id: &str) -> Result<String, String> {
+    let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_ref().ok_or("vault terkunci")?;
+    let isi = vault
+        .baca_kecil(&dasar_lampiran(kondisi), id)
+        .map_err(|e| e.to_string())?;
+    Ok(ke_base64(&isi))
+}
+
+pub fn hapus_lampiran_inti(kondisi: &Kondisi, item_id: &str, id: &str) -> Result<(), String> {
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+    vault
+        .hapus_lampiran(&dasar_lampiran(kondisi), item_id, id)
+        .map_err(|e| e.to_string())?;
+    simpan(kondisi, vault)
+}
+
+
+#[tauri::command]
+pub fn tambah_lampiran(
+    kondisi: tauri::State<Kondisi>,
+    item_id: String,
+    nama: String,
+    data_url: String,
+    kecil_url: Option<String>,
+) -> Result<vault_core::LampiranMeta, String> {
+    tambah_lampiran_inti(&kondisi, &item_id, &nama, &data_url, kecil_url.as_deref())
+}
+
+#[tauri::command]
+pub fn baca_lampiran(kondisi: tauri::State<Kondisi>, id: String) -> Result<String, String> {
+    baca_lampiran_inti(&kondisi, &id)
+}
+
+#[tauri::command]
+pub fn baca_lampiran_kecil(kondisi: tauri::State<Kondisi>, id: String) -> Result<String, String> {
+    baca_lampiran_kecil_inti(&kondisi, &id)
+}
+
+#[tauri::command]
+pub fn hapus_lampiran(
+    kondisi: tauri::State<Kondisi>,
+    item_id: String,
+    id: String,
+) -> Result<(), String> {
+    hapus_lampiran_inti(&kondisi, &item_id, &id)
 }

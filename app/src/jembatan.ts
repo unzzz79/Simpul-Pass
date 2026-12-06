@@ -183,3 +183,47 @@ export function itemKosong(kategori: string, brankas = ''): Item {
     ikon: '',
   }
 }
+
+/**
+ * Lampiran disimpan sebagai berkas terenkripsi terpisah, bukan di dalam item.
+ * UI tetap memakai data URL: dibuat saat dibaca, tidak pernah disimpan.
+ */
+export type LampiranMeta = {
+  id: string
+  nama: string
+  tipe: string
+  ukuran: number
+  kecil?: boolean
+}
+
+export async function tambahLampiran(
+  itemId: string,
+  nama: string,
+  dataUrl: string,
+  kecilUrl?: string,
+): Promise<LampiranMeta> {
+  if (!DI_TAURI) {
+    return { id: String(Date.now()), nama, tipe: '', ukuran: 0, kecil: !!kecilUrl }
+  }
+  return invoke<LampiranMeta>('tambah_lampiran', {
+    itemId,
+    nama,
+    dataUrl,
+    kecilUrl: kecilUrl ?? null,
+  })
+}
+
+export async function bacaLampiran(id: string): Promise<string> {
+  if (!DI_TAURI) return ''
+  return invoke<string>('baca_lampiran', { id })
+}
+
+export async function bacaLampiranKecil(id: string): Promise<string> {
+  if (!DI_TAURI) return ''
+  return invoke<string>('baca_lampiran_kecil', { id })
+}
+
+export async function hapusLampiran(itemId: string, id: string): Promise<void> {
+  if (!DI_TAURI) return
+  await invoke('hapus_lampiran', { itemId, id })
+}

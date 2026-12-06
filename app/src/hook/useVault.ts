@@ -225,18 +225,22 @@ export function useVault() {
     }
   }
 
-  const simpan = async (item: Item) => {
+  /** Simpan item, kembalikan id-nya (dipakai untuk menyimpan lampiran). */
+  const simpan = async (item: Item): Promise<string> => {
     if (jb.DI_TAURI) {
-      if (item.id) await jb.ubahItem(item.id, item)
-      else await jb.tambahItem(item)
+      let id = item.id
+      if (id) await jb.ubahItem(id, item)
+      else id = await jb.tambahItem(item)
       await muat()
-    } else {
-      setItems((p) =>
-        item.id
-          ? p.map((x) => (x.id === item.id ? item : x))
-          : [...p, { ...item, id: String(Date.now()), dibuat: hariDemo(), diubah: hariDemo() }],
-      )
+      return id
     }
+    const id = item.id || String(Date.now())
+    setItems((p) =>
+      item.id
+        ? p.map((x) => (x.id === item.id ? item : x))
+        : [...p, { ...item, id, dibuat: hariDemo(), diubah: hariDemo() }],
+    )
+    return id
   }
 
   const ubah = async (item: Item, ubahan: Partial<Item>) => {

@@ -25,6 +25,8 @@ const TEKS: Record<string, Empat> = {
   'umum.batal': ['Batal', 'Cancel', 'キャンセル', '取消'],
   'umum.simpan': ['Simpan', 'Save', '保存', '保存'],
   'umum.menyimpan': ['Menyimpan…', 'Saving…', '保存中…', '保存中…'],
+  // dipakai contoh(); jangan dihapus walau tidak ada t() literal di komponen
+  'umum.contoh': ['contoh {isi}', 'e.g. {isi}', '例: {isi}', '例如 {isi}'],
   'umum.hapus': ['Hapus', 'Delete', '削除', '删除'],
   'umum.selesai': ['Selesai', 'Done', '完了', '完成'],
   'umum.pindahkan': ['Pindahkan', 'Move', '移動', '移动'],
@@ -507,6 +509,15 @@ const TEKS: Record<string, Empat> = {
 
   /* ---------- pilih brankas ---------- */
   'pilih.brankas.kosong': ['Belum ada brankas.', 'No vaults yet.', '保管庫がありません。', '暂无保险库。'],
+  'lampiran.judul': ['Lampiran', 'Attachments', '添付ファイル', '附件'],
+  'lampiran.tambah': ['Tambah berkas', 'Add file', 'ファイルを追加', '添加文件'],
+  'lampiran.membaca': ['Membaca…', 'Reading…', '読み込み中…', '读取中…'],
+  'lampiran.kosong': ['Belum ada lampiran. Maksimal {n} berkas, 2 MB per berkas.', 'No attachments yet. Up to {n} files, 2 MB each.', '添付ファイルはまだありません。最大{n}件、1件あたり2 MBです。', '暂无附件。最多{n}个文件，每个不超过2 MB。'],
+  'lampiran.hapus': ['Hapus', 'Remove', '削除', '移除'],
+  'lampiran.lihat': ['Lihat', 'View', '表示', '查看'],
+  'lampiran.unduh': ['Unduh', 'Download', 'ダウンロード', '下载'],
+  'lampiran.batas.jumlah': ['Maksimal {n} lampiran.', 'Up to {n} attachments.', '添付は最大{n}件です。', '最多{n}个附件。'],
+  'lampiran.batas.ukuran': ['{nama} lebih dari 2 MB.', '{nama} is over 2 MB.', '{nama} は2 MBを超えています。', '{nama}超过2 MB。'],
 }
 
 let bahasaAktif: Bahasa = 'id'

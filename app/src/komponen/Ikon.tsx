@@ -1,5 +1,6 @@
 import {
   Activity,
+  Download,
   ArrowDownUp,
   Check,
   ChevronDown,
@@ -84,6 +85,7 @@ export const IKON = {
   cari: Search,
   kotakEmpat,
   tambah: Plus,
+  unduh: Download,
   mata: Eye,
   mataTutup: EyeOff,
   salin: Copy,

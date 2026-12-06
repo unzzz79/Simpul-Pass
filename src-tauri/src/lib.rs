@@ -50,7 +50,11 @@ pub fn run() {
             pulihkan_cadangan,
             pratinjau_impor,
             jalankan_impor,
-            kode_2fa
+            kode_2fa,
+            tambah_lampiran,
+            baca_lampiran,
+            baca_lampiran_kecil,
+            hapus_lampiran
         ])
         .run(tauri::generate_context!())
         .expect("gagal menjalankan SIMPUL");
