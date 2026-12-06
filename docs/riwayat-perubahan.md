@@ -8,6 +8,30 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 01:xx — ikon mata di kolom ulangi sandi
+
+**Commit kode:** `a798882`
+
+Kolom "ulangi kata sandi" di layar buat brankas memakai `type="password"` tanpa
+`TombolMata`, jadi sandi yang baru diketik tidak bisa diperiksa — padahal kolom
+pertama punya. Sekarang keduanya punya ikon mata, dengan state terpisah: membuka
+kolom pertama tidak ikut membuka kolom kedua.
+
+`TombolMata` juga mendapat `aria-pressed` supaya pembaca layar tahu keadaan
+tombol, bukan hanya label yang berubah.
+
+Terukur: `aria-pressed` awal `['false','false']` → klik kolom 1 →
+`['true','false']`, tipe input `['text','password']`.
+
+### Catatan bug yang belum diperbaiki
+Layar kosong ("Semua item" saat belum ada isi) menampilkan `daftar.kosong.judul`
+dan `daftar.kosong.impor` sebagai teks mentah. Empat kunci itu ikut terhapus di
+commit `62c5d5f` sebagai "kunci mati", padahal `DaftarItem.tsx` memakainya.
+`cek:bahasa` tidak menangkapnya karena kunci dihapus di commit yang sama —
+skrip hanya memeriksa kunci yang masih ada. Kaka memilih memperbaiki ini nanti.
+
+---
+
 ## Build 07 Des 2026 · 00:xx — deskripsi menu Setelan diseragamkan
 
 **Commit kode:** `edde081`
