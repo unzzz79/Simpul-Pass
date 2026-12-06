@@ -10,14 +10,6 @@
  */
 
 const SUMBER = 'simpul-isi'
-const JEDA_PINDAI = 600
-
-/** Kolom -> tombolnya, supaya tidak dobel dan bisa diposisikan ulang.
- *  Map (bukan WeakMap) karena entri perlu ditelusuri saat menggulir dan saat
- *  membuang ikon yang kolomnya sudah hilang; WeakMap tidak bisa diiterasi. */
-const ikonKolom = new Map()
-let timerPindai = null
-
 /* ------------------------------------------------------------------ */
 /* Komunikasi                                                          */
 /* ------------------------------------------------------------------ */
@@ -51,10 +43,6 @@ function terlihat(el) {
 }
 
 const siap = (el) => terlihat(el) && !el.disabled && !el.readOnly
-
-function kolomSandi() {
-  return [...document.querySelectorAll('input[type="password"]')].filter(siap)
-}
 
 /** Kolom nama pengguna: kandidat terdekat sebelum kolom sandi di form yang sama. */
 function kolomPengguna(sandi) {
@@ -186,7 +174,7 @@ const IKON = `<svg width="16" height="16" viewBox="0 0 1024 1024" aria-hidden="t
  * konteks: { sandi: <input|null>, pengguna: <input|null> }
  * Ikon boleh dipasang di kolom sandi, di kolom nama pengguna, atau di keduanya.
  */
-function pasangIkon(konteks, jangkar) {
+function pasangIkon(konteks) {
   const b = document.createElement('button')
   b.className = 'simpul-ikon'
   b.type = 'button'
@@ -199,7 +187,6 @@ function pasangIkon(konteks, jangkar) {
     buka(b, konteks)
   })
   akar.appendChild(b)
-  ikonKolom.set(jangkar, b)
   return b
 }
 
@@ -303,12 +290,23 @@ async function pakai(id, konteks, ikon) {
   }
   const { pengguna, sandi, kode } = jawab.data ?? {}
 
-  const kolomNama = konteks.pengguna ?? (konteks.sandi ? kolomPengguna(konteks.sandi) : null)
+  /*
+   * Kolom pasangan dicari saat pengisian, bukan saat ikon dipasang: situs
+   * seperti Apple baru membuat kolom sandi setelah email diterima, dan ikon
+   * bisa dipasang di kolom email lebih dulu.
+   */
+  const kolomSandiAktif =
+    konteks.sandi ??
+    [...document.querySelectorAll('input[type="password"]')].filter(siap)[0] ??
+    null
+  const kolomNama =
+    konteks.pengguna ?? (kolomSandiAktif ? kolomPengguna(kolomSandiAktif) : null)
+
   if (kolomNama && pengguna) isiNilai(kolomNama, pengguna)
-  if (konteks.sandi && sandi) isiNilai(konteks.sandi, sandi)
+  if (kolomSandiAktif && sandi) isiNilai(kolomSandiAktif, sandi)
   if (kode) {
     const otp = kolomOtp()
-    if (otp && otp !== kolomNama && otp !== konteks.sandi) isiNilai(otp, kode)
+    if (otp && otp !== kolomNama && otp !== kolomSandiAktif) isiNilai(otp, kode)
   }
 }
 
@@ -316,114 +314,113 @@ async function pakai(id, konteks, ikon) {
 /* Pemasangan dan pemeliharaan                                         */
 /* ------------------------------------------------------------------ */
 
-function pindai() {
-  const ditangani = new Set()
+/*
+ * Model Proton: ikon TIDAK dipasang terus-menerus. Ikon hanya muncul saat
+ * kolom benar-benar dipakai — diklik atau difokus. Ini juga menghapus masalah
+ * ikon dobel, karena tidak mungkin ada dua ikon sekaligus.
+ */
+let kolomAktif = null
+let ikonAktif = null
+let timerSembunyi = null
 
-  /*
-   * Sisa dari pemindaian sebelumnya: ikon yang kolomnya masih ada tetapi sudah
-   * punya entri baru. Tanpa ini, satu kolom bisa menumpuk dua ikon setelah
-   * ekstensi dimuat ulang (bug yang terlihat di kolom email Apple).
-   */
-  for (const ikon of [...akar.querySelectorAll('.simpul-ikon')]) {
-    const dipakai = [...ikonKolom.values()].includes(ikon)
-    if (!dipakai) ikon.remove()
+function konteksUntuk(kolom) {
+  if (kolom.type === 'password') {
+    return { sandi: kolom, pengguna: kolomPengguna(kolom) ?? null }
   }
-
-  // 1. pasangan sandi + nama pengguna: ikon di kedua kolom
-  for (const sandi of kolomSandi()) {
-    const pengguna = kolomPengguna(sandi) ?? null
-    const konteks = { sandi, pengguna }
-
-    if (!ikonKolom.has(sandi)) pasangIkon(konteks, sandi)
-    posisikan(ikonKolom.get(sandi), sandi)
-    ditangani.add(sandi)
-
-    if (pengguna) {
-      if (!ikonKolom.has(pengguna)) pasangIkon(konteks, pengguna)
-      posisikan(ikonKolom.get(pengguna), pengguna)
-      ditangani.add(pengguna)
-    }
+  if (kolomPenggunaSendiri().includes(kolom)) {
+    return { sandi: null, pengguna: kolom }
   }
-
-  /*
-   * 2. kolom email/nama pengguna yang berdiri sendiri, mis. langkah pertama
-   *    sebelum kolom sandi muncul.
-   *
-   *    Sebagian situs (Apple, beberapa bank) menaruh DUA input email yang
-   *    bertumpuk di tempat yang sama: satu asli, satu untuk efek label
-   *    melayang. Keduanya lolos filter, jadi tanpa pemeriksaan tumpang-tindih
-   *    pemakai melihat dua ikon di satu kolom.
-   */
-  const kotakTerpakai = [...ditangani]
-    .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.width > 0)
-
-  const bertumpuk = (a, b) => {
-    const kiri = Math.max(a.left, b.left)
-    const kanan = Math.min(a.right, b.right)
-    const atas = Math.max(a.top, b.top)
-    const bawah = Math.min(a.bottom, b.bottom)
-    if (kanan <= kiri || bawah <= atas) return false
-    const irisan = (kanan - kiri) * (bawah - atas)
-    const kecil = Math.min(a.width * a.height, b.width * b.height)
-    return kecil > 0 && irisan / kecil > 0.5
-  }
-
-  for (const el of kolomPenggunaSendiri()) {
-    if (ditangani.has(el) || ikonKolom.has(el)) continue
-    const r = el.getBoundingClientRect()
-    if (kotakTerpakai.some((lain) => bertumpuk(r, lain))) continue
-    pasangIkon({ sandi: null, pengguna: el }, el)
-    posisikan(ikonKolom.get(el), el)
-    kotakTerpakai.push(r)
-  }
-
-  // 3. buang ikon yang kolomnya sudah hilang dari halaman
-  for (const [kolom, ikon] of [...ikonKolom]) {
-    if (kolom.isConnected) continue
-    if (ikon.isConnected) ikon.remove()
-    ikonKolom.delete(kolom)
-  }
-
-  // 4. jaring kedua: dua ikon pada titik yang sama berarti kolom kembar yang
-  //    lolos dari pemeriksaan tumpang-tindih di atas
-  const posisi = new Map()
-  for (const [kolom, ikon] of [...ikonKolom]) {
-    if (!ikon.isConnected) continue
-    const r = ikon.getBoundingClientRect()
-    if (r.width === 0) continue
-    const kunci = `${Math.round(r.x)}:${Math.round(r.y)}`
-    if (posisi.has(kunci)) {
-      ikon.remove()
-      ikonKolom.delete(kolom)
-    } else {
-      posisi.set(kunci, ikon)
-    }
-  }
+  return null
 }
 
-function pindaiNanti() {
-  clearTimeout(timerPindai)
-  timerPindai = setTimeout(pindai, JEDA_PINDAI)
-}
-
-function posisikanSemua() {
-  for (const [kolom, ikon] of [...ikonKolom]) {
-    if (ikon.isConnected && kolom.isConnected) posisikan(ikon, kolom)
+function tampilkanIkon(kolom) {
+  if (kolomAktif === kolom && ikonAktif?.isConnected) {
+    posisikan(ikonAktif, kolom)
+    return
   }
+  sembunyikanIkon()
+  const konteks = konteksUntuk(kolom)
+  if (!konteks) return
+  kolomAktif = kolom
+  ikonAktif = pasangIkon(konteks)
+  posisikan(ikonAktif, kolom)
 }
 
-window.addEventListener('scroll', posisikanSemua, { passive: true })
-window.addEventListener('resize', pindaiNanti, { passive: true })
-
-document.addEventListener('mousedown', (e) => {
-  if (e.composedPath().includes(tuan)) return
+function sembunyikanIkon() {
+  window.clearTimeout(timerSembunyi)
+  if (ikonAktif?.isConnected) ikonAktif.remove()
+  ikonAktif = null
+  kolomAktif = null
   tutupPanel()
-}, true)
+}
 
-new MutationObserver(pindaiNanti).observe(document.documentElement, {
-  childList: true,
-  subtree: true,
-})
+/** Tunggu sebentar sebelum menyembunyikan, supaya klik pada ikon tetap sampai. */
+function sembunyikanNanti() {
+  window.clearTimeout(timerSembunyi)
+  timerSembunyi = window.setTimeout(() => {
+    if (akar.activeElement) return
+    sembunyikanIkon()
+  }, 180)
+}
 
-pindai()
+document.addEventListener(
+  'focusin',
+  (e) => {
+    const el = e.target
+    if (!(el instanceof HTMLInputElement)) return
+    if (akar.contains(el)) return
+    if (el.type !== 'password' && !kolomPenggunaSendiri().includes(el)) return
+    tampilkanIkon(el)
+  },
+  true,
+)
+
+document.addEventListener(
+  'focusout',
+  (e) => {
+    if (!akonAktifBukan(e.target)) return
+    sembunyikanNanti()
+  },
+  true,
+)
+
+/** true bila yang kehilangan fokus adalah kolom tempat ikon menempel. */
+function akonAktifBukan(el) {
+  return el === kolomAktif
+}
+
+document.addEventListener(
+  'mousedown',
+  (e) => {
+    if (e.composedPath().includes(tuan)) {
+      // klik di ikon atau panel: jangan sembunyikan
+      window.clearTimeout(timerSembunyi)
+      return
+    }
+    if (kolomAktif && e.target === kolomAktif) return
+    tutupPanel()
+    // klik di tempat lain menutup ikon; kolom baru akan memunculkannya lagi
+    if (e.target !== kolomAktif) sembunyikanIkon()
+  },
+  true,
+)
+
+/*
+ * Jaring pengaman: sebagian situs memindahkan fokus tanpa memicu focusout
+ * (mis. dengan `display: none` pada kolom lama). Setiap mutation memeriksa
+ * apakah kolom aktif masih ada.
+ */
+new MutationObserver(() => {
+  if (kolomAktif && !kolomAktif.isConnected) sembunyikanIkon()
+}).observe(document.documentElement, { childList: true, subtree: true })
+
+window.addEventListener('scroll', () => {
+  if (ikonAktif?.isConnected && kolomAktif?.isConnected) {
+    posisikan(ikonAktif, kolomAktif)
+  }
+}, { passive: true })
+
+// Kolom yang sudah difokus sebelum skrip ini jalan (mis. ekstensi di-reload).
+if (document.activeElement instanceof HTMLInputElement) {
+  tampilkanIkon(document.activeElement)
+}
