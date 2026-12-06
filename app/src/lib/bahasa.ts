@@ -262,12 +262,6 @@ const TEKS: Record<string, Empat> = {
 
   /* ---------- pengaturan ---------- */
   'setelan.judul': ['Setelan', 'Settings', '設定', '设置'],
-  'setelan.sub': [
-    'Tidak ada telemetri. Tidak ada akun. Semua pilihan disimpan di perangkat ini.',
-    'No telemetry. No account. Everything is stored on this device.',
-    'テレメトリなし。アカウント不要。設定はすべてこの端末に保存されます。',
-    '无遥测，无账号。所有设置都保存在本设备上。',
-  ],
   'setelan.keamanan': ['Keamanan', 'Security', 'セキュリティ', '安全'],
   'setelan.autokunci': ['Kunci otomatis', 'Auto-lock', '自動ロック', '自动锁定'],
   'setelan.autokunci.ket': ['Brankas terkunci sendiri kalau tidak ada aktivitas.', 'The vault locks itself after inactivity.', '操作がないと自動でロックされます。', '无操作时保险库会自动锁定。'],
@@ -340,7 +334,7 @@ const TEKS: Record<string, Empat> = {
   'setelan.versi': ['Versi', 'Version', 'バージョン', '版本'],
   'setelan.format': ['Format vault', 'Vault format', '保管庫の形式', '保险库格式'],
   'setelan.jaringan': ['Jaringan', 'Network', 'ネットワーク', '网络'],
-  'setelan.jaringan.ket': ['Tidak ada data yang dikirim', 'No data is sent', 'データ送信はありません', '不发送任何数据'],
+  'setelan.jaringan.ket': ['Lokal', 'Local', 'ローカル', '本地'],
   'setelan.mati': ['Mati', 'Off', 'オフ', '关闭'],
   'setelan.jangan.bersih': ['Jangan dibersihkan', 'Do not clear', '消去しない', '不清除'],
   'setelan.menit': ['{n} menit', '{n} min', '{n} 分', '{n} 分钟'],

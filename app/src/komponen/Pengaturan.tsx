@@ -168,10 +168,7 @@ export function Pengaturan({
       <div className="halaman-kepala">
         <div>
           <h2>{t('setelan.judul')}</h2>
-          <p className="label" style={{ margin: 0 }}>
-            {t('setelan.sub')}
-          </p>
-        </div>
+                  </div>
       </div>
 
       <div className="kartu">
