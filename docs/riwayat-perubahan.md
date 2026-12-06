@@ -8,6 +8,38 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 00:xx — deskripsi menu Setelan diseragamkan
+
+**Commit kode:** `edde081`
+
+Setiap baris di Setelan sekarang punya satu kalimat keterangan dengan pola yang
+sama, dan fakta teknis dipisah ke baris kecil di bawahnya.
+
+### Ditulis ulang
+- Kunci otomatis: "Brankas terkunci jika tidak ada aktivitas."
+- Bersihkan clipboard: "Isi clipboard dihapus otomatis setelah disalin."
+- Frasa pemulihan: "Jalan masuk bila kunci master lupa." (catatan: frasa tidak
+  tersimpan di berkas mana pun, hanya kunci turunannya)
+- Tema: "Mengubah warna tampilan antarmuka Anda."
+- Bahasa: "Pilih bahasa untuk antarmuka Anda."
+- Impor CSV: "Masukkan sandi dari Chrome, Edge, Brave, atau Firefox lewat berkas CSV."
+- Lokasi brankas: "Tempat berkas brankas disimpan di perangkat ini." (sebelumnya
+  tidak punya keterangan sama sekali)
+- Cadangkan: "Salinan brankas disimpan ke folder Documents dalam keadaan terenkripsi."
+- Pulihkan: "Isi brankas diganti dengan isi berkas cadangan." (catatan: berkas lama
+  disimpan sebagai vault.simpul.sebelum-pulih)
+- Ganti kunci master: "Mengubah kunci master tanpa mengenkripsi ulang item."
+- Hapus brankas: "Berkas brankas dihapus dari perangkat ini." (catatan: tanpa
+  cadangan isinya tidak bisa dipulihkan)
+
+### Gaya
+- Satu kalimat per menu, diakhiri titik, tanpa singkatan.
+- Kata ganti "Anda", bukan "anda" atau "kamu".
+- "Mengubah", bukan "merubah" (bentuk tidak baku).
+- Kalimat pelengkap memakai kelas `.set-catatan`: 12 px, `--teks-3`, jarak 2 px.
+
+---
+
 ## Build 06 Des 2026 · 13:xx — lampiran keluar dari item
 
 **Commit kode:** (lihat `git log`)
