@@ -65,8 +65,21 @@ atau interaksi peramban. Urut dari risiko tertinggi.
 
 31. Unggah lampiran 2 MB (batas) dan 2,1 MB (harus ditolak dengan pesan jelas).
 32. Unggah 5 berkas, coba berkas ke-6 — harus ditolak.
-33. Hapus lampiran, lalu simpan; pastikan ikut hilang setelah buka ulang aplikasi.
-34. TOTP: kode berganti tiap 30 detik, tombol salin bekerja, seed `otpauth://` diterima,
+33. **Foto**: klik nama berkas → pratinjau terbuka di dalam aplikasi, ukuran
+    asli utuh; Escape/X menutup. Setelah itu periksa `<folder vault>/lampiran` —
+    ada `<id>.enc` **dan** `<id>.kecil.enc`.
+34. **Teks** (.txt/.md/.csv): pratinjau menampilkan isi asli, bukan deretan
+    `data:...base64`.
+35. **PDF/DOCX**: nama berkas tidak bisa diklik (memang), tombol unduh
+    menghasilkan berkas yang bisa dibuka di aplikasi lain.
+36. Hapus satu lampiran di formulir lalu simpan — berkas `.enc` pasangannya
+    harus ikut hilang dari folder `lampiran`.
+37. Buang item berlampiran ke Sampah lalu hapus permanen — tidak boleh ada
+    berkas yatim di folder `lampiran`.
+38. **Vault lama**: kalau vault dibuat sebelum build ini, buka kunci sekali lalu
+    periksa folder `lampiran` terisi dan ukuran `vault.simpul` mengecil
+    (migrasi berjalan otomatis).
+39. TOTP: kode berganti tiap 30 detik, tombol salin bekerja, seed `otpauth://` diterima,
     seed rusak memunculkan pesan galat (bukan diam).
 
 ## F. Instalasi
