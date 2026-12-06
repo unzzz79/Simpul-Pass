@@ -21,6 +21,7 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
   const [sandi, setSandi] = useState('')
   const [ulang, setUlang] = useState('')
   const [tampil, setTampil] = useState(false)
+  const [tampilUlang, setTampilUlang] = useState(false)
   const [jumlahKata, setJumlahKata] = useState(12)
   const [pulih, setPulih] = useState(false)
   const [pulihTutup, setPulihTutup] = useState(false)
@@ -126,13 +127,16 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
 
             {mode === 'buat' && (
               <>
-                <input
-                  className="input pil-ulang"
-                  type="password"
-                  placeholder={t('gerbang.ulangi')}
-                  value={ulang}
-                  onChange={(e) => setUlang(e.target.value)}
-                />
+                <div className="input-pil">
+                  <input
+                    className="input pil-ulang"
+                    type={tampilUlang ? 'text' : 'password'}
+                    placeholder={t('gerbang.ulangi')}
+                    value={ulang}
+                    onChange={(e) => setUlang(e.target.value)}
+                  />
+                  <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
+                </div>
                 <KriteriaSandi sandi={sandi} />
 
                 <div className="pilih-kata">

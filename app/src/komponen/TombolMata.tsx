@@ -29,6 +29,7 @@ export function TombolMata({
       onClick={onKlik}
       aria-label={tampil ? labelTampil : labelSembunyi}
       title={tampil ? labelTampil : labelSembunyi}
+      aria-pressed={tampil}
     >
       <Ikon ikon={IKON.mata} size={ukuran} className={'lapis-mata' + (tampil ? '' : ' aktif')} />
       <Ikon
