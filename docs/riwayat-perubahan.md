@@ -8,6 +8,44 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 06 Des 2026 · 11:xx — audit menyeluruh, tujuh perbaikan
+
+**Commit kode:** `62c5d5f`
+
+### Diperbaiki
+- **Kontras tombol "Hapus permanen" saat nonaktif.** Warna campuran bahaya 55%
+  ditimpa `opacity: .55` dari `.btn:disabled` → 1.2:1, teks nyaris hilang.
+  Sekarang warna 78% bahaya + 22% teks dan `opacity: 1`.
+  Terukur: terang 6.78:1, gelap 7.61:1.
+- **Jumlah item/brankas tidak ikut bahasa.** `Pengaturan.tsx:311` menulis
+  `{jumlahItem} item · {jumlahBrankas} brankas` langsung. Kunci baru
+  `setelan.item.1/.n` dan `setelan.brankas.1/.n` memberi bentuk jamak.
+  Terukur: `2 item · 1 brankas` / `2 items · 1 vault` / `2 件 · 1 保管庫` /
+  `2 项 · 1 保险库`.
+- **Tanggal selalu Indonesia.** `lib/format.ts` memakai nama bulan tetap.
+  Sekarang ikut `bahasaSekarang()`: bulan singkat untuk id/en, bentuk angka
+  untuk jp/cn. Terukur: `6 Des 2026` / `6 Dec 2026` / `2026年12月6日`.
+- **Kata konfirmasi hapus tetap "HAPUS" di semua bahasa.** Kunci baru
+  `hapus.kata` (HAPUS / DELETE / 削除 / 删除); perbandingan memakai `trim()`.
+  Placeholder jadi `Type DELETE to enable`, `输入删除以启用`.
+- **"Aku sudah mencatat frasa ini…"** diganti `Frasa ini sudah dicatat di
+  tempat aman` — aplikasi publik tidak memakai kata ganti orang pertama.
+- **Judul halaman lebih tebal dari judul detail.** `.halaman-kepala h2` tidak
+  punya `font-weight` sehingga mewarisi 700; sekarang 600, sama dengan
+  `.detail-kepala h2`. Terukur `22px/600`.
+- **Komponen dan kunci mati.** `FormItem.tsx` (245 baris, 0 pemakai) dihapus;
+  43 kunci bahasa tanpa pemakai dihapus (302 → 273). Ditambah penjaga
+  `npm run cek:bahasa` (`app/scripts/cek-bahasa.mjs`) yang gagal bila ada
+  kunci mati. Terukur: kunci mati 0.
+
+### Terukur lain
+- `cargo test --workspace --release`: 66 lulus, 0 gagal.
+- `tsc --noEmit` bersih, `npm run build` ok.
+- Uji fungsional aplikasi (buat item, detail, sunting, simpan, kunci, buka):
+  5/5 lulus, tanpa galat konsol.
+
+---
+
 ## Build 06 Des 2026 · 08:5x — satu ikon per kolom, cocokkan domain satu merek
 
 **Commit kode:** `a13503b`
