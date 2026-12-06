@@ -124,6 +124,71 @@ fn domain_cocok(kandidat: &str, dicari: &str) -> bool {
     a == b || a.ends_with(&format!(".{b}")) || b.ends_with(&format!(".{a}"))
 }
 
+/// Akar merek dari sebuah host: label sebelum akhiran publik.
+/// `www.icloud.com` -> `icloud`, `idmsa.apple.com` -> `apple`,
+/// `login.contoh.co.id` -> `contoh`. Ditolak bila akarnya terlalu pendek
+/// atau hanya akhiran umum (`co`, `com`, `net`, …) supaya `contoh.co.id`
+/// tidak dianggap sekeluarga dengan `apapun.co.th`.
+fn akar_merek(host: &str) -> Option<String> {
+    let bersih = domain_bersih(host);
+    let bagian: Vec<&str> = bersih.split('.').filter(|b| !b.is_empty()).collect();
+    if bagian.len() < 2 {
+        return None;
+    }
+    let akhiran = bagian[bagian.len() - 1];
+    let akar = if akhiran.len() == 2 {
+        // kemungkinan ccTLD: ambil label sebelum akhiran kedua (co.id, ac.uk)
+        if bagian.len() >= 3 {
+            bagian[bagian.len() - 3]
+        } else {
+            bagian[0]
+        }
+    } else {
+        bagian[bagian.len() - 2]
+    };
+    let akar = akar.to_lowercase();
+    const UMUM: [&str; 16] = [
+        "co", "com", "net", "org", "gov", "go", "ac", "or", "ne", "web", "sch", "mil", "edu",
+        "www", "id", "my",
+    ];
+    if akar.len() < 4 || UMUM.contains(&akar.as_str()) {
+        return None;
+    }
+    Some(akar)
+}
+
+/// Merek yang punya beberapa domain berbeda untuk satu akun. Halaman login
+/// sering berada di domain yang tidak berhubungan sama sekali dengan halaman
+/// yang disimpan pemakai; tanpa daftar ini, akun iCloud tidak akan pernah
+/// ditemukan di `idmsa.apple.com`.
+fn satu_merek(a: &str, b: &str) -> bool {
+    const PASANGAN: [(&str, &str); 14] = [
+        ("apple", "icloud"),
+        ("icloud", "apple"),
+        ("google", "gmail"),
+        ("gmail", "google"),
+        ("google", "youtube"),
+        ("youtube", "google"),
+        ("microsoft", "live"),
+        ("live", "microsoft"),
+        ("microsoft", "outlook"),
+        ("outlook", "microsoft"),
+        ("microsoft", "office"),
+        ("office", "microsoft"),
+        ("twitter", "x"),
+        ("x", "twitter"),
+    ];
+    PASANGAN.iter().any(|(p, q)| *p == a && *q == b)
+}
+
+/// Cocok bila akar mereknya sama atau keduanya pasangan merek yang dikenal.
+fn keluarga_sama(kandidat: &str, dicari: &str) -> bool {
+    match (akar_merek(kandidat), akar_merek(dicari)) {
+        (Some(a), Some(b)) => a == b || satu_merek(&a, &b),
+        _ => false,
+    }
+}
+
 fn teks_field(item: &vault_core::Item, kunci: &str) -> Option<String> {
     item.fields
         .get(kunci)
@@ -162,7 +227,18 @@ fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
             let mut hasil = Vec::new();
             for (id, item) in daftar {
                 let cocok = item.domains.iter().any(|d| domain_cocok(d, &p.domain));
-                if !cocok {
+                /*
+                 * Domain berbeda tapi masih satu keluarga: halaman login sering
+                 * ada di host lain dari situs yang disimpan.
+                 *   www.icloud.com  (disimpan)  vs idmsa.apple.com   (login)
+                 *   www.tokopedia.com           vs accounts.tokopedia.com
+                 * Diambil label kedua-dari-akhir: icloud→? apple→apple,
+                 * tokopedia→tokopedia, contoh.co.id→co (terlalu umum, ditolak).
+                 */
+                let sekeluarga = !cocok
+                    && !p.domain.trim().is_empty()
+                    && item.domains.iter().any(|d| keluarga_sama(d, &p.domain));
+                if !cocok && !sekeluarga {
                     continue;
                 }
                 hasil.push(json!({
@@ -172,6 +248,7 @@ fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
                         .or_else(|| teks_field(&item, "pengguna"))
                         .unwrap_or_default(),
                     "domain": item.domains.first().cloned().unwrap_or_default(),
+                    "cocok": if cocok { "persis" } else { "keluarga" },
                     "punyaSandi": teks_field(&item, "sandi").is_some(),
                     "punya2fa": teks_field(&item, "totp").is_some(),
                 }));
@@ -309,6 +386,25 @@ mod uji {
         assert_eq!(domain_bersih("https://www.Example.com/login?x=1"), "example.com");
         assert_eq!(domain_bersih("http://a.id:8080/x"), "a.id");
         assert_eq!(domain_bersih("  Contoh.ID "), "contoh.id");
+    }
+
+    #[test]
+    fn akar_merek_mengabaikan_akhiran() {
+        assert_eq!(akar_merek("www.icloud.com").as_deref(), Some("icloud"));
+        assert_eq!(akar_merek("idmsa.apple.com").as_deref(), Some("apple"));
+        assert_eq!(akar_merek("login.contoh.co.id").as_deref(), Some("contoh"));
+        assert_eq!(akar_merek("contoh.co.th").as_deref(), Some("contoh"));
+        assert_eq!(akar_merek("co.th"), None);
+        assert_eq!(akar_merek("co.id"), None);
+    }
+
+    #[test]
+    fn keluarga_sama_untuk_subdomain_berbeda() {
+        assert!(keluarga_sama("www.tokopedia.com", "accounts.tokopedia.com"));
+        assert!(keluarga_sama("www.icloud.com", "idmsa.apple.com"));
+        assert!(keluarga_sama("mail.google.com", "accounts.youtube.com"));
+        assert!(!keluarga_sama("www.tokopedia.com", "www.bukalapak.com"));
+        assert!(!keluarga_sama("contoh.co.id", "apapun.co.th"));
     }
 
     #[test]

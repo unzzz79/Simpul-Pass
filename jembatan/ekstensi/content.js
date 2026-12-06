@@ -277,6 +277,10 @@ async function buka(ikon, konteks) {
     nama.textContent = akun.judul || akun.domain || 'Tanpa judul'
     const ket = document.createElement('span')
     ket.textContent = akun.pengguna || 'tanpa nama pengguna'
+    if (akun.cocok === 'keluarga' && akun.domain) {
+      // domain item berbeda dari situs ini, tetapi masih satu merek
+      ket.textContent += ` · ${akun.domain}`
+    }
     b.append(nama, ket)
     b.addEventListener('click', () => {
       tutupPanel()
@@ -315,6 +319,16 @@ async function pakai(id, konteks, ikon) {
 function pindai() {
   const ditangani = new Set()
 
+  /*
+   * Sisa dari pemindaian sebelumnya: ikon yang kolomnya masih ada tetapi sudah
+   * punya entri baru. Tanpa ini, satu kolom bisa menumpuk dua ikon setelah
+   * ekstensi dimuat ulang (bug yang terlihat di kolom email Apple).
+   */
+  for (const ikon of [...akar.querySelectorAll('.simpul-ikon')]) {
+    const dipakai = [...ikonKolom.values()].includes(ikon)
+    if (!dipakai) ikon.remove()
+  }
+
   // 1. pasangan sandi + nama pengguna: ikon di kedua kolom
   for (const sandi of kolomSandi()) {
     const pengguna = kolomPengguna(sandi) ?? null
@@ -331,12 +345,37 @@ function pindai() {
     }
   }
 
-  // 2. kolom email/nama pengguna yang berdiri sendiri, mis. langkah pertama
-  //    sebelum kolom sandi muncul
+  /*
+   * 2. kolom email/nama pengguna yang berdiri sendiri, mis. langkah pertama
+   *    sebelum kolom sandi muncul.
+   *
+   *    Sebagian situs (Apple, beberapa bank) menaruh DUA input email yang
+   *    bertumpuk di tempat yang sama: satu asli, satu untuk efek label
+   *    melayang. Keduanya lolos filter, jadi tanpa pemeriksaan tumpang-tindih
+   *    pemakai melihat dua ikon di satu kolom.
+   */
+  const kotakTerpakai = [...ditangani]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0)
+
+  const bertumpuk = (a, b) => {
+    const kiri = Math.max(a.left, b.left)
+    const kanan = Math.min(a.right, b.right)
+    const atas = Math.max(a.top, b.top)
+    const bawah = Math.min(a.bottom, b.bottom)
+    if (kanan <= kiri || bawah <= atas) return false
+    const irisan = (kanan - kiri) * (bawah - atas)
+    const kecil = Math.min(a.width * a.height, b.width * b.height)
+    return kecil > 0 && irisan / kecil > 0.5
+  }
+
   for (const el of kolomPenggunaSendiri()) {
     if (ditangani.has(el) || ikonKolom.has(el)) continue
+    const r = el.getBoundingClientRect()
+    if (kotakTerpakai.some((lain) => bertumpuk(r, lain))) continue
     pasangIkon({ sandi: null, pengguna: el }, el)
     posisikan(ikonKolom.get(el), el)
+    kotakTerpakai.push(r)
   }
 
   // 3. buang ikon yang kolomnya sudah hilang dari halaman
@@ -344,6 +383,22 @@ function pindai() {
     if (kolom.isConnected) continue
     if (ikon.isConnected) ikon.remove()
     ikonKolom.delete(kolom)
+  }
+
+  // 4. jaring kedua: dua ikon pada titik yang sama berarti kolom kembar yang
+  //    lolos dari pemeriksaan tumpang-tindih di atas
+  const posisi = new Map()
+  for (const [kolom, ikon] of [...ikonKolom]) {
+    if (!ikon.isConnected) continue
+    const r = ikon.getBoundingClientRect()
+    if (r.width === 0) continue
+    const kunci = `${Math.round(r.x)}:${Math.round(r.y)}`
+    if (posisi.has(kunci)) {
+      ikon.remove()
+      ikonKolom.delete(kolom)
+    } else {
+      posisi.set(kunci, ikon)
+    }
   }
 }
 
