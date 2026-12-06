@@ -8,6 +8,33 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 06 Des 2026 · 08:5x — satu ikon per kolom, cocokkan domain satu merek
+
+**Commit kode:** `a13503b`
+**Installer:** `f8f22cf` (1,41 MiB)
+
+### Diperbaiki
+- **Ikon dobel di kolom email Apple.** Apple menaruh dua `<input type=email>`
+  bertumpuk di titik yang sama (satu untuk efek label melayang). Keduanya lolos
+  filter sehingga masing-masing dapat ikon. Sekarang kolom yang berimpit >50%
+  dilewati, plus jaring kedua membuang ikon yang menempati titik persis sama.
+  Terukur di halaman kembar: 2 input email bertumpuk → 2 ikon total
+  (1 email, 1 sandi), bukan 3.
+- **"Tidak ada akun untuk idmsa.apple.com" padahal item `www.icloud.com` ada.**
+  Pencocokan domain kini dua tingkat: `akar_merek` (label sebelum akhiran
+  publik) dan `satu_merek` (pasangan merek dikenal: apple/icloud,
+  google/gmail/youtube, microsoft/live/outlook/office, twitter/x).
+  Terukur di aplikasi terpasang: `www.icloud.com` → persis,
+  `idmsa.apple.com` → keluarga, `accounts.apple.com` → keluarga,
+  `lain.com` → kosong.
+- Panel ekstensi menampilkan domain item bila kecocokannya "keluarga", supaya
+  pemakai tahu akun mana yang sedang dipakai di halaman itu.
+- Uji Rust `sambungan`: 4 lulus (`akar_merek_mengabaikan_akhiran`,
+  `keluarga_sama_untuk_subdomain_berbeda`, `domain_dibersihkan`,
+  `domain_cocok_untuk_subdomain`).
+
+---
+
 ## Build 06 Des 2026 · 02:xx — isi otomatis di peramban (tahap 1)
 
 **Commit kode:** `a638c71`
