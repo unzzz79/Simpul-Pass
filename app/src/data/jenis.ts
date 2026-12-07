@@ -23,9 +23,10 @@ export type Medan = {
  * salin dan kode 2FA bekerja; daftar ini menambah sisanya.
  */
 export const MEDAN: Record<string, Medan[]> = {
-  login: [
-    { kunci: 'pengguna', label: 'Username', placeholder: 'aku@contoh.id' },
-  ],
+  // Login tidak punya isian tambahan: kolom email sudah menampung keduanya.
+  // Sebelumnya ada medan 'Username' di sini yang membuat formulir punya dua
+  // tempat mengisi hal yang sama.
+  login: [],
 
   // generator sandi: kolom sandi inti + catatan; tanpa isian tambahan
   katasandi: [],

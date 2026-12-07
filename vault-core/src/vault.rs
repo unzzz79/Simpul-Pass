@@ -644,6 +644,58 @@ impl Vault {
         Ok(berubah)
     }
 
+    /// Pindahkan medan "Username" lama (kategori login) ke kolom email.
+    ///
+    /// Kategori Login dulu punya medan tambahan `pengguna` di samping kolom
+    /// email, sehingga formulir punya dua tempat mengisi hal yang sama. Medan
+    /// itu dihapus dari formulir; isinya dipindah ke sini supaya data lama
+    /// tidak seperti hilang.
+    ///
+    /// Idempoten: item yang sudah bersih dilewati, jadi memanggilnya setiap
+    /// kali brankas dibuka tidak mengubah apa pun setelah jalan pertama.
+    pub fn migrasi_warisan_login(&mut self) -> Result<usize> {
+        let semua = self.all_items()?;
+        let mut dipindah = 0usize;
+
+        for (id, mut item) in semua {
+            let kategori = item.kategori.clone();
+
+            let Some(tambahan) = item.fields.get("tambahan").cloned() else {
+                continue;
+            };
+            if !tambahan.is_object() {
+                continue;
+            }
+
+            let email = item.fields.get("email").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let (email_baru, sisa) =
+                crate::warisan::bersihkan_warisan(&kategori, email.as_deref(), &tambahan);
+
+            if sisa == tambahan {
+                continue;
+            }
+
+            item.fields.remove("email");
+            if let Some(e) = email_baru.filter(|e| !e.trim().is_empty()) {
+                item.fields
+                    .insert("email".into(), serde_json::Value::String(e));
+            }
+            if let serde_json::Value::Object(o) = sisa {
+                if o.is_empty() {
+                    item.fields.remove("tambahan");
+                } else {
+                    item.fields
+                        .insert("tambahan".into(), serde_json::Value::Object(o));
+                }
+            }
+
+            self.update_item(&id, &item)?;
+            dipindah += 1;
+        }
+
+        Ok(dipindah)
+    }
+
     pub fn all_items(&self) -> Result<Vec<(String, Item)>> {
         let mut hasil = Vec::with_capacity(self.file.items.len());
         for rec in self.file.items.iter().filter(|r| r.dihapus.is_none()) {

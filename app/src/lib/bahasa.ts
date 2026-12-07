@@ -187,7 +187,7 @@ const TEKS: Record<string, Empat> = {
   'form.item.baru': ['Item baru', 'New item', '新しい項目', '新项目'],
   'form.sunting': ['Sunting item', 'Edit item', '項目を編集', '编辑项目'],
   'form.judul': ['Judul', 'Title', 'タイトル', '标题'],
-  'form.pengguna': ['Nama pengguna / email', 'Username / email', 'ユーザー名 / メール', '用户名 / 邮箱'],
+  'form.pengguna': ['Email atau nama pengguna', 'Email or username', 'メールまたはユーザー名', '邮箱或用户名'],
   'form.sandi': ['Kata sandi', 'Password', 'パスワード', '密码'],
   'form.situs': ['Situs web (pisahkan dengan koma)', 'Websites (comma separated)', 'ウェブサイト（カンマ区切り）', '网址（逗号分隔）'],
   'form.seed': ['Seed 2FA (base32, opsional)', '2FA seed (base32, optional)', '2FA シード（base32・任意）', '2FA 密钥（base32，可选）'],

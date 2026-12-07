@@ -386,6 +386,10 @@ pub fn buka_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
     if vault.migrasi_lampiran(&dasar).unwrap_or(0) > 0 {
         simpan(kondisi, &vault)?;
     }
+    // medan "Username" lama pada kategori login dipindah ke email sekali di sini
+    if vault.migrasi_warisan_login().unwrap_or(0) > 0 {
+        simpan(kondisi, &vault)?;
+    }
     // item lama (sebelum fitur node ada) ikut dihitung sekali di sini
     if vault.perbarui_node().unwrap_or(0) > 0 {
         simpan(kondisi, &vault)?;
