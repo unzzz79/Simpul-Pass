@@ -8,6 +8,41 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 09:xx — kolom identitas bisa dibelah (gaya Proton Pass)
+
+**Commit kode:** `2810c4a`
+
+Satu kolom "Email atau nama pengguna" sebagai default, dengan tombol **+** di
+dalam kolom untuk membelahnya jadi **Email** + **Nama pengguna**. Tombol **×**
+menggabungkan kembali.
+
+### Perilaku
+- `BISA_PISAH = ['login', 'apikey']`. Kategori lain tidak diberi tombol karena
+  sudah punya medan "Pengguna" sendiri (Server, Kunci SSH, WiFi).
+- Saat membelah, isi ditebak: ada `@` → tetap di Email; tidak ada → pindah ke
+  Nama pengguna. Jadi tidak perlu mengetik ulang.
+- Menggabung **ditolak** bila dua kolom terisi, dengan pesan
+  "Kosongkan salah satu dulu untuk menggabungkan." — kalau dibiarkan, aplikasi
+  harus menebak mana yang dipakai.
+- Item lama yang sudah punya `tambahan['pengguna']` langsung terbuka dalam
+  keadaan terbelah.
+
+### Panel detail
+Dua baris terpisah: **Nama pengguna** (ikon tag) dan **Email** (ikon surat).
+Label email berubah sesuai keadaan: `Email` bila terbelah, `Email atau nama
+pengguna` bila menyatu. Baris nama pengguna hanya muncul kalau terisi.
+
+### Migrasi warisan DIHAPUS
+Migrasi `pengguna` → `email` yang dibuat sebelumnya harus dibuang. Ia berjalan
+setiap brankas dibuka dan memindahkan `tambahan.pengguna` yang **sekarang sah
+disimpan** oleh fitur ini, sehingga data hilang begitu aplikasi dibuka ulang.
+
+Terukur: item baru dengan dua kolom → panel detail menampilkan
+`Nama pengguna dua.unzzz` + `Email dua@gmail.com` setelah aplikasi dijalankan
+ulang. Sebelum migrasi dihapus, hasilnya hanya `Email`.
+
+---
+
 ## Build 07 Des 2026 · 07:xx — kolom "Username" ganda di form Login dihapus
 
 **Commit kode:** `35498f4`
