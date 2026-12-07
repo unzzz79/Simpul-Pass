@@ -8,6 +8,68 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 08 Des 2026 · 01:xx — lampiran: latar, unduh, jendela pratinjau, node
+
+**Commit kode:** `07acf6d`
+
+Empat permintaan Kaka sekaligus, dan semuanya berakar pada hal yang berbeda.
+
+### 1. Latar kotak lampiran
+`--surface-2` (#f1f5f9) → `--latar` (#f8fafc), sama dengan `.kotak-catatan`.
+Sebelumnya lampiran terlihat **lebih gelap** dari kotak catatan di bawahnya,
+padahal keduanya kotak isi di dalam kartu yang sama.
+
+Terukur: `getComputedStyle(...).backgroundColor` → `rgb(248, 250, 252)`.
+
+### 2. Tombol unduh tidak bekerja
+**Akar masalah:** jendela Tauri tidak punya mesin unduh. `<a download>` dengan
+`href="data:..."` lalu `.click()` tidak menulis apa pun — tombol tampak
+bekerja, tanpa galat, tanpa berkas.
+
+**Perbaikan:** perintah Rust `simpan_lampiran` menulis sendiri dengan
+`std::fs::write` ke folder Unduhan; nama bentrok diberi akhiran `(1)`, `(2)`.
+
+Terukur: klik unduh → `Downloads/contoh-gambar.png`, **2.595 byte**, awalan
+`\x89PNG\r\n\x1a\n` (PNG asli, bukan berkas kosong).
+
+### 3. Panel pratinjau jadi jendela terpisah
+Perintah `buka_pratinjau_lampiran` + komponen `PratinjauLampiran`. Jendela bisa
+dipindah ke monitor lain dan tetap terbuka.
+
+Isi berkas **tidak** lewat URL: jendela memanggil `info_pratinjau` lalu
+`baca_lampiran` sendiri, jadi tidak ada sandi berpindah antar jendela.
+
+Tiga jalan buntu sebelum berhasil — semuanya terbukti saat diuji:
+
+```
+a. WebviewUrl::App("index.html?x=1")   query string dibuang → about:blank
+b. initialization_script               tidak terpasang pada jendela yang
+                                       dibuat saat aplikasi sudah berjalan
+c. membangun jendela di badan perintah  jendela berjudul benar tetapi
+                                       about:blank; tidak ada skrip berjalan
+                                       (log: info_pratinjau hanya untuk "main")
+```
+
+Jawaban akhir: `run_on_main_thread` + state Rust + perintah pembaca.
+
+### 4. Tag node otomatis tidak berfungsi
+**Akar masalah:** aturan "domain item = domain surel" tidak pernah terpenuhi
+pada data nyata. Terukur **209 item → 0 node**, padahal
+`contoh@example.com` dipakai di **68 item**. Item Gmail disimpan dengan
+domain `accounts.google.com` / `google.com`, bukan `gmail.com`.
+
+**Perbaikan:** tabel `PENYEDIA` (gmail→google/youtube, proton→
+account.proton.me, outlook→live/microsoft, yahoo, icloud) **plus** jalur kedua
+lewat judul item ("Gmail", "Proton") yang hanya berlaku bila surel memang milik
+penyedia itu. Domain tak dikenal tetap memakai aturan lama, jadi surel kantor
+tetap benar dan item Facebook dengan surel gmail tetap bukan akun surel.
+
+5 uji baru (11 total). Build: `tsc` bersih, `npm build` 6,00s, `cargo build` ok,
+`cargo test` 51 + 7 + 5 + 7 lulus. Sketsa `175-dua-jendela`,
+`176-pratinjau-jendela`.
+
+---
+
 ## Build 07 Des 2026 · 22:xx — popup ekstensi seperti aplikasi kecil
 
 **Commit kode:** `545df2c`
