@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { cariKategori } from '../data/kategori'
-import { medanKategori, medanUmum } from '../data/jenis'
+import { medanKategori, medanUmum, BISA_PISAH } from '../data/jenis'
+import { IdentitasKolom } from './IdentitasKolom'
 import { Kalender } from './Kalender'
 import { TombolMata } from './TombolMata'
 import type { Item } from '../hook/useVault'
@@ -56,6 +57,12 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
+  /* kolom identitas terbelah jadi Email + Nama pengguna. Awalnya menyatu —
+     hanya terbelah kalau pemakai menekan tombol + atau item lama sudah punya
+     nama pengguna tersimpan. */
+  const [pisah, setPisah] = useState(
+    Boolean((awal.tambahan?.['pengguna'] ?? '').trim()),
+  )
   const [galat, setGalat] = useState('')
   /* kunci kolom yang wajib tapi masih kosong saat Simpan ditekan */
   const [kurang, setKurang] = useState<string[]>([])
@@ -202,15 +209,51 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       />
 
       {(umum.has('pengguna') || umum.has('email')) && (
-        <>
-          <Label teks={t('form.pengguna')} kunci="email" />
-          <input
-            className={kelas('input', 'email')}
-            value={f.email}
-            onChange={ubah('email')}
-            placeholder={contoh('nama@contoh.id')}
-          />
-        </>
+        <IdentitasKolom
+          bisaPisah={BISA_PISAH.includes(kategori)}
+          pisah={pisah}
+          email={f.email}
+          pengguna={tambahan['pengguna'] ?? ''}
+          salahEmail={salah('email')}
+          salahPengguna={salah('pengguna')}
+          onEmail={(v) => {
+            hapusGalat()
+            bersihkan('email')
+            setF((p) => ({ ...p, email: v }))
+          }}
+          onPengguna={(v) => ubahTambahan('pengguna', v)}
+          onPisah={(dariEmail) => {
+            hapusGalat()
+            bersihkan('email')
+            bersihkan('pengguna')
+            if (dariEmail) {
+              // tebak: ada "@" → email, tidak ada → nama pengguna
+              const isi = f.email.trim()
+              if (isi.includes('@')) {
+                setTambahan((p) => ({ ...p, pengguna: '' }))
+              } else {
+                setTambahan((p) => ({ ...p, pengguna: isi }))
+                setF((p) => ({ ...p, email: '' }))
+              }
+            }
+            setPisah(true)
+          }}
+          onGabung={() => {
+            hapusGalat()
+            bersihkan('email')
+            bersihkan('pengguna')
+            const pengguna = (tambahan['pengguna'] ?? '').trim()
+            const email = f.email.trim()
+            // tolak menggabung bila dua-duanya terisi: mana yang dipakai?
+            if (pengguna && email) {
+              setGalat(t('form.gabung.tolak'))
+              return
+            }
+            setF((p) => ({ ...p, email: email || pengguna }))
+            setTambahan((p) => ({ ...p, pengguna: '' }))
+            setPisah(false)
+          }}
+        />
       )}
 
       {kategori === 'katasandi' && (
@@ -240,6 +283,8 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
           {bagian && <h4 className="judul-bagian-form">{bagian}</h4>}
           {medanKategori(kategori)
             .filter((m) => (m.bagian ?? '') === bagian)
+            // 'pengguna' dirender oleh IdentitasKolom, bukan loop ini
+            .filter((m) => m.kunci !== 'pengguna')
             .map((m) => (
               <div key={m.kunci} className="medan-satu">
                 <Label teks={m.label} kunci={m.kunci} />

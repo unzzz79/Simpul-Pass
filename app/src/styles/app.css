@@ -1459,6 +1459,18 @@ select.input {
   border-color: color-mix(in srgb, currentColor 34%, transparent);
 }
 
+/* Tombol pisah/gabung di dalam kolom identitas. Ukurannya kecil dan warnanya
+ * tenang: ini aksi tambahan, bukan aksi utama formulir. */
+.tombol-pisah {
+  color: var(--teks-3);
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.tombol-pisah:hover {
+  color: var(--aksen-teks);
+  background: var(--aksen-muda);
+}
+
 /* kalimat pelengkap di bawah deskripsi menu: fakta teknis, bukan ajakan */
 .set-catatan {
   margin: 2px 0 0;

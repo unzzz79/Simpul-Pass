@@ -23,10 +23,16 @@ export type Medan = {
  * salin dan kode 2FA bekerja; daftar ini menambah sisanya.
  */
 export const MEDAN: Record<string, Medan[]> = {
-  // Login tidak punya isian tambahan: kolom email sudah menampung keduanya.
-  // Sebelumnya ada medan 'Username' di sini yang membuat formulir punya dua
-  // tempat mengisi hal yang sama.
-  login: [],
+  // Kolom "Nama pengguna" hanya dipakai bila pemakai menekan tombol pisah di
+  // kolom identitas (lihat FormIsi). Selama tidak dipisah, satu kolom email
+  // menampung keduanya — jadi formulir tidak pernah punya dua kotak kosong
+  // yang membingungkan seperti versi sebelumnya.
+  //
+  // Medan ini tetap terdaftar di sini supaya panel detail menampilkannya dan
+  // nilai wajibnya ikut diperiksa; formulir melewatinya di loop umum.
+  login: [
+    { kunci: 'pengguna', label: 'Nama pengguna', placeholder: 'rizky.unzzz' },
+  ],
 
   // generator sandi: kolom sandi inti + catatan; tanpa isian tambahan
   katasandi: [],
@@ -199,3 +205,12 @@ const UMUM: Record<string, string[]> = {
 }
 
 export const medanUmum = (kategori: string) => new Set(UMUM[kategori] ?? [])
+
+/**
+ * Kategori yang kolom identitasnya boleh dibelah jadi Email + Nama pengguna.
+ *
+ * Hanya Login dan API Key. Kategori lain sudah punya medan "Pengguna" sendiri
+ * (Server, Kunci SSH, WiFi) sehingga tombol pisah di sana hanya akan membuat
+ * dua kolom yang maksudnya sama.
+ */
+export const BISA_PISAH = ['login', 'apikey']

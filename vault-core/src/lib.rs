@@ -32,7 +32,6 @@ pub mod node;
 pub mod policy;
 pub mod totp;
 pub mod vault;
-pub mod warisan;
 
 pub use error::{Result, VaultError};
 pub use lampiran::LampiranMeta;

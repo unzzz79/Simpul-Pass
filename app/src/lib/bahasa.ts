@@ -638,6 +638,36 @@ const TEKS: Record<string, Empat> = {
     'エラーが発生しました。もう一度お試しください。',
     '发生错误，请重试。',
   ],
+  'form.email': [
+    'Email',
+    'Email',
+    'メール',
+    '邮箱',
+  ],
+  'form.pengguna.saja': [
+    'Nama pengguna',
+    'Username',
+    'ユーザー名',
+    '用户名',
+  ],
+  'form.pisah': [
+    'Pisahkan email dan nama pengguna',
+    'Split email and username',
+    'メールとユーザー名を分ける',
+    '拆分邮箱和用户名',
+  ],
+  'form.gabung': [
+    'Gabungkan jadi satu kolom',
+    'Merge into one field',
+    '1つの欄にまとめる',
+    '合并为一个字段',
+  ],
+  'form.gabung.tolak': [
+    'Kosongkan salah satu dulu untuk menggabungkan.',
+    'Clear one of the two fields before merging.',
+    'まとめる前に、どちらか一方を空にしてください。',
+    '合并前请先清空其中一个字段。',
+  ],
 }
 
 let bahasaAktif: Bahasa = 'id'

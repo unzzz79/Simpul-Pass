@@ -187,13 +187,38 @@ export function PanelDetail({
         {/* Hanya kolom yang benar-benar ada di formulir kategori ini yang
             ditampilkan. Catatan tidak punya email/sandi/situs, jadi blok itu
             tidak muncul sama sekali — bukan diisi "Tidak ada". */}
+        {umum.has('email') && (item.tambahan?.['pengguna'] ?? '').trim() !== '' && (
+          <div className="field">
+            <span className="ikon-field">
+              <Ikon ikon={IKON.tag} size={17} />
+            </span>
+            <div className="isi-field">
+              <div className="label">{t('form.pengguna.saja')}</div>
+              <div className="nilai">
+                {item.tambahan!['pengguna']}
+                <span className="aksi-field">
+                  <button
+                    className="btn-ikon"
+                    onClick={() => salin(item.tambahan!['pengguna'])}
+                    aria-label={t('detail.salin.pengguna')}
+                  >
+                    <Ikon ikon={IKON.salin} size={15} />
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {umum.has('email') && item.email && (
           <div className="field">
             <span className="ikon-field">
               <Ikon ikon={IKON.surat} size={17} />
             </span>
             <div className="isi-field">
-              <div className="label">Nama pengguna</div>
+              <div className="label">
+                {(item.tambahan?.['pengguna'] ?? '').trim() ? t('form.email') : t('form.pengguna')}
+              </div>
               <div className="nilai">
                 {item.email}
                 <span className="aksi-field">
@@ -259,6 +284,8 @@ export function PanelDetail({
           const isi = medanKategori(item.kategori)
             .filter((m) => (m.bagian ?? '') === bagian)
             .filter((m) => (item.tambahan[m.kunci] ?? '').trim() !== '')
+            // 'pengguna' punya barisnya sendiri di atas (lihat blok identitas)
+            .filter((m) => m.kunci !== 'pengguna')
           if (!isi.length) return null
           return (
             <div key={bagian || 'utama'} className="bagian-detail">
