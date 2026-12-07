@@ -8,6 +8,48 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 05:xx — fase keluar untuk modal-item dan toast
+
+**Commit kode:** `9428e20`
+
+Audit animasi dulu dijalankan: 21 keyframes, semuanya terpakai. Yang ternyata
+belum punya fase keluar: modal-item, PilihKategori, PilihBrankas, pratinjau
+lampiran, kalender, toast, dan pindah halaman.
+
+Dikerjakan dua yang paling terasa, sesuai saran: modal-item (paling sering
+dipakai) dan toast (paling murah).
+
+### useTutupHalus (baru, `app/src/hook/useTutupHalus.ts`)
+Satu sumber kebenaran untuk tutup beranimasi. Sebelumnya pola
+`useState(keluar)` + `setTimeout(onTutup, 160)` + kelas `masuk`/`keluar`
+disalin di enam komponen; menambah dialog ketujuh berarti menambah salinan.
+Mengubah durasi berarti menyunting enam tempat — pasti ada yang terlewat.
+
+Penanda "telah ditutup" disimpan di **ref**, bukan di dalam updater `setState`:
+melempar `setTimeout` ke dalam updater membuatnya terpanggil dua kali di
+StrictMode dan dialog bisa tertutup sebelum animasinya jalan.
+
+### Modal-item
+Terukur: Escape → kelas `tirai keluar`, modal masih ada pada 120 ms, hilang pada
+180 ms. Sebelumnya hilang < 50 ms.
+
+### Toast `.kabar`
+`lib/kabar.ts` kini dua fase: tandai `pergi`, tunggu 180 ms, baru lepas dari
+daftar. Terukur opasitas: 1.00 → 0.84 → 0.39 → hilang. Sebelumnya dipotong
+seketika.
+
+### pointer-events
+`.tirai.keluar` dan `.kabar.pergi` mendapat `pointer-events: none`. Letaknya di
+**luar** blok `prefers-reduced-motion` karena jeda 160/180 ms tetap ada walau
+animasinya dimatikan — tanpa ini, klik kedua masih masuk selama jeda itu.
+
+### Tidak dikerjakan (sengaja)
+Pindah halaman, PilihKategori, PilihBrankas, pratinjau, dan kalender. Alasan
+tertulis di bagian saran: animasi keluar pada pindah halaman terasa lambat,
+bukan halus.
+
+---
+
 ## Build 07 Des 2026 · 03:xx — lima perbaikan (galat, dropdown, node otomatis)
 
 **Commit kode:** `87b1696`
