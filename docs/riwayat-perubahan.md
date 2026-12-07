@@ -8,6 +8,59 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 03:xx — lima perbaikan (galat, dropdown, node otomatis)
+
+**Commit kode:** `87b1696`
+
+### 1. Galat mengikuti bahasa antarmuka
+`pesanError()` dulu mengembalikan teks Indonesia keras, jadi salah sandi
+menampilkan "Kata sandi salah" walau antarmuka Inggris. Sekarang semua cabang
+memanggil `t('galat.*')`; 10 kunci baru × 4 bahasa. Pesan Rust yang tidak
+dikenali tidak lagi ditampilkan mentah — diganti kalimat umum.
+
+Terukur: `Wrong password. Try again.` / `パスワードが違います。もう一度お試しください。` /
+`密码错误，请重试。` / `Kata sandi salah. Coba lagi.`
+
+### 2. Deskripsi frasa pemulihan
+Jadi dua baris: kalimat utama + catatan kecil "Frasa tidak tersimpan di berkas
+mana pun, jadi simpan dengan baik di tempat yang aman."
+
+### 3. Bayangan di dropdown
+Penyebabnya bukan panel tembus pandang: cincin fokus `box-shadow: 0 0 0 3px`
+pada `.pilih-tombol.buka` menempel ke tepi dalam border sehingga terbaca sebagai
+bayangan biru di dalam kotak. Dihapus. Animasi panel juga tidak lagi memakai
+`scale(0.985)` — teks sempat buram sesaat saat diperkecil lalu dibesarkan.
+
+Terukur: `boxShadow` tombol terbuka `none`; opsi tergambar normal.
+
+### 4. URL di samping nama pengguna dihapus
+`Nama pengguna • terabox.com` → `Nama pengguna`. Domain tetap disimpan; masih
+dipakai ikon situs, pencocokan isi otomatis, dan kolom Situs web.
+
+### 5. Node otomatis
+`vault-core/src/node.rs` (baru). Item dianggap akun surel bila domain itemnya
+sama dengan domain surelnya; item seperti itu mendapat node berisi judul item
+lain yang memakai surel sama.
+
+Alasannya: kalau semua item yang memakai surel saling menandai, kartu tag
+berubah jadi daftar panjang tanpa guna. Dengan aturan ini, item Gmail
+mendapat node "Facebook" dan "TeraBox", sedangkan item Facebook tidak mendapat
+node apa pun.
+
+- Disimpan di medan `nodes`, terpisah dari `tags` buatan pemakai — tag manual
+  tidak pernah tertimpa.
+- Dihitung ulang saat tambah/ubah/buang/pulihkan/hapus permanen, dan sekali
+  saat brankas dibuka supaya item lama ikut terisi.
+- Surel dinormalkan (huruf kecil, spasi dibuang) dan domain dinormalkan
+  (skema, `www.`, garis miring dibuang) sebelum dicocokkan.
+- Pil node bergaris tepi tipis penuh, beda dari tombol "Add tag" yang putus-putus.
+
+Terukur di aplikasi: Gmail Uzumaki → `Facebook`, `TeraBox` (2 Connected);
+item Facebook → 0 node. 6 uji baru lulus, termasuk beda huruf/spasi, `www.`,
+dan node ganda.
+
+---
+
 ## Build 07 Des 2026 · 01:xx — ikon mata di kolom ulangi sandi
 
 **Commit kode:** `a798882`
