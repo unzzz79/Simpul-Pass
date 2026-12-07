@@ -8,6 +8,48 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 07:xx — kolom "Username" ganda di form Login dihapus
+
+**Commit kode:** `35498f4`
+
+Formulir Login punya **dua tempat mengisi hal yang sama**:
+
+```
+1. kolom inti      "Nama pengguna / email"   (form.pengguna)
+2. medan tambahan  "Username"                (data/jenis.ts, login)
+                   placeholder-nya pun "aku@contoh.id"
+```
+
+Medan tambahan itu dihapus, bukan dipisah. Alasannya: hampir semua situs
+memakai email atau username di satu kolom yang sama. Memisah jadi dua kolom
+membuat pengguna harus menebak, dan kalau salah tempat tombol isi-otomatis di
+peramban tidak menemukannya.
+
+```
+data/jenis.ts     login: []  (dengan catatan alasannya)
+lib/bahasa.ts     'Email atau nama pengguna' (4 bahasa)
+```
+
+Kategori **Server, Kunci SSH, WiFi, API Key tidak disentuh** — di sana
+"Pengguna" memang istilah yang tepat (admin, root, bukan email).
+
+### Migrasi data lama
+`vault-core/src/warisan.rs` (baru): `bersihkan_warisan()` memindahkan isi
+`pengguna` ke email **hanya bila email masih kosong**, lalu membuang kuncinya
+dari peta `tambahan`. Kalau email sudah terisi, isi warisan dibuang tanpa
+menimpa — pengguna sudah pindah ke kolom yang benar.
+
+`migrasi_warisan_login()` dipanggil sekali saat brankas dibuka, idempoten.
+
+6 uji baru: email kosong terisi, email terisi tidak ditimpa, spasi dipangkas,
+username kosong tidak mengisi email, kategori lain tidak disentuh, medan lain
+(seperti `lampiran`) tetap utuh.
+
+Terukur di aplikasi: form Login 7 label tanpa "Username"; form Server tetap
+punya "Pengguna".
+
+---
+
 ## Build 07 Des 2026 · 05:xx — fase keluar untuk modal-item dan toast
 
 **Commit kode:** `9428e20`
