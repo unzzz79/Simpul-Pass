@@ -8,6 +8,73 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 07 Des 2026 · 22:xx — popup ekstensi seperti aplikasi kecil
+
+**Commit kode:** `545df2c`
+
+Klik ikon ekstensi sekarang membuka **jendela 360×560 berisi daftar akun**,
+bukan cuma ikon kecil yang menempel di kolom sandi halaman.
+
+```
+┌──────────────────────────────┐
+│ [logo] SIMPUL        [↗]     │
+│        Brankas terbuka       │
+├──────────────────────────────┤
+│ Untuk situs ini  contoh.id   │
+│ [🔍 Cari akun              ] │
+├──────────────────────────────┤
+│ (A) Audit Satu               │
+│     satu@contoh.id           │
+│ (G) Gmail Uzumaki   situs ini│
+│     contoh@example.com        │
+│ (T) TeraBox                  │
+│     contoh@example.com        │
+├──────────────────────────────┤
+│ ● 10 akun                    │
+└──────────────────────────────┘
+```
+
+### Yang ada di popup
+- status brankas di kepala; tombol ↗ membuka aplikasi
+- domain tab aktif — **hanya domain web**; `chrome-extension://` dan
+  `chrome://` tidak ditampilkan karena id ekstensi tidak berarti bagi pemakai
+- kotak cari menyaring judul, nama pengguna, dan domain
+- lencana `situs ini` untuk akun yang domainnya cocok, `2FA` untuk yang punya seed
+- panah atas/bawah + Enter, tidak wajib pakai mouse
+- bila aplikasi mati atau brankas terkunci: panel penjelasan + tombol buka
+
+### Sandi tidak lewat popup
+Popup hanya meminta aksi `daftar` — **tanpa sandi**. Setelah pemakai memilih,
+popup menyuruh content script mengisi lewat pesan `simpul-popup`; sandi
+berpindah dari aplikasi langsung ke halaman, tidak pernah singgah di popup.
+
+### Aksi jembatan baru
+```rust
+"daftar" => { ... }   // semua item + penyaring "kata", tanpa sandi
+```
+`cocokDomain` dihitung terhadap domain tab supaya akun relevan naik ke atas.
+Host juga dapat aksi `buka` — satu-satunya yang **tidak** diteruskan ke
+aplikasi, karena justru aplikasinya yang belum jalan.
+
+### Bug yang ditemukan saat menguji
+1. **`[hidden]` kalah oleh `.konteks { display: flex }`** — aturan kelas
+   mengalahkan `display:none` bawaan peramban, jadi panel konteks tampil
+   padahal `hidden`. Ditambah `[hidden] { display: none !important }`.
+2. **Judul dan nama pengguna menyambung** jadi `contoh@example.com`.
+   Keduanya `<span>` (inline) di dalam `<button>`; `.akun-teks` dijadikan
+   `flex-direction: column`.
+3. **Instance kedua mematikan jembatan instance pertama.** Instance baru
+   menimpa `jembatan.json` dengan port-nya, gagal membuka brankas, lalu
+   keluar — dan `PenjagaBerkas` menghapus berkas yang kini menunjuk port
+   instance pertama. Kini penjaga hanya menghapus berkas **yang tokennya
+   miliknya**, dan `mulai()` berhenti bila sudah ada jembatan hidup.
+
+Terukur: popup 10 akun; cari `gmail` → 5 hasil (cocok lewat email juga);
+klik Gmail Uzumaki → halaman login uji terisi `contoh@example.com` +
+`Rahasia#2026kuat`; sketsa `173-popup-terang`, `174-popup-gelap`.
+
+---
+
 ## Build 07 Des 2026 · 09:xx — kolom identitas bisa dibelah (gaya Proton Pass)
 
 **Commit kode:** `2810c4a`
