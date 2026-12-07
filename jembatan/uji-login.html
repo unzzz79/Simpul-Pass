@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Halaman Login Uji</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; background: #f3f5f9; }
+  form { background: #fff; padding: 32px; border-radius: 12px; width: 320px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  h1 { font-size: 17px; margin: 0 0 18px; }
+  input { width: 100%; padding: 9px 11px; margin-bottom: 11px; border: 1px solid #d7dce4; border-radius: 7px; font: inherit; box-sizing: border-box; }
+  button { width: 100%; padding: 10px; border: 0; border-radius: 7px; background: #1f4fd8; color: #fff; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<form onsubmit="event.preventDefault(); document.getElementById('hasil').textContent = 'terkirim: ' + document.querySelector('input[name=email]').value;">
+  <h1>Masuk ke akun</h1>
+  <input type="email" name="email" placeholder="Email" autocomplete="username">
+  <input type="password" name="sandi" placeholder="Kata sandi" autocomplete="current-password">
+  <button type="submit">Masuk</button>
+  <p id="hasil" style="font-size:12px;color:#059669;margin:10px 0 0"></p>
+</form>
+</body>
+</html>

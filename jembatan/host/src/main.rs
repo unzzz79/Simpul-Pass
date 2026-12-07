@@ -90,9 +90,42 @@ fn teruskan(permintaan: &serde_json::Value) -> serde_json::Value {
         .unwrap_or_else(|_| serde_json::json!({ "ok": false, "galat": "Jawaban tidak terbaca." }))
 }
 
+/// Lokasi aplikasi SIMPUL yang terpasang.
+fn berkas_aplikasi() -> Option<PathBuf> {
+    let dasar = std::env::var("LOCALAPPDATA").ok()?;
+    let exe = PathBuf::from(dasar).join("SIMPUL").join("simpul.exe");
+    if exe.exists() {
+        Some(exe)
+    } else {
+        None
+    }
+}
+
+/// Jalankan aplikasi SIMPUL kalau belum jalan.
+///
+/// Dipakai popup saat brankas terkunci atau aplikasi mati. Ini satu-satunya
+/// aksi yang tidak diteruskan ke aplikasi — karena aplikasinya yang belum ada.
+fn buka_aplikasi() -> serde_json::Value {
+    let Some(exe) = berkas_aplikasi() else {
+        return serde_json::json!({
+            "ok": false,
+            "galat": "SIMPUL belum terpasang di komputer ini."
+        });
+    };
+    match std::process::Command::new(&exe).spawn() {
+        Ok(_) => serde_json::json!({ "ok": true }),
+        Err(e) => serde_json::json!({ "ok": false, "galat": format!("gagal membuka: {e}") }),
+    }
+}
+
 fn main() {
     while let Some(permintaan) = baca_bingkai() {
-        let jawaban = teruskan(&permintaan);
+        let aksi = permintaan.get("aksi").and_then(|v| v.as_str()).unwrap_or("");
+        let jawaban = if aksi == "buka" {
+            buka_aplikasi()
+        } else {
+            teruskan(&permintaan)
+        };
         tulis_bingkai(&jawaban);
     }
 }

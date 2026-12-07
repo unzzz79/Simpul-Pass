@@ -7,8 +7,19 @@
   "permissions": [
     "nativeMessaging",
     "scripting",
-    "activeTab"
+    "activeTab",
+    "tabs"
   ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SIMPUL",
+    "default_icon": {
+      "16": "ikon16.png",
+      "32": "ikon32.png",
+      "48": "ikon48.png",
+      "128": "ikon128.png"
+    }
+  },
   "host_permissions": [
     "<all_urls>"
   ],

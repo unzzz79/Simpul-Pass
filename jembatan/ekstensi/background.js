@@ -10,7 +10,22 @@
 const HOST = 'id.simpul.jembatan'
 
 chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
-  if (!pesan || pesan.sumber !== 'simpul-isi') return false
+  if (!pesan) return false
+
+  /* Popup minta aplikasi dibuka (brankas terkunci atau aplikasi mati). */
+  if (pesan.sumber === 'simpul-buka-app') {
+    // host yang menjalankan aplikasi: ekstensi tidak punya API untuk itu
+    chrome.runtime.sendNativeMessage(HOST, { aksi: 'buka' }, (jawaban) => {
+      if (chrome.runtime.lastError) {
+        balas({ ok: false, galat: chrome.runtime.lastError.message })
+        return
+      }
+      balas(jawaban ?? { ok: false, galat: 'Tidak ada jawaban.' })
+    })
+    return true
+  }
+
+  if (pesan.sumber !== 'simpul-isi') return false
 
   chrome.runtime.sendNativeMessage(HOST, pesan.isi, (jawaban) => {
     if (chrome.runtime.lastError) {

@@ -49,6 +49,9 @@ struct Permintaan {
     domain: String,
     #[serde(default)]
     id: String,
+    /// kata kunci dari kotak cari di popup ekstensi
+    #[serde(default)]
+    kata: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -288,6 +291,79 @@ fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
                 "kode": kode,
             }))
         }
+        /*
+         * Daftar item untuk popup ekstensi.
+         *
+         * `cari` hanya mengembalikan item yang domainnya cocok dengan tab
+         * aktif — berguna untuk isi-otomatis, tapi popup butuh seluruh isi
+         * brankas supaya pemakai bisa mencari akun untuk situs lain.
+         *
+         * Yang dikirim hanya yang perlu ditampilkan: judul, nama pengguna,
+         * domain, dan penanda. Sandi TIDAK ikut — sandi hanya keluar lewat
+         * aksi `isi` setelah pemakai memilih satu item.
+         */
+        "daftar" => {
+            let kunci = match kondisi.vault.lock() {
+                Ok(k) => k,
+                Err(_) => return Jawaban::gagal("brankas tidak bisa dibaca"),
+            };
+            let vault = match kunci.as_ref() {
+                Some(v) => v,
+                None => return Jawaban::gagal("brankas terkunci"),
+            };
+            let daftar = match vault.all_items() {
+                Ok(d) => d,
+                Err(e) => return Jawaban::gagal(format!("gagal membaca item: {e}")),
+            };
+
+            let kata = p.kata.trim().to_lowercase();
+            let mut hasil = Vec::new();
+            for (id, item) in daftar {
+                let pengguna = teks_field(&item, "email")
+                    .or_else(|| teks_field(&item, "pengguna"))
+                    .unwrap_or_default();
+
+                if !kata.is_empty() {
+                    let cocok_kata = item.judul.to_lowercase().contains(&kata)
+                        || pengguna.to_lowercase().contains(&kata)
+                        || item
+                            .domains
+                            .iter()
+                            .any(|d| d.to_lowercase().contains(&kata));
+                    if !cocok_kata {
+                        continue;
+                    }
+                }
+
+                // "cocok" dihitung terhadap domain tab, supaya popup bisa
+                // menaruh akun yang relevan di atas tanpa mengirim domain
+                // tab ke setiap permintaan
+                let cocok = !p.domain.trim().is_empty()
+                    && item.domains.iter().any(|d| domain_cocok(d, &p.domain));
+
+                hasil.push(json!({
+                    "id": id,
+                    "judul": item.judul,
+                    "pengguna": pengguna,
+                    "domain": item.domains.first().cloned().unwrap_or_default(),
+                    "cocokDomain": cocok,
+                    "punya2fa": teks_field(&item, "totp").is_some(),
+                }));
+            }
+
+            // yang cocok domain didahulukan, sisanya urut judul
+            hasil.sort_by(|a, b| {
+                let ka = a["cocokDomain"].as_bool().unwrap_or(false);
+                let kb = b["cocokDomain"].as_bool().unwrap_or(false);
+                kb.cmp(&ka).then_with(|| {
+                    let ja = a["judul"].as_str().unwrap_or("").to_lowercase();
+                    let jb = b["judul"].as_str().unwrap_or("").to_lowercase();
+                    ja.cmp(&jb)
+                })
+            });
+
+            Jawaban::sukses(json!({ "item": hasil }))
+        }
         lain => Jawaban::gagal(format!("aksi tidak dikenal: {lain}")),
     }
 }
@@ -343,6 +419,14 @@ pub fn mulai(app: tauri::AppHandle) {
     if let Some(induk) = berkas.parent() {
         let _ = std::fs::create_dir_all(induk);
     }
+
+    // Instance kedua tidak boleh menimpa berkas milik instance pertama.
+    // Jembatannya sudah ada dan sudah benar; pendengar kita dibiarkan mati
+    // bersama pendengar ini (variabel `pendengar` di-drop di akhir fungsi).
+    if sudah_ada_jembatan() {
+        return;
+    }
+
     let isi = json!({ "port": port, "token": token, "aplikasi": "simpul" });
     if std::fs::write(&berkas, isi.to_string()).is_err() {
         return;
@@ -350,8 +434,12 @@ pub fn mulai(app: tauri::AppHandle) {
 
     let jalur = berkas.clone();
     let token_utas = token.clone();
+    let token_penjaga = token.clone();
     std::thread::spawn(move || {
-        let _penjaga = PenjagaBerkas(jalur);
+        let _penjaga = PenjagaBerkas {
+            jalur,
+            token: token_penjaga,
+        };
         for sambungan in pendengar.incoming() {
             let aliran = match sambungan {
                 Ok(a) => a,
@@ -369,12 +457,53 @@ pub fn mulai(app: tauri::AppHandle) {
 
 /// Hapus berkas jembatan saat proses berakhir, supaya host tidak mencoba
 /// menyambung ke port yang sudah mati.
-struct PenjagaBerkas(PathBuf);
+///
+/// **Hanya** berkas yang tokennya milik proses ini yang dihapus.
+///
+/// Tanpa syarat itu, menjalankan `simpul.exe` kedua akan: menimpa berkas
+/// dengan port-nya sendiri, gagal membuka brankas karena sudah ada instance
+/// lain, lalu keluar — dan pada saat keluar menghapus berkas yang kini
+/// menunjuk port instance PERTAMA. Akibatnya jembatan mati total padahal
+/// aplikasi utama masih hidup.
+struct PenjagaBerkas {
+    jalur: PathBuf,
+    token: String,
+}
 
 impl Drop for PenjagaBerkas {
     fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
+        let masih_milik_kita = std::fs::read_to_string(&self.jalur)
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+            .and_then(|v| v.get("token").and_then(|x| x.as_str()).map(|x| x.to_string()))
+            .map(|t| t == self.token)
+            .unwrap_or(false);
+        if masih_milik_kita {
+            let _ = std::fs::remove_file(&self.jalur);
+        }
     }
+}
+
+/// Apakah sudah ada instance SIMPUL lain yang menjembatani?
+///
+/// Diperiksa dengan mencoba menyambung ke port di berkas. Kalau tersambung,
+/// instance lama masih hidup, dan instance baru tidak boleh menimpa berkas.
+fn sudah_ada_jembatan() -> bool {
+    let Ok(teks) = std::fs::read_to_string(berkas_jembatan()) else {
+        return false;
+    };
+    let Ok(meta) = serde_json::from_str::<Value>(&teks) else {
+        return false;
+    };
+    let port = meta.get("port").and_then(|v| v.as_u64()).unwrap_or(0);
+    if port == 0 || port > u16::MAX as u64 {
+        return false;
+    }
+    std::net::TcpStream::connect_timeout(
+        &std::net::SocketAddr::from((Ipv4Addr::LOCALHOST, port as u16)),
+        Duration::from_millis(300),
+    )
+    .is_ok()
 }
 
 #[cfg(test)]

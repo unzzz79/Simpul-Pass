@@ -424,3 +424,27 @@ window.addEventListener('scroll', () => {
 if (document.activeElement instanceof HTMLInputElement) {
   tampilkanIkon(document.activeElement)
 }
+
+/* ------------------------------------------------------------------ */
+/* Permintaan dari popup ekstensi                                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Popup memilih akun, lalu meminta skrip ini mengisinya ke halaman.
+ *
+ * `ikon` dipalsukan karena popup tidak berada di halaman dan tidak punya ikon
+ * untuk ditandai sibuk — `pakai()` hanya memakai `ikon.dataset.sibuk`.
+ *
+ * `konteks` sengaja kosong: kolom dicari ulang dari DOM saat pengisian, bukan
+ * diingat dari saat popup dibuka. Popup bisa terbuka lama, dan situs sering
+ * membuat ulang kolomnya (kolom sandi baru muncul setelah email diterima).
+ */
+chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
+  if (!pesan || pesan.sumber !== 'simpul-popup') return false
+  if (pesan.aksi !== 'isi') return false
+
+  pakai(pesan.id, {}, { dataset: {} })
+    .then(() => balas({ ok: true }))
+    .catch((e) => balas({ ok: false, galat: String(e) }))
+  return true
+})
