@@ -66,6 +66,9 @@ pub struct ItemUi {
     pub catatan: Option<String>,
     #[serde(default)]
     pub tags: Vec<String>,
+    /// node otomatis; dari UI hanya dibaca, dihitung ulang Rust saat simpan
+    #[serde(default)]
+    pub nodes: Option<Vec<String>>,
     #[serde(default)]
     pub totp: Option<String>,
     #[serde(default)]
@@ -190,6 +193,7 @@ fn ke_item(ui: &ItemUi) -> Item {
         fields,
         tags: ui.tags.clone(),
         domains: ui.domain.clone(),
+        nodes: ui.nodes.clone().unwrap_or_default(),
     }
 }
 
@@ -211,6 +215,7 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
         catatan: ambil("catatan"),
         totp: ambil("totp"),
         tags: item.tags.clone(),
+        nodes: Some(item.nodes.clone()),
         diubah: ambil("diubah").unwrap_or_default(),
         dibuat: ambil("dibuat")
             .or_else(|| ambil("diubah"))
@@ -381,6 +386,10 @@ pub fn buka_inti(kondisi: &Kondisi, password: &str) -> Result<Status, String> {
     if vault.migrasi_lampiran(&dasar).unwrap_or(0) > 0 {
         simpan(kondisi, &vault)?;
     }
+    // item lama (sebelum fitur node ada) ikut dihitung sekali di sini
+    if vault.perbarui_node().unwrap_or(0) > 0 {
+        simpan(kondisi, &vault)?;
+    }
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(status_dari(kondisi))
 }
@@ -433,6 +442,8 @@ pub fn tambah_inti(kondisi: &Kondisi, item: ItemUi) -> Result<String, String> {
     item.diubah = hari_ini();
     item.dibuat = item.diubah.clone();
     let id = vault.add_item(&ke_item(&item)).map_err(|e| e.to_string())?;
+    // node otomatis dihitung ulang supaya item baru langsung punya penanda
+    let _ = vault.perbarui_node();
     simpan(kondisi, vault)?;
     Ok(id)
 }
@@ -470,6 +481,7 @@ pub fn ubah_inti(kondisi: &Kondisi, id: &str, item: ItemUi) -> Result<(), String
     vault
         .update_item(id, &ke_item(&item))
         .map_err(|e| e.to_string())?;
+    let _ = vault.perbarui_node();
     simpan(kondisi, vault)
 }
 
@@ -483,6 +495,7 @@ pub fn buang_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
     let vault = slot.as_mut().ok_or("vault terkunci")?;
     let hari = hari_ini();
     vault.buang_item(id, &hari).map_err(|e| e.to_string())?;
+    let _ = vault.perbarui_node();
     simpan(kondisi, vault)
 }
 
@@ -490,6 +503,7 @@ pub fn ambil_dari_sampah_inti(kondisi: &Kondisi, id: &str) -> Result<(), String>
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
     vault.pulihkan_item(id).map_err(|e| e.to_string())?;
+    let _ = vault.perbarui_node();
     simpan(kondisi, vault)
 }
 
@@ -501,6 +515,7 @@ pub fn hapus_permanen_inti(kondisi: &Kondisi, id: &str) -> Result<(), String> {
         vault.hapus_lampiran_item(&dasar_lampiran(kondisi), &item);
     }
     vault.hapus_permanen(id).map_err(|e| e.to_string())?;
+    let _ = vault.perbarui_node();
     simpan(kondisi, vault)
 }
 
@@ -985,6 +1000,7 @@ pub fn jalankan_impor_inti(
             domain: b.domain.clone(),
             catatan: if b.catatan.is_empty() { None } else { Some(b.catatan.clone()) },
             tags: vec!["impor".to_string()],
+            nodes: None,
             totp: if b.totp.is_empty() { None } else { Some(b.totp.clone()) },
             diubah: hari.clone(),
             dibuat: hari.clone(),

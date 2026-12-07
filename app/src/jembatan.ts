@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { t } from './lib/bahasa'
 
 export type Item = {
   id: string
@@ -9,6 +10,8 @@ export type Item = {
   domain: string[]
   catatan?: string | null
   tags: string[]
+  /** node otomatis dari Rust: judul item lain yang memakai surel sama */
+  nodes: string[]
   totp?: string | null
   diubah: string
   dibuat: string
@@ -139,28 +142,34 @@ export const ubahBrankas = (lama: string, baru: string, ikon: string, warna: str
 /** Hapus brankas — ditolak Rust kalau masih berisi item. */
 export const hapusBrankas = (nama: string) => invoke<string[]>('hapus_brankas', { nama })
 
-/** Ubah pesan error Rust menjadi kalimat yang bisa dibaca pemakai. */
+/**
+ * Terjemahkan galat dari inti Rust menjadi kalimat berbahasa antarmuka.
+ *
+ * Rust tidak tahu bahasa yang dipakai pemakai, jadi semua pesannya Bahasa
+ * Indonesia. Pemetaan dilakukan di sini, satu kali, supaya bahasa galat selalu
+ * sama dengan bahasa antarmuka.
+ */
 export function pesanError(e: unknown): string {
   const teks = typeof e === 'string' ? e : e instanceof Error ? e.message : String(e)
-  if (teks.includes('password salah atau vault rusak')) {
-    return 'Kata sandi salah. Coba lagi.'
-  }
+
+  if (teks.includes('password salah atau vault rusak')) return t('galat.sandi')
   if (
     teks.includes('kata tidak dikenal') ||
     teks.includes('serialisasi gagal') ||
     teks.includes('frasa pemulihan tidak cocok')
   )
-    return 'Frasa pemulihan tidak cocok. Periksa urutan dan ejaan katanya.'
+    return t('galat.frasa.cocok')
   if (teks.includes('frasa harus') || teks.includes('frasa pemulihan harus'))
-    return 'Frasa pemulihan harus 12 atau 24 kata.'
-  if (teks.includes('vault belum ada')) return 'Belum ada vault di perangkat ini.'
-  if (teks.includes('vault terkunci')) return 'Vault terkunci. Buka dulu dengan kata sandi.'
-  if (teks.includes('judul tidak boleh kosong')) return 'Judul tidak boleh kosong.'
-  if (teks.includes('seed 2FA kosong')) return 'Seed 2FA kosong.'
-  if (teks.includes('karakter tidak sah'))
-    return 'Seed 2FA memuat karakter yang tidak sah. Periksa kembali kuncinya.'
-  if (teks.includes('seed 2FA')) return 'Seed 2FA tidak dikenali.'
-  return teks
+    return t('galat.frasa.jumlah')
+  if (teks.includes('vault belum ada')) return t('galat.belum.ada')
+  if (teks.includes('vault terkunci')) return t('galat.terkunci')
+  if (teks.includes('judul tidak boleh kosong')) return t('galat.judul')
+  if (teks.includes('seed 2FA kosong')) return t('galat.seed.kosong')
+  if (teks.includes('karakter tidak sah')) return t('galat.seed.karakter')
+  if (teks.includes('seed 2FA')) return t('galat.seed')
+
+  // pesan tak dikenal: jangan tampilkan teks Rust mentah ke pemakai
+  return teks.startsWith('simpul:') ? t('galat.umum') : teks
 }
 
 export function itemKosong(kategori: string, brankas = ''): Item {
@@ -173,6 +182,7 @@ export function itemKosong(kategori: string, brankas = ''): Item {
     domain: [],
     catatan: '',
     tags: [],
+    nodes: [],
     totp: '',
     diubah: '',
     dibuat: '',

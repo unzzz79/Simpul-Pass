@@ -86,6 +86,10 @@ pub struct Item {
     pub tags: Vec<String>,
     #[serde(default)]
     pub domains: Vec<String>,
+    /// Node otomatis: judul item lain yang memakai surel yang sama.
+    /// Terpisah dari `tags` supaya tag buatan pemakai tidak pernah tertimpa.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nodes: Vec<String>,
 }
 
 /// Rekaman tersimpan: kunci item dibungkus vault key, isi dibungkus kunci item.
@@ -599,6 +603,47 @@ impl Vault {
     }
 
     /// Semua item, sudah didekripsi. Dipakai untuk daftar dan graf.
+    /// Hitung ulang node otomatis untuk seluruh item.
+    ///
+    /// Dipanggil setelah item disimpan atau dihapus, dan sekali saat brankas
+    /// dibuka (supaya item lama ikut mendapat node). Aman diulang: hasilnya
+    /// selalu dihitung dari nol, tidak menumpuk.
+    pub fn perbarui_node(&mut self) -> Result<usize> {
+        let semua = self.all_items()?;
+
+        // ringkasan (judul, surel) untuk pencocokan lintas item
+        let ringkas: Vec<(String, String)> = semua
+            .iter()
+            .map(|(_, it)| {
+                let surel = it
+                    .fields
+                    .get("email")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                (it.judul.clone(), surel)
+            })
+            .collect();
+
+        let mut berubah = 0usize;
+        for (i, (id, it)) in semua.iter().enumerate() {
+            let lain: Vec<(String, String)> = ringkas
+                .iter()
+                .enumerate()
+                .filter(|(j, _)| *j != i)
+                .map(|(_, r)| r.clone())
+                .collect();
+            let node = crate::node::hitung_node(it, &lain);
+            if node != it.nodes {
+                let mut baru = it.clone();
+                baru.nodes = node;
+                self.update_item(id, &baru)?;
+                berubah += 1;
+            }
+        }
+        Ok(berubah)
+    }
+
     pub fn all_items(&self) -> Result<Vec<(String, Item)>> {
         let mut hasil = Vec::with_capacity(self.file.items.len());
         for rec in self.file.items.iter().filter(|r| r.dihapus.is_none()) {

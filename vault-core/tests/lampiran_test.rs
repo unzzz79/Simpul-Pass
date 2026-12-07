@@ -19,6 +19,7 @@ fn vault_baru(dasar: &PathBuf) -> (Vault, String) {
         fields: Default::default(),
         tags: vec![],
         domains: vec![],
+        nodes: vec![],
     };
     let id = v.add_item(&item).unwrap();
     (v, id)

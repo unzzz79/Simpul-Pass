@@ -1446,6 +1446,12 @@ select.input {
   font-weight: 500;
 }
 
+/* pil node otomatis: garis tepi tipis penuh, beda dari "Add tag" yang putus-putus */
+.pil.pil-node {
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 34%, transparent);
+}
+
 /* kalimat pelengkap di bawah deskripsi menu: fakta teknis, bukan ajakan */
 .set-catatan {
   margin: 2px 0 0;
@@ -3030,7 +3036,10 @@ svg.lucide {
 
 .pilih-tombol.buka {
   border-color: var(--aksen-teks);
-  box-shadow: var(--cincin);
+  /* Cincin 3px di sini terbaca seperti bayangan biru di dalam kotak karena
+   * menempel ke tepi dalam border. Saat terbuka, cukup garis tepi yang berubah. */
+  box-shadow: none;
+  background: var(--surface);
 }
 
 .pilih-nilai {
@@ -3071,7 +3080,8 @@ svg.lucide {
 @keyframes pilih-masuk {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.985);
+    /* tanpa scale: teks sempat buram sesaat karena diperkecil lalu dibesarkan */
+    transform: translateY(-3px);
   }
   to {
     opacity: 1;

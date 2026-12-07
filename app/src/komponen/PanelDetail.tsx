@@ -76,7 +76,6 @@ export function PanelDetail({
 
   const salin = (teks: string) => void salinAman(teks)
 
-  const domainUtama = item.domain[0] ?? ''
   /* kolom inti yang dipakai formulir kategori ini; dipakai untuk menyembunyikan
      blok yang memang tidak ada di formulir (mis. Catatan tidak punya email) */
   const umum = medanUmum(item.kategori)
@@ -194,7 +193,7 @@ export function PanelDetail({
               <Ikon ikon={IKON.surat} size={17} />
             </span>
             <div className="isi-field">
-              <div className="label">Nama pengguna{domainUtama ? ` • ${domainUtama}` : ''}</div>
+              <div className="label">Nama pengguna</div>
               <div className="nilai">
                 {item.email}
                 <span className="aksi-field">
@@ -423,9 +422,27 @@ export function PanelDetail({
       <div className="kartu">
         <h4>
           <Ikon ikon={IKON.tag} size={15} /> {t('detail.tag')}
-          <span className="kanan">{item.tags.length} Terhubung</span>
+          <span className="kanan">
+            {(item.nodes?.length ?? 0) + item.tags.length > 0
+              ? `${(item.nodes?.length ?? 0) + item.tags.length} ${t('detail.terhubung')}`
+              : ''}
+          </span>
         </h4>
         <div className="pil-baris">
+          {(item.nodes ?? []).map((n, i) => {
+            const w = WARNA_PIL[i % WARNA_PIL.length]
+            return (
+              <span
+                key={`node-${n}`}
+                className="pil pil-node"
+                style={{ background: w.bg, color: w.fg }}
+                title={`Akun ini dipakai di ${n}`}
+              >
+                <span className="dot" style={{ background: w.dot }} />
+                {n}
+              </span>
+            )
+          })}
           {item.tags.map((t, i) => {
             const w = WARNA_PIL[i % WARNA_PIL.length]
             return (
