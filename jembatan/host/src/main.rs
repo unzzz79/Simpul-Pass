@@ -112,12 +112,24 @@ fn buka_aplikasi() -> serde_json::Value {
             "galat": "SIMPUL belum terpasang di komputer ini."
         });
     };
-    match std::process::Command::new(&exe).spawn() {
+    match std::process::Command::new(&exe)
+        /*
+         * Jangan wariskan stdin/stdout host ke proses anak.
+         *
+         * Peramban memegang pipa stdout host. Kalau aplikasi mewarisi pipa itu,
+         * pipa tidak pernah tertutup selama aplikasi hidup — peramban lalu
+         * menunggu jawaban yang sebenarnya sudah dikirim, dan popup macet di
+         * "menunggu aplikasi" meski jawabannya ada.
+         */
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+    {
         Ok(_) => serde_json::json!({ "ok": true }),
         Err(e) => serde_json::json!({ "ok": false, "galat": format!("gagal membuka: {e}") }),
     }
 }
-
 fn main() {
     while let Some(permintaan) = baca_bingkai() {
         let aksi = permintaan.get("aksi").and_then(|v| v.as_str()).unwrap_or("");
