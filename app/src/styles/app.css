@@ -1150,6 +1150,13 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 /* ---------- modal ---------- */
 
+/* Saat menutup, lapisan tidak boleh menerima klik lagi. Diletakkan di luar
+ * blok @media supaya tetap berlaku ketika animasi dimatikan karena
+ * prefers-reduced-motion — jeda 160ms-nya tetap ada walau animasinya hilang. */
+.tirai.keluar {
+  pointer-events: none;
+}
+
 .tirai {
   position: fixed;
   inset: 0;
@@ -1846,6 +1853,17 @@ select.input {
 
   .tirai .modal {
     animation: naik 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  /* keluarnya lapisan: kebalikan arah masuk, supaya terasa menutup */
+  .tirai.keluar {
+    animation: pudar 160ms ease reverse both;
+    /* tanpa ini, klik kedua masih masuk selama animasi keluar berjalan */
+    pointer-events: none;
+  }
+
+  .tirai.keluar .modal {
+    animation: naik 140ms ease reverse both;
   }
 
   .menu {
@@ -3441,6 +3459,24 @@ svg.lucide {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* kabar yang waktunya habis: mundur sedikit lalu memudar, bukan hilang seketika */
+.kabar.pergi {
+  animation: kabar-pergi 180ms ease-in forwards;
+  /* jangan menahan klik: kabar yang sedang pergi tidak boleh menghalangi tombol di bawahnya */
+  pointer-events: none;
+}
+
+@keyframes kabar-pergi {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
   }
 }
 

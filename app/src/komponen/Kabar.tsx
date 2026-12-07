@@ -13,7 +13,7 @@ export function Kabar() {
   return (
     <div className="kabar-tumpuk" role="status" aria-live="polite">
       {daftar.map((k) => (
-        <div className={'kabar kabar-' + k.jenis} key={k.id}>
+        <div className={'kabar kabar-' + k.jenis + (k.pergi ? ' pergi' : '')} key={k.id}>
           <Ikon
             ikon={k.jenis === 'aman' ? IKON.centang : k.jenis === 'bahaya' ? IKON.silang : IKON.info}
             size={14}

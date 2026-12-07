@@ -7,6 +7,7 @@ import { IsiKategori } from './PilihKategori'
 import { IsiForm } from './FormIsi'
 import { Ikon, IKON } from './Ikon'
 import { Konfirmasi } from './Konfirmasi'
+import { useTutupHalus } from '../hook/useTutupHalus'
 
 type Props = {
   /** item awal; null = belum ada, mulai dari langkah kategori */
@@ -42,6 +43,7 @@ export function KartuItem({
 
   const isiRef = useRef<HTMLDivElement>(null)
   const sudahUkur = useRef(false)
+  const { kelas, tutup: tutupHalus } = useTutupHalus(onTutup)
 
   /* tinggi kartu mengikuti isi; ResizeObserver membuat galat ikut beranimasi.
      Tinggi baru dipasang setelah satu frame supaya tinggi lama sempat tergambar
@@ -73,14 +75,14 @@ export function KartuItem({
 
   const tutup = useCallback(() => {
     if (kotor) setTanya('tutup')
-    else onTutup()
-  }, [kotor, onTutup])
+    else tutupHalus()
+  }, [kotor, tutupHalus])
 
   const kembali = useCallback(() => {
     // di langkah kategori: panah = tutup
     if (langkah === 'kategori') {
       if (kotor) setTanya('tutup')
-      else onTutup()
+      else tutupHalus()
       return
     }
     // di langkah formulir, item baru: kembali ke kategori (konfirmasi bila kotor)
@@ -94,8 +96,8 @@ export function KartuItem({
     }
     // menyunting item lama: panah = keluar kartu
     if (kotor) setTanya('tutup')
-    else onTutup()
-  }, [langkah, kotor, onTutup, awal])
+    else tutupHalus()
+  }, [langkah, kotor, tutupHalus, awal])
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -116,9 +118,9 @@ export function KartuItem({
 
   return (
     <>
-    <div className="tirai" onMouseDown={tutup}>
+    <div className={'tirai ' + kelas} onMouseDown={tutup}>
       <div
-        className="modal modal-item"
+        className={'modal modal-item ' + kelas}
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
