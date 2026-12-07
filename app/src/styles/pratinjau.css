@@ -1,0 +1,99 @@
+/* ---------- jendela pratinjau lampiran ---------- */
+
+/*
+ * Jendela ini jendela OS sungguhan (dibuat Rust), jadi tidak ada bingkai
+ * aplikasi, sidebar, atau kepala sendiri — cukup isi berkasnya.
+ */
+body:has(.pratinjau-jendela) {
+  overflow: hidden;
+}
+
+.pratinjau-jendela {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--latar);
+}
+
+.pratinjau-kepala {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  padding: 9px var(--jarak-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--garis);
+  flex: none;
+}
+
+.pratinjau-nama {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--huruf-kecil);
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.pratinjau-tombol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  font-size: var(--huruf-mikro);
+  color: var(--teks-2);
+  background: var(--surface-2);
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-kontrol);
+  cursor: pointer;
+  flex: none;
+  transition: color 130ms ease, border-color 130ms ease;
+}
+
+.pratinjau-tombol:hover {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-garis);
+}
+
+.pratinjau-isi {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: var(--jarak-3);
+}
+
+/* gambar diperbesar sampai batas jendela, tidak melebihi aslinya */
+.pratinjau-gambar {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--sudut-kontrol);
+}
+
+.pratinjau-teks {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: var(--jarak-3);
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-kontrol);
+  font-family: var(--font-mono);
+  font-size: var(--huruf-mikro);
+  line-height: 1.6;
+  color: var(--teks-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pratinjau-pesan {
+  padding: var(--jarak-4);
+  text-align: center;
+  font-size: var(--huruf-kecil);
+  color: var(--teks-3);
+}

@@ -668,6 +668,18 @@ const TEKS: Record<string, Empat> = {
     'まとめる前に、どちらか一方を空にしてください。',
     '合并前请先清空其中一个字段。',
   ],
+  'lampiran.tersimpan': [
+    'Tersimpan di folder Unduhan.',
+    'Saved to your Downloads folder.',
+    'ダウンロードフォルダに保存しました。',
+    '已保存到“下载”文件夹。',
+  ],
+  'lampiran.memuat': [
+    'Memuat berkas…',
+    'Loading file…',
+    '読み込み中…',
+    '正在加载文件…',
+  ],
 }
 
 let bahasaAktif: Bahasa = 'id'

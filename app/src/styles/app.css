@@ -4211,6 +4211,15 @@ textarea:focus-visible,
   margin: 0;
 }
 
+/* kabar setelah unduh: satu baris, hilang saat item lain dibuka */
+.lampiran-kabar {
+  margin: -2px 0 0;
+  font-size: var(--huruf-mikro);
+  line-height: 1.5;
+  color: var(--teks-3);
+  word-break: break-all;
+}
+
 .lampiran-daftar {
   list-style: none;
   margin: 0;
@@ -4227,7 +4236,13 @@ textarea:focus-visible,
   padding: 7px 9px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
-  background: var(--surface-2);
+  /*
+   * Latar kotak lampiran memakai --latar, sama dengan kotak isi catatan
+   * (.kotak-catatan). Sebelumnya --surface-2 (#f1f5f9) sehingga lampiran
+   * terlihat LEBIH GELAP dari kotak catatan di bawahnya, padahal keduanya
+   * sama-sama kotak isi di dalam kartu.
+   */
+  background: var(--latar);
   font-size: var(--huruf-mikro);
 }
 

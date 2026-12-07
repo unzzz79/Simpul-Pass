@@ -226,44 +226,60 @@ function keTeks(b64: string): string {
   }
 }
 
-function unduh(tipe: string, b64: string, nama: string) {
-  const isi = dataUrl(tipe, b64)
-  if (!isi) return
-  const a = document.createElement('a')
-  a.href = isi
-  a.download = nama
-  a.click()
+/**
+ * Simpan lampiran ke folder Unduhan lewat Rust.
+ *
+ * `<a download>` dengan `href="data:..."` tidak bekerja di jendela Tauri —
+ * skema `tauri://` tidak punya mesin unduh, jadi klik tidak menulis apa pun.
+ * Isi berkas dikirim ke `simpan_lampiran` dan ditulis dengan `std::fs::write`.
+ *
+ * Mengembalikan jalur berkas supaya pemanggil bisa memberi kabar, atau
+ * pesan galat bila gagal.
+ */
+async function unduh(b64: string, nama: string): Promise<{ jalur?: string; galat?: string }> {
+  if (!b64) return { galat: 'isi berkas kosong' }
+  try {
+    const jalur = await jb.simpanLampiran(nama, b64)
+    return { jalur }
+  } catch (e) {
+    return { galat: String(e) }
+  }
 }
 
 /** Daftar lampiran pada panel detail: pratinjau di dalam aplikasi, unduh bila perlu. */
 export function LampiranDaftar({ nilai }: { nilai?: string }) {
   const daftar = bacaLampiran(nilai)
-  const [tinjau, setTinjau] = useState<{ nama: string; tipe: string; b64: string } | null>(null)
   const [sibuk, setSibuk] = useState('')
-
-  useEffect(() => {
-    if (!tinjau) return
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setTinjau(null)
-    }
-    window.addEventListener('keydown', esc)
-    return () => window.removeEventListener('keydown', esc)
-  }, [tinjau])
+  /* pesan singkat setelah unduh: berkas tersimpan atau gagal */
+  const [kabar, setKabar] = useState('')
 
   if (!daftar.length) return null
 
+  /*
+   * Pratinjau dibuka sebagai jendela OS terpisah, bukan modal di dalam
+   * aplikasi. Alasannya: gambar dan dokumen sering perlu dilihat berdampingan
+   * dengan item lain, dan modal menutupi seluruh jendela utama.
+   */
   const lihat = async (l: Lampiran) => {
-    const kunci = l.id ?? l.nama
-    setSibuk(kunci)
-    const { tipe, b64 } = await ambil(l)
-    setSibuk('')
-    if (!b64) return
-    setTinjau({ nama: l.nama, tipe, b64 })
+    if (!l.id) return
+    setSibuk(l.id)
+    try {
+      await jb.bukaPratinjauLampiran(l.id, l.nama, l.tipe ?? '')
+    } catch (e) {
+      setKabar(String(e))
+    } finally {
+      setSibuk('')
+    }
   }
 
   return (
     <div className="lampiran-medan lampiran-detail">
       <span className="label">{t('lampiran.judul')}</span>
+      {kabar && (
+        <p className="lampiran-kabar" role="status">
+          {kabar}
+        </p>
+      )}
       <ul className="lampiran-daftar">
         {daftar.map((l, i) => (
           <li key={`${l.id ?? l.nama}-${i}`}>
@@ -292,9 +308,10 @@ export function LampiranDaftar({ nilai }: { nilai?: string }) {
               onClick={async () => {
                 const kunci = l.id ?? l.nama
                 setSibuk(kunci)
-                const { tipe, b64 } = await ambil(l)
+                const { b64 } = await ambil(l)
+                const hasil = await unduh(b64, l.nama)
                 setSibuk('')
-                unduh(tipe, b64, l.nama)
+                setKabar(hasil.galat ? hasil.galat : t('lampiran.tersimpan'))
               }}
             >
               <Ikon ikon={IKON.unduh} size={13} />
@@ -303,39 +320,6 @@ export function LampiranDaftar({ nilai }: { nilai?: string }) {
         ))}
       </ul>
 
-      {tinjau && (
-        <div className="tinjau-latar" onClick={() => setTinjau(null)} role="presentation">
-          <div
-            className="tinjau-kotak"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label={tinjau.nama}
-          >
-            <div className="tinjau-kepala">
-              <span className="label" style={{ margin: 0 }}>
-                {tinjau.nama}
-              </span>
-              <button
-                className="btn-ikon"
-                type="button"
-                onClick={() => setTinjau(null)}
-                aria-label={t('umum.tutup')}
-              >
-                <Ikon ikon={IKON.silang} size={14} />
-              </button>
-            </div>
-            {gambar(tinjau.tipe, tinjau.nama) ? (
-              <img
-                className="tinjau-gambar"
-                src={dataUrl(tinjau.tipe || 'image/png', tinjau.b64)}
-                alt={tinjau.nama}
-              />
-            ) : (
-              <pre className="tinjau-teks">{keTeks(tinjau.b64).slice(0, MAKS_TINJAU_TEKS)}</pre>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   )
 }

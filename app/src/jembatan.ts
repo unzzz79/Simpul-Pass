@@ -60,6 +60,29 @@ export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' i
 
 export const bukaTautan = (url: string) => invoke<void>('buka_tautan', { url })
 
+/**
+ * Simpan lampiran ke folder Unduhan.
+ *
+ * Wajib lewat Rust: jendela Tauri memakai skema `tauri://` dan tidak punya
+ * mesin unduh, jadi `<a download>` + `href="data:..."` tidak menulis apa pun.
+ */
+export const simpanLampiran = (nama: string, isiB64: string) =>
+  invoke<string>('simpan_lampiran', { nama, isiB64 })
+
+/**
+ * Buka lampiran di jendela terpisah yang bisa dipindah ke mana saja.
+ *
+ * Jendela dibuat Rust karena pembuatan jendela butuh izin `core:window` yang
+ * tidak diberikan ke halaman. Isi berkas tidak ikut lewat URL; jendela baru
+ * memanggil `bacaLampiran` sendiri dengan id yang sama.
+ */
+export const bukaPratinjauLampiran = (id: string, nama: string, tipe: string) =>
+  invoke<void>('buka_pratinjau_lampiran', { id, nama, tipe })
+
+/** Lampiran mana yang harus ditampilkan jendela ini (null di jendela utama). */
+export const infoPratinjau = () =>
+  invoke<{ id: string; nama: string; tipe: string } | null>('info_pratinjau')
+
 export const statusVault = () => invoke<Status>('status_vault')
 
 /** memeriksa kunci master tanpa mengubah status brankas */

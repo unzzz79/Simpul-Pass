@@ -17,6 +17,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             buka_tautan,
+            simpan_lampiran,
+            buka_pratinjau_lampiran,
+            info_pratinjau,
             periksa_kunci,
             status_vault,
             buat_vault,

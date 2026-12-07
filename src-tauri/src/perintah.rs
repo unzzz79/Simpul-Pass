@@ -1247,3 +1247,169 @@ pub fn hapus_lampiran(
 ) -> Result<(), String> {
     hapus_lampiran_inti(&kondisi, &item_id, &id)
 }
+
+/// Simpan lampiran ke folder Unduhan, kembalikan jalur lengkapnya.
+///
+/// Kenapa tidak lewat `<a download>` seperti di peramban: jendela Tauri
+/// memakai skema `tauri://` yang tidak punya mesin unduh. Membuat anchor
+/// `href="data:..."` lalu `.click()` tidak melakukan apa pun — tombolnya
+/// tampak bekerja, tetapi berkas tidak pernah tertulis.
+///
+/// Tujuan folder Unduhan (bukan dialog simpan) mengikuti perilaku peramban:
+/// klik unduh langsung menaruh berkas di sana. Nama bentrok diberi akhiran
+/// (1), (2), ... seperti peramban.
+#[tauri::command]
+pub fn simpan_lampiran(nama: String, isi_b64: String) -> Result<String, String> {
+    use base64::Engine as _;
+
+    let isi = base64::engine::general_purpose::STANDARD
+        .decode(isi_b64.as_bytes())
+        .map_err(|e| format!("isi berkas rusak: {e}"))?;
+
+    // nama dari item bisa berisi pemisah jalur; ambil bagian akhirnya saja
+    let nama = nama
+        .rsplit(['\\', '/'])
+        .next()
+        .unwrap_or("lampiran")
+        .trim()
+        .to_string();
+    let nama = if nama.is_empty() || nama == "." || nama == ".." {
+        "lampiran".to_string()
+    } else {
+        nama
+    };
+
+    let unduhan = std::env::var("USERPROFILE")
+        .map(std::path::PathBuf::from)
+        .map_err(|_| "folder pengguna tidak diketahui".to_string())?
+        .join("Downloads");
+    std::fs::create_dir_all(&unduhan).map_err(|e| format!("folder Unduhan tidak bisa dibuat: {e}"))?;
+
+    // hindari menimpa: "berkas.txt" -> "berkas (1).txt"
+    let jalur = {
+        let calon = unduhan.join(&nama);
+        if !calon.exists() {
+            calon
+        } else {
+            let (dasar, akhiran) = match nama.rsplit_once('.') {
+                Some((d, a)) if !d.is_empty() => (d.to_string(), format!(".{a}")),
+                _ => (nama.clone(), String::new()),
+            };
+            let mut n = 1u32;
+            loop {
+                let calon = unduhan.join(format!("{dasar} ({n}){akhiran}"));
+                if !calon.exists() {
+                    break calon;
+                }
+                n += 1;
+                if n > 999 {
+                    return Err("terlalu banyak berkas dengan nama sama".into());
+                }
+            }
+        }
+    };
+
+    std::fs::write(&jalur, isi).map_err(|e| format!("gagal menulis berkas: {e}"))?;
+    Ok(jalur.to_string_lossy().to_string())
+}
+
+/// Isi permintaan pratinjau per jendela.
+///
+/// Disimpan di state Rust, bukan ditanam lewat `initialization_script` atau
+/// query string: keduanya terbukti tidak sampai (jendela memuat App biasa,
+/// lalu `WebviewUrl::App` membuang query dan berakhir di about:blank).
+/// Jendela pratinjau memanggil `info_pratinjau` saat mount — jalur invoke
+/// sudah terbukti bekerja untuk seluruh aplikasi.
+static PRATINJAU: std::sync::Mutex<Vec<(String, String, String, String)>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// Buka lampiran di jendela terpisah yang bisa dipindah ke mana saja.
+///
+/// Jendela WAJIB dibuat di main thread.
+///
+/// Membangun jendela langsung dari badan perintah berjalan di thread runtime,
+/// dan di Windows hasilnya jendela yang muncul dengan judul benar tetapi
+/// **isinya `about:blank`** — WebView2-nya tidak pernah memuat halaman dan
+/// tidak ada skrip yang berjalan (terbukti saat diuji: `info_pratinjau` hanya
+/// tercatat untuk label `main`, tidak pernah untuk label pratinjau).
+/// `run_on_main_thread` memindahkannya ke thread yang memiliki message loop.
+#[tauri::command]
+pub async fn buka_pratinjau_lampiran(
+    app: tauri::AppHandle,
+    id: String,
+    nama: String,
+    tipe: String,
+) -> Result<(), String> {
+    use tauri::Manager as _;
+
+    let label = format!(
+        "pratinjau-{}",
+        id.chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+            .collect::<String>()
+    );
+
+    // satu jendela per lampiran: kalau sudah terbuka, fokuskan saja
+    if let Some(ada) = app.get_webview_window(&label) {
+        let _ = ada.set_focus();
+        return Ok(());
+    }
+
+    if let Ok(mut daftar) = PRATINJAU.lock() {
+        daftar.retain(|(l, _, _, _)| l != &label);
+        daftar.push((label.clone(), id, nama.clone(), tipe));
+    }
+
+    let (kirim, terima) = std::sync::mpsc::channel::<Result<(), String>>();
+    let app_utas = app.clone();
+    let label_utas = label.clone();
+    let judul = format!("{nama} — SIMPUL");
+
+    app.run_on_main_thread(move || {
+        let hasil = tauri::WebviewWindowBuilder::new(
+            &app_utas,
+            &label_utas,
+            tauri::WebviewUrl::App("index.html".into()),
+        )
+        .title(judul)
+        .inner_size(760.0, 600.0)
+        .min_inner_size(320.0, 240.0)
+        .resizable(true)
+        .build()
+        .map(|_| ())
+        .map_err(|e| format!("jendela pratinjau gagal dibuka: {e}"));
+
+        let _ = kirim.send(hasil);
+    })
+    .map_err(|e| format!("gagal menjadwalkan jendela: {e}"))?;
+
+    match terima.recv() {
+        Ok(hasil) => hasil,
+        Err(_) => Err("jendela pratinjau tidak pernah dibuat".into()),
+    }
+}
+
+/// Lampiran mana yang harus ditampilkan jendela ini.
+///
+/// `jendela` diisi otomatis oleh Tauri dengan label jendela pemanggil, jadi
+/// satu perintah bisa melayani banyak jendela pratinjau sekaligus.
+#[derive(serde::Serialize)]
+pub struct InfoPratinjau {
+    pub id: String,
+    pub nama: String,
+    pub tipe: String,
+}
+
+#[tauri::command]
+pub fn info_pratinjau(jendela: tauri::WebviewWindow) -> Option<InfoPratinjau> {
+    let label = jendela.label().to_string();
+    let daftar = PRATINJAU.lock().ok()?;
+    let (_, id, nama, tipe) = daftar.iter().find(|(l, _, _, _)| l == &label)?;
+    Some(InfoPratinjau {
+        id: id.clone(),
+        nama: nama.clone(),
+        tipe: tipe.clone(),
+    })
+}
+
+
