@@ -4663,3 +4663,97 @@ textarea.galat-medan:focus {
     0 0 0 3px color-mix(in srgb, var(--bahaya) 18%, transparent),
     var(--cincin);
 }
+
+/* ---------- kartu yang bisa dilipat (tag node, info selengkapnya) ---------- */
+
+/*
+ * Tinggi dianimasikan dengan `grid-template-rows: 0fr -> 1fr`.
+ *
+ * Cara lama (`display: none` atau memotong dengan max-height) membuat
+ * perubahan mendadak: elemen hilang seketika, dan max-height tetap butuh angka
+ * ajaib yang salah untuk isi yang panjang. `0fr -> 1fr` mengikuti tinggi isi
+ * sebenarnya, jadi animasinya mulus berapa pun jumlah barisnya.
+ */
+.lipat {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 0.75, 0.3, 1),
+    opacity 200ms ease;
+  opacity: 0;
+}
+
+.lipat.buka {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* anak wajib overflow: hidden, kalau tidak isinya tetap tampil keluar kotak */
+.lipat > .lipat-dalam {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* kepala kartu jadi tombol penuh selebar kartu */
+.kartu-lipat-kepala {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: var(--huruf-dasar);
+  font-weight: 600;
+  color: var(--teks);
+  text-align: left;
+  cursor: pointer;
+}
+
+.kartu-lipat-kepala:hover {
+  color: var(--aksen-teks);
+}
+
+.kartu-lipat-kepala .kanan {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  font-size: var(--huruf-mikro);
+  font-weight: 400;
+  color: var(--teks-3);
+}
+
+/* panah berputar halus mengikuti keadaan */
+.panah-lipat {
+  transition: transform 260ms cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+
+.panah-lipat.buka {
+  transform: rotate(180deg);
+}
+
+/* pil node bisa diklik: pindah ke item yang memakai akun ini */
+.pil-klik {
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  font: inherit;
+  font-size: var(--huruf-mikro);
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 140ms ease, transform 140ms ease;
+}
+
+.pil-klik:hover {
+  filter: brightness(0.96);
+}
+
+.pil-klik:active {
+  transform: scale(0.97);
+}
+
+.pil-klik:focus-visible {
+  outline: 2px solid var(--aksen-teks);
+  outline-offset: 2px;
+}

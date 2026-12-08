@@ -17,6 +17,7 @@ import { FrasePemulihan } from './komponen/FrasePemulihan'
 import { Kabar } from './komponen/Kabar'
 import { Ikon, IKON } from './komponen/Ikon'
 import { Konfirmasi } from './komponen/Konfirmasi'
+import { MasukanTeks } from './komponen/MasukanTeks'
 import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Sampah } from './komponen/Sampah'
@@ -237,10 +238,29 @@ export default function App() {
   const sematkan = (item: Item) => vault.ubah(item, { semat: !item.semat })
   const gandakan = (item: Item) => vault.duplikat(item)
 
-  const tambahTag = async (item: Item) => {
-    const nama = window.prompt(t('detail.tag.baru'))
-    if (!nama?.trim()) return
-    await vault.ubah(item, { tags: [...item.tags, nama.trim()] })
+  /* `window.prompt` diganti kartu MasukanTeks: dialog bawaan peramban
+     berjudul "tauri.localhost says" dan tidak mengikuti tema aplikasi. */
+  const [tagBaru, setTagBaru] = useState<Item | null>(null)
+
+  const tambahTag = (item: Item) => setTagBaru(item)
+
+  const simpanTag = async (nama: string) => {
+    if (!tagBaru) return
+    const ada = tagBaru.tags.some((x) => x.toLowerCase() === nama.toLowerCase())
+    if (ada) {
+      kabar(t('kabar.tag.ada'), 'biasa')
+      return
+    }
+    await vault.ubah(tagBaru, { tags: [...tagBaru.tags, nama] })
+  }
+
+  /* Pil node membawa judul item tujuan. Judul bisa tidak unik, jadi dipilih
+     yang pertama cocok — sama seperti pencarian di daftar. */
+  const bukaNode = (judul: string) => {
+    const tujuan = vault.items.find(
+      (i) => i.judul.trim().toLowerCase() === judul.trim().toLowerCase(),
+    )
+    if (tujuan) setDipilih(tujuan.id)
   }
 
   const pindahkan = async (item: Item, brankas: string) => {
@@ -480,7 +500,8 @@ export default function App() {
               onSemat={() => itemAktif && void sematkan(itemAktif)}
               onGandakan={() => itemAktif && void gandakan(itemAktif)}
               onPindah={() => itemAktif && setPindah(itemAktif)}
-              onTag={() => itemAktif && void tambahTag(itemAktif)}
+              onTag={() => itemAktif && tambahTag(itemAktif)}
+              onBukaNode={bukaNode}
             />
           </>
         )}
@@ -559,6 +580,14 @@ export default function App() {
       )}
 
       <Kabar />
+
+      {tagBaru && (
+        <MasukanTeks
+          judul={t('detail.tag.baru')}
+          onSimpan={simpanTag}
+          onTutup={() => setTagBaru(null)}
+        />
+      )}
 
       {konfirmasi && (
         <Konfirmasi

@@ -680,6 +680,18 @@ const TEKS: Record<string, Empat> = {
     '読み込み中…',
     '正在加载文件…',
   ],
+  'detail.node.buka': [
+    'Buka akun {nama}',
+    'Open the {nama} account',
+    '{nama} のアカウントを開く',
+    '打开 {nama} 账户',
+  ],
+  'kabar.tag.ada': [
+    'Tag itu sudah ada.',
+    'That tag already exists.',
+    'そのタグは既にあります。',
+    '该标签已存在。',
+  ],
 }
 
 let bahasaAktif: Bahasa = 'id'

@@ -26,6 +26,8 @@ type Props = {
   onGandakan: () => void
   onPindah: () => void
   onTag: () => void
+  /** pindah ke item lain lewat pil node (judul item tujuan) */
+  onBukaNode: (judul: string) => void
 }
 
 /** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
@@ -40,10 +42,12 @@ export function PanelDetail({
   onGandakan,
   onPindah,
   onTag,
+  onBukaNode,
 }: Props) {
   const [menu, setMenu] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
   const [infoBuka, setInfoBuka] = useState(true)
+  const [tagBuka, setTagBuka] = useState(true)
 
   // TOTP dihitung di sini, bukan di App: kalau di App, setiap detik seluruh
   // pohon (termasuk ratusan baris daftar) ikut dirender ulang.
@@ -448,57 +452,84 @@ export function PanelDetail({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.tag} size={15} /> {t('detail.tag')}
-          <span className="kanan">
-            {(item.nodes?.length ?? 0) + item.tags.length > 0
-              ? `${(item.nodes?.length ?? 0) + item.tags.length} ${t('detail.terhubung')}`
-              : ''}
-          </span>
-        </h4>
-        <div className="pil-baris">
-          {(item.nodes ?? []).map((n, i) => {
-            const w = WARNA_PIL[i % WARNA_PIL.length]
-            return (
-              <span
-                key={`node-${n}`}
-                className="pil pil-node"
-                style={{ background: w.bg, color: w.fg }}
-                title={`Akun ini dipakai di ${n}`}
-              >
-                <span className="dot" style={{ background: w.dot }} />
-                {n}
-              </span>
-            )
-          })}
-          {item.tags.map((t, i) => {
-            const w = WARNA_PIL[i % WARNA_PIL.length]
-            return (
-              <span key={t} className="pil" style={{ background: w.bg, color: w.fg }}>
-                <span className="dot" style={{ background: w.dot }} />
-                {t}
-              </span>
-            )
-          })}
-          <button className="pil pil-tambah" onClick={onTag}>
-            <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.tag')}
+          <button
+            className="kartu-lipat-kepala"
+            type="button"
+            onClick={() => setTagBuka((v) => !v)}
+            aria-expanded={tagBuka}
+            aria-controls="kartu-tag-isi"
+          >
+            <Ikon ikon={IKON.tag} size={15} /> {t('detail.tag')}
+            <span className="kanan">
+              {(item.nodes?.length ?? 0) + item.tags.length > 0
+                ? `${(item.nodes?.length ?? 0) + item.tags.length} ${t('detail.terhubung')}`
+                : ''}
+              <Ikon
+                ikon={IKON.panahBawah}
+                size={14}
+                className={'panah-lipat' + (tagBuka ? ' buka' : '')}
+              />
+            </span>
           </button>
+        </h4>
+        <div id="kartu-tag-isi" className={'lipat' + (tagBuka ? ' buka' : '')}>
+          <div className="lipat-dalam">
+            <div className="pil-baris">
+              {(item.nodes ?? []).map((n, i) => {
+                const w = WARNA_PIL[i % WARNA_PIL.length]
+                return (
+                  <button
+                    key={`node-${n}`}
+                    type="button"
+                    className="pil pil-node pil-klik"
+                    style={{ background: w.bg, color: w.fg }}
+                    title={t('detail.node.buka', { nama: n })}
+                    onClick={() => onBukaNode(n)}
+                  >
+                    <span className="dot" style={{ background: w.dot }} />
+                    {n}
+                  </button>
+                )
+              })}
+              {item.tags.map((tag, i) => {
+                const w = WARNA_PIL[i % WARNA_PIL.length]
+                return (
+                  <span key={tag} className="pil" style={{ background: w.bg, color: w.fg }}>
+                    <span className="dot" style={{ background: w.dot }} />
+                    {tag}
+                  </span>
+                )
+              })}
+              <button className="pil pil-tambah" onClick={onTag}>
+                <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.tag')}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.info} size={15} /> {t('detail.info')}
           <button
-            className="kanan"
+            className="kartu-lipat-kepala"
+            type="button"
             onClick={() => setInfoBuka((v) => !v)}
-            style={{ background: 'none' }}
+            aria-expanded={infoBuka}
+            aria-controls="kartu-info-isi"
             aria-label={infoBuka ? t('detail.info.tutup') : t('detail.info.buka')}
           >
-            <Ikon ikon={IKON.panah} size={14} />
+            <Ikon ikon={IKON.info} size={15} /> {t('detail.info')}
+            <span className="kanan">
+              <Ikon
+                ikon={IKON.panahBawah}
+                size={14}
+                className={'panah-lipat' + (infoBuka ? ' buka' : '')}
+              />
+            </span>
           </button>
         </h4>
-        {infoBuka && (
-          <>
+        <div id="kartu-info-isi" className={'lipat' + (infoBuka ? ' buka' : '')}>
+          <div className="lipat-dalam">
             <div className="baris-meta">
               <span className="label-meta">{t('detail.dimodifikasi')}</span>
               <span className="nilai-meta ada">{item.ubah_kali} kali</span>
@@ -515,8 +546,8 @@ export function PanelDetail({
                 {idBrankas || '·'}
               </div>
             </div>
-          </>
-        )}
+          </div>
+        </div>
       </div>
     </div>
   )
