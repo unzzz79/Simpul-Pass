@@ -40,6 +40,50 @@ proyek ini sudah punya arti lain.
 
 ---
 
+## Build 08 Des 2026 · 07:xx — dropdown: pola bayangan + pilihan yang butuh 2–3 klik
+
+**Commit kode:** `c55e5f5`
+
+Dua bug pada dropdown **Kunci otomatis** dan **Bersihkan clipboard**, dan
+keduanya berbeda akar.
+
+### 1. Bayangan pola di tombol
+Sama persis dengan watermark kartu lipat: kelas keadaan bernama `buka`, padahal
+`.buka` milik layar kunci (`display:grid`, `align-content:center`, pola logo di
+`::before`/`::after`). Tombol dropdown ikut mendapat pola itu.
+
+Perbaikan: kelas `buka-panel` (`.pilih-tombol.buka-panel`).
+
+Terukur: `className` → `pilih-tombol buka-panel`; `backgroundImage` `none`;
+`::before` `none`.
+
+### 2. Ganti nilai butuh 2–3 kali percobaan
+Panel dropdown dilukis lewat `createPortal` ke `<body>`, jadi ia **bukan
+keturunan** `akar`. Penangan klik-luar hanya memeriksa:
+
+```js
+if (!akar.current?.contains(e.target)) tutupPanel()
+```
+
+Mousedown pada opsi dianggap "klik di luar" → panel langsung menutup sebelum
+event `click` sempat jalan → pilihan tidak tersimpan. Kadang berhasil hanya
+kalau `click` kebetulan selesai lebih dulu. **Itu sebabnya butuh diulang.**
+
+Perbaikan: tambah pemeriksaan kedua.
+
+```js
+const diPanel = Boolean(sasaran?.closest?.('.pilih-menu'))
+if (!diPanel && !akar.current?.contains(sasaran)) tutupPanel()
+```
+
+Terukur: `5 menit → 30 menit` berubah pada **klik pertama**, dan lima percobaan
+berurutan (5, 15, Mati, 3, 30) semuanya berubah sekali klik.
+
+**Pola yang berulang dua kali hari ini:** nama kelas umum yang sudah dipakai
+bagian lain. `buka` merusak kartu lipat, lalu merusak dropdown.
+
+---
+
 ## Build 08 Des 2026 · 06:xx — halaman lebar: ditengahkan, kartu menyesuaikan
 
 **Commit kode:** `ac7a5bc`
