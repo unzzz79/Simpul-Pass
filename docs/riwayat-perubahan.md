@@ -40,6 +40,37 @@ proyek ini sudah punya arti lain.
 
 ---
 
+## Build 08 Des 2026 · 06:xx — halaman lebar: ditengahkan, kartu menyesuaikan
+
+**Commit kode:** `ac7a5bc`
+
+`.halaman` terkunci `max-width: 980px` dan menempel ke kiri. Terukur di jendela
+1650px: sisa kanan **384px**, sisa kiri **0px** — ruang kosong menumpuk di satu
+sisi, itu yang terasa janggal (bukan semata "sempit").
+
+```css
+.halaman { max-width: 1180px; margin-inline: auto; width: 100%; }
+.stat-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+```
+
+Tidak dibuat selebar jendela: di 1920px baris teks mencapai ~1600px dan mata
+sulit berpindah baris.
+
+Terukur:
+
+```
+Monitor 1240   halaman 944    sisa 0/10      kolom stat 4
+Monitor 1650   halaman 1180   sisa 87/97     kolom stat 4 (271px tiap kartu)
+Monitor 1920   halaman 1180   sisa 222/232   kolom stat 4
+Sampah  1920   halaman 1180   sisa 227/227
+```
+
+Catatan percobaan `minmax`: **190px** → 5 kolom (kartu menyempit tanpa guna,
+isinya cuma 4); **240px** → 3 kolom di 1240 (malah turun). **200px** memberi 4
+kolom stabil dari 1240 sampai 1920.
+
+---
+
 ## Build 08 Des 2026 · 05:xx — sisa jarak judul saat kartu terlipat
 
 **Commit kode:** `bf4d969`
