@@ -3086,7 +3086,7 @@ svg.lucide {
   background: var(--surface-2);
 }
 
-.pilih-tombol.buka {
+.pilih-tombol.buka-panel {
   border-color: var(--aksen-teks);
   /* Cincin 3px di sini terbaca seperti bayangan biru di dalam kotak karena
    * menempel ke tepi dalam border. Saat terbuka, cukup garis tepi yang berubah. */
@@ -3106,7 +3106,7 @@ svg.lucide {
   transition: transform 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-.pilih-tombol.buka .pilih-panah {
+.pilih-tombol.buka-panel .pilih-panah {
   transform: rotate(180deg);
   color: var(--aksen-teks);
 }

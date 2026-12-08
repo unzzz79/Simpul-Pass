@@ -54,7 +54,18 @@ export function Pilihan({ nilai, opsi, onPilih, lebar = 200, judul }: Props) {
   useEffect(() => {
     if (!buka) return
     const onDown = (e: MouseEvent) => {
-      if (!akar.current?.contains(e.target as Node)) tutupPanel()
+      const sasaran = e.target as Element | null
+      /*
+       * Panel dilukis lewat portal ke <body>, jadi ia BUKAN keturunan `akar`.
+       * Tanpa pemeriksaan kedua ini, mousedown pada opsi dianggap "klik di
+       * luar": panel langsung menutup sebelum `click` sempat jalan, dan
+       * pilihan tidak tersimpan.
+       *
+       * Itu sebabnya mengganti 5 menit -> 30 menit kadang butuh 2-3 kali:
+       * hanya berhasil ketika `click` kebetulan selesai sebelum panel hilang.
+       */
+      const diPanel = Boolean(sasaran?.closest?.('.pilih-menu'))
+      if (!diPanel && !akar.current?.contains(sasaran)) tutupPanel()
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') tutupPanel()
@@ -78,7 +89,15 @@ export function Pilihan({ nilai, opsi, onPilih, lebar = 200, judul }: Props) {
       <button
         ref={tombol}
         type="button"
-        className={'pilih-tombol' + (buka ? ' buka' : '')}
+        /*
+         * Kelas keadaan bernama 'buka-panel', bukan 'buka'.
+         *
+         * '.buka' sudah dipakai layar kunci (Gerbang) dan membawa
+         * display:grid + pola logo berulang di ::before/::after. Memakainya
+         * di sini membuat tombol dropdown berlatar pola logo — persis
+         * "bayangan gambar" yang terlihat.
+         */
+        className={'pilih-tombol' + (buka ? ' buka-panel' : '')}
         style={{ width: lebar }}
         aria-haspopup="listbox"
         aria-expanded={buka}
