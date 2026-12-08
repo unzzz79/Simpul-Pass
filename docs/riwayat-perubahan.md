@@ -40,6 +40,30 @@ proyek ini sudah punya arti lain.
 
 ---
 
+## Build 08 Des 2026 · 05:xx — sisa jarak judul saat kartu terlipat
+
+**Commit kode:** `bf4d969`
+
+Kaka melihat judul kartu terlipat seperti "terlalu ke atas" dengan ruang kosong
+di bawah. Terukur: kartu **63px** untuk judul setinggi 17px — jarak atas 16px,
+jarak bawah **30px** (16px padding + 14px margin bawah `<h4>`).
+
+Penyebabnya `.kartu h4 { margin-bottom: 14px }`, yaitu jarak antara judul dan
+isi. Saat isi dilipat tingginya 0, jarak itu tetap ada.
+
+```css
+.kartu:has(> .lipat:not(.terbuka)) h4 { margin-bottom: 0 }
+```
+
+`:has()` dipakai supaya aturan ini hanya berlaku pada kartu yang punya bagian
+lipat — kartu kredensial dan metadata tidak terpengaruh. `margin-bottom` juga
+diberi transisi 260ms agar menyusut bersama tinggi isi.
+
+Terukur sesudah: kartu `63px → 49px`, jarak atas 16px dan bawah 16px
+(simetris); selama animasi bertahap (0,70px pada 150ms), tidak melompat.
+
+---
+
 ## Build 08 Des 2026 · 03:xx — tag node: klik, lipat, modal sendiri
 
 **Commit kode:** `eadd904`
