@@ -3117,7 +3117,12 @@ svg.lucide {
   padding: 5px;
   border-radius: var(--sudut-panel);
   background: var(--surface);
-  border: 1px solid var(--garis);
+  /*
+   * --garis-layang, bukan --garis: panel ini melayang di atas kartu putih,
+   * dan --garis hanya 1.24:1 terhadap putih sehingga bingkainya tidak
+   * terbaca — panel tampak menyatu dengan kartu di belakangnya.
+   */
+  border: 1px solid var(--garis-layang);
   box-shadow: var(--bayang-naik);
 }
 

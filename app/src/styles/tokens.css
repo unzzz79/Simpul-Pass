@@ -10,6 +10,13 @@
   --surface-3: #e2e8f0;
   --garis: #e5e7eb;
   --garis-halus: #f1f5f9;
+  /*
+   * Garis panel melayang (dropdown). Lebih tegas dari --garis karena panel
+   * duduk di atas kartu putih: --garis hanya 1.24:1 terhadap putih sehingga
+   * bingkainya tidak terbaca dan panel terlihat menyatu dengan latar.
+   * #c3ccd9 = 1.62:1 — terbaca sebagai batas, tetap tenang.
+   */
+  --garis-layang: #c3ccd9;
 
   /* teks */
   --teks: #111827;
@@ -120,6 +127,8 @@
   --surface-3: #2a3140;
   --garis: #262d3a;
   --garis-halus: #1e2430;
+  /* 1.96:1 terhadap --surface, setara kesan dengan tema terang */
+  --garis-layang: #3d4a63;
   --sidebar: var(--latar);
 
   --teks: #f1f3f7;
