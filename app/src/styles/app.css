@@ -1360,7 +1360,20 @@ select.input {
 
 .halaman {
   padding: 24px 28px 48px;
-  max-width: 980px;
+  /*
+   * 980 -> 1180 dan ditengahkan.
+   *
+   * Sebelumnya halaman menempel ke kiri: di jendela 1650px, sisi kanan
+   * menyisakan 384px kosong sementara kiri 0. Ditengahkan membuat ruang sisa
+   * terbagi rata (227px tiap sisi pada lebar itu).
+   *
+   * Tidak dibuat selebar jendela: di 1920px baris teks akan mencapai ~1600px,
+   * dan mata sulit berpindah baris. 1180 masih nyaman dibaca dan cukup untuk
+   * menaruh kartu statistik empat kolom tanpa terasa sempit.
+   */
+  max-width: 1180px;
+  margin-inline: auto;
+  width: 100%;
 }
 
 .halaman-kepala {
@@ -1415,7 +1428,14 @@ select.input {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /*
+   * auto-fit + minmax: jumlah kolom mengikuti lebar, bukan dipaku empat.
+   *
+   * Pada 1180px tersedia ~1124px, dan empat kartu selebar ~260px masih lega.
+   * Kalau nanti halaman dilebarkan lagi, kartunya menambah kolom sendiri
+   * tanpa perlu mengubah aturan ini.
+   */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--jarak-3);
   margin-bottom: 14px;
 }
