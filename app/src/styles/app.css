@@ -929,6 +929,8 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 .kartu h4 {
   margin: 0 0 14px;
+  /* ikut menyusut saat kartu dilipat, jadi jaraknya tidak melompat */
+  transition: margin-bottom 260ms cubic-bezier(0.22, 0.75, 0.3, 1);
   font-size: var(--huruf-dasar);
   font-weight: 600;
   display: flex;
@@ -4756,4 +4758,20 @@ textarea.galat-medan:focus {
 .pil-klik:focus-visible {
   outline: 2px solid var(--aksen-teks);
   outline-offset: 2px;
+}
+
+/*
+ * Kartu yang sedang dilipat tidak boleh menyisakan jarak judul.
+ *
+ * `.kartu h4 { margin-bottom: 14px }` memberi jarak antara judul dan isi.
+ * Saat isi dilipat tingginya 0, jarak itu tetap ada — kartunya jadi 63px
+ * untuk judul setinggi 17px, dan judul terlihat menempel ke atas dengan
+ * ruang kosong aneh di bawahnya.
+ *
+ * `:has()` dipakai supaya aturan ini hanya berlaku pada kartu yang punya
+ * bagian lipat, bukan pada kartu biasa (kredensial, metadata) yang isinya
+ * selalu tampil.
+ */
+.kartu:has(> .lipat:not(.terbuka)) h4 {
+  margin-bottom: 0;
 }
