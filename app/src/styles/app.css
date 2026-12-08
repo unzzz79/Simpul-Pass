@@ -2988,6 +2988,10 @@ svg.lucide {
   font-size: var(--huruf-sedang);
   font-weight: 600;
   color: var(--teks);
+  /* align-items pada grid tidak berlaku kalau aturan lain menetapkan
+     align-self; dipatok eksplisit supaya judul setinggi tengah ikon */
+  align-self: center;
+  line-height: 20px;
 }
 
 /* input turun ke bawah ikon supaya selebar kartu, tidak menjorok */
