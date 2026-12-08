@@ -8,6 +8,38 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 08 Des 2026 · 04:xx — perbaikan: kelas `buka` bentrok dengan layar kunci
+
+**Commit kode:** `d3b77e4`
+
+Kelas keadaan terbuka untuk kartu lipat Aca namai `buka` — padahal `buka`
+sudah dipakai layar kunci (`Gerbang`). Setiap kartu yang terbuka ikut
+mendapat aturan layar kunci:
+
+```css
+.buka { display: grid; align-content: center; justify-items: center }
+.buka::before, .buka::after  →  pola logo SIMPUL 360×360, opacity .07,
+                                rotate -12deg, mask radial
+```
+
+Gejalanya persis seperti yang Kaka lihat:
+
+```
+kartu berlatar pola logo berulang (watermark)
+isi kartu ke tengah, bukan rata kiri
+```
+
+Perbaikan: kelas diganti `terbuka` (`.lipat.terbuka`, `.panah-lipat.terbuka`).
+
+Terukur: elemen berlatar bergambar di panel detail **8 → 0**; kartu jadi
+`display:block`; `baris-meta` kembali `flex` rata kiri; animasi lipat tetap
+jalan (`0px → 29px`, opacity `0 → 1`).
+
+**Pelajaran:** nama kelas keadaan harus khas. `buka`, `aktif`, `terbuka` di
+proyek ini sudah punya arti lain.
+
+---
+
 ## Build 08 Des 2026 · 03:xx — tag node: klik, lipat, modal sendiri
 
 **Commit kode:** `eadd904`
