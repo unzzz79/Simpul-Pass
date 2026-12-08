@@ -4656,6 +4656,66 @@ a.lampiran-nama:hover {
   padding-top: 4px;
 }
 
+/* ---------- kolom buatan sendiri ---------- */
+
+/*
+ * Bingkai putus-putus, bukan solid: menandai bahwa bagian ini bukan bagian
+ * template kategori, jadi pemakai tahu kolomnya ia tambahkan sendiri.
+ */
+.kustom-blok {
+  display: grid;
+  gap: var(--jarak-2);
+  padding: 13px;
+  border: 1px dashed var(--garis-layang);
+  border-radius: var(--sudut-panel);
+  background: var(--latar);
+}
+
+.kustom-kepala {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+}
+
+.kustom-jumlah {
+  font-size: var(--huruf-kecil);
+  color: var(--teks-lemah);
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  border-radius: var(--pil);
+  padding: 0 7px;
+  line-height: 18px;
+}
+
+/* nama kolom / isi / tombol hapus — satu baris sejajar */
+.kustom-baris {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr) auto;
+  gap: var(--jarak-2);
+  align-items: center;
+}
+
+.kustom-hapus {
+  color: var(--teks-lemah);
+}
+
+.kustom-hapus:hover {
+  color: var(--bahaya);
+}
+
+.kustom-tambah {
+  justify-self: start;
+}
+
+/* judul kolom di atas baris pertama; kolom ketiga mengimbangi tombol hapus */
+.kustom-judul-baris {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr) auto;
+  gap: var(--jarak-2);
+  font-size: var(--huruf-kecil);
+  color: var(--teks-lemah);
+}
+
 /* pesan galat: masuk sambil kartu mengembang (tinggi lewat ResizeObserver) */
 /* satu baris ruang selalu disediakan; pesan tidak menggeser apa pun */
 .form-galat {

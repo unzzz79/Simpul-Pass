@@ -8,6 +8,7 @@ import { t } from '../lib/bahasa'
 import { useTotp } from '../hook/useTotp'
 import { MedanSeed } from './MedanSeed'
 import { LampiranDaftar, bacaLampiran } from './Lampiran'
+import { bacaKustom } from '../lib/kustom'
 import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { medanUmum } from '../data/jenis'
@@ -325,6 +326,35 @@ export function PanelDetail({
             </div>
           )
         })}
+
+        {bacaKustom(item.tambahan).length > 0 && (
+          <div className="bagian-detail">
+            {bacaKustom(item.tambahan).map((k) => (
+              <div className="field" key={k.label}>
+                <span className="ikon-field">
+                  <Ikon ikon={IKON.dokumen} size={17} />
+                </span>
+                <div className="isi-field">
+                  <div className="label">{k.label}</div>
+                  <div className="nilai">
+                    {k.nilai || '—'}
+                    {k.nilai && (
+                      <span className="aksi-field">
+                        <button
+                          className="btn-ikon"
+                          onClick={() => salin(k.nilai)}
+                          aria-label={`Salin ${k.label}`}
+                        >
+                          <Ikon ikon={IKON.salin} size={15} />
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {bacaLampiran(item.tambahan['lampiran']).length > 0 && (
           <div className="bagian-detail">

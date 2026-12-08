@@ -13,6 +13,7 @@ import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
 import { Tile } from './Tile'
+import { AWALAN_KUSTOM, bacaKustom, tulisKustom, type KolomKustom } from '../lib/kustom'
 
 /** Label kolom: tanda * bila wajib, catatan merah bila wajib tapi kosong. */
 function LabelMedan({ teks, salah }: { teks: string; salah: boolean }) {
@@ -54,6 +55,9 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
     tags: awal.tags.join(', '),
   })
   const [tambahan, setTambahan] = useState<Record<string, string>>({ ...awal.tambahan })
+  /* kolom buatan sendiri; disimpan terpisah saat menyunting, ditulis ulang ke
+     `tambahan` di kunci `kustom:*` ketika formulir dikirim */
+  const [kustom, setKustom] = useState<KolomKustom[]>(bacaKustom(awal.tambahan))
   const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
@@ -110,11 +114,13 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
   /* ada isian yang belum disimpan? bandingkan dengan nilai awal */
   const kotor = useMemo(() => {
-    const asal = awal.tambahan ?? {}
-    const semua = new Set([...Object.keys(asal), ...Object.keys(tambahan)])
-    for (const k of semua) {
-      if ((asal[k] ?? '') !== (tambahan[k] ?? '')) return true
-    }
+      const asal = awal.tambahan ?? {}
+      const semua = new Set([...Object.keys(asal), ...Object.keys(tambahan)])
+      for (const k of semua) {
+        if (k.startsWith(AWALAN_KUSTOM)) continue
+        if ((asal[k] ?? '') !== (tambahan[k] ?? '')) return true
+      }
+      if (JSON.stringify(bacaKustom(asal)) !== JSON.stringify(kustom)) return true
     return (
       f.brankas !== (awal.brankas || brankasList[0] || '') ||
       f.judul !== awal.judul ||
@@ -126,7 +132,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       f.tags !== awal.tags.join(', ') ||
       ikon !== awal.ikon
     )
-  }, [kategori, f, tambahan, ikon, awal, brankasList])
+  }, [kategori, f, tambahan, ikon, awal, brankasList, kustom])
 
   useEffect(() => {
     onKotor?.(kotor)
@@ -189,7 +195,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             catatan: f.catatan.trim() || null,
             totp: f.totp.trim() || null,
             tags: pecahDaftar(f.tags),
-            tambahan,
+            tambahan: tulisKustom(tambahan, kustom),
             ikon,
           })
         } catch (err) {
@@ -378,6 +384,58 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         <span className="label" style={{ maxWidth: 210 }}>
           {t('form.ikon.ket')}
         </span>
+      </div>
+
+      {/* kolom buatan sendiri — di bawah semua medan template */}
+      <div className="kustom-blok">
+        <div className="kustom-kepala">
+          <span className="label">{t('form.kustom')}</span>
+          {kustom.length > 0 && <span className="kustom-jumlah">{kustom.length}</span>}
+        </div>
+
+        {kustom.length > 0 && (
+          <div className="kustom-judul-baris" aria-hidden="true">
+            <span>{t('form.kustom.label')}</span>
+            <span>{t('form.kustom.nilai')}</span>
+            <span />
+          </div>
+        )}
+
+        {kustom.map((k, i) => (
+          <div className="kustom-baris" key={i}>
+            <input
+              className="input kustom-label"
+              value={k.label}
+              maxLength={32}
+              placeholder={t('form.kustom.label')}
+              aria-label={t('form.kustom.label')}
+              onChange={(e) =>
+                setKustom((p) => p.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
+              }
+            />
+            <input
+              className="input"
+              value={k.nilai}
+              placeholder={t('form.kustom.nilai')}
+              aria-label={t('form.kustom.nilai')}
+              onChange={(e) =>
+                setKustom((p) => p.map((x, j) => (j === i ? { ...x, nilai: e.target.value } : x)))
+              }
+            />
+            <button
+              type="button"
+              className="btn-ikon kustom-hapus"
+              aria-label={t('form.kustom.hapus')}
+              onClick={() => setKustom((p) => p.filter((_, j) => j !== i))}
+            >
+              <Ikon ikon={IKON.silang} size={15} />
+            </button>
+          </div>
+        ))}
+
+        <button type="button" className="pil-tambah kustom-tambah" onClick={() => setKustom((p) => [...p, { label: '', nilai: '' }])}>
+          <Ikon ikon={IKON.tambah} size={13} /> {t('form.kustom.tambah')}
+        </button>
       </div>
 
       {/* ruang galat selalu ada: tinggi tidak berubah saat pesan muncul,
