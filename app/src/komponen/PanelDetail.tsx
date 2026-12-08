@@ -467,12 +467,12 @@ export function PanelDetail({
               <Ikon
                 ikon={IKON.panahBawah}
                 size={14}
-                className={'panah-lipat' + (tagBuka ? ' buka' : '')}
+                className={'panah-lipat' + (tagBuka ? ' terbuka' : '')}
               />
             </span>
           </button>
         </h4>
-        <div id="kartu-tag-isi" className={'lipat' + (tagBuka ? ' buka' : '')}>
+        <div id="kartu-tag-isi" className={'lipat' + (tagBuka ? ' terbuka' : '')}>
           <div className="lipat-dalam">
             <div className="pil-baris">
               {(item.nodes ?? []).map((n, i) => {
@@ -523,12 +523,12 @@ export function PanelDetail({
               <Ikon
                 ikon={IKON.panahBawah}
                 size={14}
-                className={'panah-lipat' + (infoBuka ? ' buka' : '')}
+                className={'panah-lipat' + (infoBuka ? ' terbuka' : '')}
               />
             </span>
           </button>
         </h4>
-        <div id="kartu-info-isi" className={'lipat' + (infoBuka ? ' buka' : '')}>
+        <div id="kartu-info-isi" className={'lipat' + (infoBuka ? ' terbuka' : '')}>
           <div className="lipat-dalam">
             <div className="baris-meta">
               <span className="label-meta">{t('detail.dimodifikasi')}</span>
