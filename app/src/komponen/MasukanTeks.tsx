@@ -60,24 +60,22 @@ export function MasukanTeks({ judul, nilaiAwal = '', onSimpan, onTutup }: Props)
           <span className="kk-lambang">
             <Ikon ikon={IKON.tag} size={18} />
           </span>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <h3>{judul}</h3>
-            <input
-              ref={kotak}
-              className="input"
-              style={{ marginTop: 10 }}
-              value={nilai}
-              maxLength={40}
-              onChange={(e) => setNilai(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void simpan()
-                if (e.key === 'Escape') tutup()
-              }}
-            />
-          </div>
+          <h3 className="kk-judul">{judul}</h3>
         </div>
+        <input
+          ref={kotak}
+          className="input"
+          placeholder={t('detail.tag.contoh')}
+          value={nilai}
+          maxLength={40}
+          onChange={(e) => setNilai(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void simpan()
+            if (e.key === 'Escape') tutup()
+          }}
+        />
 
-        <div className="kb-kaki">
+        <div className="kk-kaki">
           <button className="btn btn-sekunder" type="button" onClick={tutup}>
             {t('umum.batal')}
           </button>

@@ -2960,6 +2960,53 @@ svg.lucide {
   margin-top: 8px;
 }
 
+/* ---------- kartu masukan teks (pengganti window.prompt) ---------- */
+
+/*
+ * Tata letak dua baris, bukan ikon + kolom isi.
+ *
+ * Sebelumnya input berada di dalam kolom yang sama dengan judul, jadi sisi
+ * kirinya menjorok sejauh lebar ikon (49px) sementara sebelah kanan menempel
+ * padding — kartu terlihat bergeser ke kanan. Sekarang judul dan input
+ * masing-masing membentang penuh selebar konten.
+ */
+.kk-kepala {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--jarak-3);
+}
+
+.kk-isi {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.kk-judul {
+  margin: 0;
+  font-size: var(--huruf-sedang);
+  font-weight: 600;
+  color: var(--teks);
+}
+
+/* input turun ke bawah ikon supaya selebar kartu, tidak menjorok */
+.kk-isi .input {
+  grid-column: 1 / -1;
+}
+
+/* kaki kartu: tombol sama lebar supaya tidak ada yang terjepit */
+.kk-kaki {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--jarak-2);
+}
+
+.kk-kaki .btn {
+  min-width: 84px;
+  justify-content: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kartu-brankas,
   .tirai-brankas {

@@ -692,6 +692,12 @@ const TEKS: Record<string, Empat> = {
     'そのタグは既にあります。',
     '该标签已存在。',
   ],
+  'detail.tag.contoh': [
+    'Contoh: kerja, pribadi',
+    'Example: work, personal',
+    '例：仕事、個人',
+    '例如：工作、个人',
+  ],
 }
 
 let bahasaAktif: Bahasa = 'id'
