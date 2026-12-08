@@ -8,6 +8,47 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 08 Des 2026 · 03:xx — tag node: klik, lipat, modal sendiri
+
+**Commit kode:** `eadd904`
+
+### 1. Pil node membuka item terkait
+Sebelumnya pil hanya hiasan. Kini `<button>` yang memanggil `onBukaNode(judul)`;
+App mencari item dengan judul itu (tanpa beda huruf besar/kecil) lalu
+memilihnya. Judul tidak dijamin unik, jadi dipilih yang pertama cocok — sama
+seperti perilaku pencarian.
+
+Terukur: klik pil `Facebook` → panel detail berganti ke Facebook.
+
+### 2. Tambah tag tidak lagi memakai `window.prompt`
+Dialog bawaan peramban berjudul **"tauri.localhost says"** — tidak mengikuti
+tema, tidak bisa digayakan, dan terbaca seperti galat sistem, bukan bagian
+aplikasi.
+
+Komponen baru `MasukanTeks.tsx`: kartu bergaya SIMPUL (portal ke body seperti
+`Konfirmasi`), ikon tag, input dengan fokus otomatis, tombol Batal/Simpan,
+Enter menyimpan, Escape menutup, tombol Simpan mati saat kosong. Tag ganda
+ditolak dengan kabar "Tag itu sudah ada."
+
+Terukur: modal muncul, fokus di input, simpan `kerja` → pil `kerja` tampil,
+modal tertutup, `window.prompt` tidak pernah dipanggil.
+
+### 3. Kartu Tag Node dan Info selengkapnya bisa dilipat
+Keduanya memakai mekanisme yang sama: **`grid-template-rows: 0fr → 1fr`**,
+bukan `display: none` atau `max-height`. Tinggi mengikuti isi sebenarnya, jadi
+animasinya mulus berapa pun jumlah barisnya. Ditambah pudar 200ms dan panah
+berputar 180° dalam 260ms.
+
+Terukur pada kartu info: `0px → 110px` (100ms) → `151px` (300ms); panah ikut
+berputar; `aria-expanded` berganti `true`/`false`.
+
+Kepala kartu kini `<button>` selebar kartu dengan `aria-expanded`/`aria-controls`.
+
+Build: `tsc` bersih, `npm build` 17,06s, `cargo build` ok, `cek:bahasa` 0 kunci
+mati. Sketsa `177-tag-modal-terang`, `178-tag-modal-gelap`.
+
+---
+
 ## Build 08 Des 2026 · 01:xx — lampiran: latar, unduh, jendela pratinjau, node
 
 **Commit kode:** `07acf6d`
