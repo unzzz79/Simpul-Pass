@@ -8,6 +8,23 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 09 Des 2026 · 10:xx — kolom kustom selaras dengan kolom bawaan
+
+Kotak bergaris putus-putus dengan dua kolom sejajar (nama | isi) diganti:
+tiap kolom kustom sekarang berbentuk sama dengan Email / Nama pengguna.
+
+- nama kolom ditulis di tempat label; garis putus-putus saat disorot
+  menandakan bisa diketik
+- isian selebar formulir; tombol hapus (x) DI DALAM isian sisi kanan,
+  seperti tombol mata di kolom sandi
+- tombol "+ Buat kolom kustom" selebar isian, di bawah semua kolom
+
+Terukur (formulir Login): label kiri 335 lebar 560 font 12.5px, isian kiri
+335 lebar 560 tinggi 38 — sama dengan kolom Email. Simpan, sunting ulang,
+dan hapus baris semuanya bekerja.
+
+---
+
 ## Build 09 Des 2026 · 09:xx — popup ekstensi jadi dua kolom
 
 Popup berpindah layar (daftar -> rincian -> kembali). Sekarang berdampingan:
