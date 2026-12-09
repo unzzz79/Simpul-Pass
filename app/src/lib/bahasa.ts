@@ -181,7 +181,7 @@ const TEKS: Record<string, Empat> = {
   'detail.semat': ['Sematkan item', 'Pin item', 'ピン留めする', '固定此项目'],
   'detail.lepas.semat': ['Lepas sematan', 'Unpin', 'ピン留めを解除', '取消固定'],
   'detail.menu.lain': ['Menu lain', 'More actions', 'その他の操作', '更多操作'],
-  'detail.kembali': ['Kembali ke daftar', 'Back to list', '一覧に戻る', '返回列表'],
+  'detail.bagikan.singkat': ['Bagikan', 'Share', '共有', '分享'],
   'detail.bagikan': ['Bagikan: belum tersedia di versi ini', 'Share: not available in this version yet', '共有：この版では未対応', '分享：此版本尚未提供'],
   'detail.pemantauan': ['Pemantauan kebocoran belum ada', 'Breach monitoring not yet available', '漏えい監視は未対応', '尚未提供泄露监控'],
   'detail.tag.baru': ['Nama tag baru', 'New tag name', '新しいタグ名', '新标签名称'],

@@ -554,7 +554,6 @@ export default function App() {
               gaya={vault.gayaBrankas}
               idBrankas={vault.idBrankas}
               onSunting={() => itemAktif && setKartu({ awal: itemAktif, mulai: 'form' })}
-              onTutup={() => setDipilih(null)}
               onHapus={() => itemAktif && void buang(itemAktif)}
               onSemat={() => itemAktif && void sematkan(itemAktif)}
               onGandakan={() => itemAktif && void gandakan(itemAktif)}

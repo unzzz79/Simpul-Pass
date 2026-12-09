@@ -22,8 +22,6 @@ type Props = {
   gaya: Record<string, { ikon: string; warna: string }>
   idBrankas: string
   onSunting: () => void
-  /** kembali ke daftar; hanya dipakai di layar ponsel */
-  onTutup?: () => void
   onHapus: () => void
   onSemat: () => void
   onGandakan: () => void
@@ -40,7 +38,6 @@ export function PanelDetail({
   gaya,
   idBrankas,
   onSunting,
-  onTutup,
   onHapus,
   onSemat,
   onGandakan,
@@ -100,14 +97,6 @@ export function PanelDetail({
   return (
     <div className="detail">
       <div className="detail-kepala">
-        {/* di ponsel detail menutupi daftar, jadi perlu jalan kembali */}
-        <button
-          className="btn-ikon kembali-ponsel"
-          onClick={onTutup}
-          aria-label={t('detail.kembali')}
-        >
-          <Ikon ikon={IKON.panah} size={16} />
-        </button>
         <div className="detail-judul">
           <h2 title={item.judul}>{item.judul}</h2>
           <div className="sub-baris">
@@ -148,9 +137,6 @@ export function PanelDetail({
           <button className="btn btn-sekunder" onClick={onSunting}>
             <Ikon ikon={IKON.pensil} size={14} /> {t('umum.sunting')}
           </button>
-          <button className="btn-ikon" title={t('detail.bagikan')} disabled style={{ opacity: 0.45 }}>
-            <Ikon ikon={IKON.bagikan} size={16} />
-          </button>
           <button className="btn-ikon" onClick={() => setMenu((v) => !v)} aria-label={t('detail.menu.lain')}>
             <Ikon ikon={IKON.titik3} size={16} tebal={2.5} />
           </button>
@@ -180,6 +166,9 @@ export function PanelDetail({
                 }}
               >
                 <Ikon ikon={IKON.bintang} size={15} /> {item.semat ? t('detail.lepas.semat') : t('detail.semat')}
+              </button>
+              <button disabled title={t('detail.bagikan')}>
+                <Ikon ikon={IKON.bagikan} size={15} /> {t('detail.bagikan.singkat')}
               </button>
               <hr />
               <button
