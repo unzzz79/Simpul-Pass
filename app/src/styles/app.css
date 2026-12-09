@@ -4662,58 +4662,66 @@ a.lampiran-nama:hover {
  * Bingkai putus-putus, bukan solid: menandai bahwa bagian ini bukan bagian
  * template kategori, jadi pemakai tahu kolomnya ia tambahkan sendiri.
  */
-.kustom-blok {
-  display: grid;
-  gap: var(--jarak-2);
-  padding: 13px;
-  border: 1px dashed var(--garis-layang);
-  border-radius: var(--sudut-panel);
-  background: var(--latar);
-}
-
-.kustom-kepala {
-  display: flex;
-  align-items: center;
-  gap: var(--jarak-2);
-}
-
-.kustom-jumlah {
+/*
+ * Kolom buatan sendiri memakai bentuk yang sama dengan medan template:
+ * label di atas, isian penuh selebar formulir, tombol hapus di dalam isian.
+ * Nama kolom ditulis langsung di tempat label — kalau namanya dijadikan
+ * kotak isian tersendiri, barisnya jadi dua kolom dan tidak lagi selaras
+ * dengan Email / Nama pengguna.
+ */
+.label-kustom {
+  width: 100%;
+  padding: 0;
+  font: inherit;
   font-size: var(--huruf-kecil);
-  color: var(--teks-lemah);
-  background: var(--surface);
-  border: 1px solid var(--garis);
-  border-radius: var(--pil);
-  padding: 0 7px;
-  line-height: 18px;
+  font-weight: 550;
+  color: var(--teks-2);
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  outline: none;
+  transition: border-color 130ms ease, color 130ms ease;
 }
 
-/* nama kolom / isi / tombol hapus — satu baris sejajar */
-.kustom-baris {
-  display: grid;
-  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr) auto;
-  gap: var(--jarak-2);
-  align-items: center;
+.label-kustom::placeholder {
+  color: var(--teks-lemah);
+  font-weight: 500;
+}
+
+/* garis putus-putus menandai bahwa label ini bisa diubah */
+.label-kustom:hover {
+  border-bottom-color: var(--garis-layang);
+}
+
+.label-kustom:focus {
+  color: var(--teks);
+  border-bottom-color: var(--aksen-teks);
+}
+
+/* isian diberi ruang kanan supaya teks tidak menempel tombol hapus */
+.medan-satu .input-pil .input {
+  padding-right: 38px;
 }
 
 .kustom-hapus {
+  position: absolute;
+  right: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--sudut-kontrol);
   color: var(--teks-lemah);
+  transition: color 130ms ease, background-color 130ms ease;
 }
 
 .kustom-hapus:hover {
   color: var(--bahaya);
+  background: var(--surface-2);
 }
 
+/* tombol tambah selebar isian formulir, bukan selebar isi teksnya */
 .kustom-tambah {
-  justify-self: start;
-}
-
-/* judul kolom di atas baris pertama; kolom ketiga mengimbangi tombol hapus */
-.kustom-judul-baris {
-  display: grid;
-  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr) auto;
-  gap: var(--jarak-2);
-  font-size: var(--huruf-kecil);
-  color: var(--teks-lemah);
+  justify-self: stretch;
+  justify-content: center;
 }
 
 /* pesan galat: masuk sambil kartu mengembang (tinggi lewat ResizeObserver) */

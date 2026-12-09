@@ -386,38 +386,28 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         </span>
       </div>
 
-      {/* kolom buatan sendiri — di bawah semua medan template */}
-      <div className="kustom-blok">
-        <div className="kustom-kepala">
-          <span className="label">{t('form.kustom')}</span>
-          {kustom.length > 0 && <span className="kustom-jumlah">{kustom.length}</span>}
-        </div>
-
-        {kustom.length > 0 && (
-          <div className="kustom-judul-baris" aria-hidden="true">
-            <span>{t('form.kustom.label')}</span>
-            <span>{t('form.kustom.nilai')}</span>
-            <span />
-          </div>
-        )}
-
-        {kustom.map((k, i) => (
-          <div className="kustom-baris" key={i}>
-            <input
-              className="input kustom-label"
-              value={k.label}
-              maxLength={32}
-              placeholder={t('form.kustom.label')}
-              aria-label={t('form.kustom.label')}
-              onChange={(e) =>
-                setKustom((p) => p.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
-              }
-            />
+      {/* kolom buatan sendiri — bentuknya sama dengan medan template:
+          label di atas, isian selebar formulir, tombol hapus di dalam kolom */}
+      {kustom.map((k, i) => (
+        <div className="medan-satu" key={i}>
+          {/* nama kolom ditulis di tempat label, jadi tidak ada kolom terpisah
+              yang membuat barisnya beda bentuk dari Email / Nama pengguna */}
+          <input
+            className="label-kustom"
+            value={k.label}
+            maxLength={32}
+            placeholder={t('form.kustom.label')}
+            aria-label={t('form.kustom.label')}
+            onChange={(e) =>
+              setKustom((p) => p.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
+            }
+          />
+          <div className="input-pil">
             <input
               className="input"
               value={k.nilai}
-              placeholder={t('form.kustom.nilai')}
-              aria-label={t('form.kustom.nilai')}
+              placeholder={contoh(t('form.kustom.contoh'))}
+              aria-label={k.label || t('form.kustom.nilai')}
               onChange={(e) =>
                 setKustom((p) => p.map((x, j) => (j === i ? { ...x, nilai: e.target.value } : x)))
               }
@@ -425,18 +415,23 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             <button
               type="button"
               className="btn-ikon kustom-hapus"
+              title={t('form.kustom.hapus')}
               aria-label={t('form.kustom.hapus')}
               onClick={() => setKustom((p) => p.filter((_, j) => j !== i))}
             >
               <Ikon ikon={IKON.silang} size={15} />
             </button>
           </div>
-        ))}
+        </div>
+      ))}
 
-        <button type="button" className="pil-tambah kustom-tambah" onClick={() => setKustom((p) => [...p, { label: '', nilai: '' }])}>
-          <Ikon ikon={IKON.tambah} size={13} /> {t('form.kustom.tambah')}
-        </button>
-      </div>
+      <button
+        type="button"
+        className="pil-tambah kustom-tambah"
+        onClick={() => setKustom((p) => [...p, { label: '', nilai: '' }])}
+      >
+        <Ikon ikon={IKON.tambah} size={13} /> {t('form.kustom.tambah')}
+      </button>
 
       {/* ruang galat selalu ada: tinggi tidak berubah saat pesan muncul,
           jadi kartu tidak melonjak. Teksnya hanya terlihat bila ada galat. */}

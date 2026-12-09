@@ -192,17 +192,11 @@ const TEKS: Record<string, Empat> = {
   'form.situs': ['Situs web (pisahkan dengan koma)', 'Websites (comma separated)', 'ウェブサイト（カンマ区切り）', '网址（逗号分隔）'],
   'form.seed': ['Seed 2FA (base32, opsional)', '2FA seed (base32, optional)', '2FA シード（base32・任意）', '2FA 密钥（base32，可选）'],
   'form.catatan': ['Catatan', 'Notes', 'メモ', '备注'],
-  'form.kustom': [
-    'Kolom tambahan',
-    'Custom fields',
-    '追加項目',
-    '自定义字段',
-  ],
   'form.kustom.tambah': [
-    'Tambah kolom',
-    'Add field',
-    '項目を追加',
-    '添加字段',
+    'Buat kolom kustom',
+    'Create custom field',
+    'カスタム項目を作成',
+    '创建自定义字段',
   ],
   'form.kustom.label': [
     'Nama kolom',
@@ -215,6 +209,13 @@ const TEKS: Record<string, Empat> = {
     'Value',
     '値',
     '内容',
+  ],
+  /* contoh isian: pengguna perlu tahu bentuk isinya, bukan sekadar "Isi" */
+  'form.kustom.contoh': [
+    'Nomor langganan',
+    'Subscription number',
+    '会員番号',
+    '订阅号',
   ],
   'form.kustom.hapus': [
     'Hapus kolom',
