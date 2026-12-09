@@ -38,9 +38,7 @@ export function KepalaPonsel({
       {/* menekan nama brankas membuka daftar brankas: pengganti sidebar */}
       <button className="pon-identitas" onClick={onBrankas}>
         <span className="pon-nama">{judul}</span>
-        <span className="pon-sub">
-          {t('pon.monitor.ringkas', { n: jumlah })}
-        </span>
+        <span className="pon-sub">{t('pon.ringkas.item', { n: jumlah })}</span>
       </button>
 
       {/* kunci brankas: satu-satunya aksi keamanan yang perlu ada di mana saja */}

@@ -41,7 +41,7 @@ const TEKS: Record<string, Empat> = {
   'umum.sunting': ['Sunting', 'Edit', '編集', '编辑'],
   /* ---------- ponsel ---------- */
   'pon.nav.label': ['Navigasi utama', 'Main navigation', 'メインナビ', '主导航'],
-  'pon.monitor.ringkas': ['Monitor Keamanan · {n}', 'Security Monitor · {n}', 'セキュリティ監視 · {n}', '安全监控 · {n}'],
+  'pon.ringkas.item': ['{n} item', '{n} items', '{n} 件', '{n} 项'],
   'pon.tab.brankas': ['Brankas', 'Vault', '保管庫', '保险库'],
   'pon.tab.buat': ['Buat', 'Create', '作成', '创建'],
   'pon.tab.monitor': ['Monitor', 'Monitor', 'モニター', '监控'],

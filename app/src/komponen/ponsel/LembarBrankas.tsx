@@ -31,16 +31,14 @@ export function LembarBrankas({
   const total = daftar.reduce((n, b) => n + jumlah(b), 0)
 
   return (
-    <div className="pon-lembar-latar" onClick={onTutup} role="presentation">
+    <div className="pon-pop-latar" onClick={onTutup} role="presentation">
       <div
-        className="pon-lembar"
+        className="pon-pop-brankas"
         role="dialog"
         aria-modal="true"
         aria-label={t('nav.brankas')}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="pon-lembar-tangkai" aria-hidden="true" />
-
         <button
           className={'pon-brankas-baris' + (aktif === null ? ' aktif' : '')}
           onClick={() => {
@@ -83,7 +81,7 @@ export function LembarBrankas({
         ))}
 
         <button
-          className="pon-lembar-batal"
+          className="pon-pop-baru"
           onClick={() => {
             onTutup()
             onBrankasBaru()
