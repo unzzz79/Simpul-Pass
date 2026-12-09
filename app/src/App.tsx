@@ -489,7 +489,7 @@ export default function App() {
         }
       />
 
-      <div className="isi">
+      <div className={'isi' + (dipilih ? ' ada-pilihan' : '')}>
         <Sidebar
           items={vault.items}
           brankas={vault.brankas}

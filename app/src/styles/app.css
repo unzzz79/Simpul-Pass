@@ -4942,14 +4942,23 @@ textarea.galat-medan:focus {
       'daftar';
   }
 
-  .isi:has(.detail) {
+  /*
+   * Panel detail selalu dirender (desktop menampilkan item pertama), jadi
+   * kehadiran `.detail` tidak bisa dipakai sebagai penanda "sedang membuka
+   * item". Penandanya `dipilih`, yang dipasang App sebagai `.ada-pilihan`.
+   */
+  .isi.ada-pilihan {
     grid-template-areas:
       'semat'
       'detail';
   }
 
-  .isi:has(.detail) .daftar,
-  .isi:has(.detail) .kosong-panel {
+  .isi:not(.ada-pilihan) .detail {
+    display: none;
+  }
+
+  .isi.ada-pilihan .daftar,
+  .isi.ada-pilihan .kosong-panel {
     display: none;
   }
 
@@ -4994,9 +5003,23 @@ textarea.galat-medan:focus {
 }
 
 @media (max-width: 700px) {
-  /* bilah atas desktop diganti kepala ponsel; pencarian pindah ke dalam daftar */
+  /*
+   * Jendela berubah dari grid dua baris (header 56px + isi) menjadi kolom
+   * flex. Tanpa ini baris header tetap memesan 56px meski headernya
+   * disembunyikan, dan kepala ponsel menimpa bagian atas isi.
+   */
+  .jendela {
+    display: flex;
+    flex-direction: column;
+  }
+
   .jendela > .header {
     display: none;
+  }
+
+  .jendela > .isi {
+    flex: 1;
+    min-height: 0;
   }
 
   .pon-kepala {
@@ -5024,6 +5047,11 @@ textarea.galat-medan:focus {
     border-radius: var(--sudut-kontrol);
     background: var(--surface-2);
     color: var(--teks-lemah);
+  }
+
+  /* layar selain daftar (Monitor, Buat, Setelan) tidak perlu kolom cari */
+  .jendela:has(.kolom-penuh) .pon-cari {
+    display: none;
   }
 
   .pon-cari-input {
