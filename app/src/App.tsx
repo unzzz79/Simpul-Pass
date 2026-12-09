@@ -33,7 +33,7 @@ import { NavBawah, type TabPonsel } from './komponen/ponsel/NavBawah'
 import { Pembuat } from './komponen/ponsel/Pembuat'
 import { LembarBuat } from './komponen/ponsel/LembarBuat'
 import { LembarDetail } from './komponen/ponsel/LembarDetail'
-import { KartuBrankas } from './komponen/ponsel/KartuBrankas'
+import { LembarBrankas } from './komponen/ponsel/LembarBrankas'
 import { Splash } from './komponen/Splash'
 
 const LAMA_SPLASH = 600
@@ -94,6 +94,8 @@ export default function App() {
   const [bukaImpor, setBukaImpor] = useState(false)
   /* lembar pilihan saat tombol + di ponsel ditekan */
   const [lembarBuat, setLembarBuat] = useState(false)
+  /* panel daftar brankas, dibuka dari nama brankas di kepala */
+  const [lembarBrankas, setLembarBrankas] = useState(false)
 
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)
@@ -381,7 +383,7 @@ export default function App() {
       <KepalaPonsel
         jumlah={vault.items.length}
         judul={brankasAktif ?? t('nav.semua')}
-        onMonitor={() => setLayar('monitor')}
+        onBrankas={() => setLembarBrankas(true)}
         onKunci={() => void vault.kunci()}
         cari={cari}
         onCari={setCari}
@@ -545,7 +547,6 @@ export default function App() {
               onBuat={tombolBuat}
               onImpor={bukaImporCadangan}
               cari={cari}
-              onMonitor={() => setLayar('monitor')}
             />
 
             <LembarDetail terbuka={!!dipilih} onTutup={() => setDipilih(null)}>
@@ -720,17 +721,22 @@ export default function App() {
         />
       )}
 
-      {/* daftar brankas mengambang: pengganti sidebar di layar sempit */}
-      {layar === 'brankas' && !kartu && !modalBrankas && (
-        <KartuBrankas
-          daftar={vault.brankas}
-          aktif={brankasAktif}
-          jumlah={(nama) => vault.items.filter((i) => i.brankas === nama).length}
-          onPilih={(nama) => setBrankasAktif(nama)}
-          onSemua={() => setBrankasAktif(null)}
-          onBrankasBaru={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}
-        />
-      )}
+      <LembarBrankas
+        terbuka={lembarBrankas}
+        daftar={vault.brankas}
+        aktif={brankasAktif}
+        jumlah={(nama) => vault.items.filter((i) => i.brankas === nama).length}
+        onTutup={() => setLembarBrankas(false)}
+        onPilih={(nama) => {
+          setLayar('brankas')
+          setBrankasAktif(nama)
+        }}
+        onSemua={() => {
+          setLayar('brankas')
+          setBrankasAktif(null)
+        }}
+        onBrankasBaru={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}
+      />
 
       {/* tombol + mengambang: hanya di ponsel, di atas bilah tab */}
       {layar === 'brankas' && !kartu && !modalBrankas && (

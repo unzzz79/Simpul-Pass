@@ -49,8 +49,6 @@ const TEKS: Record<string, Empat> = {
   'pon.tab.pembuat': ['Pembuat sandi', 'Password generator', 'パスワード生成', '密码生成器'],
   'pon.detail.tarik': ['Tarik untuk memperbesar atau menutup', 'Drag to expand or close', 'ドラッグで拡大・閉じる', '拖动以展开或关闭'],
   'pon.brankas.jumlah': ['{n} item', '{n} items', '{n} 件', '{n} 项'],
-  'pon.ringkas.jumlah': ['{n} item di daftar ini', '{n} items in this list', 'この一覧に {n} 件', '此列表中有 {n} 项'],
-  'pon.ringkas.monitor': ['Buka Monitor', 'Open Monitor', 'モニターを開く', '打开监控'],
   'pon.buat.judul': ['Buat', 'Create', '作成', '创建'],
   'pon.buat.item.ket': ['Simpan sandi, catatan, atau kartu ke brankas', 'Save a password, note, or card to a vault', 'パスワードやメモを保管庫に保存', '将密码、笔记或卡片保存到保险库'],
   'pon.buat.brankas': ['Brankas baru', 'New vault', '新しい保管庫', '新建保险库'],

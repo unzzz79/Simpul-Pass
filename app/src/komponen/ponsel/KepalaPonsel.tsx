@@ -11,7 +11,7 @@ import { t } from '../../lib/bahasa'
 export function KepalaPonsel({
   jumlah,
   judul,
-  onMonitor,
+  onBrankas,
   onKunci,
   cari,
   onCari,
@@ -21,7 +21,7 @@ export function KepalaPonsel({
 }: {
   jumlah: number
   judul: string
-  onMonitor: () => void
+  onBrankas: () => void
   onKunci: () => void
   cari: string
   onCari: (v: string) => void
@@ -35,7 +35,8 @@ export function KepalaPonsel({
         <Ikon ikon={IKON.simpul} size={19} />
       </div>
 
-      <button className="pon-identitas" onClick={onMonitor}>
+      {/* menekan nama brankas membuka daftar brankas: pengganti sidebar */}
+      <button className="pon-identitas" onClick={onBrankas}>
         <span className="pon-nama">{judul}</span>
         <span className="pon-sub">
           {t('pon.monitor.ringkas', { n: jumlah })}

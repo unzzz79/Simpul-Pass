@@ -5616,39 +5616,12 @@ textarea.galat-medan:focus {
 
 /* ---------- kartu brankas mengambang & ringkasan daftar (ponsel) ---------- */
 
-.pon-brankas-kartu,
-.pon-ringkas {
-  display: none;
-}
 
 @media (max-width: 700px) {
   /*
    * Kartu brankas menempel di kiri atas bilah tab, bersebelahan dengan
    * tombol + di kanan. Tinggi 44px supaya keduanya sejajar secara visual.
    */
-  .pon-brankas-kartu {
-    position: fixed;
-    left: 12px;
-    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: calc(100% - 96px);
-    padding: 8px 10px;
-    border: 1px solid var(--garis);
-    border-radius: var(--sudut-panel);
-    background: var(--surface);
-    color: var(--teks);
-    box-shadow: 0 6px 18px color-mix(in srgb, #0b1220 12%, transparent);
-    cursor: pointer;
-    z-index: 40;
-    text-align: left;
-  }
-
-  .pon-brankas-kartu:active {
-    transform: scale(0.98);
-  }
-
   .pon-brankas-ikon {
     width: 26px;
     height: 26px;
@@ -5704,33 +5677,7 @@ textarea.galat-medan:focus {
     flex: 1;
   }
 
-  /* ringkasan di kaki daftar */
-  .pon-ringkas {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    margin: 6px 0 0;
-    padding: 10px 10px;
-    border: none;
-    border-top: 1px solid var(--garis-halus);
-    background: none;
-    color: var(--teks-lemah);
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  .pon-ringkas-aksi {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--aksen-teks);
-    font-weight: 600;
-  }
-
-  /* ruang bawah daftar supaya kartu brankas tidak menutupi item terakhir */
+  /* ruang bawah daftar supaya tombol + tidak menutupi item terakhir */
   .daftar {
     padding-bottom: 74px;
   }
