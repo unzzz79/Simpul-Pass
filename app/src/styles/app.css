@@ -4993,6 +4993,23 @@ textarea.galat-medan:focus {
     min-height: 0;
   }
 
+  /*
+   * Di ponsel scrollbar tidak perlu tampil: geser dengan jari sudah cukup,
+   * dan batang abu-abu di tepi kanan memakan 9px lebar layar yang sempit.
+   * Gulir tetap berfungsi — hanya batangnya yang disembunyikan.
+   */
+  .jendela,
+  .jendela * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .jendela *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   .pon-kepala {
     display: flex;
     flex-wrap: wrap;
