@@ -8,6 +8,27 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 09 Des 2026 · 12:xx — aplikasi Android berjalan
+
+APK pertama berhasil dipasang dan dipakai di emulator (Android 15, x86_64).
+
+- NDK 27 + target Rust Android + JDK 21 disiapkan
+- `src-tauri/gen/android` dibuat; brankas memakai `app_data_dir()` di Android,
+  desktop tetap `%APPDATA%\SIMPULault.simpul` supaya brankas lama tidak
+  "hilang"
+- tata letak ponsel (<=700px): satu kolom, daftar bergantian dengan detail,
+  tombol kembali di kepala detail
+- jembatan ekstensi tidak dijalankan di Android
+
+Teruji di emulator: buat brankas -> frasa pemulihan -> daftar -> tambah
+"Akun Android" -> detail tampil, daftar `display: none`, tombol kembali
+tampil. Argon2id 128 MiB butuh ~30 detik di emulator saat membuat brankas.
+
+**Belum ada sinkronisasi.** Rancangan ada di `docs/sinkronisasi.md`, kode
+belum ditulis.
+
+---
+
 ## Build 09 Des 2026 · 10:xx — kolom kustom selaras dengan kolom bawaan
 
 Kotak bergaris putus-putus dengan dua kolom sejajar (nama | isi) diganti:
