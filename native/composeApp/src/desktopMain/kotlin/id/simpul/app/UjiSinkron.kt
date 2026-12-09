@@ -1,0 +1,140 @@
+package id.simpul.app
+
+import id.simpul.app.data.BrankasDesktop
+import id.simpul.app.data.Item
+import id.simpul.app.data.ItemJaringan
+import id.simpul.app.data.JawabanPasang
+import id.simpul.app.data.MuatanItem
+import id.simpul.app.data.SinkronDesktop
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.file.Files
+
+/**
+ * Uji sinkronisasi tanpa antarmuka: server desktop melayani satu klien tiruan.
+ *
+ * Yang diperiksa: server menyala, kode pasangan salah ditolak, token bekerja,
+ * perangkat lain bisa menarik item, dan item yang dikirim ditambahkan ke
+ * brankas tanpa menghapus yang sudah ada.
+ */
+fun main() {
+    val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    val dir = Files.createTempDirectory("simpul-sinkron").toFile()
+    val berkas = File(dir, "brankas.simpul")
+    val sandi = "SinkronUji#2026!panjang"
+
+    val api = BrankasDesktop(berkas)
+    api.buat(sandi)
+    api.tambahItem(Item(judul = "Gmail", pengguna = "rizky@contoh.id", sandi = "SandiGmail#2026!"))
+
+    var lulus = 0
+    var total = 0
+
+    fun periksa(nama: String, hasil: Boolean) {
+        total++
+        if (hasil) lulus++
+        println((if (hasil) "  ok   " else "  GAGAL") + "  $nama")
+    }
+
+    val server = SinkronDesktop()
+    server.setSumberItem { api.daftarItem() }
+    server.setPenampungItem { masuk ->
+        val ada = api.daftarItem()
+        val kunci = ada.map { it.judul.lowercase() to it.pengguna.lowercase() }.toSet()
+        masuk.forEach { baru ->
+            if ((baru.judul.lowercase() to baru.pengguna.lowercase()) !in kunci) {
+                api.tambahItem(baru)
+            }
+        }
+        api.daftarItem()
+    }
+    server.mulai(8788)
+
+    periksa("server menyala", server.menyala)
+    periksa("kode enam angka", server.kodePasangan.length == 6)
+    periksa("alamat tersedia", server.alamat.isNotEmpty())
+    println("         alamat: ${server.alamat}")
+
+    val dasar = "http://127.0.0.1:8788"
+
+    // 1. info
+    val info = ambil("$dasar/info")
+    periksa("info menjawab", info.contains("SIMPUL"))
+    periksa("info minta pasangan", info.contains("\"butuhPasangan\":true"))
+
+    // 2. kode salah
+    val salah = kirim("$dasar/pasang", """{"kode":"000000","perangkat":"uji"}""")
+    periksa("kode salah ditolak", !salah.contains("token"))
+
+    // 3. kode benar
+    val benar = kirim("$dasar/pasang", """{"kode":"${server.kodePasangan}","perangkat":"uji"}""")
+    val token = runCatching {
+        json.decodeFromString(JawabanPasang.serializer(), benar).token
+    }.getOrNull()
+    periksa("kode benar menghasilkan token", !token.isNullOrBlank())
+
+    // 4. tanpa token ditolak
+    val tanpaToken = ambil("$dasar/item")
+    periksa("tanpa token ditolak", tanpaToken.contains("tidak sah"))
+
+    // 5. tarik item
+    val tarik = ambil("$dasar/item", token)
+    val isiTarik = runCatching {
+        json.decodeFromString(MuatanItem.serializer(), tarik).item
+    }.getOrDefault(emptyList())
+    periksa("klien menerima item", isiTarik.any { it.judul == "Gmail" })
+
+    // 6. kirim item baru dari "perangkat lain"
+    val baru = listOf(
+        ItemJaringan(
+            id = "",
+            judul = "Facebook",
+            pengguna = "rizky@contoh.id",
+            sandi = "SandiFacebook#2026!",
+        ),
+    )
+    val kirim = kirim(
+        "$dasar/item",
+        json.encodeToString(MuatanItem.serializer(), MuatanItem(baru)),
+        token,
+    )
+    periksa("kiriman diterima", kirim.contains("Facebook"))
+
+    val setelah = api.daftarItem()
+    periksa("item lama tetap ada", setelah.any { it.judul == "Gmail" })
+    periksa("item baru masuk", setelah.any { it.judul == "Facebook" })
+    periksa("jumlah item benar", setelah.size == 2)
+
+    // 7. kirim ulang item yang sama tidak menggandakan
+    kirim("$dasar/item", json.encodeToString(MuatanItem.serializer(), MuatanItem(baru)), token)
+    periksa("tidak menggandakan item", api.daftarItem().size == 2)
+
+    server.hentikan()
+    periksa("server berhenti", !server.menyala)
+
+    println()
+    println("LULUS $lulus dari $total")
+    dir.deleteRecursively()
+    if (lulus != total) throw IllegalStateException("uji sinkron tidak lolos")
+}
+
+private fun ambil(alamat: String, token: String? = null): String {
+    val sambungan = URL(alamat).openConnection() as HttpURLConnection
+    sambungan.requestMethod = "GET"
+    token?.let { sambungan.setRequestProperty("Authorization", "Bearer $it") }
+    val aliran = if (sambungan.responseCode in 200..299) sambungan.inputStream else sambungan.errorStream
+    return aliran.bufferedReader().readText()
+}
+
+private fun kirim(alamat: String, badan: String, token: String? = null): String {
+    val sambungan = URL(alamat).openConnection() as HttpURLConnection
+    sambungan.requestMethod = "POST"
+    sambungan.doOutput = true
+    sambungan.setRequestProperty("Content-Type", "application/json")
+    token?.let { sambungan.setRequestProperty("Authorization", "Bearer $it") }
+    sambungan.outputStream.use { it.write(badan.toByteArray()) }
+    val aliran = if (sambungan.responseCode in 200..299) sambungan.inputStream else sambungan.errorStream
+    return aliran.bufferedReader().readText()
+}

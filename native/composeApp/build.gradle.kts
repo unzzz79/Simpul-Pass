@@ -2,6 +2,7 @@ plugins {
     kotlin("multiplatform")
     id("org.jetbrains.compose")
     id("org.jetbrains.kotlin.plugin.compose")
+    kotlin("plugin.serialization")
     id("com.android.application")
 }
 
@@ -20,6 +21,7 @@ kotlin {
                 implementation(compose.material3)
                 implementation(compose.materialIconsExtended)
                 implementation(compose.ui)
+                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
             }
         }
@@ -72,7 +74,7 @@ android {
 
 compose.desktop {
     application {
-        mainClass = "id.simpul.app.MainKt"
+        mainClass = "id.simpul.app.UjiSinkronKt"
 
         nativeDistributions {
             targetFormats(

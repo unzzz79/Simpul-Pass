@@ -44,6 +44,11 @@ fun LayarPengaturan(
     menitKunciOtomatis: Int,
     galat: String?,
     onGantiSandi: (lama: String, baru: String) -> Boolean,
+    sinkronMenyala: Boolean,
+    alamatSinkron: List<String>,
+    kodeSinkron: String,
+    onNyalakanSinkron: () -> Unit,
+    onHentikanSinkron: () -> Unit,
 ) {
     var lama by remember { mutableStateOf("") }
     var baru by remember { mutableStateOf("") }
@@ -64,6 +69,44 @@ fun LayarPengaturan(
         BarisPengaturan("Kunci otomatis", "$menitKunciOtomatis menit")
         BarisPengaturan("Bersihkan clipboard", "30 detik")
         BarisPengaturan("Bahasa", "Indonesia")
+
+        Spacer(Modifier.height(22.dp))
+
+        Text("Sinkronisasi", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Komputer ini menjadi tuan rumah. Perangkat lain di jaringan rumah " +
+                "menarik dan mengirim item lewat alamat di bawah.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+
+        if (!sinkronMenyala) {
+            Button(
+                onClick = onNyalakanSinkron,
+                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth().height(46.dp),
+            ) { Text("Nyalakan sinkronisasi", fontWeight = FontWeight.SemiBold) }
+        } else {
+            Text(
+                kodeSinkron,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "Masukkan kode ini di perangkat lain. Berlaku selama server menyala.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            alamatSinkron.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Spacer(Modifier.height(10.dp))
+            Button(
+                onClick = onHentikanSinkron,
+                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth().height(46.dp),
+            ) { Text("Hentikan sinkronisasi") }
+        }
 
         Spacer(Modifier.height(22.dp))
 

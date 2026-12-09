@@ -130,8 +130,7 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                                 onPilih = { dipilih = it.id },
                                 jumlahItem = status.item.size,
                                 onItemBaru = { formulir = true },
-                                galat = status.galat,
-                                onGantiSandi = status::gantiSandi,
+                                status = status,
                             )
                         }
                         NavBawah(tab) { tab = it }
@@ -180,8 +179,7 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                                         onPilih = { dipilih = it.id },
                                         jumlahItem = status.item.size,
                                         onItemBaru = { formulir = true },
-                                        galat = status.galat,
-                                        onGantiSandi = status::gantiSandi,
+                                        status = status,
                                     )
                                 }
                             }
@@ -204,8 +202,7 @@ private fun IsiTab(
     onPilih: (Item) -> Unit,
     jumlahItem: Int,
     onItemBaru: () -> Unit,
-    galat: String?,
-    onGantiSandi: (String, String) -> Boolean,
+    status: StatusBrankas,
 ) {
     when (tab) {
         Tab.Brankas -> Beranda(daftar, cari, onCari, terpilih, onPilih)
@@ -213,8 +210,13 @@ private fun IsiTab(
         Tab.Monitor -> LayarMonitor(jumlahItem = jumlahItem, itemTanpa2fa = jumlahItem)
         Tab.Pengaturan -> LayarPengaturan(
             menitKunciOtomatis = MENIT_KUNCI_OTOMATIS,
-            galat = galat,
-            onGantiSandi = onGantiSandi,
+            galat = status.galat,
+            onGantiSandi = status::gantiSandi,
+            sinkronMenyala = status.sinkronMenyala,
+            alamatSinkron = status.alamatSinkron,
+            kodeSinkron = status.kodeSinkron,
+            onNyalakanSinkron = { status.nyalakanSinkron() },
+            onHentikanSinkron = { status.hentikanSinkron() },
         )
     }
 }
