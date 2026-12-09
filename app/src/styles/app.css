@@ -4977,3 +4977,368 @@ textarea.galat-medan:focus {
     padding-inline: 12px;
   }
 }
+
+/* ================= cangkang ponsel ================= */
+
+/*
+ * Cangkang ini hanya hidup di layar sempit. Di desktop semuanya
+ * disembunyikan lewat media query di bawah, jadi tidak ada elemen ganda.
+ */
+
+.pon-kepala {
+  display: none;
+}
+
+.pon-nav {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  /* bilah atas desktop diganti kepala ponsel; pencarian pindah ke dalam daftar */
+  .jendela > .header {
+    display: none;
+  }
+
+  .pon-kepala {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    border-bottom: 1px solid var(--garis);
+    background: var(--surface);
+    flex: none;
+  }
+
+  /* pencarian selebar baris, di bawah identitas */
+  .pon-cari {
+    flex-basis: 100%;
+    order: 10;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    margin-top: 2px;
+    padding: 0 10px;
+    border-radius: var(--sudut-kontrol);
+    background: var(--surface-2);
+    color: var(--teks-lemah);
+  }
+
+  .pon-cari-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: none;
+    outline: none;
+    color: var(--teks);
+    font: inherit;
+    font-size: 12.5px;
+  }
+
+  .pon-cari-input::placeholder {
+    color: var(--teks-lemah);
+  }
+
+  .pon-cari-hapus {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--teks-3);
+    cursor: pointer;
+  }
+
+  .pon-lambang {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--sudut-kontrol);
+    background: var(--aksen-latar);
+    color: var(--di-aksen);
+    flex: none;
+  }
+
+  .pon-identitas {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .pon-nama {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--teks);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pon-sub {
+    font-size: var(--huruf-mikro);
+    color: var(--teks-lemah);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pon-ikon {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: var(--sudut-kontrol);
+    background: var(--surface-2);
+    color: var(--teks-2);
+    cursor: pointer;
+    flex: none;
+  }
+
+  .pon-ikon:active {
+    transform: scale(0.94);
+  }
+
+  /* penanda kecil: ada item yang belum punya 2FA */
+  .pon-titik {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--waspada);
+    box-shadow: 0 0 0 2px var(--surface-2);
+  }
+
+  .pon-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--garis);
+    background: var(--surface);
+    flex: none;
+  }
+
+  .pon-nav-tombol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border: none;
+    border-radius: var(--sudut-kontrol);
+    background: none;
+    color: var(--teks-lemah);
+    font-size: 10.5px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: color 130ms ease, background-color 130ms ease;
+  }
+
+  .pon-nav-tombol.aktif {
+    color: var(--aksen-teks);
+    background: var(--aksen-muda);
+  }
+
+  /* ---------- layar Buat ---------- */
+
+  .pon-buat-ket {
+    margin: -4px 0 4px;
+    font-size: 12.5px;
+    color: var(--teks-lemah);
+  }
+
+  .pon-buat-utama {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    margin-bottom: 6px;
+    border: none;
+    border-radius: var(--sudut-kontrol);
+    background: var(--aksen-latar);
+    color: var(--di-aksen);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pon-buat-sub {
+    margin-top: 10px;
+  }
+
+  /* ruang bawah supaya isi terakhir tidak tertutup bilah navigasi */
+  .isi {
+    padding-bottom: 6px;
+  }
+}
+
+/* ---------- pembuat sandi (juga dipakai di layar sempit) ---------- */
+
+.pembuat {
+  display: grid;
+  gap: var(--jarak-2);
+  max-width: 560px;
+}
+
+.pembuat-kartu {
+  display: grid;
+  gap: var(--jarak-2);
+  padding: 15px;
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-panel);
+  background: var(--surface);
+}
+
+.pembuat-sandi {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--teks);
+  word-break: break-all;
+  /* kotak isi tidak melompat saat teks berganti panjang */
+  min-height: 52px;
+}
+
+.pembuat-sandi.kosong {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--teks-lemah);
+}
+
+.pembuat-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--huruf-mikro);
+}
+
+.pembuat-status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.pembuat-status.kuat {
+  color: var(--aman);
+  background: color-mix(in srgb, var(--aman) 12%, transparent);
+}
+
+.pembuat-status.cukup {
+  color: var(--waspada);
+  background: color-mix(in srgb, var(--waspada) 14%, transparent);
+}
+
+.pembuat-status.lemah {
+  color: var(--bahaya);
+  background: color-mix(in srgb, var(--bahaya) 12%, transparent);
+}
+
+.pembuat-entropi {
+  color: var(--teks-lemah);
+}
+
+.pembuat-aksi {
+  display: flex;
+  gap: 8px;
+}
+
+.pembuat-aksi .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.pembuat-baris-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--teks-2);
+}
+
+.pembuat-angka {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--teks);
+}
+
+.pembuat-slider {
+  width: 100%;
+  accent-color: var(--aksen-latar);
+  margin: -2px 0 4px;
+}
+
+/* saklar: baris penuh, bisa ditekan di mana saja */
+.pembuat-saklar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border: none;
+  border-top: 1px solid var(--garis-halus);
+  background: none;
+  color: var(--teks);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.saklar {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--garis-kuat);
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  flex: none;
+  transition: background-color 150ms ease;
+}
+
+.saklar.hidup {
+  background: var(--aksen-latar);
+}
+
+.saklar-titik {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: transform 150ms cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+
+.saklar.hidup .saklar-titik {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saklar,
+  .saklar-titik {
+    transition-duration: 1ms;
+  }
+}

@@ -39,6 +39,32 @@ const TEKS: Record<string, Empat> = {
   'umum.bulan.sesudah': ['Bulan berikutnya', 'Next month', '次の月', '下个月'],
   'umum.kembali': ['Kembali', 'Back', '戻る', '返回'],
   'umum.sunting': ['Sunting', 'Edit', '編集', '编辑'],
+  /* ---------- ponsel ---------- */
+  'pon.nav.label': ['Navigasi utama', 'Main navigation', 'メインナビ', '主导航'],
+  'pon.monitor.ringkas': ['Monitor Keamanan · {n}', 'Security Monitor · {n}', 'セキュリティ監視 · {n}', '安全监控 · {n}'],
+  'pon.tab.brankas': ['Brankas', 'Vault', '保管庫', '保险库'],
+  'pon.tab.buat': ['Buat', 'Create', '作成', '创建'],
+  'pon.tab.monitor': ['Monitor', 'Monitor', 'モニター', '监控'],
+  'pon.tab.setelan': ['Pengaturan', 'Settings', '設定', '设置'],
+  'pon.tab.pembuat': ['Pembuat sandi', 'Password generator', 'パスワード生成', '密码生成器'],
+  'pon.buat.ket': ['Tambahkan item baru, atau buat sandi kuat lebih dulu.', 'Add a new item, or generate a strong password first.', '新しい項目を追加するか、先に強いパスワードを作成します。', '添加新项目，或先生成强密码。'],
+  'pon.buat.item': ['Item baru', 'New item', '新しい項目', '新建项目'],
+
+  /* ---------- pembuat sandi ---------- */
+  'pembuat.acak': ['Acak ulang', 'Regenerate', '再生成', '重新生成'],
+  'pembuat.salin': ['Salin sandi', 'Copy password', 'コピー', '复制密码'],
+  'pembuat.panjang': ['Panjang karakter', 'Character length', '文字数', '字符长度'],
+  'pembuat.besar': ['Huruf besar (A-Z)', 'Uppercase (A-Z)', '大文字 (A-Z)', '大写 (A-Z)'],
+  'pembuat.kecil': ['Huruf kecil (a-z)', 'Lowercase (a-z)', '小文字 (a-z)', '小写 (a-z)'],
+  'pembuat.angka': ['Angka (0-9)', 'Numbers (0-9)', '数字 (0-9)', '数字 (0-9)'],
+  'pembuat.simbol': ['Simbol khusus (!@#%)', 'Symbols (!@#%)', '記号 (!@#%)', '符号 (!@#%)'],
+  'pembuat.mirip': ['Hindari karakter mirip', 'Avoid look-alike characters', '似た文字を避ける', '避免相似字符'],
+  'pembuat.kuat': ['Kuat', 'Strong', '強力', '强'],
+  'pembuat.cukup': ['Cukup', 'Fair', '普通', '一般'],
+  'pembuat.lemah': ['Lemah', 'Weak', '弱い', '弱'],
+  'pembuat.entropi': ['{n} bit entropi', '{n} bits of entropy', '{n} ビットのエントロピー', '{n} 位熵'],
+  'pembuat.kosong': ['Pilih minimal satu jenis karakter', 'Pick at least one character type', '文字種を1つ以上選んでください', '至少选择一种字符类型'],
+
   'umum.tersalin': ['Tersalin', 'Copied', 'コピーしました', '已复制'],
 
   /* ---------- sidebar ---------- */

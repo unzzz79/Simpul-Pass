@@ -28,12 +28,15 @@ import { Pengaturan } from './komponen/Pengaturan'
 import { PilihBrankas } from './komponen/PilihBrankas'
 import { Semat } from './komponen/Semat'
 import { Sidebar } from './komponen/Sidebar'
+import { KepalaPonsel } from './komponen/ponsel/KepalaPonsel'
+import { NavBawah, type TabPonsel } from './komponen/ponsel/NavBawah'
+import { Pembuat } from './komponen/ponsel/Pembuat'
 import { Splash } from './komponen/Splash'
 
 const LAMA_SPLASH = 600
 const LAMA_MEMUDAR = 160
 
-type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah'
+type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah' | 'buat'
 
 export default function App() {
   const vault = useVault()
@@ -43,6 +46,27 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /*
+   * Tab ponsel bukan keadaan terpisah: diturunkan dari `layar` supaya
+   * keduanya tidak pernah berbeda (mis. desktop di Monitor, ponsel di Beranda).
+   */
+  const tabPonsel: TabPonsel =
+    layar === 'monitor'
+      ? 'monitor'
+      : layar === 'setelan'
+        ? 'setelan'
+        : layar === 'buat'
+          ? 'buat'
+          : 'brankas'
+  const pilihTab = (tab: TabPonsel) => {
+    if (tab === 'monitor') setLayar('monitor')
+    else if (tab === 'setelan') setLayar('setelan')
+    else if (tab === 'buat') setLayar('buat')
+    else {
+      setLayar('brankas')
+      setDipilih(null)
+    }
+  }
   /** satu-satunya cara meminta konfirmasi — tidak lagi memakai window.confirm */
   const [konfirmasi, setKonfirmasi] = useState<null | {
     judul: string
@@ -349,6 +373,17 @@ export default function App() {
 
   return (
     <div className="jendela">
+      <KepalaPonsel
+        jumlah={vault.items.length}
+        judul={brankasAktif ?? t('nav.semua')}
+        onMonitor={() => setLayar('monitor')}
+        onKunci={() => void vault.kunci()}
+        cari={cari}
+        onCari={setCari}
+        tema={tema}
+        onTema={balikTema}
+        adaNotifikasi={vault.items.some((i) => !i.totp)}
+      />
       <Kepala
         cari={cari}
         onCari={setCari}
@@ -460,7 +495,7 @@ export default function App() {
           brankas={vault.brankas}
           aktif={layar === 'brankas' ? brankasAktif : null}
           tema={tema}
-          layar={layar}
+          layar={layar === 'buat' ? 'brankas' : layar}
           onPilih={(b) => {
             setLayar('brankas')
             setBrankasAktif(b)
@@ -549,6 +584,20 @@ export default function App() {
               })
             }}
             />
+          </div>
+        )}
+
+        {layar === 'buat' && (
+          <div className="kolom-penuh">
+            <div className="halaman">
+              <p className="pon-buat-ket">{t('pon.buat.ket')}</p>
+              <button className="pon-buat-utama" onClick={tombolBuat}>
+                <Ikon ikon={IKON.tambah} size={18} />
+                {t('pon.buat.item')}
+              </button>
+              <div className="judul-halaman pon-buat-sub">{t('pon.tab.pembuat')}</div>
+              <Pembuat />
+            </div>
           </div>
         )}
 
@@ -663,6 +712,9 @@ export default function App() {
           onPilih={(b) => void pindahkan(pindah, b)}
         />
       )}
+
+      <NavBawah aktif={tabPonsel} onPilih={pilihTab} />
+
     </div>
   )
 }
