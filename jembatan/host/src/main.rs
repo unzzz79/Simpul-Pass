@@ -105,14 +105,19 @@ fn berkas_aplikasi() -> Option<PathBuf> {
 ///
 /// Dipakai popup saat brankas terkunci atau aplikasi mati. Ini satu-satunya
 /// aksi yang tidak diteruskan ke aplikasi — karena aplikasinya yang belum ada.
-fn buka_aplikasi() -> serde_json::Value {
+fn buka_aplikasi(baru: bool) -> serde_json::Value {
     let Some(exe) = berkas_aplikasi() else {
         return serde_json::json!({
             "ok": false,
             "galat": "SIMPUL belum terpasang di komputer ini."
         });
     };
-    match std::process::Command::new(&exe)
+    let mut perintah = std::process::Command::new(&exe);
+    /* `--baru`: langsung membuka formulir item baru (tombol + di popup) */
+    if baru {
+        perintah.arg("--baru");
+    }
+    match perintah
         /*
          * Jangan wariskan stdin/stdout host ke proses anak.
          *
@@ -133,8 +138,8 @@ fn buka_aplikasi() -> serde_json::Value {
 fn main() {
     while let Some(permintaan) = baca_bingkai() {
         let aksi = permintaan.get("aksi").and_then(|v| v.as_str()).unwrap_or("");
-        let jawaban = if aksi == "buka" {
-            buka_aplikasi()
+        let jawaban = if aksi == "buka" || aksi == "buat" {
+            buka_aplikasi(aksi == "buat")
         } else {
             teruskan(&permintaan)
         };

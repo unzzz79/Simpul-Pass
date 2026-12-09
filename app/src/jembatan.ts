@@ -58,6 +58,14 @@ export type InfoCadangan = { format: string; versi: number; jumlah: number; ada_
 /** true kalau UI berjalan di dalam Tauri (bukan browser biasa). */
 export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
+/**
+ * Apakah aplikasi diluncurkan dengan `--baru` (tombol + di popup ekstensi)?
+ *
+ * Sekali pakai: memanggilnya mengosongkan bendera, jadi jendela berikutnya
+ * tidak ikut membuka formulir.
+ */
+export const mintaBukaBaru = () => invoke<boolean>('minta_buka_baru')
+
 export const bukaTautan = (url: string) => invoke<void>('buka_tautan', { url })
 
 /**

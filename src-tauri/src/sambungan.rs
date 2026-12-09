@@ -258,6 +258,52 @@ fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
             }
             Jawaban::sukses(json!({ "item": hasil }))
         }
+        /*
+         * Rincian satu item untuk panel detail popup.
+         *
+         * PERUBAHAN KEAMANAN: sebelumnya popup tidak pernah menerima sandi.
+         * Panel detail ala Proton memang perlu menampilkan dan menyalin sandi,
+         * jadi sandi ikut dikirim — tetapi hanya untuk SATU item, hanya setelah
+         * pemakai menekan barisnya, dan tidak pernah lewat daftar.
+         */
+        "rinci" => {
+            if p.id.trim().is_empty() {
+                return Jawaban::gagal("id kosong");
+            }
+            let kunci = match kondisi.vault.lock() {
+                Ok(k) => k,
+                Err(_) => return Jawaban::gagal("brankas tidak bisa dibaca"),
+            };
+            let vault = match kunci.as_ref() {
+                Some(v) => v,
+                None => return Jawaban::gagal("brankas terkunci"),
+            };
+            let item = match vault.get_item(&p.id) {
+                Ok(i) => i,
+                Err(e) => return Jawaban::gagal(format!("item tidak ditemukan: {e}")),
+            };
+            let kode = teks_field(&item, "totp").and_then(|seed| {
+                let detik = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                vault_core::totp::hitung(&seed, detik, 6).ok()
+            });
+
+            Jawaban::sukses(json!({
+                "judul": item.judul,
+                "kategori": item.kategori,
+                "pengguna": teks_field(&item, "email")
+                    .or_else(|| teks_field(&item, "pengguna"))
+                    .unwrap_or_default(),
+                "sandi": teks_field(&item, "sandi").unwrap_or_default(),
+                "domain": item.domains.first().cloned().unwrap_or_default(),
+                "catatan": teks_field(&item, "catatan").unwrap_or_default(),
+                "tag": item.tags,
+                "kode": kode,
+                "ikon": teks_field(&item, "ikon").unwrap_or_default(),
+            }))
+        }
         "isi" => {
             if p.id.trim().is_empty() {
                 return Jawaban::gagal("id kosong");
@@ -348,6 +394,10 @@ fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
                     "domain": item.domains.first().cloned().unwrap_or_default(),
                     "cocokDomain": cocok,
                     "punya2fa": teks_field(&item, "totp").is_some(),
+                    // kategori + ikon dipakai popup untuk meniru tile aplikasi.
+                    // Ikon unggahan disimpan di fields, bukan di kolom Item.
+                    "kategori": item.kategori,
+                    "ikon": teks_field(&item, "ikon").unwrap_or_default(),
                 }));
             }
 

@@ -75,6 +75,24 @@ export default function App() {
     }
   }, [])
 
+  /*
+   * Dipanggil popup ekstensi dengan `--baru`: langsung buka formulir item baru
+   * begitu brankas terbuka. Dijalankan sekali saja; kalau brankas masih
+   * terkunci, permintaan ini diabaikan karena belum ada brankas tujuan.
+   */
+  const baruDiminta = useRef(false)
+  useEffect(() => {
+    if (baruDiminta.current) return
+    if (vault.gerbang !== null || vault.brankas.length === 0) return
+    baruDiminta.current = true
+    void jb
+      .mintaBukaBaru()
+      .then((ya) => {
+        if (ya) setKartu({ awal: null, mulai: 'kategori' })
+      })
+      .catch(() => {})
+  }, [vault.gerbang, vault.brankas.length])
+
   const itemAktif = vault.items.find((i) => i.id === dipilih) ?? vault.items[0] ?? null
 
   /* ---------- kunci otomatis ---------- */

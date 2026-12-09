@@ -13,9 +13,10 @@ chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
   if (!pesan) return false
 
   /* Popup minta aplikasi dibuka (brankas terkunci atau aplikasi mati). */
-  if (pesan.sumber === 'simpul-buka-app') {
+  if (pesan.sumber === 'simpul-buka-app' || pesan.sumber === 'simpul-buat-item') {
     // host yang menjalankan aplikasi: ekstensi tidak punya API untuk itu
-    chrome.runtime.sendNativeMessage(HOST, { aksi: 'buka' }, (jawaban) => {
+    const aksi = pesan.sumber === 'simpul-buat-item' ? 'buat' : 'buka'
+    chrome.runtime.sendNativeMessage(HOST, { aksi }, (jawaban) => {
       if (chrome.runtime.lastError) {
         balas({ ok: false, galat: chrome.runtime.lastError.message })
         return

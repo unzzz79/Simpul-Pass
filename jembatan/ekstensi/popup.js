@@ -1,17 +1,42 @@
 /**
- * Popup ekstensi SIMPUL.
+ * Popup ekstensi SIMPUL — versi mini aplikasi.
  *
  * Alur:
  *   1. tanya status ke jembatan
  *   2. minta daftar item (tanpa sandi)
- *   3. pemakai mencari / memilih
- *   4. popup minta content script mengisi, lalu menutup diri
+ *   3. pemakai menyaring (cari / chip kategori) lalu membuka satu akun
+ *   4. panel rincian meminta sandi HANYA untuk item itu (`rinci`)
+ *   5. tombol "Isi di situs ini" menyuruh content script mengisi, popup menutup
  *
- * Popup tidak pernah menerima sandi. Sandi hanya berpindah dari aplikasi ke
- * content script lewat aksi `isi`, dan tetap tidak melewati popup.
+ * Sandi tidak pernah ikut dalam `daftar`. Ia hanya berpindah lewat `rinci`
+ * (satu item, setelah barisnya ditekan) dan lewat `isi` ke content script.
  */
 
 const HOST = 'id.simpul.jembatan'
+
+/** rupa kategori: disalin dari app/src/data/kategori.ts */
+const KATEGORI = {
+  login:      ['Login', '#2563EB', '#EFF6FF'],
+  catatan:    ['Catatan', '#64748B', '#E2E8F0'],
+  identitas:  ['Identitas', '#4F46E5', '#E0E7FF'],
+  katasandi:  ['Kata sandi', '#0891B2', '#CFFAFE'],
+  apikey:     ['API Key', '#9333EA', '#F3E8FF'],
+  lisensi:    ['Software lisensi', '#0D9488', '#CCFBF1'],
+  basisdata:  ['Basis data', '#4F46E5', '#E0E7FF'],
+  server:     ['Server', '#475569', '#E2E8F0'],
+  ssh:        ['Kunci SSH', '#B91C1C', '#FEE2E2'],
+  wifi:       ['WiFi', '#0D9488', '#CCFBF1'],
+  bank:       ['Akun bank', '#059669', '#D1FAE5'],
+  kartu:      ['Kartu kredit', '#7C3AED', '#EDE9FE'],
+  crypto:     ['Wallet crypto', '#EA580C', '#FFEDD5'],
+  sim:        ['Surat izin mengemudi', '#0284C7', '#E0F2FE'],
+  medis:      ['Rekam medis', '#DC2626', '#FEE2E2'],
+  keanggotaan:['Keanggotaan', '#DB2777', '#FCE7F3'],
+  paspor:     ['Paspor', '#1D4ED8', '#DBEAFE'],
+  hadiah:     ['Program hadiah', '#D97706', '#FEF3C7'],
+  ssn:        ['Nomor jaminan sosial', '#7C3AED', '#EDE9FE'],
+  kontak:     ['Kontak', '#DB2777', '#FCE7F3'],
+}
 
 /** kirim satu permintaan ke host native */
 function tanya(isi) {
@@ -36,44 +61,105 @@ const isi = el('isi')
 const daftar = el('daftar')
 const kotakCari = el('cari')
 const kosong = el('kosong')
+const chipBaris = el('chipBaris')
+const layarDaftar = el('layarDaftar')
+const layarRinci = el('layarRinci')
 
-/** domain tab aktif, tanpa "www." */
 let domainTab = ''
-
 let semuaItem = []
 let sorot = -1
+let kategoriAktif = ''
+let akunAktif = null
 
 /* ------------------------------------------------------------------ */
 /* Menggambar                                                          */
 /* ------------------------------------------------------------------ */
 
+function rupa(kategori) {
+  const k = KATEGORI[kategori]
+  return k ? { nama: k[0], warna: k[1], latar: k[2] } : { nama: kategori || 'Lainnya', warna: '#64748B', latar: '#E2E8F0' }
+}
+
 function inisial(judul) {
   const t = (judul || '?').trim()
-  return t ? t[0] : '?'
+  return t ? t[0].toUpperCase() : '?'
+}
+
+/** chip: Semua + tiap kategori yang benar-benar ada isinya */
+function gambarChip() {
+  chipBaris.textContent = ''
+
+  const ada = new Map()
+  for (const a of semuaItem) ada.set(a.kategori || 'login', (ada.get(a.kategori || 'login') || 0) + 1)
+
+  const buat = (id, label) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'chip' + (kategoriAktif === id ? ' aktif' : '')
+    b.textContent = label
+    b.setAttribute('role', 'tab')
+    b.setAttribute('aria-selected', String(kategoriAktif === id))
+    b.addEventListener('click', () => {
+      kategoriAktif = kategoriAktif === id ? '' : id
+      gambarChip()
+      gambarDaftar()
+    })
+    chipBaris.append(b)
+  }
+
+  buat('', 'Semua')
+  for (const [id, jumlah] of ada) {
+    if (jumlah === 0) continue
+    buat(id, rupa(id).nama)
+  }
 }
 
 function gambarDaftar() {
   daftar.textContent = ''
   sorot = -1
 
-  if (!semuaItem.length) {
+  const tampil = kategoriAktif
+    ? semuaItem.filter((a) => (a.kategori || 'login') === kategoriAktif)
+    : semuaItem
+
+  if (!tampil.length) {
     kosong.hidden = false
     el('kosongTeks').textContent = kotakCari.value.trim()
       ? 'Tidak ada akun yang cocok dengan kata itu.'
-      : 'Brankas belum berisi akun.'
+      : kategoriAktif
+        ? 'Tidak ada akun di kategori ini.'
+        : 'Brankas belum berisi akun.'
     return
   }
   kosong.hidden = true
 
-  for (const akun of semuaItem) {
+  for (const akun of tampil) {
+    const r = rupa(akun.kategori)
+
     const b = document.createElement('button')
     b.className = 'akun'
     b.type = 'button'
     b.setAttribute('role', 'option')
 
     const tanda = document.createElement('span')
-    tanda.className = 'akun-tanda'
-    tanda.textContent = inisial(akun.judul)
+    const gambar = akun.ikon || (akun.domain ? 'https://' + akun.domain + '/favicon.ico' : '')
+    if (gambar) {
+      tanda.className = 'akun-tanda gambar'
+      const img = document.createElement('img')
+      img.src = gambar
+      img.alt = ''
+      img.addEventListener('error', () => {
+        /* favicon gagal: jatuh ke tile kategori, jangan biarkan kotak kosong */
+        tanda.className = 'akun-tanda'
+        tanda.textContent = inisial(akun.judul)
+      })
+      tanda.append(img)
+    } else {
+      tanda.className = 'akun-tanda'
+      tanda.textContent = inisial(akun.judul)
+    }
+    tanda.style.setProperty('--tile-warna', r.warna)
+    tanda.style.setProperty('--tile-latar', r.latar)
 
     const teks = document.createElement('span')
     teks.className = 'akun-teks'
@@ -99,7 +185,7 @@ function gambarDaftar() {
       b.append(lencana)
     }
 
-    b.addEventListener('click', () => pilih(akun))
+    b.addEventListener('click', () => bukaRinci(akun))
     daftar.append(b)
   }
 }
@@ -107,17 +193,126 @@ function gambarDaftar() {
 function perbaruiSorot() {
   const anak = [...daftar.children]
   anak.forEach((a, i) => a.classList.toggle('sorot', i === sorot))
-  if (sorot >= 0 && anak[sorot]) {
-    anak[sorot].scrollIntoView({ block: 'nearest' })
+  if (sorot >= 0 && anak[sorot]) anak[sorot].scrollIntoView({ block: 'nearest' })
+}
+
+/* ------------------------------------------------------------------ */
+/* Panel rincian                                                       */
+/* ------------------------------------------------------------------ */
+
+function ikonJalur(d) {
+  return (
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'
+  )
+}
+
+const IKON_SALIN = ikonJalur(
+  '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+)
+const IKON_MATA = ikonJalur(
+  '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+)
+
+function baris(label, nilai, opsi) {
+  const o = opsi || {}
+  const b = document.createElement('div')
+  b.className = 'rinci-baris'
+
+  const teks = document.createElement('div')
+  teks.className = 'rinci-teks'
+  const l = document.createElement('div')
+  l.className = 'rinci-label'
+  l.textContent = label
+  const v = document.createElement('div')
+  v.className = 'rinci-nilai' + (o.mono ? ' mono' : '')
+  v.textContent = o.tersembunyi ? '•'.repeat(10) : nilai
+  teks.append(l, v)
+
+  const aksi = document.createElement('div')
+  aksi.className = 'rinci-aksi'
+
+  if (o.tersembunyi) {
+    const mata = document.createElement('button')
+    mata.type = 'button'
+    mata.className = 'btn-rinci'
+    mata.innerHTML = IKON_MATA
+    mata.title = 'Tampilkan'
+    mata.addEventListener('click', () => {
+      const tampil = v.textContent !== '•'.repeat(10)
+      v.textContent = tampil ? '•'.repeat(10) : nilai
+      mata.title = tampil ? 'Tampilkan' : 'Sembunyikan'
+    })
+    aksi.append(mata)
   }
+
+  if (nilai) {
+    const salin = document.createElement('button')
+    salin.type = 'button'
+    salin.className = 'btn-rinci'
+    salin.innerHTML = IKON_SALIN
+    salin.title = 'Salin'
+    salin.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(nilai)
+        salin.style.color = 'var(--aman)'
+        setTimeout(() => (salin.style.color = ''), 900)
+      } catch {
+        el('statusKaki').textContent = 'Gagal menyalin.'
+      }
+    })
+    aksi.append(salin)
+  }
+
+  b.append(teks, aksi)
+  return b
+}
+
+async function bukaRinci(akun) {
+  akunAktif = akun
+  const jawab = await tanya({ aksi: 'rinci', id: akun.id })
+  if (!jawab.ok) {
+    el('statusKaki').textContent = jawab.galat ?? 'Gagal membuka akun.'
+    return
+  }
+
+  const d = jawab.data ?? {}
+  const r = rupa(d.kategori)
+
+  el('rinciJudul').textContent = d.judul || akun.judul
+  el('rinciKategori').textContent = r.nama
+
+  const wadah = el('rinciIsi')
+  wadah.textContent = ''
+
+  if (d.pengguna) wadah.append(baris('Email atau nama pengguna', d.pengguna))
+  if (d.sandi) wadah.append(baris('Kata sandi', d.sandi, { mono: true, tersembunyi: true }))
+  if (d.kode) wadah.append(baris('Kode 2FA', d.kode, { mono: true }))
+  if (d.domain) wadah.append(baris('Situs web', d.domain))
+  if (d.catatan) wadah.append(baris('Catatan', d.catatan))
+  if (d.tag?.length) wadah.append(baris('Tag', d.tag.join(', ')))
+
+  layarDaftar.hidden = true
+  layarRinci.hidden = false
+  layarRinci.dataset.masuk = '1'
+  setTimeout(() => delete layarRinci.dataset.masuk, 220)
+}
+
+function kembali() {
+  layarRinci.hidden = true
+  layarDaftar.hidden = false
+  layarDaftar.dataset.masuk = '1'
+  setTimeout(() => delete layarDaftar.dataset.masuk, 220)
+  akunAktif = null
+  kotakCari.focus()
 }
 
 /* ------------------------------------------------------------------ */
 /* Aksi                                                                */
 /* ------------------------------------------------------------------ */
 
-async function pilih(akun) {
-  // 1. minta tab aktif mengisi
+async function isiDiSitus() {
+  if (!akunAktif) return
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   if (!tab?.id) {
     el('statusKaki').textContent = 'Tidak ada tab aktif.'
@@ -126,10 +321,9 @@ async function pilih(akun) {
 
   chrome.tabs.sendMessage(
     tab.id,
-    { sumber: 'simpul-popup', aksi: 'isi', id: akun.id },
+    { sumber: 'simpul-popup', aksi: 'isi', id: akunAktif.id },
     (jawab) => {
       if (chrome.runtime.lastError || !jawab?.ok) {
-        // halaman belum punya skrip isi (mis. chrome:// atau tab lama)
         el('statusKaki').textContent =
           'Halaman ini tidak bisa diisi. Muat ulang halaman lalu coba lagi.'
         return
@@ -158,26 +352,12 @@ async function muat() {
     return
   }
 
-  // domain tab aktif, untuk menandai akun yang cocok
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   try {
     const url = new URL(tab?.url ?? '')
     domainTab = url.hostname.replace(/^www\./, '')
   } catch {
     domainTab = ''
-  }
-
-  /*
-   * Hanya domain web yang pantas ditampilkan.
-   *
-   * Tab aktif bisa berupa halaman internal: `chrome-extension://` (popup ini
-   * sendiri kalau dibuka sebagai tab), `chrome://`, atau `about:`. Menampilkan
-   * id ekstensi di situ tidak berarti apa-apa bagi pemakai.
-   */
-  const domainWeb = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domainTab)
-  if (domainWeb) {
-    el('konteks').hidden = false
-    el('konteksDomain').textContent = domainTab
   }
 
   await ambilDaftar()
@@ -193,6 +373,7 @@ async function ambilDaftar() {
 
   if (!jawab.ok) {
     semuaItem = []
+    gambarChip()
     gambarDaftar()
     el('statusKaki').textContent = jawab.galat ?? 'Gagal membaca brankas.'
     el('titik').className = 'titik bahaya'
@@ -200,6 +381,11 @@ async function ambilDaftar() {
   }
 
   semuaItem = jawab.data?.item ?? []
+  /* kategori yang sedang disaring bisa habis setelah pencarian baru */
+  if (kategoriAktif && !semuaItem.some((a) => (a.kategori || 'login') === kategoriAktif)) {
+    kategoriAktif = ''
+  }
+  gambarChip()
   gambarDaftar()
 
   const cocok = semuaItem.filter((a) => a.cocokDomain).length
@@ -216,11 +402,9 @@ function tampilKeadaan(teks, labelTombol) {
   el('keadaanJudul').textContent = 'Brankas belum siap'
   el('keadaanTeks').textContent = teks
   el('btnTindakan').textContent = labelTombol
-  el('keadaanIkon').innerHTML =
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
-    '<rect x="4" y="10.5" width="16" height="10" rx="2.5"/>' +
-    '<path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>'
+  el('keadaanIkon').innerHTML = ikonJalur(
+    '<rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  )
   el('titik').className = 'titik waspada'
   el('statusKaki').textContent = 'Menunggu aplikasi'
   el('sub').textContent = 'Belum terhubung'
@@ -246,23 +430,36 @@ el('btnBuka').addEventListener('click', () => {
   window.close()
 })
 
+el('btnBuat').addEventListener('click', () => {
+  chrome.runtime.sendMessage({ sumber: 'simpul-buat-item' })
+  window.close()
+})
+
+el('btnKembali').addEventListener('click', kembali)
+el('btnIsi').addEventListener('click', isiDiSitus)
+
 let jedaCari = 0
 kotakCari.addEventListener('input', () => {
   clearTimeout(jedaCari)
   jedaCari = setTimeout(ambilDaftar, 130)
 })
 
-// panah atas/bawah memilih, Enter mengisi
 document.addEventListener('keydown', (e) => {
+  if (!layarRinci.hidden) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      kembali()
+    }
+    return
+  }
   if (isi.hidden) return
+
   const jumlah = daftar.children.length
 
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault()
     if (!jumlah) return
-    sorot = e.key === 'ArrowDown'
-      ? Math.min(sorot + 1, jumlah - 1)
-      : Math.max(sorot - 1, 0)
+    sorot = e.key === 'ArrowDown' ? Math.min(sorot + 1, jumlah - 1) : Math.max(sorot - 1, 0)
     perbaruiSorot()
     return
   }
