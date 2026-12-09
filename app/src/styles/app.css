@@ -4919,3 +4919,61 @@ textarea.galat-medan:focus {
 .kartu:has(> .lipat:not(.terbuka)) h4 {
   margin-bottom: 0;
 }
+
+/* ---------- ponsel: satu kolom, daftar dan detail bergantian ---------- */
+
+/*
+ * Di bawah 700px, daftar (min 190px) dan detail (min 425px) tidak akan muat
+ * berdampingan. Jadi keduanya ditumpuk: daftar dulu, dan begitu satu item
+ * dipilih, detail mengambil alih dengan tombol kembali.
+ *
+ * Ditulis dengan `:has()` supaya tidak perlu keadaan tambahan di React —
+ * kehadiran `.detail` sudah menandakan ada item yang terbuka.
+ */
+.kembali-ponsel {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .isi {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'semat'
+      'daftar';
+  }
+
+  .isi:has(.detail) {
+    grid-template-areas:
+      'semat'
+      'detail';
+  }
+
+  .isi:has(.detail) .daftar,
+  .isi:has(.detail) .kosong-panel {
+    display: none;
+  }
+
+  .semat {
+    overflow-x: auto;
+  }
+
+  .kembali-ponsel {
+    display: grid;
+    margin-right: 2px;
+    color: var(--teks-2);
+  }
+
+  /* kepala detail lebih rapat: judul dan tombol berbagi satu baris sempit */
+  .detail-kepala {
+    flex-wrap: wrap;
+    gap: var(--jarak-1);
+  }
+
+  .detail {
+    padding: 12px;
+  }
+
+  .halaman {
+    padding-inline: 12px;
+  }
+}

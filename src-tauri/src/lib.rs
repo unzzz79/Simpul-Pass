@@ -1,5 +1,7 @@
 //! SIMPUL — lapisan aplikasi.
 
+use tauri::Manager;
+
 pub mod perintah;
 pub mod sambungan;
 pub use perintah::*;
@@ -24,13 +26,49 @@ fn minta_buka_baru() -> bool {
     MINTA_BARU.swap(false, std::sync::atomic::Ordering::SeqCst)
 }
 
+/// Di mana brankas disimpan.
+///
+/// Desktop mempertahankan `%APPDATA%\SIMPULault.simpul` — kalau diganti ke
+/// `app_data_dir()`, folder ikut berubah menjadi `%APPDATA%\id.simpul.app` dan
+/// brankas yang sudah ada seolah hilang. Android tidak punya `%APPDATA%`,
+/// jadi di sana dipakai folder milik aplikasi.
+fn lokasi_vault(_app: &tauri::AppHandle) -> std::path::PathBuf {
+    #[cfg(desktop)]
+    {
+        let dasar = std::env::var("APPDATA")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|_| std::path::PathBuf::from("."));
+        dasar.join("SIMPUL").join("vault.simpul")
+    }
+    #[cfg(not(desktop))]
+    {
+        let dasar = _app
+            .path()
+            .app_data_dir()
+            .unwrap_or_else(|_| std::path::PathBuf::from("."));
+        dasar.join("vault.simpul")
+    }
+}
+
 pub fn run_dengan(baru: bool) {
     MINTA_BARU.store(baru, std::sync::atomic::Ordering::SeqCst);
     tauri::Builder::default()
-        .manage(Kondisi::default())
         .setup(|app| {
-            // jembatan isi otomatis: hanya hidup selama aplikasi berjalan
+            /*
+             * Lokasi brankas ditentukan di sini, bukan lewat `Default`.
+             *
+             * Di Android tidak ada variabel `%APPDATA%`, jadi `Default` jatuh
+             * ke folder kerja proses — yang tidak bisa ditulis di Android.
+             * `app_data_dir()` mengembalikan folder milik aplikasi sendiri di
+             * setiap sistem.
+             */
+            app.manage(Kondisi::di(lokasi_vault(app.handle())));
+
+            // jembatan isi otomatis hanya ada di desktop: peramban ekstensi
+            // memanggil proses lokal, sedangkan di ponsel tidak ada host-nya.
+            #[cfg(desktop)]
             sambungan::mulai(app.handle().clone());
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

@@ -22,6 +22,8 @@ type Props = {
   gaya: Record<string, { ikon: string; warna: string }>
   idBrankas: string
   onSunting: () => void
+  /** kembali ke daftar; hanya dipakai di layar ponsel */
+  onTutup?: () => void
   onHapus: () => void
   onSemat: () => void
   onGandakan: () => void
@@ -38,6 +40,7 @@ export function PanelDetail({
   gaya,
   idBrankas,
   onSunting,
+  onTutup,
   onHapus,
   onSemat,
   onGandakan,
@@ -97,6 +100,14 @@ export function PanelDetail({
   return (
     <div className="detail">
       <div className="detail-kepala">
+        {/* di ponsel detail menutupi daftar, jadi perlu jalan kembali */}
+        <button
+          className="btn-ikon kembali-ponsel"
+          onClick={onTutup}
+          aria-label={t('detail.kembali')}
+        >
+          <Ikon ikon={IKON.panah} size={16} />
+        </button>
         <div className="detail-judul">
           <h2 title={item.judul}>{item.judul}</h2>
           <div className="sub-baris">
