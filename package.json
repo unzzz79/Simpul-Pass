@@ -1,0 +1,14 @@
+{
+  "name": "simpul",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SIMPUL — akar repo. Skrip ini hanya agar Gradle Android bisa memanggil `npm run -- tauri ...` dari akar.",
+  "scripts": {
+    "tauri": "tauri",
+    "web": "npm --prefix app run build",
+    "web:dev": "npm --prefix app run dev"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

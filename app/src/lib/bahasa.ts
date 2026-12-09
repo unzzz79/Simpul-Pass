@@ -67,6 +67,24 @@ const TEKS: Record<string, Empat> = {
   'daftar.saring': ['Saring daftar', 'Filter list', 'リストを絞り込む', '筛选列表'],
   'daftar.urut': ['Balik urutan', 'Reverse order', '並び順を反転', '反转顺序'],
   'daftar.pilih': ['Pilih beberapa', 'Select multiple', '複数選択', '多选'],
+  'daftar.kosong.judul': [
+    'Brankas masih kosong',
+    'The vault is empty',
+    '保管庫はまだ空です',
+    '保险库还是空的',
+  ],
+  'daftar.kosong.ket': [
+    'Tambahkan item pertama, atau pulihkan brankas dari berkas cadangan.',
+    'Add your first item, or restore the vault from a backup file.',
+    '最初の項目を追加するか、バックアップから復元してください。',
+    '添加第一项，或从备份文件恢复保险库。',
+  ],
+  'daftar.kosong.impor': [
+    'Pulihkan dari cadangan',
+    'Restore from backup',
+    'バックアップから復元',
+    '从备份恢复',
+  ],
   'daftar.kosong.brankas': [
     'Brankas ini belum berisi item.',
     'This vault has no items yet.',
