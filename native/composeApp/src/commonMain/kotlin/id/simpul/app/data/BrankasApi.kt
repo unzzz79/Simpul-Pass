@@ -32,6 +32,14 @@ interface BrankasApi {
 
     /** Nama-nama brankas yang ada di dalam berkas. */
     fun daftarBrankas(): List<String>
+
+    /**
+     * Ganti kunci master brankas.
+     *
+     * Seluruh isi berkas dienkripsi ulang dengan kunci baru; sandi lama harus
+     * benar. Aturan sandi baru diperiksa sebelum mesin dipanggil.
+     */
+    fun gantiSandi(lama: String, baru: String)
 }
 
 /** Galat yang bisa ditampilkan apa adanya ke pengguna. */

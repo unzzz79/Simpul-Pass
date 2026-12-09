@@ -9,12 +9,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlin.time.TimeSource
 import id.simpul.app.data.Item
 import id.simpul.app.data.Tab
 import id.simpul.app.data.brankasLokal
@@ -49,8 +54,32 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
     val status = statusBrankas ?: remember { StatusBrankas(brankasLokal()) }
     var formulir by remember { mutableStateOf(formulirAwal) }
 
+    /* Kunci otomatis: 5 menit tanpa sentuhan sejak ketukan terakhir. */
+    val jam = remember { TimeSource.Monotonic }
+    var sentuhanTerakhir by remember { mutableStateOf(jam.markNow()) }
+
+    LaunchedEffect(status.terkunci) {
+        while (!status.terkunci) {
+            delay(15_000)
+            if (sentuhanTerakhir.elapsedNow().inWholeMinutes >= MENIT_KUNCI_OTOMATIS) {
+                formulir = false
+                status.kunci()
+            }
+        }
+    }
+
     TemaSimpul(gelap) {
-        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        Surface(
+            color = MaterialTheme.colorScheme.background,
+            modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        sentuhanTerakhir = jam.markNow()
+                    }
+                }
+            },
+        ) {
             if (status.terkunci) {
                 LayarKunci(
                     adaBrankas = status.adaBrankas,
@@ -101,6 +130,8 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                                 onPilih = { dipilih = it.id },
                                 jumlahItem = status.item.size,
                                 onItemBaru = { formulir = true },
+                                galat = status.galat,
+                                onGantiSandi = status::gantiSandi,
                             )
                         }
                         NavBawah(tab) { tab = it }
@@ -149,6 +180,8 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                                         onPilih = { dipilih = it.id },
                                         jumlahItem = status.item.size,
                                         onItemBaru = { formulir = true },
+                                        galat = status.galat,
+                                        onGantiSandi = status::gantiSandi,
                                     )
                                 }
                             }
@@ -171,11 +204,20 @@ private fun IsiTab(
     onPilih: (Item) -> Unit,
     jumlahItem: Int,
     onItemBaru: () -> Unit,
+    galat: String?,
+    onGantiSandi: (String, String) -> Boolean,
 ) {
     when (tab) {
         Tab.Brankas -> Beranda(daftar, cari, onCari, terpilih, onPilih)
         Tab.Buat -> LayarBuat(onItemBaru)
         Tab.Monitor -> LayarMonitor(jumlahItem = jumlahItem, itemTanpa2fa = jumlahItem)
-        Tab.Pengaturan -> LayarPengaturan()
+        Tab.Pengaturan -> LayarPengaturan(
+            menitKunciOtomatis = MENIT_KUNCI_OTOMATIS,
+            galat = galat,
+            onGantiSandi = onGantiSandi,
+        )
     }
 }
+
+/** Lama brankas boleh menganggur sebelum terkunci sendiri. */
+private const val MENIT_KUNCI_OTOMATIS = 5

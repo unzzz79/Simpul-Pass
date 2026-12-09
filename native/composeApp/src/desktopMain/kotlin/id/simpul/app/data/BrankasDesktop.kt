@@ -92,6 +92,17 @@ class BrankasDesktop(
         return m.daftarBrankas()
     }
 
+    override fun gantiSandi(lama: String, baru: String) {
+        AturanSandi.wajib(baru)
+        val m = mesin ?: throw GalatBrankas("Brankas terkunci.")
+        try {
+            m.gantiSandi(lama, baru)
+        } catch (e: Exception) {
+            throw GalatBrankas(e.message ?: "Kunci master gagal diganti.")
+        }
+        simpan()
+    }
+
     /** Tulis isi terenkripsi ke disk lewat berkas sementara. */
     private fun simpan() {
         val m = mesin ?: return

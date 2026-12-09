@@ -1,5 +1,6 @@
 package id.simpul.app.ui.layar
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -7,23 +8,159 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import id.simpul.app.data.AturanSandi
+import id.simpul.app.ui.komponen.Syarat
 
-/** Layar Pengaturan: nilai yang masih tetap, belum bisa diubah. */
+/**
+ * Layar Pengaturan.
+ *
+ * Berisi kebijakan yang masih tetap dan formulir ganti kunci master. Aturan
+ * sandi baru sama dengan aturan pembuatan brankas — satu sumber di
+ * `AturanSandi`, tidak ditulis ulang di sini.
+ */
 @Composable
-fun LayarPengaturan() {
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+fun LayarPengaturan(
+    menitKunciOtomatis: Int,
+    galat: String?,
+    onGantiSandi: (lama: String, baru: String) -> Boolean,
+) {
+    var lama by remember { mutableStateOf("") }
+    var baru by remember { mutableStateOf("") }
+    var ulang by remember { mutableStateOf("") }
+    var pesan by remember { mutableStateOf<String?>(null) }
+    var berhasil by remember { mutableStateOf(false) }
+
+    val hasil = AturanSandi.periksa(baru)
+    val sama = baru.isNotEmpty() && baru == ulang
+    val siap = lama.isNotEmpty() && hasil.lulus && sama
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    ) {
         Text("Pengaturan", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(14.dp))
-        BarisPengaturan("Kunci otomatis", "5 menit")
+
+        BarisPengaturan("Kunci otomatis", "$menitKunciOtomatis menit")
         BarisPengaturan("Bersihkan clipboard", "30 detik")
         BarisPengaturan("Bahasa", "Indonesia")
+
+        Spacer(Modifier.height(22.dp))
+
+        Text("Kunci master", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Mengganti kunci master akan mengenkripsi ulang seluruh isi brankas.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Column(
+            Modifier.widthIn(max = 460.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedTextField(
+                value = lama,
+                onValueChange = { lama = it; pesan = null },
+                label = { Text("Kunci master sekarang") },
+                singleLine = true,
+                shape = RoundedCornerShape(9.dp),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = baru,
+                onValueChange = { baru = it; pesan = null; berhasil = false },
+                label = { Text("Kunci master baru") },
+                singleLine = true,
+                shape = RoundedCornerShape(9.dp),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = ulang,
+                onValueChange = { ulang = it; pesan = null; berhasil = false },
+                label = { Text("Ulangi kunci master baru") },
+                singleLine = true,
+                shape = RoundedCornerShape(9.dp),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Syarat("Minimal ${AturanSandi.PANJANG_MINIMAL} karakter", hasil.panjangCukup)
+                Syarat("Huruf besar dan huruf kecil", hasil.besarKecil)
+                Syarat("Mengandung angka atau simbol", hasil.angkaAtauSimbol)
+                Syarat("Tanpa spasi", hasil.tanpaSpasi)
+            }
+
+            if (baru.isNotEmpty() && ulang.isNotEmpty() && !sama) {
+                Text(
+                    "Kedua kunci master baru belum sama.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            val tampilGalat = pesan ?: galat
+            if (tampilGalat != null) {
+                Text(
+                    tampilGalat,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            if (berhasil) {
+                Text(
+                    "Kunci master berhasil diganti.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            Button(
+                onClick = {
+                    val sukses = onGantiSandi(lama, baru)
+                    berhasil = sukses
+                    pesan = if (sukses) null else "Kunci master lama salah."
+                    if (sukses) {
+                        lama = ""
+                        baru = ""
+                        ulang = ""
+                    }
+                },
+                enabled = siap,
+                modifier = Modifier.fillMaxWidth().height(46.dp),
+            ) { Text("Ganti kunci master", fontWeight = FontWeight.SemiBold) }
+        }
     }
 }
 

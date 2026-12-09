@@ -92,4 +92,19 @@ class StatusBrankas(private val api: BrankasApi) {
     } catch (e: Exception) {
         emptyList()
     }
+
+    /**
+     * Ganti kunci master. Mengembalikan `true` bila berhasil.
+     *
+     * Sandi lama diverifikasi oleh mesin Rust; galatnya diterjemahkan menjadi
+     * kalimat yang menenangkan, bukan pesan teknis.
+     */
+    fun gantiSandi(lama: String, baru: String): Boolean = try {
+        api.gantiSandi(lama, baru)
+        galat = null
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Kunci master gagal diganti."
+        false
+    }
 }
