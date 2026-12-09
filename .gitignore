@@ -28,3 +28,9 @@ client_secret*.json
 
 # daftar kata BIP39 diunduh, tidak perlu masuk repo
 vault-core/bip39-english.txt
+
+# --- proyek Compose Multiplatform ---
+native/.gradle
+native/build
+native/composeApp/build
+native/local.properties
