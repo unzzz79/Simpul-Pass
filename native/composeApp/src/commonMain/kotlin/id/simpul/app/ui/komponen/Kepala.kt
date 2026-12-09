@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lock
@@ -39,6 +40,7 @@ fun Kepala(
     gelap: Boolean,
     onTema: () -> Unit,
     onKunci: () -> Unit,
+    onBaru: (() -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxWidth()
@@ -70,6 +72,11 @@ fun Kepala(
                 )
             }
 
+            onBaru?.let {
+                IconButton(it) {
+                    Icon(Icons.Filled.Add, contentDescription = "Item baru")
+                }
+            }
             IconButton(onKunci) {
                 Icon(Icons.Filled.Lock, contentDescription = "Kunci brankas")
             }

@@ -34,3 +34,6 @@ native/.gradle
 native/build
 native/composeApp/build
 native/local.properties
+
+# berkas sementara Kotlin
+.kotlin/

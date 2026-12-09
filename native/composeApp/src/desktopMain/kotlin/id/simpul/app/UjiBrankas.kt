@@ -33,11 +33,23 @@ fun main() {
     periksa("daftar awal kosong", a.daftarItem().isEmpty())
 
     // 2. simpan item
-    a.tambahItem(Item("", "Gmail", "rizky@contoh.id", "Pribadi"))
+    a.tambahItem(
+        Item(
+            judul = "Gmail",
+            pengguna = "rizky@contoh.id",
+            sandi = "SandiItem#2026!panjang",
+            domain = "gmail.com",
+            catatan = "akun kerja",
+            brankas = "Pribadi",
+        ),
+    )
     val isi = a.daftarItem()
     periksa("satu item tersimpan", isi.size == 1)
     periksa("judul benar", isi.firstOrNull()?.judul == "Gmail")
     periksa("brankas benar", isi.firstOrNull()?.brankas == "Pribadi")
+    periksa("sandi item tersimpan", isi.firstOrNull()?.sandi == "SandiItem#2026!panjang")
+    periksa("domain tersimpan", isi.firstOrNull()?.domain == "gmail.com")
+    periksa("catatan tersimpan", isi.firstOrNull()?.catatan == "akun kerja")
 
     // 3. tutup lalu buka lagi dengan sandi benar
     a.kunci()

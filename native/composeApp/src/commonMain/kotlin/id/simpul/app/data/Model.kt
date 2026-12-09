@@ -7,10 +7,13 @@ package id.simpul.app.data
  * lapisan tampilan tidak perlu tahu soal UniFFI.
  */
 data class Item(
-    val id: String,
+    val id: String = "",
     val judul: String,
-    val pengguna: String,
-    val brankas: String,
+    val pengguna: String = "",
+    val sandi: String = "",
+    val catatan: String = "",
+    val domain: String = "",
+    val brankas: String = "Pribadi",
     val kategori: String = "login",
 )
 

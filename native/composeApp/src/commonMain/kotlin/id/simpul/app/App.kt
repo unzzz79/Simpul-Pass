@@ -25,6 +25,7 @@ import id.simpul.app.ui.komponen.NavBawah
 import id.simpul.app.ui.komponen.PanelDetail
 import id.simpul.app.ui.komponen.SisiBrankas
 import id.simpul.app.ui.layar.Beranda
+import id.simpul.app.ui.layar.FormItem
 import id.simpul.app.ui.layar.LayarBuat
 import id.simpul.app.ui.layar.LayarKunci
 import id.simpul.app.ui.layar.LayarMonitor
@@ -39,13 +40,14 @@ import id.simpul.app.ui.tema.TemaSimpul
  * `ui/layar`, semua potongan kecil di `ui/komponen`.
  */
 @Composable
-fun App() {
+fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
     var gelap by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(Tab.Brankas) }
     var cari by remember { mutableStateOf("") }
     var dipilih by remember { mutableStateOf<String?>(null) }
 
-    val status = remember { StatusBrankas(brankasLokal()) }
+    val status = statusBrankas ?: remember { StatusBrankas(brankasLokal()) }
+    var formulir by remember { mutableStateOf(formulirAwal) }
 
     TemaSimpul(gelap) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -61,6 +63,20 @@ fun App() {
             val daftar = status.item.cari(cari)
             val terpilih = daftar.firstOrNull { it.id == dipilih }
 
+            if (formulir) {
+                FormItem(
+                    brankasTersedia = status.brankas().ifEmpty { listOf("Pribadi") },
+                    onSimpan = { baru ->
+                        if (status.tambah(baru)) {
+                            formulir = false
+                            tab = Tab.Brankas
+                        }
+                    },
+                    onBatal = { formulir = false },
+                )
+                return@Surface
+            }
+
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 /* Di bawah 700dp kolom brankas 260dp menyisakan terlalu
                    sedikit ruang untuk daftar, jadi ponsel memakai satu kolom. */
@@ -73,6 +89,7 @@ fun App() {
                             gelap = gelap,
                             onTema = { gelap = !gelap },
                             onKunci = { status.kunci() },
+                            onBaru = { formulir = true },
                         )
                         Box(Modifier.weight(1f)) {
                             IsiTab(
@@ -83,7 +100,7 @@ fun App() {
                                 terpilih = terpilih,
                                 onPilih = { dipilih = it.id },
                                 jumlahItem = status.item.size,
-                                onItemBaru = { tab = Tab.Buat },
+                                onItemBaru = { formulir = true },
                             )
                         }
                         NavBawah(tab) { tab = it }
@@ -103,6 +120,7 @@ fun App() {
                                 gelap = gelap,
                                 onTema = { gelap = !gelap },
                                 onKunci = { status.kunci() },
+                                onBaru = { formulir = true },
                             )
                             Box(Modifier.weight(1f)) {
                                 if (tab == Tab.Brankas) {
@@ -130,7 +148,7 @@ fun App() {
                                         terpilih = terpilih,
                                         onPilih = { dipilih = it.id },
                                         jumlahItem = status.item.size,
-                                        onItemBaru = { tab = Tab.Buat },
+                                        onItemBaru = { formulir = true },
                                     )
                                 }
                             }
