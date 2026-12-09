@@ -31,6 +31,7 @@ import { Sidebar } from './komponen/Sidebar'
 import { KepalaPonsel } from './komponen/ponsel/KepalaPonsel'
 import { NavBawah, type TabPonsel } from './komponen/ponsel/NavBawah'
 import { Pembuat } from './komponen/ponsel/Pembuat'
+import { LembarBuat } from './komponen/ponsel/LembarBuat'
 import { Splash } from './komponen/Splash'
 
 const LAMA_SPLASH = 600
@@ -89,6 +90,8 @@ export default function App() {
   const [terpilih, setTerpilih] = useState<string[]>([])
   const [pindahMassal, setPindahMassal] = useState(false)
   const [bukaImpor, setBukaImpor] = useState(false)
+  /* lembar pilihan saat tombol + di ponsel ditekan */
+  const [lembarBuat, setLembarBuat] = useState(false)
 
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)
@@ -712,6 +715,30 @@ export default function App() {
           onPilih={(b) => void pindahkan(pindah, b)}
         />
       )}
+
+      {/* tombol + mengambang: hanya di ponsel, di atas bilah tab */}
+      {layar === 'brankas' && !kartu && !modalBrankas && (
+        <button
+          className="pon-fab"
+          onClick={() => setLembarBuat(true)}
+          aria-label={t('pon.buat.judul')}
+        >
+          <Ikon ikon={IKON.tambah} size={24} tebal={2.4} />
+        </button>
+      )}
+
+      <LembarBuat
+        terbuka={lembarBuat}
+        onTutup={() => setLembarBuat(false)}
+        onItem={() => {
+          setLembarBuat(false)
+          tombolBuat()
+        }}
+        onBrankas={() => {
+          setLembarBuat(false)
+          setModalBrankas({ mode: 'baru', asal: 'samping' })
+        }}
+      />
 
       <NavBawah aktif={tabPonsel} onPilih={pilihTab} />
 

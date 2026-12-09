@@ -47,6 +47,10 @@ const TEKS: Record<string, Empat> = {
   'pon.tab.monitor': ['Monitor', 'Monitor', 'モニター', '监控'],
   'pon.tab.setelan': ['Pengaturan', 'Settings', '設定', '设置'],
   'pon.tab.pembuat': ['Pembuat sandi', 'Password generator', 'パスワード生成', '密码生成器'],
+  'pon.buat.judul': ['Buat', 'Create', '作成', '创建'],
+  'pon.buat.item.ket': ['Simpan sandi, catatan, atau kartu ke brankas', 'Save a password, note, or card to a vault', 'パスワードやメモを保管庫に保存', '将密码、笔记或卡片保存到保险库'],
+  'pon.buat.brankas': ['Brankas baru', 'New vault', '新しい保管庫', '新建保险库'],
+  'pon.buat.brankas.ket': ['Kelompokkan item dengan brankas tersendiri', 'Group items in their own vault', '項目を専用の保管庫にまとめる', '将项目归入独立保险库'],
   'pon.buat.ket': ['Tambahkan item baru, atau buat sandi kuat lebih dulu.', 'Add a new item, or generate a strong password first.', '新しい項目を追加するか、先に強いパスワードを作成します。', '添加新项目，或先生成强密码。'],
   'pon.buat.item': ['Item baru', 'New item', '新しい項目', '新建项目'],
 
