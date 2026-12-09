@@ -56,9 +56,6 @@ const TEKS: Record<string, Empat> = {
   'nav.kunci': ['Kunci SIMPUL', 'Lock SIMPUL', 'SIMPUL をロック', '锁定 SIMPUL'],
   'nav.seluler': ['Dapatkan aplikasi seluler', 'Get the mobile app', 'モバイルアプリを入手', '获取移动应用'],
   'nav.setelan': ['Setelan', 'Settings', '設定', '设置'],
-  /* tombol pelipat sidebar: menyebut hasilnya, bukan arah panahnya */
-  'nav.lipat': ['Sembunyikan brankas', 'Hide vaults', '保管庫を隠す', '隐藏保险库'],
-  'nav.buka.lipat': ['Tampilkan brankas', 'Show vaults', '保管庫を表示', '显示保险库'],
   'nav.terang': ['Mode terang', 'Light mode', 'ライトモード', '浅色模式'],
   'nav.gelap': ['Mode gelap', 'Dark mode', 'ダークモード', '深色模式'],
   'nav.brankas.baru': ['Brankas baru', 'New vault', '新しい保管庫', '新建保险库'],

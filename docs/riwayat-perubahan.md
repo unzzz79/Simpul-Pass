@@ -26,32 +26,6 @@ Terukur: peti `380px 380px`, body 760x560 tanpa luber, 11 akun, sandi
 
 ---
 
-## Build 09 Des 2026 · 08:xx — tata letak dua kolom: sidebar brankas bisa dilipat
-
-Sidebar Brankas 270px membuat daftar item hanya selebar 409px pada jendela
-1240px. Tombol lipat di kepala kolom daftar menyembunyikan sidebar sehingga
-tersisa **dua kolom: daftar | detail**, dan daftar melebar ke 522px.
-
-- kolom sidebar **dibuang dari grid**, bukan dibuat selebar 0 — jalur 0px
-  masih menyisakan garis tepi dan menggeser daftar beberapa piksel
-- jumlah nama di `grid-template-areas` harus sama dengan jumlah kolom;
-  versi dua kolom memakai `'semat semat'` / `'daftar detail'`
-- pilihan diingat di `localStorage` (`simpul.sidebar.lipat`) karena ini
-  preferensi tata letak, bukan keadaan sesaat
-- label tombol menyebut hasilnya ("Sembunyikan brankas" / "Tampilkan
-  brankas"), bukan arah panahnya
-
-Terukur pada jendela 1240px, item terpilih:
-
-```
-tiga kolom   [270, 409, 561]   sidebar 270   daftar 409   detail 561
-dua kolom    [522, 718]        sidebar —     daftar 522   detail 718
-```
-
-`tsc --noEmit` bersih; `cek:bahasa` 315 kunci, 0 mati.
-
----
-
 ## Build 08 Des 2026 · 04:xx — perbaikan: kelas `buka` bentrok dengan layar kunci
 
 **Commit kode:** `d3b77e4`

@@ -345,47 +345,6 @@ input[type='password']::-webkit-textfield-decoration-container {
   overflow: hidden;
 }
 
-/*
- * Sidebar dilipat: tinggal dua kolom (daftar | detail).
- *
- * Kolom sidebar dibuang dari grid, bukan dibuat selebar 0 — jalur selebar 0
- * tetap menyisakan garis tepi dan menggeser daftar beberapa piksel.
- * Jumlah nama di grid-template-areas harus sama dengan jumlah kolom.
- */
-.isi.sidebar-lipat {
-  grid-template-columns: minmax(190px, 695fr) minmax(425px, 955fr);
-  grid-template-areas:
-    'semat semat'
-    'daftar detail';
-}
-
-.isi.sidebar-lipat .sidebar {
-  display: none;
-}
-
-/* panah pelipat mengarah ke kiri saat sidebar masih terbuka */
-.panah-lipat {
-  transform: rotate(180deg);
-}
-
-/* dan ke kanan saat sidebar sedang dilipat */
-.panah-buka {
-  transform: none;
-}
-
-.sidebar {
-    display: none;
-  }
-
-  /* panah pelipat: mengarah ke kiri saat sidebar terbuka */
-  .panah-lipat {
-    transform: rotate(180deg);
-  }
-
-  .daftar .kontrol .tombol-saring[title] {
-    flex: 0 0 auto;
-  }
-
 .sidebar {
   grid-area: sidebar;
 }
