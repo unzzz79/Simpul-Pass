@@ -8,6 +8,24 @@ berganti, jadi versi diukur dari commit terakhir.
 
 ---
 
+## Build 09 Des 2026 · 09:xx — popup ekstensi jadi dua kolom
+
+Popup berpindah layar (daftar -> rincian -> kembali). Sekarang berdampingan:
+**daftar | rincian**, lebar 760px.
+
+- setiap kolom `min-height: 0`; tanpa itu daftar panjang mendorong popup
+  melewati batas tinggi 560px
+- kolom kanan punya keadaan kosong "Belum ada yang dipilih"
+- baris yang terbuka ditandai `.dipilih`; tombol kembali dihapus, Escape
+  mengosongkan pilihan
+- animasi geser diganti pudar 150ms — geser terasa berkedip kalau kolom
+  kanan berganti tiap klik
+
+Terukur: peti `380px 380px`, body 760x560 tanpa luber, 11 akun, sandi
+`••••••••••`, baris `.dipilih` = 1.
+
+---
+
 ## Build 09 Des 2026 · 08:xx — tata letak dua kolom: sidebar brankas bisa dilipat
 
 Sidebar Brankas 270px membuat daftar item hanya selebar 409px pada jendela
