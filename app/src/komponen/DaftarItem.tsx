@@ -26,6 +26,8 @@ type Props = {
   onPilih: (id: string) => void
   onBuat: () => void
   onImpor: () => void
+  /** jalan ke Monitor dari ringkasan di kaki daftar (ponsel) */
+  onMonitor?: () => void
   /** kata kunci pencarian aktif; kosong berarti tidak sedang mencari */
   cari: string
 }
@@ -46,7 +48,7 @@ const LABEL_SARING: Record<Exclude<Saring, null>, string> = {
 
 /** Kolom tengah: chip sematan, kontrol (saring/urut/pilih), dan daftar item. */
 export function DaftarItem(props: Props) {
-  const { daftar, totalItem, aktifId, urutNaik, saring, pilihMode, terpilih } = props
+  const { daftar, totalItem, aktifId, urutNaik, saring, pilihMode, terpilih, onMonitor } = props
   const [bukaSaring, setBukaSaring] = useState(false)
   const kotakSaring = useRef<HTMLDivElement>(null)
 
@@ -205,6 +207,16 @@ export function DaftarItem(props: Props) {
                   : t('daftar.kosong.brankas')}
             </div>
           ))}
+
+        {/* ringkasan di kaki daftar; hanya tampil di ponsel */}
+        {onMonitor && daftar.length > 0 && (
+          <button className="pon-ringkas" onClick={onMonitor}>
+            <span>{t('pon.ringkas.jumlah', { n: daftar.length })}</span>
+            <span className="pon-ringkas-aksi">
+              {t('pon.ringkas.monitor')} <Ikon ikon={IKON.panah} size={13} />
+            </span>
+          </button>
+        )}
       </div>
     </section>
   )

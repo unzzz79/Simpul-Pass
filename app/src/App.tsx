@@ -33,6 +33,7 @@ import { NavBawah, type TabPonsel } from './komponen/ponsel/NavBawah'
 import { Pembuat } from './komponen/ponsel/Pembuat'
 import { LembarBuat } from './komponen/ponsel/LembarBuat'
 import { LembarDetail } from './komponen/ponsel/LembarDetail'
+import { KartuBrankas } from './komponen/ponsel/KartuBrankas'
 import { Splash } from './komponen/Splash'
 
 const LAMA_SPLASH = 600
@@ -544,6 +545,7 @@ export default function App() {
               onBuat={tombolBuat}
               onImpor={bukaImporCadangan}
               cari={cari}
+              onMonitor={() => setLayar('monitor')}
             />
 
             <LembarDetail terbuka={!!dipilih} onTutup={() => setDipilih(null)}>
@@ -715,6 +717,18 @@ export default function App() {
           daftar={vault.brankas}
           onTutup={() => setPindah(null)}
           onPilih={(b) => void pindahkan(pindah, b)}
+        />
+      )}
+
+      {/* daftar brankas mengambang: pengganti sidebar di layar sempit */}
+      {layar === 'brankas' && !kartu && !modalBrankas && (
+        <KartuBrankas
+          daftar={vault.brankas}
+          aktif={brankasAktif}
+          jumlah={(nama) => vault.items.filter((i) => i.brankas === nama).length}
+          onPilih={(nama) => setBrankasAktif(nama)}
+          onSemua={() => setBrankasAktif(null)}
+          onBrankasBaru={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}
         />
       )}
 
