@@ -32,6 +32,7 @@ import { KepalaPonsel } from './komponen/ponsel/KepalaPonsel'
 import { NavBawah, type TabPonsel } from './komponen/ponsel/NavBawah'
 import { Pembuat } from './komponen/ponsel/Pembuat'
 import { LembarBuat } from './komponen/ponsel/LembarBuat'
+import { LembarDetail } from './komponen/ponsel/LembarDetail'
 import { Splash } from './komponen/Splash'
 
 const LAMA_SPLASH = 600
@@ -545,6 +546,7 @@ export default function App() {
               cari={cari}
             />
 
+            <LembarDetail terbuka={!!dipilih} onTutup={() => setDipilih(null)}>
             <PanelDetail
               key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}
@@ -560,6 +562,7 @@ export default function App() {
               onTag={() => itemAktif && tambahTag(itemAktif)}
               onBukaNode={bukaNode}
             />
+            </LembarDetail>
           </>
         )}
 
