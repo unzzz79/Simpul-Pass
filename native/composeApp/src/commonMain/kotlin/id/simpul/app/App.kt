@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,42 +68,196 @@ fun App() {
     var terbuka by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(Tab.Brankas) }
     var cari by remember { mutableStateOf("") }
+    var dipilih by remember { mutableStateOf<Item?>(null) }
 
     TemaSimpul(gelap) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             if (!terbuka) {
                 LayarKunci { terbuka = true }
             } else {
-                Column(Modifier.fillMaxSize()) {
-                    Kepala(
-                        jumlah = contoh.size,
-                        gelap = gelap,
-                        onTema = { gelap = !gelap },
-                        onKunci = { terbuka = false },
-                    )
+                /*
+                 * Satu kode, tiga susunan: lebar jendela yang menentukan.
+                 * Komponennya sama, hanya disusun berbeda.
+                 */
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val sempit = maxWidth < 700.dp
 
-                    Box(Modifier.weight(1f)) {
-                        when (tab) {
-                            Tab.Brankas -> Beranda(
-                                items = contoh.filter {
-                                    cari.isBlank() ||
-                                        it.judul.contains(cari, true) ||
-                                        it.pengguna.contains(cari, true)
-                                },
-                                cari = cari,
-                                onCari = { cari = it },
+                    if (sempit) {
+                        Column(Modifier.fillMaxSize()) {
+                            Kepala(
+                                jumlah = contoh.size,
+                                gelap = gelap,
+                                onTema = { gelap = !gelap },
+                                onKunci = { terbuka = false },
                             )
+                            Box(Modifier.weight(1f)) {
+                                when (tab) {
+                                    Tab.Brankas -> Beranda(saring(cari), cari, { cari = it }, dipilih, { dipilih = it })
+                                    Tab.Buat -> LayarBuat()
+                                    Tab.Monitor -> LayarMonitor(contoh.size)
+                                    Tab.Pengaturan -> LayarPengaturan()
+                                }
+                            }
+                            NavBawah(tab) { tab = it }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxSize()) {
+                            SisiBrankas(tab) { tab = it }
 
-                            Tab.Buat -> LayarBuat()
-                            Tab.Monitor -> LayarMonitor(contoh.size)
-                            Tab.Pengaturan -> LayarPengaturan()
+                            Column(Modifier.weight(1f)) {
+                                Kepala(
+                                    jumlah = contoh.size,
+                                    gelap = gelap,
+                                    onTema = { gelap = !gelap },
+                                    onKunci = { terbuka = false },
+                                )
+                                Box(Modifier.weight(1f)) {
+                                    when (tab) {
+                                        Tab.Brankas -> Row(Modifier.fillMaxSize()) {
+                                            Box(Modifier.weight(1f)) {
+                                                Beranda(
+                                                    items = saring(cari),
+                                                    cari = cari,
+                                                    onCari = { cari = it },
+                                                    aktif = dipilih,
+                                                    onPilih = { dipilih = it },
+                                                )
+                                            }
+                                            PanelDetail(
+                                                item = dipilih ?: saring(cari).firstOrNull(),
+                                                modifier = Modifier.width(360.dp),
+                                            )
+                                        }
+
+                                        Tab.Buat -> LayarBuat()
+                                        Tab.Monitor -> LayarMonitor(contoh.size)
+                                        Tab.Pengaturan -> LayarPengaturan()
+                                    }
+                                }
+                            }
                         }
                     }
-
-                    NavBawah(tab) { tab = it }
                 }
             }
         }
+    }
+}
+
+/** daftar item yang lolos pencarian */
+private fun saring(kata: String) = contoh.filter {
+    kata.isBlank() ||
+        it.judul.contains(kata, true) ||
+        it.pengguna.contains(kata, true)
+}
+
+/* ---------- sisi brankas (desktop) ---------- */
+
+@Composable
+private fun SisiBrankas(aktif: Tab, onPilih: (Tab) -> Unit) {
+    Column(
+        Modifier.width(260.dp).fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(12.dp),
+    ) {
+        Text(
+            "BRANKAS",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+
+        NavSisi("Semua item", contoh.size, aktif == Tab.Brankas) { onPilih(Tab.Brankas) }
+        NavSisi("Pribadi", contoh.count { it.brankas == "Pribadi" }, false) { onPilih(Tab.Brankas) }
+
+        Spacer(Modifier.height(14.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.height(10.dp))
+
+        NavSisi("Monitor", null, aktif == Tab.Monitor) { onPilih(Tab.Monitor) }
+        NavSisi("Pengaturan", null, aktif == Tab.Pengaturan) { onPilih(Tab.Pengaturan) }
+    }
+    VerticalDivider(color = MaterialTheme.colorScheme.outline)
+}
+
+@Composable
+private fun NavSisi(teks: String, jumlah: Int?, aktif: Boolean, onKlik: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+            .background(if (aktif) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .clickable(onClick = onKlik)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            teks,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (aktif) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        if (jumlah != null) {
+            Text(
+                jumlah.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/* ---------- panel detail (desktop) ---------- */
+
+@Composable
+private fun PanelDetail(item: Item?, modifier: Modifier = Modifier) {
+    if (item == null) {
+        Box(modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Text(
+                "Pilih satu item",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
+
+    Column(
+        modifier.fillMaxHeight()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(18.dp),
+    ) {
+        Text(item.judul, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            item.brankas,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        KartuDetail("Email atau nama pengguna", item.pengguna)
+        Spacer(Modifier.height(10.dp))
+        KartuDetail("Kata sandi", "••••••••••")
+        Spacer(Modifier.height(10.dp))
+        KartuDetail("Situs web", "contoh.id")
+    }
+}
+
+@Composable
+private fun KartuDetail(label: String, nilai: String) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
+            .padding(12.dp),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(nilai, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -247,7 +402,13 @@ private fun Kepala(jumlah: Int, gelap: Boolean, onTema: () -> Unit, onKunci: () 
 /* ---------- beranda ---------- */
 
 @Composable
-private fun Beranda(items: List<Item>, cari: String, onCari: (String) -> Unit) {
+private fun Beranda(
+    items: List<Item>,
+    cari: String,
+    onCari: (String) -> Unit,
+    aktif: Item? = null,
+    onPilih: (Item) -> Unit = {},
+) {
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = cari,
@@ -265,7 +426,7 @@ private fun Beranda(items: List<Item>, cari: String, onCari: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             items(items) { item ->
-                BarisItem(item)
+                BarisItem(item, item.id == aktif?.id) { onPilih(item) }
             }
             item { Spacer(Modifier.height(80.dp)) }
         }
@@ -273,12 +434,19 @@ private fun Beranda(items: List<Item>, cari: String, onCari: (String) -> Unit) {
 }
 
 @Composable
-private fun BarisItem(item: Item) {
+private fun BarisItem(item: Item, terpilih: Boolean, onKlik: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
-            .clickable { }
+            .background(
+                if (terpilih) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surface,
+            )
+            .border(
+                1.dp,
+                if (terpilih) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                RoundedCornerShape(13.dp),
+            )
+            .clickable(onClick = onKlik)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
