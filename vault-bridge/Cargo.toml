@@ -1,0 +1,23 @@
+[package]
+name = "vault-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Jembatan UniFFI: vault-core untuk aplikasi native (Kotlin/Compose)"
+
+[lib]
+name = "vault_bridge"
+# cdylib: dipanggil Kotlin lewat JNA (desktop) dan JNI (Android)
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+vault-core = { path = "../vault-core" }
+uniffi = { version = "0.28", features = ["cli"] }
+thiserror = "1"
+serde_json = "1"
+
+[build-dependencies]
+uniffi = { version = "0.28", features = ["build"] }
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
