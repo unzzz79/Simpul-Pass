@@ -26,6 +26,10 @@ type Props = {
   onPilih: (id: string) => void
   onBuat: () => void
   onImpor: () => void
+  /** melipat sidebar sehingga tersisa dua kolom: daftar | detail */
+  onLipat?: () => void
+  /** true bila sidebar sedang dilipat — menentukan arah panah dan label */
+  sidebarLipat?: boolean
   /** kata kunci pencarian aktif; kosong berarti tidak sedang mencari */
   cari: string
 }
@@ -46,7 +50,7 @@ const LABEL_SARING: Record<Exclude<Saring, null>, string> = {
 
 /** Kolom tengah: chip sematan, kontrol (saring/urut/pilih), dan daftar item. */
 export function DaftarItem(props: Props) {
-  const { daftar, totalItem, aktifId, urutNaik, saring, pilihMode, terpilih } = props
+  const { daftar, totalItem, aktifId, urutNaik, saring, pilihMode, terpilih, onLipat, sidebarLipat } = props
   const [bukaSaring, setBukaSaring] = useState(false)
   const kotakSaring = useRef<HTMLDivElement>(null)
 
@@ -68,6 +72,15 @@ export function DaftarItem(props: Props) {
   return (
     <section className="daftar">
       <div className="kontrol">
+        {onLipat && (
+          <button
+            className="tombol-saring"
+            onClick={onLipat}
+            title={t(sidebarLipat ? 'nav.buka.lipat' : 'nav.lipat')}
+          >
+            <Ikon ikon={IKON.panah} size={14} className={sidebarLipat ? 'panah-buka' : 'panah-lipat'} />
+          </button>
+        )}
         <div className="saring" ref={kotakSaring}>
           <button
             className={'tombol-saring' + (saring ? ' aktif' : '')}

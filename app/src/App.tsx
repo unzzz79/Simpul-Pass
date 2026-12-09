@@ -65,6 +65,19 @@ export default function App() {
   const [terpilih, setTerpilih] = useState<string[]>([])
   const [pindahMassal, setPindahMassal] = useState(false)
   const [bukaImpor, setBukaImpor] = useState(false)
+  /*
+   * Sidebar dilipat: tinggal dua kolom (daftar | detail).
+   *
+   * Diingat di localStorage karena ini preferensi tata letak, bukan keadaan
+   * sesaat — pemakaian layar sempit tidak ingin melipat ulang tiap buka.
+   */
+  const [sidebarLipat, setSidebarLipat] = useState(() => {
+    try {
+      return localStorage.getItem('simpul.sidebar.lipat') === '1'
+    } catch {
+      return false
+    }
+  })
 
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)
@@ -171,6 +184,18 @@ export default function App() {
      tampil di "Semua item". Jadi tidak perlu membuat brankas apa pun lebih
      dulu, dan membuka lalu menutup layar impor tidak meninggalkan jejak. */
   const bukaImporCadangan = () => setBukaImpor(true)
+
+  const lipatSidebar = () => {
+    setSidebarLipat((v) => {
+      const baru = !v
+      try {
+        localStorage.setItem('simpul.sidebar.lipat', baru ? '1' : '0')
+      } catch {
+        /* localStorage bisa ditolak; tata letak tetap bekerja sesi ini */
+      }
+      return baru
+    })
+  }
 
   const tombolBuat = () => {
     if (vault.brankas.length === 0) {
@@ -454,7 +479,7 @@ export default function App() {
         }
       />
 
-      <div className="isi">
+      <div className={'isi' + (sidebarLipat ? ' sidebar-lipat' : '')}>
         <Sidebar
           items={vault.items}
           brankas={vault.brankas}
@@ -505,6 +530,8 @@ export default function App() {
               onBuat={tombolBuat}
               onImpor={bukaImporCadangan}
               cari={cari}
+              onLipat={lipatSidebar}
+              sidebarLipat={sidebarLipat}
             />
 
             <PanelDetail
