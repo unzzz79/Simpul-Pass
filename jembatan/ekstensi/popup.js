@@ -62,8 +62,9 @@ const daftar = el('daftar')
 const kotakCari = el('cari')
 const kosong = el('kosong')
 const chipBaris = el('chipBaris')
-const layarDaftar = el('layarDaftar')
-const layarRinci = el('layarRinci')
+const rinciPanel = el('rinciPanel')
+const rinciKosong = el('rinciKosong')
+const rinciTanda = el('rinciTanda')
 
 let domainTab = ''
 let semuaItem = []
@@ -137,9 +138,11 @@ function gambarDaftar() {
     const r = rupa(akun.kategori)
 
     const b = document.createElement('button')
-    b.className = 'akun'
+    b.className = 'akun' + (akunAktif && akunAktif.id === akun.id ? ' dipilih' : '')
     b.type = 'button'
     b.setAttribute('role', 'option')
+    b.setAttribute('aria-selected', String(!!akunAktif && akunAktif.id === akun.id))
+    b.dataset.id = akun.id
 
     const tanda = document.createElement('span')
     const gambar = akun.ikon || (akun.domain ? 'https://' + akun.domain + '/favicon.ico' : '')
@@ -292,18 +295,32 @@ async function bukaRinci(akun) {
   if (d.catatan) wadah.append(baris('Catatan', d.catatan))
   if (d.tag?.length) wadah.append(baris('Tag', d.tag.join(', ')))
 
-  layarDaftar.hidden = true
-  layarRinci.hidden = false
-  layarRinci.dataset.masuk = '1'
-  setTimeout(() => delete layarRinci.dataset.masuk, 220)
+  /* tanda kategori di kepala rincian memakai warna akun yang dibuka */
+  rinciTanda.textContent = inisial(d.judul || akun.judul)
+  rinciTanda.style.setProperty('--tile-warna', r.warna)
+  rinciTanda.style.setProperty('--tile-latar', r.latar)
+
+  rinciKosong.hidden = true
+  rinciPanel.hidden = false
+
+  /* sorot baris yang sedang terbuka, tanpa menggambar ulang seluruh daftar */
+  for (const b of daftar.children) b.classList.remove('dipilih')
+  const indeks = [...daftar.children].findIndex((b) => b.dataset.id === akun.id)
+  if (indeks >= 0) {
+    const baris = daftar.children[indeks]
+    baris.classList.add('dipilih')
+    baris.setAttribute('aria-selected', 'true')
+  }
 }
 
 function kembali() {
-  layarRinci.hidden = true
-  layarDaftar.hidden = false
-  layarDaftar.dataset.masuk = '1'
-  setTimeout(() => delete layarDaftar.dataset.masuk, 220)
+  rinciPanel.hidden = true
+  rinciKosong.hidden = false
   akunAktif = null
+  for (const b of daftar.children) {
+    b.classList.remove('dipilih')
+    b.setAttribute('aria-selected', 'false')
+  }
   kotakCari.focus()
 }
 
@@ -435,7 +452,6 @@ el('btnBuat').addEventListener('click', () => {
   window.close()
 })
 
-el('btnKembali').addEventListener('click', kembali)
 el('btnIsi').addEventListener('click', isiDiSitus)
 
 let jedaCari = 0
@@ -445,11 +461,9 @@ kotakCari.addEventListener('input', () => {
 })
 
 document.addEventListener('keydown', (e) => {
-  if (!layarRinci.hidden) {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      kembali()
-    }
+  if (e.key === 'Escape' && akunAktif) {
+    e.preventDefault()
+    kembali()
     return
   }
   if (isi.hidden) return
@@ -472,5 +486,10 @@ document.addEventListener('keydown', (e) => {
     }
   }
 })
+
+/* ikon kolom kanan saat belum ada akun dipilih */
+el('rinciKosongIkon').innerHTML = ikonJalur(
+  '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+)
 
 muat()

@@ -69,7 +69,12 @@
 
 html,
 body {
-  width: 380px;
+  /*
+   * Dua kolom: daftar 380px + rincian 380px.
+   * 760 masih di bawah batas popup Chromium (800px), dan angka 380 yang
+   * sama dengan lebar versi satu kolom supaya daftar tidak berubah rupa.
+   */
+  width: 760px;
   /* tanpa ini scrollbar vertikal 9px memakan lebar dan memunculkan
      scrollbar horizontal yang tidak perlu */
   overflow-x: hidden;
@@ -82,9 +87,33 @@ body {
 }
 
 body {
+  max-height: 560px;
+}
+
+/*
+ * `peti` adalah bingkai dua kolom. `min-height: 0` pada tiap jalur wajib:
+ * tanpa itu kolom menolak menyusut dan daftar yang panjang mendorong
+ * seluruh popup melewati 560px.
+ */
+.peti {
+  display: grid;
+  grid-template-columns: 380px 380px;
+  height: 560px;
+  overflow: hidden;
+}
+
+.sisi {
   display: flex;
   flex-direction: column;
-  max-height: 560px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* pemisah antar kolom: garis peran netral, bukan aksen */
+.sisi-rinci {
+  border-left: 1px solid var(--garis);
+  background: var(--latar);
 }
 
 /* ---------- kepala ---------- */
@@ -431,16 +460,6 @@ body {
 
 /* ================= versi mini aplikasi ================= */
 
-/*
- * Dua lapis layar bertumpuk, bukan satu wadah yang ditukar isinya: popup
- * tidak melompat tingginya saat pindah daftar <-> rincian.
- */
-.layar {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
 /* ---------- chip kategori ---------- */
 
 .chip-baris {
@@ -598,19 +617,92 @@ body {
   color: var(--aksen-teks);
 }
 
-/* ---------- animasi pindah layar ---------- */
+/* ---------- kolom kanan: panel rincian ---------- */
 
-@keyframes geser-masuk {
-  from { opacity: 0; transform: translateX(9px); }
-  to   { opacity: 1; transform: translateX(0); }
+/*
+ * Panel tidak meluncur masuk. Di dua kolom, daftar tetap di tempatnya dan
+ * pemilihan baris sudah cukup memberi umpan balik; animasi geser hanya akan
+ * membuat kolom kanan terasa berkedip tiap ganti akun.
+ */
+.rinci-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  animation: rinci-muncul 150ms ease-out;
 }
 
-.layar[data-masuk="1"] {
-  animation: geser-masuk 170ms cubic-bezier(0.22, 0.75, 0.3, 1);
+@keyframes rinci-muncul {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
+
+.rinci-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  height: 100%;
+  padding: 30px 34px;
+}
+
+.rinci-kosong-ikon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sudut-panel);
+  background: var(--surface-2);
+  color: var(--teks-3);
+}
+
+.rinci-kosong-judul {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rinci-kosong-teks {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  max-width: 30ch;
+}
+
+/* baris akun yang sedang dibuka di kolom kanan */
+.akun.dipilih {
+  background: var(--aksen-muda);
+}
+
+.akun.dipilih .akun-judul {
+  color: var(--aksen-teks);
+}
+
+/*
+ * Tanda kategori di kepala rincian: tile 30px dengan warna kategori, sama
+ * seperti di daftar. Warnanya diisi lewat variabel sebaris dari popup.js.
+ */
+.tanda-kategori {
+  background: var(--tile-latar, var(--surface-2));
+  color: var(--tile-warna, var(--teks-2));
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tanda-kategori img {
+  filter: none;
+}
+
+.nama-rinci {
+  letter-spacing: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layar[data-masuk="1"] {
+  .rinci-panel {
     animation-duration: 1ms;
   }
 }
