@@ -5159,7 +5159,12 @@ textarea.galat-medan:focus {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 2px;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    /*
+     * Bar gestur Android mengambang di atas tepi bawah dan menutupi label tab.
+     * `env()` bernilai 0 di WebView tanpa dukungan safe-area, jadi ruang 22px
+     * dipasang tetap sebagai alas.
+     */
+    padding: 6px 6px calc(22px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--garis);
     background: var(--surface);
     flex: none;
