@@ -70,6 +70,9 @@
 html,
 body {
   width: 380px;
+  /* tanpa ini scrollbar vertikal 9px memakan lebar dan memunculkan
+     scrollbar horizontal yang tidak perlu */
+  overflow-x: hidden;
   background: var(--latar);
   color: var(--teks);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text',
