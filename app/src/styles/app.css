@@ -5550,6 +5550,24 @@ textarea.galat-medan:focus {
   display: contents;
 }
 
+/*
+ * Di desktop, pembungkus kartu bawah (tirai, lembar, isi gulir, tangkai)
+ * harus ikut transparan. Kalau tidak, `.detail-lembar` menjadi anak grid
+ * biasa tanpa `grid-area`, sehingga panel detail jatuh ke baris implisit
+ * di bawah dan kolom daftar menyusut jadi 0 px — daftar item hilang.
+ */
+@media (min-width: 701px) {
+  .pon-tirai,
+  .pon-tangkai-zona {
+    display: none;
+  }
+
+  .detail-lembar,
+  .detail-isi-gulir {
+    display: contents;
+  }
+}
+
 @media (max-width: 700px) {
   .sarung-detail {
     position: fixed;
