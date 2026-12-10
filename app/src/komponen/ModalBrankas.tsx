@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * Kartu brankas: dipakai untuk membuat dan mengubah.
- * Isi: nama, 30 ikon, 30 warna (dua baris), dan hapus untuk mode ubah.
+ * Isi: nama, 30 ikon, 9 warna, dan hapus untuk mode ubah.
  */
 export function ModalBrankas({
   mode,
@@ -31,7 +31,7 @@ export function ModalBrankas({
 }: Props) {
   const [nama, setNama] = useState(awal?.nama ?? '')
   const [ikon, setIkon] = useState(awal?.ikon ?? 'kerja')
-  const [warna, setWarna] = useState(awal?.warna ?? '#1F4FD8')
+  const [warna, setWarna] = useState(awal?.warna ?? '#2563EB')
   const [keluar, setKeluar] = useState(false)
   const [sibuk, setSibuk] = useState(false)
   const [tanyaHapus, setTanyaHapus] = useState(false)
@@ -64,7 +64,7 @@ export function ModalBrankas({
     mode === 'baru' ||
     bersih !== (awal?.nama ?? '') ||
     ikon !== (awal?.ikon ?? 'kerja') ||
-    warna !== (awal?.warna ?? '#1F4FD8')
+    warna !== (awal?.warna ?? '#2563EB')
 
   const Pilihan = IKON_BRANKAS.find((i) => i.id === ikon)!.ikon
 

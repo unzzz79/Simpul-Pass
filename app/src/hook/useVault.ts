@@ -158,7 +158,7 @@ export function useVault() {
   const buatBrankas = async (
     nama: string,
     ikon = 'kerja',
-    warna = '#1F4FD8',
+    warna = '#2563EB',
   ): Promise<boolean> => {
     const bersih = nama.trim()
     if (!bersih) return false

@@ -66,40 +66,26 @@ export const IKON_BRANKAS: { id: string; ikon: LucideIcon; nama: string }[] = [
   { id: 'web', ikon: Globe, nama: 'Web' },
 ]
 
-/** 15 warna aksen. Biru aksen SIMPUL di urutan pertama. */
+/**
+ * Sembilan warna brankas.
+ *
+ * Empat pertama memakai warna yang sama dengan pil tag node (`WARNA_PIL` di
+ * `lib/format.ts`): kuning, biru, ungu, hijau — supaya brankas dan tag terlihat
+ * satu keluarga. Lima sisanya pelengkap: merah, pink, oranye, sian, abu.
+ *
+ * Sebelumnya ada 30 warna (dua baris); terlalu banyak untuk dipilih cepat dan
+ * setengahnya nyaris tidak bisa dibedakan.
+ */
 export const WARNA_BRANKAS: { id: string; nilai: string; nama: string }[] = [
-  { id: 'biru', nilai: '#1F4FD8', nama: 'Biru' },
-  { id: 'indigo', nilai: '#4F46E5', nama: 'Indigo' },
-  { id: 'violet', nilai: '#7C3AED', nama: 'Violet' },
-  { id: 'fuchsia', nilai: '#C026D3', nama: 'Fuchsia' },
-  { id: 'pink', nilai: '#DB2777', nama: 'Pink' },
-  { id: 'rose', nilai: '#E11D48', nama: 'Rose' },
+  { id: 'kuning', nilai: '#CA8A04', nama: 'Kuning' },
+  { id: 'biru', nilai: '#2563EB', nama: 'Biru' },
+  { id: 'ungu', nilai: '#7C3AED', nama: 'Ungu' },
+  { id: 'hijau', nilai: '#059669', nama: 'Hijau' },
   { id: 'merah', nilai: '#DC2626', nama: 'Merah' },
+  { id: 'pink', nilai: '#DB2777', nama: 'Pink' },
   { id: 'oranye', nilai: '#EA580C', nama: 'Oranye' },
-  { id: 'amber', nilai: '#D97706', nama: 'Amber' },
-  { id: 'limau', nilai: '#65A30D', nama: 'Limau' },
-  { id: 'hijau', nilai: '#16A34A', nama: 'Hijau' },
-  { id: 'zamrud', nilai: '#059669', nama: 'Zamrud' },
-  { id: 'teal', nilai: '#0D9488', nama: 'Teal' },
   { id: 'sian', nilai: '#0891B2', nama: 'Sian' },
-  { id: 'baja', nilai: '#64748B', nama: 'Baja' },
-
-  // baris kedua — semua terang, senada tapi lebih cerah dari baris pertama
-  { id: 'biru-cerah', nilai: '#3B82F6', nama: 'Biru cerah' },
-  { id: 'indigo-cerah', nilai: '#6366F1', nama: 'Indigo cerah' },
-  { id: 'ungu-cerah', nilai: '#A855F7', nama: 'Ungu cerah' },
-  { id: 'fuchsia-cerah', nilai: '#D946EF', nama: 'Fuchsia cerah' },
-  { id: 'pink-cerah', nilai: '#EC4899', nama: 'Pink cerah' },
-  { id: 'merah-cerah', nilai: '#EF4444', nama: 'Merah cerah' },
-  { id: 'kuning', nilai: '#FACC15', nama: 'Kuning' },
-  { id: 'emas', nilai: '#EAB308', nama: 'Emas' },
-  { id: 'oranye-cerah', nilai: '#F97316', nama: 'Oranye cerah' },
-  { id: 'amber-cerah', nilai: '#F59E0B', nama: 'Amber cerah' },
-  { id: 'limau-cerah', nilai: '#84CC16', nama: 'Limau cerah' },
-  { id: 'hijau-cerah', nilai: '#22C55E', nama: 'Hijau cerah' },
-  { id: 'zamrud-cerah', nilai: '#10B981', nama: 'Zamrud cerah' },
-  { id: 'teal-cerah', nilai: '#14B8A6', nama: 'Teal cerah' },
-  { id: 'sian-cerah', nilai: '#06B6D4', nama: 'Sian cerah' },
+  { id: 'abu', nilai: '#64748B', nama: 'Abu' },
 ]
 
 export function ikonBrankas(id: string): LucideIcon {
@@ -107,7 +93,7 @@ export function ikonBrankas(id: string): LucideIcon {
 }
 
 export function warnaBrankas(nilai?: string): string {
-  return nilai && nilai.startsWith('#') ? nilai : '#1F4FD8'
+  return nilai && nilai.startsWith('#') ? nilai : '#2563EB'
 }
 
 /**

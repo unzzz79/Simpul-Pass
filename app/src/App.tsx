@@ -689,7 +689,7 @@ export default function App() {
               ? {
                   nama: modalBrankas.nama,
                   ikon: vault.gayaBrankas[modalBrankas.nama]?.ikon ?? 'kerja',
-                  warna: vault.gayaBrankas[modalBrankas.nama]?.warna ?? '#1F4FD8',
+                  warna: vault.gayaBrankas[modalBrankas.nama]?.warna ?? '#2563EB',
                 }
               : undefined
           }

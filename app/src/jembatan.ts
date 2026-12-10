@@ -156,7 +156,7 @@ export const pulihkanCadangan = (teks: string, password: string) =>
   invoke<Status>('pulihkan_cadangan', { teks, password })
 export const hapusVault = () => invoke<void>('hapus_vault')
 export const daftarBrankas = () => invoke<string[]>('daftar_brankas')
-export const buatBrankas = (nama: string, ikon = 'kerja', warna = '#1F4FD8') =>
+export const buatBrankas = (nama: string, ikon = 'kerja', warna = '#2563EB') =>
   invoke<string[]>('buat_brankas', { nama, ikon, warna })
 
 export type Gaya = { ikon: string; warna: string }

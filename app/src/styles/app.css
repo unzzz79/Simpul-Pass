@@ -2956,7 +2956,8 @@ svg.lucide {
 
 .kb-warna {
   display: grid;
-  grid-template-columns: repeat(15, 24px);
+  /* sembilan warna brankas, satu baris */
+  grid-template-columns: repeat(9, 24px);
   gap: var(--jarak-2);
   justify-content: space-between;
 }
