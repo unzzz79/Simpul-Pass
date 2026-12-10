@@ -27,10 +27,10 @@ class BrankasAndroid(
     override val sudahAda: Boolean
         get() = berkas.isFile && berkas.length() > 0
 
-    override fun buat(sandi: String) {
+    override fun buat(sandi: String, frasa: List<String>?) {
         AturanSandi.wajib(sandi)
         mesin = try {
-            Brankas.baru(sandi, null)
+            Brankas.baru(sandi, frasa?.joinToString(" "))
         } catch (e: Exception) {
             throw GalatBrankas(e.message ?: "Brankas gagal dibuat.")
         }
