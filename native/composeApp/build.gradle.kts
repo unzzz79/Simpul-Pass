@@ -7,7 +7,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(17)
 
     /* Dua target dari satu kode tampilan. */
     androidTarget()
@@ -65,8 +65,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     sourceSets["main"].jniLibs.srcDir("src/androidMain/jniLibs")
@@ -83,7 +83,7 @@ android {
 
 compose.desktop {
     application {
-        mainClass = "id.simpul.app.UjiSinkronKt"
+        mainClass = "id.simpul.app.MainKt"
 
         nativeDistributions {
             targetFormats(
