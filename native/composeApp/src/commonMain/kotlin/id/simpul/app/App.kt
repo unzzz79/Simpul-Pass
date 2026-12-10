@@ -167,6 +167,7 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                                         PanelDetail(
                                             item = terpilih,
                                             modifier = Modifier.width(360.dp),
+                                            onHapus = { status.hapus(it.id) },
                                         )
                                     }
                                 } else {

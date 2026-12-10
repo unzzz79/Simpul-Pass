@@ -39,10 +39,26 @@ class KlienSinkronJvm : KlienSinkron {
         return isi.item.map { it.keItem() }
     }
 
-    override fun kirim(alamat: String, token: String, item: List<Item>): List<Item> {
+    override fun ambilHapus(alamat: String, token: String): List<JejakHapus> {
+        val jawab = panggil("$alamat/item", "GET", null, token)
+        val isi = runCatching {
+            json.decodeFromString(MuatanItem.serializer(), jawab)
+        }.getOrNull() ?: return emptyList()
+        return isi.hapus
+    }
+
+    override fun kirim(
+        alamat: String,
+        token: String,
+        item: List<Item>,
+        hapus: List<JejakHapus>,
+    ): List<Item> {
         val badan = json.encodeToString(
             MuatanItem.serializer(),
-            MuatanItem(item.map { it.keJaringan(System.currentTimeMillis()) }),
+            MuatanItem(
+                item = item.map { it.keJaringan(System.currentTimeMillis()) },
+                hapus = hapus,
+            ),
         )
         val jawab = panggil("$alamat/item", "POST", badan, token)
         val isi = runCatching {

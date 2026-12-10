@@ -15,7 +15,8 @@ private class SinkronTidakAda : ServerSinkron {
     override fun mulai(port: Int) = Unit
     override fun hentikan() = Unit
     override fun setSumberItem(sumber: () -> List<Item>) = Unit
-    override fun setPenampungItem(penampung: (List<Item>) -> List<Item>) = Unit
+    override fun setSumberHapus(sumber: () -> List<JejakHapus>) = Unit
+    override fun setPenampungItem(penampung: (List<Item>, List<JejakHapus>) -> List<Item>) = Unit
 }
 
 actual fun serverSinkron(): ServerSinkron = SinkronTidakAda()

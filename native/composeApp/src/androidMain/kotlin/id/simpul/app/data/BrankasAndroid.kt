@@ -15,6 +15,7 @@ class BrankasAndroid(
 ) : BrankasApi {
 
     private var mesin: Brankas? = null
+    private val jejak = BerkasJejak(berkas)
 
     override val sudahAda: Boolean
         get() = berkas.isFile && berkas.length() > 0
@@ -92,6 +93,39 @@ class BrankasAndroid(
             throw GalatBrankas(e.message ?: "Kunci master gagal diganti.")
         }
         simpan()
+    }
+
+    override fun hapusItem(id: String) {
+        val m = mesin ?: throw GalatBrankas("Brankas terkunci.")
+        val sasaran = daftarItem().firstOrNull { it.id == id }
+        try {
+            m.hapusItem(id)
+        } catch (e: Exception) {
+            throw GalatBrankas(e.message ?: "Item gagal dihapus.")
+        }
+        if (sasaran != null) {
+            jejak.tambah(JejakHapus.kunciDari(sasaran), System.currentTimeMillis())
+        }
+        simpan()
+    }
+
+    override fun daftarHapus(): List<JejakHapus> = jejak.semua()
+
+    override fun terapkanHapus(daftar: List<JejakHapus>): Int {
+        val m = mesin ?: throw GalatBrankas("Brankas terkunci.")
+        if (daftar.isEmpty()) return 0
+        val kunci = daftar.map { it.kunci }.toSet()
+        var jumlah = 0
+        daftarItem()
+            .filter { JejakHapus.kunciDari(it) in kunci }
+            .forEach { cocok ->
+                runCatching { m.hapusItem(cocok.id) }.onSuccess { jumlah++ }
+            }
+        if (jumlah > 0) {
+            jejak.tambah(daftar)
+            simpan()
+        }
+        return jumlah
     }
 
     private fun simpan() {

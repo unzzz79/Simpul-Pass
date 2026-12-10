@@ -48,12 +48,14 @@ data class JawabanPasang(
 /** Isi pertukaran item. */
 @Serializable
 data class MuatanItem(
-    @SerialName("item") val item: List<ItemJaringan>,
+    @SerialName("item") val item: List<ItemJaringan> = emptyList(),
+    @SerialName("hapus") val hapus: List<JejakHapus> = emptyList(),
 )
 
 @Serializable
 data class JawabanItem(
-    @SerialName("item") val item: List<ItemJaringan>,
+    @SerialName("item") val item: List<ItemJaringan> = emptyList(),
+    @SerialName("hapus") val hapus: List<JejakHapus> = emptyList(),
     @SerialName("pesan") val pesan: String = "",
 )
 

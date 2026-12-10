@@ -26,8 +26,11 @@ interface ServerSinkron {
     /** Dipanggil server setiap ada perangkat yang meminta daftar item. */
     fun setSumberItem(sumber: () -> List<Item>)
 
+    /** Penanda hapus yang ikut dikirim ke perangkat lain. */
+    fun setSumberHapus(sumber: () -> List<JejakHapus>)
+
     /** Dipanggil server saat perangkat lain mengirim item; hasilnya item yang sudah digabung. */
-    fun setPenampungItem(penampung: (List<Item>) -> List<Item>)
+    fun setPenampungItem(penampung: (List<Item>, List<JejakHapus>) -> List<Item>)
 }
 
 /** Membuat server sinkron sesuai platform. */

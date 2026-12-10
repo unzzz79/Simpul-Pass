@@ -33,7 +33,8 @@ class SinkronDesktop : ServerSinkron {
     private var port: Int = 8787
 
     private var sumber: () -> List<Item> = { emptyList() }
-    private var penampung: (List<Item>) -> List<Item> = { it }
+    private var sumberHapus: () -> List<JejakHapus> = { emptyList() }
+    private var penampung: (List<Item>, List<JejakHapus>) -> List<Item> = { _, _ -> emptyList() }
 
     override val menyala: Boolean
         get() = server != null
@@ -48,7 +49,11 @@ class SinkronDesktop : ServerSinkron {
         this.sumber = sumber
     }
 
-    override fun setPenampungItem(penampung: (List<Item>) -> List<Item>) {
+    override fun setSumberHapus(sumber: () -> List<JejakHapus>) {
+        this.sumberHapus = sumber
+    }
+
+    override fun setPenampungItem(penampung: (List<Item>, List<JejakHapus>) -> List<Item>) {
         this.penampung = penampung
     }
 
@@ -125,7 +130,10 @@ class SinkronDesktop : ServerSinkron {
 
         when (tukar.requestMethod) {
             "GET" -> {
-                val isi = MuatanItem(sumber().map { it.keJaringan(sekarang()) })
+                val isi = MuatanItem(
+                    item = sumber().map { it.keJaringan(sekarang()) },
+                    hapus = sumberHapus(),
+                )
                 kirim(tukar, 200, json.encodeToString(MuatanItem.serializer(), isi))
             }
 
@@ -138,7 +146,7 @@ class SinkronDesktop : ServerSinkron {
                     kirim(tukar, 400, """{"pesan":"isi tidak terbaca"}""")
                     return
                 }
-                val hasil = penampung(masuk.item.map { it.keItem() })
+                val hasil = penampung(masuk.item.map { it.keItem() }, masuk.hapus)
                 val isi = JawabanItem(item = hasil.map { it.keJaringan(sekarang()) })
                 kirim(tukar, 200, json.encodeToString(JawabanItem.serializer(), isi))
             }

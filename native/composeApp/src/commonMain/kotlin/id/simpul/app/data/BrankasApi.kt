@@ -40,6 +40,18 @@ interface BrankasApi {
      * benar. Aturan sandi baru diperiksa sebelum mesin dipanggil.
      */
     fun gantiSandi(lama: String, baru: String)
+
+    /** Hapus item, lalu catat penanda hapus supaya tidak dikirim ulang perangkat lain. */
+    fun hapusItem(id: String)
+
+    /** Semua penanda hapus yang tersimpan di perangkat ini. */
+    fun daftarHapus(): List<JejakHapus>
+
+    /**
+     * Hapus item lokal yang cocok dengan penanda dari perangkat lain.
+     * Mengembalikan jumlah item yang benar-benar terhapus.
+     */
+    fun terapkanHapus(daftar: List<JejakHapus>): Int
 }
 
 /** Galat yang bisa ditampilkan apa adanya ke pengguna. */

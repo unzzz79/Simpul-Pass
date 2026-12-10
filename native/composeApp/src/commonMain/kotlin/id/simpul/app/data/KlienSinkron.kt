@@ -18,8 +18,16 @@ interface KlienSinkron {
     /** Ambil seluruh item dari desktop. */
     fun tarik(alamat: String, token: String): List<Item>
 
-    /** Kirim item ke desktop; desktop mengembalikan daftar gabungan. */
-    fun kirim(alamat: String, token: String, item: List<Item>): List<Item>
+    /** Ambil hanya penanda hapus dari desktop. */
+    fun ambilHapus(alamat: String, token: String): List<JejakHapus>
+
+    /** Kirim item dan penanda hapus ke desktop; desktop mengembalikan daftar gabungan. */
+    fun kirim(
+        alamat: String,
+        token: String,
+        item: List<Item>,
+        hapus: List<JejakHapus> = emptyList(),
+    ): List<Item>
 }
 
 expect fun klienSinkron(): KlienSinkron

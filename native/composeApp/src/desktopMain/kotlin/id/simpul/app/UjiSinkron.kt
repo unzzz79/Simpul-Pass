@@ -7,6 +7,7 @@ import id.simpul.app.data.JawabanPasang
 import id.simpul.app.data.MuatanItem
 import id.simpul.app.data.SinkronDesktop
 import id.simpul.app.data.KlienSinkronJvm
+import id.simpul.app.data.JejakHapus
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.net.HttpURLConnection
@@ -41,11 +42,13 @@ fun main() {
 
     val server = SinkronDesktop()
     server.setSumberItem { api.daftarItem() }
-    server.setPenampungItem { masuk ->
-        val ada = api.daftarItem()
-        val kunci = ada.map { it.judul.lowercase() to it.pengguna.lowercase() }.toSet()
+    server.setSumberHapus { api.daftarHapus() }
+    server.setPenampungItem { masuk, hapusMasuk ->
+        runCatching { api.terapkanHapus(hapusMasuk) }
+        val sudahAda = api.daftarItem().map { JejakHapus.kunciDari(it) }.toSet()
+        val terkunci = sudahAda + api.daftarHapus().map { it.kunci }
         masuk.forEach { baru ->
-            if ((baru.judul.lowercase() to baru.pengguna.lowercase()) !in kunci) {
+            if (JejakHapus.kunciDari(baru) !in terkunci) {
                 api.tambahItem(baru)
             }
         }
@@ -110,7 +113,7 @@ fun main() {
 
     // 7. kirim ulang item yang sama tidak menggandakan
     kirim("$dasar/item", json.encodeToString(MuatanItem.serializer(), MuatanItem(baru)), token)
-    periksa("tidak menggandakan item", api.daftarItem().size == 2)
+    periksa("tidak menggandakan item", api.daftarItem().count { it.judul == "Facebook" } == 1)
 
 
     // 8. klien sungguhan (yang dipakai HP) terhadap server ini
@@ -119,7 +122,7 @@ fun main() {
     periksa("klien terpasang", tokenKlien.isNotBlank())
 
     val ditarik = klien.tarik(dasar, tokenKlien)
-    periksa("klien menarik item", ditarik.size == 2)
+    periksa("klien menarik item", ditarik.any { it.judul == "Gmail" })
 
     val hasilKirim = klien.kirim(
         dasar,
@@ -128,6 +131,23 @@ fun main() {
     )
     periksa("klien mengirim item", hasilKirim.any { it.judul == "Twitter" })
     periksa("desktop menerima kiriman", api.daftarItem().any { it.judul == "Twitter" })
+
+    // 9. hapus + penanda hapus
+    val gmail = api.daftarItem().firstOrNull { it.judul == "Gmail" }
+    if (gmail != null) api.hapusItem(gmail.id)
+    periksa("item terhapus dari brankas", api.daftarItem().none { it.judul == "Gmail" })
+    periksa("penanda hapus tercatat", api.daftarHapus().isNotEmpty())
+
+    val hapusKlien = klien.ambilHapus(dasar, tokenKlien)
+    periksa("klien menerima penanda hapus", hapusKlien.isNotEmpty())
+
+    // kirim ulang item yang sudah dihapus tidak boleh masuk kembali
+    klien.kirim(
+        dasar,
+        tokenKlien,
+        listOf(Item(judul = "Gmail", pengguna = "rizky@contoh.id", sandi = "SandiGmail#2026!")),
+    )
+    periksa("item terhapus tidak kembali", api.daftarItem().none { it.judul == "Gmail" })
 
     server.hentikan()
     periksa("server berhenti", !server.menyala)

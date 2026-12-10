@@ -10,6 +10,7 @@ import id.simpul.app.data.klienSinkron
 import id.simpul.app.data.rapikanAlamat
 import id.simpul.app.data.serverSinkron
 import id.simpul.app.data.Item
+import id.simpul.app.data.JejakHapus
 
 /**
  * Pemegang keadaan brankas untuk lapisan tampilan.
@@ -117,6 +118,16 @@ class StatusBrankas(private val api: BrankasApi) {
         false
     }
 
+    /** Hapus satu item; penanda hapusnya otomatis dicatat oleh lapisan data. */
+    fun hapus(id: String): Boolean = try {
+        api.hapusItem(id)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Item gagal dihapus."
+        false
+    }
+
     fun brankas(): List<String> = try {
         api.daftarBrankas()
     } catch (e: Exception) {
@@ -150,13 +161,20 @@ class StatusBrankas(private val api: BrankasApi) {
     fun nyalakanSinkron(port: Int = 8787) {
         server.setSumberItem { item }
 
-        server.setPenampungItem { masuk ->
-            val sudahAda = api.daftarItem()
-            val kunciLokal = sudahAda.map { it.judul.lowercase() to it.pengguna.lowercase() }.toSet()
+        server.setSumberHapus { api.daftarHapus() }
+
+        server.setPenampungItem { masuk, hapusMasuk ->
+            /* penanda hapus diterapkan lebih dulu, supaya item yang sudah
+               dihapus di perangkat lain tidak sempat ditambahkan kembali */
+            runCatching { api.terapkanHapus(hapusMasuk) }
+
+            val sudahAda = api.daftarItem().map { JejakHapus.kunciDari(it) }.toSet()
+            val terkunci = sudahAda +
+                api.daftarHapus().map { it.kunci } +
+                hapusMasuk.map { it.kunci }
 
             masuk.forEach { baru ->
-                val kunci = baru.judul.lowercase() to baru.pengguna.lowercase()
-                if (kunci !in kunciLokal) {
+                if (JejakHapus.kunciDari(baru) !in terkunci) {
                     runCatching { api.tambahItem(baru) }
                 }
             }
@@ -229,20 +247,24 @@ class StatusBrankas(private val api: BrankasApi) {
 
         return try {
             val dariDesktop = klien.tarik(alamat, token)
-            val lokal = api.daftarItem()
 
-            val kunciLokal = lokal.map { it.judul.lowercase() to it.pengguna.lowercase() }.toSet()
-            val baru = dariDesktop.filter {
-                (it.judul.lowercase() to it.pengguna.lowercase()) !in kunciLokal
-            }
+            /* 1. penanda hapus dari desktop diterapkan dulu */
+            val terhapus = runCatching { api.terapkanHapus(klien.ambilHapus(alamat, token)) }
+                .getOrDefault(0)
+
+            /* 2. item baru ditambahkan, kecuali yang sudah bertanda hapus */
+            val lokal = api.daftarItem()
+            val terkunci = (lokal.map { JejakHapus.kunciDari(it) } + api.daftarHapus().map { it.kunci }).toSet()
+            val baru = dariDesktop.filter { JejakHapus.kunciDari(it) !in terkunci }
             baru.forEach { runCatching { api.tambahItem(it) } }
 
+            /* 3. kirim keadaan lokal beserta penanda hapusnya */
             val setelahTarik = api.daftarItem()
-            klien.kirim(alamat, token, setelahTarik)
+            klien.kirim(alamat, token, setelahTarik, api.daftarHapus())
             segarkan()
 
-            pesanSinkron = "Tersinkron: ${baru.size} item baru dari desktop, " +
-                "${setelahTarik.size} item terkirim."
+            pesanSinkron = "Tersinkron: ${baru.size} item baru, $terhapus dihapus, " +
+                "${setelahTarik.size} item di perangkat ini."
             true
         } catch (e: Exception) {
             pesanSinkron = e.message ?: "Sinkronisasi gagal."

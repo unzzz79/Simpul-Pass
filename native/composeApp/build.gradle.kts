@@ -83,7 +83,7 @@ android {
 
 compose.desktop {
     application {
-        mainClass = "id.simpul.app.MainKt"
+        mainClass = "id.simpul.app.UjiSinkronKt"
 
         nativeDistributions {
             targetFormats(

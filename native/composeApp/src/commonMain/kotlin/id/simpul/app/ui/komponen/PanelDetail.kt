@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +40,11 @@ import id.simpul.app.data.Item
  * saat sandi sedang terbuka.
  */
 @Composable
-fun PanelDetail(item: Item?, modifier: Modifier = Modifier) {
+fun PanelDetail(
+    item: Item?,
+    modifier: Modifier = Modifier,
+    onHapus: ((Item) -> Unit)? = null,
+) {
     if (item == null) {
         Box(modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
             Text(
@@ -101,6 +107,42 @@ fun PanelDetail(item: Item?, modifier: Modifier = Modifier) {
         if (item.catatan.isNotBlank()) {
             Spacer(Modifier.height(10.dp))
             KartuDetail("Catatan", item.catatan)
+        }
+
+        if (onHapus != null) {
+            var mintaKonfirmasi by remember(item.id) { mutableStateOf(false) }
+
+            Spacer(Modifier.height(18.dp))
+            TextButton(
+                onClick = { mintaKonfirmasi = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Hapus item", color = MaterialTheme.colorScheme.error)
+            }
+
+            if (mintaKonfirmasi) {
+                AlertDialog(
+                    onDismissRequest = { mintaKonfirmasi = false },
+                    title = { Text("Hapus \"${item.judul}\"?") },
+                    text = {
+                        Text(
+                            "Item ini akan dihapus dari perangkat ini dan perangkat lain " +
+                                "yang tersambung. Tindakan ini tidak bisa dibatalkan.",
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                mintaKonfirmasi = false
+                                onHapus(item)
+                            },
+                        ) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
+                    },
+                    dismissButton = {
+                        TextButton({ mintaKonfirmasi = false }) { Text("Batal") }
+                    },
+                )
+            }
         }
     }
 }
