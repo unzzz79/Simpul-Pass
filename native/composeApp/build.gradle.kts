@@ -81,9 +81,25 @@ android {
     }
 }
 
+/*
+ * Uji dijalankan lewat task sendiri, bukan dengan menukar `mainClass`.
+ * Menukar mainClass lewat perintah teks pernah membuat paket desktop rilis
+ * menunjuk kelas uji, dan aplikasi menolak dibuka ("Failed to launch JVM").
+ */
+tasks.register<JavaExec>("ujiDesktop") {
+    group = "verifikasi"
+    description = "Menjalankan kelas uji desktop tanpa mengubah mainClass"
+
+    val kelasUji = (project.findProperty("kelasUji") as String?) ?: "id.simpul.app.UjiSinkronKt"
+    mainClass.set(kelasUji)
+
+    val kompilasi = kotlin.targets.getByName("desktop").compilations.getByName("main")
+    classpath = files(kompilasi.output.allOutputs, kompilasi.runtimeDependencyFiles)
+}
+
 compose.desktop {
     application {
-        mainClass = "id.simpul.app.UjiSinkronKt"
+        mainClass = "id.simpul.app.MainKt"
 
         nativeDistributions {
             targetFormats(
