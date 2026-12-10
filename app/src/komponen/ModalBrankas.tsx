@@ -143,6 +143,7 @@ export function ModalBrankas({
           <span>{t('brankas.ikon')}</span>
           <span className="label">{t('brankas.pilihan', { n: IKON_BRANKAS.length })}</span>
         </div>
+        <div className="kb-ikon-gulir">
         <div className="kb-ikon">
           {IKON_BRANKAS.map((i) => {
             const Simbol = i.ikon
@@ -164,6 +165,7 @@ export function ModalBrankas({
               </button>
             )
           })}
+        </div>
         </div>
 
         <div className="kb-judul-bagian">

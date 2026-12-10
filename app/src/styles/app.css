@@ -2944,10 +2944,23 @@ svg.lucide {
   margin-top: 4px;
 }
 
+.kb-ikon-gulir {
+  /* wadah bertanya lebar dirinya sendiri untuk menghitung tinggi tiga baris */
+  container-type: inline-size;
+}
+
 .kb-ikon {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: var(--jarak-2);
+  /* tiga baris terlihat, sisanya digulir. Tinggi dihitung dari lebar butir
+     (kolom kesepuluh) supaya tetap pas di lebar jendela apa pun. */
+  max-height: 140px;
+  max-height: calc(3 * ((100cqw - 9 * var(--jarak-2)) / 10) + 2 * var(--jarak-2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-gutter: stable;
 }
 
 .kb-ikon-item {
@@ -2981,8 +2994,8 @@ svg.lucide {
 
 .kb-warna {
   display: grid;
-  /* lima belas warna brankas: dua baris, delapan kolom */
-  grid-template-columns: repeat(8, 24px);
+  /* lima belas warna brankas, satu baris */
+  grid-template-columns: repeat(15, 24px);
   gap: var(--jarak-2);
   justify-content: space-between;
 }
