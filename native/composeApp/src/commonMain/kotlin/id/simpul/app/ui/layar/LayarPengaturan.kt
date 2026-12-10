@@ -57,14 +57,14 @@ fun LayarPengaturan(status: StatusBrankas) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 18.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
         Text(
             "Setelan",
-            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight(650)),
+            style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight(650)),
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
 
         Kartu("Brankas ini") {
             Baris("Jumlah item", status.item.size.toString())
@@ -79,7 +79,7 @@ fun LayarPengaturan(status: StatusBrankas) {
             Text(
                 "Aturannya sama seperti saat membuat brankas: minimal 15 karakter, huruf besar " +
                     "dan kecil, ada angka atau simbol, tanpa spasi.",
-                style = TextStyle(fontSize = 12.5.sp),
+                style = TextStyle(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(10.dp))
@@ -93,7 +93,7 @@ fun LayarPengaturan(status: StatusBrankas) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     pesan!!,
-                    style = TextStyle(fontSize = 12.5.sp),
+                    style = TextStyle(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -122,11 +122,11 @@ fun LayarPengaturan(status: StatusBrankas) {
                                 MaterialTheme.colorScheme.surfaceVariant
                             },
                         )
-                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
                 ) {
                     Text(
                         if (status.sinkronMenyala) "Menyala" else "Mati",
-                        style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium),
                         color = if (status.sinkronMenyala) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -134,7 +134,7 @@ fun LayarPengaturan(status: StatusBrankas) {
                 Spacer(Modifier.width(8.dp))
                 Text(
                     "Belum diuji antar perangkat sungguhan.",
-                    style = TextStyle(fontSize = 12.5.sp),
+                    style = TextStyle(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -157,7 +157,7 @@ fun LayarPengaturan(status: StatusBrankas) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     it,
-                    style = TextStyle(fontSize = 12.5.sp),
+                    style = TextStyle(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -169,9 +169,9 @@ fun LayarPengaturan(status: StatusBrankas) {
 private fun Kartu(judul: String, isi: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.widthIn(max = 620.dp).fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(13.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
             .padding(16.dp),
     ) {
         Text(
@@ -189,13 +189,13 @@ private fun Baris(nama: String, nilai: String, kecil: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(
             nama,
-            style = TextStyle(fontSize = if (kecil) 12.sp else 13.sp),
+            style = TextStyle(fontSize = if (kecil) 12.sp else 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(150.dp),
         )
         Text(
             nilai,
-            style = TextStyle(fontSize = if (kecil) 12.sp else 13.sp),
+            style = TextStyle(fontSize = if (kecil) 12.sp else 12.sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -215,7 +215,7 @@ private fun Kolom(
             style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         Box(
             Modifier.fillMaxWidth().height(40.dp)
                 .clip(RoundedCornerShape(8.dp))

@@ -61,13 +61,13 @@ fun DaftarItem(
             .padding(horizontal = 1.dp),
     ) {
         /* kepala kolom */
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 10.dp)) {
             Text(
                 judul.uppercase(),
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 0.9.sp,
+                    letterSpacing = 0.5.sp,
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -81,7 +81,7 @@ fun DaftarItem(
                 ) {
                     Text(
                         "Semua",
-                        style = TextStyle(fontSize = 13.sp),
+                        style = TextStyle(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -98,10 +98,10 @@ fun DaftarItem(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
                     )
-                    Spacer(Modifier.width(5.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         if (urutNaik) "A-Z" else "Z-A",
-                        style = TextStyle(fontSize = 13.sp),
+                        style = TextStyle(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -118,10 +118,10 @@ fun DaftarItem(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
                     )
-                    Spacer(Modifier.width(5.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         "Pilih",
-                        style = TextStyle(fontSize = 13.sp),
+                        style = TextStyle(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -145,7 +145,7 @@ fun DaftarItem(
 private fun Baris(item: Item, aktif: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().height(62.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(
                 if (aktif) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent,
             )
@@ -155,19 +155,19 @@ private fun Baris(item: Item, aktif: Boolean, onClick: () -> Unit) {
     ) {
         Tile(item.kategori, ukuran = 36.dp)
 
-        Spacer(Modifier.width(13.dp))
+        Spacer(Modifier.width(12.dp))
 
         Column(Modifier.weight(1f)) {
             Text(
                 item.judul,
-                style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 item.keterangan,
-                style = TextStyle(fontSize = 12.5.sp),
+                style = TextStyle(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -176,7 +176,7 @@ private fun Baris(item: Item, aktif: Boolean, onClick: () -> Unit) {
 
         if (aktif) {
             Box(
-                Modifier.size(6.dp).clip(RoundedCornerShape(3.dp))
+                Modifier.size(6.dp).clip(RoundedCornerShape(8.dp))
                     .background(MaterialTheme.colorScheme.primary),
             )
         }
@@ -191,19 +191,19 @@ private fun Kosong(kosongAwal: Boolean, onBuat: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
-            Modifier.size(52.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.size(52.dp).clip(RoundedCornerShape(13.dp))
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 "S",
-                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
             )
         }
         Text(
             if (kosongAwal) "Belum ada item" else "Tidak ada yang cocok",
-            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
@@ -212,7 +212,7 @@ private fun Kosong(kosongAwal: Boolean, onBuat: () -> Unit) {
             } else {
                 "Coba kata kunci lain atau ubah saringan."
             },
-            style = TextStyle(fontSize = 13.sp),
+            style = TextStyle(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(2.dp))
@@ -220,7 +220,7 @@ private fun Kosong(kosongAwal: Boolean, onBuat: () -> Unit) {
             Modifier.height(34.dp).clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable(onClick = onBuat)
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

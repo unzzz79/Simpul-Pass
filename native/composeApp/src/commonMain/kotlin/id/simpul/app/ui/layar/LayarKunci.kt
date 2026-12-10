@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import id.simpul.app.ui.tema.HurufMono
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -108,11 +109,11 @@ fun LayarKunci(
             ) {
                 Logo(Modifier.size(104.dp))
 
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(24.dp))
                 Text(
                     if (adaBrankas) "Buka kunci SIMPUL sekarang" else "Buat brankas SIMPUL",
                     style = TextStyle(
-                        fontSize = 22.5.sp,
+                        fontSize = 24.sp,
                         fontWeight = FontWeight(650),
                         letterSpacing = 0.sp,
                     ),
@@ -127,7 +128,7 @@ fun LayarKunci(
                     } else {
                         "Kunci master mengunci seluruh isi brankas di perangkat ini."
                     },
-                    style = TextStyle(fontSize = 14.5.sp, lineHeight = 21.sp),
+                    style = TextStyle(fontSize = 14.sp, lineHeight = 24.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.widthIn(max = 380.dp),
@@ -168,7 +169,7 @@ fun LayarKunci(
                         ) {
                             Text(
                                 "Frasa pemulihan",
-                                style = TextStyle(fontSize = 12.5.sp),
+                                style = TextStyle(fontSize = 12.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             SegmenKata(jumlahKata) { jumlahKata = it }
@@ -288,7 +289,7 @@ private fun PolaLogo(modifier: Modifier, dariKiriBawah: Boolean) {
                         }
                         val alpha = (alphaDasar * (1f - jauh)).coerceIn(0f, alphaDasar)
                         Logo(
-                            Modifier.padding(6.dp).size(ubin.dp)
+                            Modifier.padding(8.dp).size(ubin.dp)
                                 .alpha(alpha)
                                 .rotate(90f),
                         )
@@ -346,7 +347,7 @@ private fun KolomPil(
                 Text(
                     petunjuk,
                     style = TextStyle(
-                        fontSize = if (rapat) 14.sp else 15.sp,
+                        fontSize = if (rapat) 14.sp else 14.sp,
                         fontWeight = FontWeight.Normal,
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
@@ -358,7 +359,7 @@ private fun KolomPil(
                 singleLine = true,
                 interactionSource = interaksi,
                 textStyle = TextStyle(
-                    fontSize = if (rapat) 14.sp else 15.sp,
+                    fontSize = if (rapat) 14.sp else 14.sp,
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -559,13 +560,13 @@ private fun LayarFrasa(
         Text(
             "Catat ${frasa.size} kata berikut berurutan. Frasa ini memulihkan brankas bila " +
                 "kunci master terlupa, dan tidak ditampilkan lagi setelah langkah ini.",
-            style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+            style = TextStyle(fontSize = 14.sp, lineHeight = 18.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 460.dp),
         )
 
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(12.dp))
 
         /* kisi empat kolom, sama seperti `.frasa-kisi` */
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
@@ -595,7 +596,7 @@ private fun LayarFrasa(
                                 kata,
                                 style = TextStyle(
                                     fontSize = 14.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = HurufMono,
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -620,7 +621,7 @@ private fun LayarFrasa(
             )
         }
 
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(12.dp))
 
         Row(
             Modifier.clickable(
@@ -639,7 +640,7 @@ private fun LayarFrasa(
             )
         }
 
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(12.dp))
 
         Box(Modifier.width(340.dp)) {
             TombolPil(
@@ -681,9 +682,9 @@ private fun LayarFrasa(
 private fun KotakCentang(aktif: Boolean) {
     Box(
         Modifier.size(15.dp)
-            .clip(RoundedCornerShape(3.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(3.dp)),
+            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center,
     ) {
         if (aktif) {

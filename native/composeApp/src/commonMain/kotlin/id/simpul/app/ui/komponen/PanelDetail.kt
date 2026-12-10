@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.TextStyle
+import id.simpul.app.ui.tema.HurufMono
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,22 +87,22 @@ fun PanelDetail(
     Column(
         modifier.fillMaxHeight()
             .verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, top = 18.dp, bottom = 44.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 44.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(
                     item.judul,
-                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight(650)),
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight(650)),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.clip(RoundedCornerShape(6.dp))
+                        Modifier.clip(RoundedCornerShape(8.dp))
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
-                            .padding(horizontal = 7.dp, vertical = 3.dp),
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
                     ) {
                         Text(
                             item.brankas.ifBlank { "Tanpa brankas" },
@@ -163,7 +164,7 @@ fun PanelDetail(
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
         if (item.pengguna.isNotBlank()) {
             Kartu("Pengguna", item.pengguna)
@@ -177,7 +178,7 @@ fun PanelDetail(
                 mono = true,
                 aksi = {
                     Box(
-                        Modifier.size(28.dp).clip(RoundedCornerShape(7.dp))
+                        Modifier.size(28.dp).clip(RoundedCornerShape(8.dp))
                             .clickable { tampilSandi = !tampilSandi },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -205,10 +206,10 @@ fun PanelDetail(
         if (item.tag.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-                    .padding(14.dp),
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
+                    .padding(16.dp),
             ) {
                 Text(
                     "Tag",
@@ -216,7 +217,7 @@ fun PanelDetail(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item.tag.take(6).forEach { t ->
                         Box(
                             Modifier.clip(RoundedCornerShape(999.dp))
@@ -234,7 +235,7 @@ fun PanelDetail(
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             "Dibuat ${item.dibuat.ifBlank { "—" }} · diubah ${item.diubah.ifBlank { "—" }}",
             style = TextStyle(fontSize = 12.sp),
@@ -256,10 +257,10 @@ private fun Kolom(
     aksi: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -272,8 +273,8 @@ private fun Kolom(
             Text(
                 nilai,
                 style = TextStyle(
-                    fontSize = 14.5.sp,
-                    fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+                    fontSize = 14.sp,
+                    fontFamily = if (mono) HurufMono else FontFamily.Default,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
             )

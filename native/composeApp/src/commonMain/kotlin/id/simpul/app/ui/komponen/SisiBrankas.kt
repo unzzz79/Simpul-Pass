@@ -80,7 +80,7 @@ fun SisiBrankas(
             .padding(12.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -94,7 +94,7 @@ fun SisiBrankas(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Box(
-                Modifier.size(22.dp).clip(RoundedCornerShape(6.dp))
+                Modifier.size(22.dp).clip(RoundedCornerShape(8.dp))
                     .clickable(onClick = onBrankasBaru),
                 contentAlignment = Alignment.Center,
             ) {
@@ -201,11 +201,11 @@ private fun ButirSisi(
             .clip(RoundedCornerShape(8.dp))
             .background(if (aktif) latarAktif else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(26.dp).clip(RoundedCornerShape(7.dp))
+            Modifier.size(26.dp).clip(RoundedCornerShape(8.dp))
                 .background(
                     if (aktif) Color.White.copy(alpha = 0.2f) else warnaIkon.copy(alpha = 0.10f),
                 ),
@@ -214,7 +214,7 @@ private fun ButirSisi(
             ikon(if (aktif) Color.White else warnaIkon)
         }
 
-        Spacer(Modifier.width(9.dp))
+        Spacer(Modifier.width(8.dp))
 
         Column(Modifier.weight(1f)) {
             Text(
@@ -238,7 +238,7 @@ private fun ButirSisi(
         if (onUbah != null) {
             Spacer(Modifier.width(4.dp))
             Box(
-                Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onUbah),
+                Modifier.size(22.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onUbah),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -267,7 +267,7 @@ private fun ButirKaki(
                 if (aktif) MaterialTheme.colorScheme.primary else Color.Transparent,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 9.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
@@ -275,7 +275,7 @@ private fun ButirKaki(
                 if (aktif) MaterialTheme.colorScheme.onPrimary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
         ) { ikon() }
-        Spacer(Modifier.width(9.dp))
+        Spacer(Modifier.width(8.dp))
         Text(
             nama,
             style = TextStyle(fontSize = 14.sp),

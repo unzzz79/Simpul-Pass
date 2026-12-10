@@ -17,18 +17,18 @@ import androidx.compose.ui.unit.sp
 private fun huruf(keluarga: androidx.compose.ui.text.font.FontFamily) = Typography(
     headlineSmall = TextStyle(
         fontFamily = keluarga,
-        fontSize = 22.sp,
+        fontSize = 24.sp,
         fontWeight = FontWeight(650),
         letterSpacing = 0.sp,
     ),
     titleLarge = TextStyle(
         fontFamily = keluarga,
-        fontSize = 17.sp,
+        fontSize = 18.sp,
         fontWeight = FontWeight(650),
     ),
     titleMedium = TextStyle(
         fontFamily = keluarga,
-        fontSize = 15.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
     ),
     titleSmall = TextStyle(
@@ -43,7 +43,7 @@ private fun huruf(keluarga: androidx.compose.ui.text.font.FontFamily) = Typograp
     ),
     bodyMedium = TextStyle(
         fontFamily = keluarga,
-        fontSize = 13.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight(450),
     ),
     bodySmall = TextStyle(
@@ -53,7 +53,7 @@ private fun huruf(keluarga: androidx.compose.ui.text.font.FontFamily) = Typograp
     ),
     labelMedium = TextStyle(
         fontFamily = keluarga,
-        fontSize = 12.5.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
     ),
     labelSmall = TextStyle(

@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import id.simpul.app.ui.tema.HurufMono
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,22 +77,22 @@ fun FormItem(
                 .background(MaterialTheme.colorScheme.surface)
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(21.dp))
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 22.dp),
+                .padding(horizontal = 24.dp, vertical = 24.dp),
         ) {
             Text(
                 if (awal == null) "Item baru" else "Sunting item",
                 style = TextStyle(
                     fontFamily = HurufInter,
-                    fontSize = 17.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight(650),
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
 
             Label("Jenis")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Kategori.semua.take(4).forEach { (kode, nama) ->
                     Pilihan(nama, kode == kategori) { kategori = kode }
                 }
@@ -119,7 +120,7 @@ fun FormItem(
 
             Spacer(Modifier.height(12.dp))
             Label("Brankas")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 brankasTersedia.take(5).forEach { nama ->
                     Pilihan(nama, nama == brankas) { brankas = nama }
                 }
@@ -136,7 +137,7 @@ fun FormItem(
                     Modifier.height(36.dp).clip(RoundedCornerShape(8.dp))
                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                         .clickable(onClick = onBatal)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -192,9 +193,9 @@ fun FormItem(
 private fun Label(teks: String) {
     Text(
         teks,
-        style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
+        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 6.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 }
 
@@ -228,7 +229,7 @@ private fun Isian(
             textStyle = TextStyle(
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontFamily = if (mono) androidx.compose.ui.text.font.FontFamily.Monospace
+                fontFamily = if (mono) HurufMono
                 else HurufInter,
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -250,12 +251,12 @@ private fun Pilihan(teks: String, aktif: Boolean, onClick: () -> Unit) {
                 RoundedCornerShape(8.dp),
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp),
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             teks,
-            style = TextStyle(fontSize = 13.sp),
+            style = TextStyle(fontSize = 12.sp),
             color = if (aktif) MaterialTheme.colorScheme.onPrimary
             else MaterialTheme.colorScheme.onSurface,
         )

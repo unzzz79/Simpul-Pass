@@ -45,16 +45,16 @@ fun LayarMonitor(items: List<Item>) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 18.dp),
+            .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
         Text(
             "Monitor",
-            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight(650)),
+            style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight(650)),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             "Ringkasan kesehatan isi brankas. Tidak ada data yang keluar dari perangkat ini.",
-            style = TextStyle(fontSize = 13.sp),
+            style = TextStyle(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
@@ -67,7 +67,7 @@ fun LayarMonitor(items: List<Item>) {
             Kotak("Tanpa 2FA", tanpa2fa.size.toString(), Modifier.weight(1f))
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
         Bagian(
             judul = "Sandi lemah",
@@ -98,10 +98,10 @@ fun LayarMonitor(items: List<Item>) {
 @Composable
 private fun Kotak(judul: String, nilai: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(12.dp))
+        modifier.clip(RoundedCornerShape(13.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(
             judul,
@@ -111,7 +111,7 @@ private fun Kotak(judul: String, nilai: String, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(4.dp))
         Text(
             nilai,
-            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight(650)),
+            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight(650)),
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -120,10 +120,10 @@ private fun Kotak(judul: String, nilai: String, modifier: Modifier = Modifier) {
 @Composable
 private fun Bagian(judul: String, ket: String, daftar: List<String>) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .padding(14.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
+            .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -139,7 +139,7 @@ private fun Bagian(judul: String, ket: String, daftar: List<String>) {
             ) {
                 Text(
                     daftar.size.toString(),
-                    style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium),
+                    style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -147,7 +147,7 @@ private fun Bagian(judul: String, ket: String, daftar: List<String>) {
         Spacer(Modifier.height(4.dp))
         Text(
             ket,
-            style = TextStyle(fontSize = 12.5.sp),
+            style = TextStyle(fontSize = 12.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (daftar.isNotEmpty()) {
@@ -155,14 +155,14 @@ private fun Bagian(judul: String, ket: String, daftar: List<String>) {
             daftar.take(8).forEach {
                 Text(
                     "• $it",
-                    style = TextStyle(fontSize = 13.sp),
+                    style = TextStyle(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             if (daftar.size > 8) {
                 Text(
                     "dan ${daftar.size - 8} lainnya",
-                    style = TextStyle(fontSize = 12.5.sp),
+                    style = TextStyle(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

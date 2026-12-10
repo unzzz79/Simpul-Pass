@@ -42,12 +42,12 @@ fun LayarSampah(
     onHapusPermanen: (String) -> Unit,
     onKosongkan: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     "Sampah",
-                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight(650)),
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight(650)),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
@@ -56,7 +56,7 @@ fun LayarSampah(
                     } else {
                         "${isi.size} item. Item di sini belum benar-benar terhapus."
                     },
-                    style = TextStyle(fontSize = 13.sp),
+                    style = TextStyle(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -66,12 +66,12 @@ fun LayarSampah(
                     Modifier.height(34.dp).clip(RoundedCornerShape(8.dp))
                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                         .clickable(onClick = onKosongkan)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         "Kosongkan sampah",
-                        style = TextStyle(fontSize = 13.sp),
+                        style = TextStyle(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -94,14 +94,14 @@ fun LayarSampah(
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(isi, key = { it.item.id }) { masuk ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
                         .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(13.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        Modifier.size(34.dp).clip(RoundedCornerShape(9.dp))
+                        Modifier.size(34.dp).clip(RoundedCornerShape(8.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -115,18 +115,18 @@ fun LayarSampah(
                     Column(Modifier.weight(1f)) {
                         Text(
                             masuk.item.judul,
-                            style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.Medium),
+                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             "Dibuang ${masuk.tanggal}",
-                            style = TextStyle(fontSize = 12.5.sp),
+                            style = TextStyle(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Spacer(Modifier.width(8.dp))
                     Tindakan("Pulihkan", false) { onPulihkan(masuk.item.id) }
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Tindakan("Hapus", true) { onHapusPermanen(masuk.item.id) }
                 }
             }
@@ -144,12 +144,12 @@ private fun Tindakan(teks: String, bahaya: Boolean, onClick: () -> Unit) {
                 RoundedCornerShape(8.dp),
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp),
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             teks,
-            style = TextStyle(fontSize = 13.sp),
+            style = TextStyle(fontSize = 12.sp),
             color = if (bahaya) MaterialTheme.colorScheme.error
             else MaterialTheme.colorScheme.onSurface,
         )

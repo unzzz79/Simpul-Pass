@@ -45,6 +45,10 @@ fun Kepala(
     onCari: (String) -> Unit,
     onBuat: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Pengganti sidebar saat jendela sempit (di bawah 885 px). */
+    kecil: (@Composable () -> Unit)? = null,
+    /** Sembunyikan merek: perilaku `.merek { display: none }`. */
+    tanpaMerek: Boolean = false,
 ) {
     Row(
         modifier.fillMaxWidth().height(56.dp)
@@ -52,23 +56,32 @@ fun Kepala(
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
-            painter = painterResource(Res.drawable.logo_simpul),
-            contentDescription = null,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(Modifier.width(9.dp))
-        Text(
-            "SIMPUL",
-            style = TextStyle(
-                fontSize = 14.5.sp,
-                fontWeight = FontWeight(650),
-                letterSpacing = 1.1.sp,
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        if (tanpaMerek && kecil != null) {
+            kecil()
+            Spacer(Modifier.width(12.dp))
+        } else {
+            Image(
+                painter = painterResource(Res.drawable.logo_simpul),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "SIMPUL",
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight(650),
+                    letterSpacing = 1.sp,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
 
-        Spacer(Modifier.width(13.dp))
+            Spacer(Modifier.width(12.dp))
+            if (kecil != null) {
+                kecil()
+                Spacer(Modifier.width(12.dp))
+            }
+        }
 
         /* Kolom cari mengisi sisa lebar, seperti `.cari { flex: 1 }`. */
         Row(
@@ -108,14 +121,14 @@ fun Kepala(
             }
         }
 
-        Spacer(Modifier.width(13.dp))
+        Spacer(Modifier.width(12.dp))
 
         Row(
             Modifier.height(36.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.primary)
                 .clickable(onClick = onBuat)
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -124,7 +137,7 @@ fun Kepala(
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(14.dp),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Text(
                 "Buat",
                 style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
