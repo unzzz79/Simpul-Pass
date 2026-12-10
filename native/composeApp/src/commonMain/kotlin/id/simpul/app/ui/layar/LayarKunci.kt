@@ -3,12 +3,10 @@ package id.simpul.app.ui.layar
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,9 +32,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,428 +40,344 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.simpul.app.data.AturanSandi
-import id.simpul.app.ui.komponen.LatarBerpola
-import id.simpul.app.ui.komponen.Syarat
 import org.jetbrains.compose.resources.painterResource
 import simpul_native.composeapp.generated.resources.Res
 import simpul_native.composeapp.generated.resources.logo_simpul
 
 /**
- * Layar kunci SIMPUL, sekaligus pembuatan brankas pertama.
+ * Layar buat / buka brankas.
  *
- * Dua langkah saat brankas belum ada:
+ * Disamakan dengan versi WebView (`komponen/Gerbang.tsx` + `styles/app.css`):
  *
- * 1. kunci master, dengan aturan yang sama seperti saat mengganti sandi;
- * 2. frasa pemulihan 12 kata, ditampilkan sekali dan wajib dicatat dulu.
+ * - tanpa kartu; isi diletakkan langsung di tengah latar `#f8fafc`
+ * - logo 104 px, judul 22 px dengan renggang 0.14em, subjudul 14 px maks 380 px
+ * - formulir selebar 340 px, kolom berbentuk pil (tinggi 46 px, sudut penuh)
+ * - syarat sandi: lingkaran 13 px, merah saat belum lulus, biru bercentang saat lulus
+ * - pilihan panjang frasa 12 / 24 kata, seperti segmen di versi WebView
  *
- * Brankas yang sudah ada hanya memakai langkah 1.
+ * Warna diambil dari token yang sama (`Warna` / `WarnaGelap`), jadi kedua versi
+ * tetap terlihat sebagai satu produk.
  */
 @Composable
 fun LayarKunci(
     adaBrankas: Boolean,
     sedangBekerja: Boolean,
     galat: String?,
-    mintaFrasa: () -> List<String>,
+    mintaFrasa: (Int) -> List<String>,
     onMasuk: (sandi: String, frasa: List<String>?) -> Unit,
 ) {
     var sandi by remember { mutableStateOf("") }
     var ulang by remember { mutableStateOf("") }
     var tampil by remember { mutableStateOf(false) }
+    var tampilUlang by remember { mutableStateOf(false) }
+    var jumlahKata by remember { mutableStateOf(12) }
     var langkah by remember { mutableStateOf(1) }
     var frasa by remember { mutableStateOf<List<String>>(emptyList()) }
     var dicatat by remember { mutableStateOf(false) }
     var galatFrasa by remember { mutableStateOf<String?>(null) }
 
     val hasil = AturanSandi.periksa(sandi)
-    /*
-     * Saat membuka brankas cukup satu kolom. Saat membuat, kedua kolom harus
-     * sama dan terisi. Sebelumnya `!adaBrankas` membuat syarat ini selalu
-     * benar, sehingga tombol Lanjut sempat aktif walau kolom ulangi kosong.
-     */
-    val sama = if (adaBrankas) true else (sandi.isNotEmpty() && sandi == ulang)
-    val siap = hasil.lulus && sama && !sedangBekerja
+    val cocok = if (adaBrankas) {
+        sandi.isNotEmpty()
+    } else {
+        hasil.lulus && sandi == ulang
+    }
 
-    LatarBerpola(
-        warnaDasar = MaterialTheme.colorScheme.background,
-        warnaTitik = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            BarisMerek()
-
-            Box(
-                Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 20.dp),
-                contentAlignment = Alignment.Center,
+    LatarGerbang {
+        if (langkah == 1) {
+            Column(
+                Modifier.fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 76.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shadowElevation = 2.dp,
-                    modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth(),
+                Logo(Modifier.size(104.dp))
+
+                Spacer(Modifier.height(22.dp))
+                Text(
+                    if (adaBrankas) "Buka kunci SIMPUL sekarang" else "Buat brankas SIMPUL",
+                    style = TextStyle(
+                        fontSize = 22.5.sp,
+                        fontWeight = FontWeight(650),
+                        letterSpacing = 0.sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center,
+                )
+
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    if (adaBrankas) {
+                        "Masukkan kunci master Anda"
+                    } else {
+                        "Kunci master mengunci seluruh isi brankas di perangkat ini."
+                    },
+                    style = TextStyle(fontSize = 14.5.sp, lineHeight = 21.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 380.dp),
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Column(
+                    Modifier.width(340.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(
-                        Modifier
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 26.dp, vertical = 24.dp),
-                    ) {
-                        if (langkah == 1) {
-                            IsiSandi(
-                                adaBrankas = adaBrankas,
-                                sandi = sandi,
-                                onSandi = { sandi = it },
-                                ulang = ulang,
-                                onUlang = { ulang = it },
-                                tampil = tampil,
-                                onTampil = { tampil = !tampil },
-                                hasil = hasil,
-                                sama = sama,
-                                galat = galat ?: galatFrasa,
-                                sedangBekerja = sedangBekerja,
-                                siap = siap,
-                                onLanjut = {
-                                    if (adaBrankas) {
-                                        onMasuk(sandi, null)
-                                    } else {
-                                        galatFrasa = null
-                                        frasa = runCatching { mintaFrasa() }.getOrElse {
-                                            galatFrasa = "Frasa pemulihan gagal dibuat."
-                                            emptyList()
-                                        }
-                                        if (frasa.isNotEmpty()) langkah = 2
-                                    }
-                                },
+                    KolomPil(
+                        nilai = sandi,
+                        onNilai = { sandi = it },
+                        petunjuk = "Kunci master",
+                        tampil = tampil,
+                        onTampil = { tampil = !tampil },
+                        imeAction = if (adaBrankas) ImeAction.Done else ImeAction.Next,
+                    )
+
+                    if (!adaBrankas) {
+                        KolomPil(
+                            nilai = ulang,
+                            onNilai = { ulang = it },
+                            petunjuk = "Ulangi kunci master",
+                            tampil = tampilUlang,
+                            onTampil = { tampilUlang = !tampilUlang },
+                            imeAction = ImeAction.Done,
+                            rapat = true,
+                        )
+
+                        KriteriaSandi(sandi)
+
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                "Frasa pemulihan",
+                                style = TextStyle(fontSize = 12.5.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                        } else {
-                            IsiFrasa(
-                                frasa = frasa,
-                                dicatat = dicatat,
-                                onDicatat = { dicatat = !dicatat },
-                                galat = galat ?: galatFrasa,
-                                sedangBekerja = sedangBekerja,
-                                onKembali = { langkah = 1 },
-                                onBuat = { onMasuk(sandi, frasa) },
-                            )
+                            SegmenKata(jumlahKata) { jumlahKata = it }
                         }
                     }
+
+                    Spacer(Modifier.height(4.dp))
+
+                    TombolPil(
+                        teks = when {
+                            sedangBekerja -> "Memproses…"
+                            adaBrankas -> "Lanjutkan"
+                            else -> "Buat brankas"
+                        },
+                        aktif = cocok && !sedangBekerja,
+                        sibuk = sedangBekerja,
+                        onClick = {
+                            if (adaBrankas) {
+                                onMasuk(sandi, null)
+                            } else {
+                                galatFrasa = null
+                                frasa = runCatching { mintaFrasa(jumlahKata) }.getOrElse {
+                                    galatFrasa = "Frasa pemulihan gagal dibuat."
+                                    emptyList()
+                                }
+                                if (frasa.isNotEmpty()) langkah = 2
+                            }
+                        },
+                    )
+
+                    if (adaBrankas) {
+                        Text(
+                            "Lupa kunci master?",
+                            style = TextStyle(fontSize = 14.sp),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = { },
+                                )
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+
+                    val pesan = galat ?: galatFrasa
+                    if (pesan != null) {
+                        Text(
+                            pesan,
+                            style = TextStyle(fontSize = 14.sp),
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun BarisMerek() {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, top = 18.dp, end = 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            painter = painterResource(Res.drawable.logo_simpul),
-            contentDescription = null,
-            modifier = Modifier.size(26.dp),
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            "SIMPUL",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 2.4.sp,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
-
-@Composable
-private fun IsiSandi(
-    adaBrankas: Boolean,
-    sandi: String,
-    onSandi: (String) -> Unit,
-    ulang: String,
-    onUlang: (String) -> Unit,
-    tampil: Boolean,
-    onTampil: () -> Unit,
-    hasil: AturanSandi.Hasil,
-    sama: Boolean,
-    galat: String?,
-    sedangBekerja: Boolean,
-    siap: Boolean,
-    onLanjut: () -> Unit,
-) {
-    Text(
-        if (adaBrankas) "Buka brankas" else "Buat brankas",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Spacer(Modifier.height(6.dp))
-    Text(
-        if (adaBrankas) {
-            "Masukkan kunci master untuk membuka brankas di perangkat ini."
         } else {
-            "Tentukan kunci master. Kunci ini membuka seluruh isi brankas di perangkat ini."
-        },
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-
-    Spacer(Modifier.height(22.dp))
-
-    KolomRahasia(
-        label = "Kunci master",
-        nilai = sandi,
-        onNilai = onSandi,
-        tampil = tampil,
-        onTampil = onTampil,
-        imeAction = if (adaBrankas) ImeAction.Done else ImeAction.Next,
-        bantuan = if (sandi.isEmpty()) "Minimal ${AturanSandi.PANJANG_MINIMAL} karakter" else null,
-    )
-
-    if (!adaBrankas) {
-        Spacer(Modifier.height(12.dp))
-        KolomRahasia(
-            label = "Ulangi kunci master",
-            nilai = ulang,
-            onNilai = onUlang,
-            tampil = tampil,
-            onTampil = onTampil,
-            imeAction = ImeAction.Done,
-            bantuan = null,
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        /* Selama kolom kosong, semua syarat ditampilkan netral. Sebelumnya
-           "Tanpa spasi" langsung hijau karena sandi kosong memang tanpa spasi. */
-        val kosong = sandi.isEmpty()
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Syarat(
-                "Minimal ${AturanSandi.PANJANG_MINIMAL} karakter",
-                hasil.panjangCukup,
-                netral = kosong,
-            )
-            Syarat("Huruf besar dan huruf kecil", hasil.besarKecil, netral = kosong)
-            Syarat("Mengandung angka atau simbol", hasil.angkaAtauSimbol, netral = kosong)
-            Syarat("Tanpa spasi", hasil.tanpaSpasi, netral = kosong)
-        }
-
-        if (sandi.isNotEmpty() && ulang.isNotEmpty() && !sama) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Kedua kunci master belum sama.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+            LayarFrasa(
+                frasa = frasa,
+                dicatat = dicatat,
+                onDicatat = { dicatat = !dicatat },
+                galat = galat ?: galatFrasa,
+                sedangBekerja = sedangBekerja,
+                onBatal = { langkah = 1 },
+                onMasuk = { onMasuk(sandi, frasa) },
             )
         }
     }
+}
 
-    if (galat != null) {
-        Spacer(Modifier.height(10.dp))
-        Text(
-            galat,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
+/* ------------------------------------------------------------------ latar */
+
+/**
+ * Latar layar gerbang: bidang `#f8fafc` dengan pola logo samar di sudut kiri
+ * bawah dan kanan atas, seperti `.buka::before` / `.buka::after` di WebView.
+ *
+ * Versi WebView memakai pola berulang 62 px yang dipudarkan ke tengah lewat
+ * mask radial. Di sini pudar dihitung per ubin, jadi tidak perlu mode campur.
+ */
+@Composable
+fun LatarGerbang(isi: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        PolaLogo(Modifier.align(Alignment.BottomStart), dariKiriBawah = true)
+        PolaLogo(Modifier.align(Alignment.TopEnd), dariKiriBawah = false)
+
+        /*
+         * Semua TextStyle di layar ini hanya menyebut ukuran dan bobot, tanpa
+         * fontFamily. Tanpa penyediaan di sini, Compose memakai huruf sistem
+         * dan Inter tidak pernah terpakai.
+         */
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.bodyLarge,
+        ) {
+            isi()
+        }
     }
-
-    Spacer(Modifier.height(22.dp))
-
-    TombolUtama(
-        teks = if (adaBrankas) "Buka brankas" else "Lanjut",
-        aktif = siap,
-        sibuk = sedangBekerja,
-        onClick = onLanjut,
-    )
 }
 
 @Composable
-private fun IsiFrasa(
-    frasa: List<String>,
-    dicatat: Boolean,
-    onDicatat: () -> Unit,
-    galat: String?,
-    sedangBekerja: Boolean,
-    onKembali: () -> Unit,
-    onBuat: () -> Unit,
-) {
-    Text(
-        "Frasa pemulihan",
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Spacer(Modifier.height(6.dp))
-    Text(
-        "Catat ${frasa.size} kata berikut berurutan. Frasa ini memulihkan brankas bila " +
-            "kunci master terlupa, dan tidak ditampilkan lagi setelah langkah ini.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+private fun PolaLogo(modifier: Modifier, dariKiriBawah: Boolean) {
+    val alphaDasar = 0.05f
+    val ubin = 62
+    val jumlah = 5
 
-    Spacer(Modifier.height(18.dp))
-
-    /* Tiga kolom, bukan satu daftar panjang: lebih mudah dibaca sekaligus. */
-    val perKolom = (frasa.size + 2) / 3
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        repeat(3) { kolom ->
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                frasa.drop(kolom * perKolom).take(perKolom).forEachIndexed { i, kata ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            (kolom * perKolom + i + 1).toString().padStart(2, '0'),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.width(20.dp),
-                        )
-                        Text(
-                            kata,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+    Box(modifier.offset(x = (-70).dp, y = (-70).dp).size(360.dp)) {
+        Column(Modifier.fillMaxSize().rotate(-12f)) {
+            repeat(jumlah) { baris ->
+                Row(Modifier.fillMaxWidth()) {
+                    repeat(jumlah) { kolom ->
+                        /* jarak ke sudut menentukan kepekatan, meniru mask radial */
+                        val jauh = if (dariKiriBawah) {
+                            (baris + kolom) / (2f * (jumlah - 1))
+                        } else {
+                            (baris + (jumlah - 1 - kolom)) / (2f * (jumlah - 1))
+                        }
+                        val alpha = (alphaDasar * (1f - jauh)).coerceIn(0f, alphaDasar)
+                        Logo(
+                            Modifier.padding(6.dp).size(ubin.dp)
+                                .alpha(alpha)
+                                .rotate(90f),
                         )
                     }
                 }
             }
         }
     }
-
-    Spacer(Modifier.height(20.dp))
-
-    Row(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onDicatat,
-            )
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        KotakCentang(dicatat)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            "Saya sudah mencatat frasa ini di tempat aman",
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
-
-    if (galat != null) {
-        Spacer(Modifier.height(10.dp))
-        Text(
-            galat,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
-
-    Spacer(Modifier.height(20.dp))
-
-    TombolUtama(
-        teks = "Buat brankas",
-        aktif = dicatat && !sedangBekerja,
-        sibuk = sedangBekerja,
-        onClick = onBuat,
-    )
-
-    TextButton(onClick = onKembali, modifier = Modifier.fillMaxWidth()) {
-        Text("Kembali ke kunci master")
-    }
 }
 
-/**
- * Kolom sandi bergaya isi, bukan garis luar: bidang lembut, sudut 12, dan
- * garis aksen tipis saat difokuskan.
- *
- * Ikon mata beranimasi dan berganti ke mata tercoret saat sandi terlihat.
- */
 @Composable
-fun KolomRahasia(
-    label: String,
+private fun Logo(modifier: Modifier) {
+    androidx.compose.foundation.Image(
+        painter = painterResource(Res.drawable.logo_simpul),
+        contentDescription = null,
+        modifier = modifier,
+    )
+}
+
+/* ------------------------------------------------------------- komponen */
+
+/** Kolom isian berbentuk pil, sama dengan `.input` di dalam `.input-pil`. */
+@Composable
+private fun KolomPil(
     nilai: String,
     onNilai: (String) -> Unit,
+    petunjuk: String,
     tampil: Boolean,
     onTampil: () -> Unit,
-    imeAction: ImeAction = ImeAction.Next,
-    bantuan: String? = null,
-    aktif: Boolean = true,
+    imeAction: ImeAction,
+    rapat: Boolean = false,
 ) {
     val interaksi = remember { MutableInteractionSource() }
-    val fokus by interaksi.collectIsFocusedAsState()
     val putar by animateFloatAsState(
         targetValue = if (tampil) 180f else 0f,
-        animationSpec = tween(180),
+        animationSpec = tween(200),
         label = "mata",
     )
 
-    Column(Modifier.fillMaxWidth()) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
-        )
-
-        Row(
+    Box(Modifier.fillMaxWidth()) {
+        Box(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    if (fokus) {
-                        MaterialTheme.colorScheme.surface
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    },
-                )
+                .height(if (rapat) 46.dp else 46.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(MaterialTheme.colorScheme.surface)
                 .border(
-                    width = if (fokus) 1.5.dp else 1.dp,
-                    color = if (fokus) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                    shape = RoundedCornerShape(12.dp),
+                    1.dp,
+                    MaterialTheme.colorScheme.outline,
+                    RoundedCornerShape(999.dp),
                 )
-                .padding(start = 14.dp, end = 6.dp)
-                .height(50.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(start = 20.dp, end = if (rapat) 20.dp else 60.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (nilai.isEmpty() && bantuan != null) {
-                    Text(
-                        bantuan,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                    )
-                }
-                BasicTextField(
-                    value = nilai,
-                    onValueChange = onNilai,
-                    enabled = aktif,
-                    singleLine = true,
-                    interactionSource = interaksi,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
+            if (nilai.isEmpty()) {
+                Text(
+                    petunjuk,
+                    style = TextStyle(
+                        fontSize = if (rapat) 14.sp else 15.sp,
+                        fontWeight = FontWeight.Normal,
                     ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    visualTransformation = if (tampil) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    keyboardOptions = KeyboardOptions(imeAction = imeAction),
-                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
                 )
             }
+            BasicTextField(
+                value = nilai,
+                onValueChange = onNilai,
+                singleLine = true,
+                interactionSource = interaksi,
+                textStyle = TextStyle(
+                    fontSize = if (rapat) 14.sp else 15.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                visualTransformation = if (tampil) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                keyboardOptions = KeyboardOptions(imeAction = imeAction),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
+        if (!rapat) {
             Box(
-                Modifier.size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                Modifier.align(Alignment.CenterEnd)
+                    .padding(end = 10.dp)
+                    .size(34.dp)
+                    .clip(CircleShape)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -475,46 +389,117 @@ fun KolomRahasia(
                     if (tampil) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                     contentDescription = if (tampil) "Sembunyikan sandi" else "Tampilkan sandi",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp).rotate(putar),
+                    modifier = Modifier.size(15.dp).rotate(putar),
                 )
             }
         }
     }
 }
 
+/**
+ * Daftar syarat sandi, sama seperti `KriteriaSandi.tsx`:
+ * lingkaran 13 px, teks merah `#b42318` saat belum lulus, biru bercentang saat lulus.
+ */
 @Composable
-private fun KotakCentang(aktif: Boolean) {
-    Box(
-        Modifier.size(18.dp)
-            .clip(RoundedCornerShape(5.dp))
-            .background(
-                if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                1.dp,
-                if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                RoundedCornerShape(5.dp),
-            ),
-        contentAlignment = Alignment.Center,
+private fun KriteriaSandi(sandi: String) {
+    val merah = androidx.compose.ui.graphics.Color(0xFFB42318)
+    val baris = listOf(
+        "Minimal ${AturanSandi.PANJANG_MINIMAL} karakter" to (sandi.length >= AturanSandi.PANJANG_MINIMAL),
+        "Huruf besar dan huruf kecil" to (sandi.any { it.isLowerCase() } && sandi.any { it.isUpperCase() }),
+        "Mengandung angka" to sandi.any { it.isDigit() },
+        "Mengandung simbol" to sandi.any { !it.isLetterOrDigit() && !it.isWhitespace() },
+    )
+
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (aktif) {
-            Text("✓", color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp)
+        baris.forEach { (teks, lulus) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(13.dp).clip(CircleShape)
+                        .background(
+                            if (lulus) MaterialTheme.colorScheme.primary
+                            else androidx.compose.ui.graphics.Color.Transparent,
+                        )
+                        .border(1.5.dp, if (lulus) MaterialTheme.colorScheme.primary else merah, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (lulus) {
+                        Text(
+                            "✓",
+                            style = TextStyle(fontSize = 8.sp, fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    teks,
+                    style = TextStyle(fontSize = 12.sp),
+                    color = if (lulus) MaterialTheme.colorScheme.primary else merah,
+                )
+            }
+        }
+
+        /* baris tambahan hanya muncul kalau memang ada spasi, seperti versi web */
+        if (sandi.any { it.isWhitespace() }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(13.dp).clip(CircleShape)
+                        .border(1.5.dp, merah, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("×", style = TextStyle(fontSize = 8.sp), color = merah)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text("Tanpa spasi", style = TextStyle(fontSize = 12.sp), color = merah)
+            }
         }
     }
 }
 
+/** Segmen 12 / 24 kata, sama dengan `.segmen` di WebView. */
 @Composable
-private fun TombolUtama(teks: String, aktif: Boolean, sibuk: Boolean, onClick: () -> Unit) {
+private fun SegmenKata(nilai: Int, onPilih: (Int) -> Unit) {
+    Row(
+        Modifier.clip(RoundedCornerShape(8.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
+    ) {
+        listOf(12, 24).forEach { n ->
+            val aktif = n == nilai
+            Box(
+                Modifier
+                    .background(
+                        if (aktif) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surface,
+                    )
+                    .clickable { onPilih(n) }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    "$n kata",
+                    style = TextStyle(fontSize = 14.sp),
+                    color = if (aktif) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Tombol utama berbentuk pil; saat nonaktif dibuat 50% transparan seperti `.btn-utama:disabled`. */
+@Composable
+private fun TombolPil(teks: String, aktif: Boolean, sibuk: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth()
-            .height(50.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .height(46.dp)
+            .clip(RoundedCornerShape(999.dp))
             .background(
-                if (aktif) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant
-                },
+                MaterialTheme.colorScheme.primary.copy(alpha = if (aktif) 1f else 0.5f),
             )
             .clickable(enabled = aktif, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -522,21 +507,190 @@ private fun TombolUtama(teks: String, aktif: Boolean, sibuk: Boolean, onClick: (
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (sibuk) {
                 CircularProgressIndicator(
-                    Modifier.size(16.dp),
+                    Modifier.size(13.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
             }
             Text(
                 teks,
-                color = if (aktif) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
+    }
+}
+
+/** Layar frasa pemulihan, mengikuti `FrasePemulihan.tsx`. */
+@Composable
+private fun LayarFrasa(
+    frasa: List<String>,
+    dicatat: Boolean,
+    onDicatat: () -> Unit,
+    galat: String?,
+    sedangBekerja: Boolean,
+    onBatal: () -> Unit,
+    onMasuk: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Filled.Visibility,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "Frasa pemulihan",
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Catat ${frasa.size} kata berikut berurutan. Frasa ini memulihkan brankas bila " +
+                "kunci master terlupa, dan tidak ditampilkan lagi setelah langkah ini.",
+            style = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 460.dp),
+        )
+
+        Spacer(Modifier.height(13.dp))
+
+        /* kisi empat kolom, sama seperti `.frasa-kisi` */
+        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+            frasa.chunked(4).forEach { baris ->
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    baris.forEachIndexed { _, kata ->
+                        val nomor = frasa.indexOf(kata) + 1
+                        Row(
+                            Modifier.weight(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                nomor.toString(),
+                                style = TextStyle(fontSize = 12.sp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(14.dp),
+                                textAlign = TextAlign.End,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                kata,
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Box(
+            Modifier.clip(RoundedCornerShape(8.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                .clickable { }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(
+                "Salin frasa",
+                style = TextStyle(fontSize = 14.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(Modifier.height(13.dp))
+
+        Row(
+            Modifier.clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDicatat,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KotakCentang(dicatat)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "Saya sudah mencatat frasa ini di tempat aman",
+                style = TextStyle(fontSize = 12.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(Modifier.height(13.dp))
+
+        Box(Modifier.width(340.dp)) {
+            TombolPil(
+                teks = if (sedangBekerja) "Memproses…" else "Masuk ke brankas",
+                aktif = dicatat && !sedangBekerja,
+                sibuk = sedangBekerja,
+                onClick = onMasuk,
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            "Kembali ke kunci master",
+            style = TextStyle(fontSize = 14.sp),
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onBatal,
+                )
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+
+        if (galat != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                galat,
+                style = TextStyle(fontSize = 14.sp),
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun KotakCentang(aktif: Boolean) {
+    Box(
+        Modifier.size(15.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(3.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (aktif) {
+            Text(
+                "✓",
+                style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onPrimary,
             )
         }
     }

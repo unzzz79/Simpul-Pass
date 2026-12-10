@@ -10,13 +10,57 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val huruf = Typography(
-    titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 14.sp),
-    bodyMedium = TextStyle(fontSize = 13.sp),
-    bodySmall = TextStyle(fontSize = 12.sp),
-    labelSmall = TextStyle(fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
+/**
+ * Skala huruf mengikuti token WebView: 12 / 12.5 / 14 / 17 / 22 / 32 px,
+ * bobot 650 untuk judul, 600 untuk label, 450 untuk isi.
+ */
+private fun huruf(keluarga: androidx.compose.ui.text.font.FontFamily) = Typography(
+    headlineSmall = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 22.sp,
+        fontWeight = FontWeight(650),
+        letterSpacing = 0.sp,
+    ),
+    titleLarge = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 17.sp,
+        fontWeight = FontWeight(650),
+    ),
+    titleMedium = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 15.sp,
+        fontWeight = FontWeight.SemiBold,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 14.sp,
+        fontWeight = FontWeight(450),
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 13.sp,
+        fontWeight = FontWeight(450),
+    ),
+    bodySmall = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 12.sp,
+        fontWeight = FontWeight(450),
+    ),
+    labelMedium = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 12.5.sp,
+        fontWeight = FontWeight.SemiBold,
+    ),
+    labelSmall = TextStyle(
+        fontFamily = keluarga,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+    ),
 )
 
 /** Terang dan gelap memakai token yang sama, hanya nilainya berbeda. */
@@ -54,5 +98,11 @@ fun TemaSimpul(gelap: Boolean, isi: @Composable () -> Unit) {
         )
     }
 
-    MaterialTheme(colorScheme = skema, typography = huruf, content = isi)
+    MaterialTheme(
+        colorScheme = skema.copy(
+            outlineVariant = if (gelap) WarnaGelap.garis else Warna.garis,
+        ),
+        typography = huruf(HurufInter),
+        content = isi,
+    )
 }

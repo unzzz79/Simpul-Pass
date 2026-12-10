@@ -85,7 +85,7 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                     adaBrankas = status.adaBrankas,
                     sedangBekerja = status.sibuk,
                     galat = status.galat,
-                    mintaFrasa = { status.frasaPemulihan() },
+                    mintaFrasa = { jumlah -> status.frasaPemulihan(jumlah) },
                 ) { sandi, frasa -> status.bukaDengan(sandi, frasa) }
                 return@Surface
             }
