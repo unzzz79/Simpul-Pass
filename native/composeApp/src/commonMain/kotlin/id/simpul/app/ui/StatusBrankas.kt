@@ -11,6 +11,7 @@ import id.simpul.app.data.rapikanAlamat
 import id.simpul.app.data.serverSinkron
 import id.simpul.app.data.Item
 import id.simpul.app.data.JejakHapus
+import id.simpul.app.data.terapkanMasuk
 
 /**
  * Pemegang keadaan brankas untuk lapisan tampilan.
@@ -168,16 +169,7 @@ class StatusBrankas(private val api: BrankasApi) {
                dihapus di perangkat lain tidak sempat ditambahkan kembali */
             runCatching { api.terapkanHapus(hapusMasuk) }
 
-            val sudahAda = api.daftarItem().map { JejakHapus.kunciDari(it) }.toSet()
-            val terkunci = sudahAda +
-                api.daftarHapus().map { it.kunci } +
-                hapusMasuk.map { it.kunci }
-
-            masuk.forEach { baru ->
-                if (JejakHapus.kunciDari(baru) !in terkunci) {
-                    runCatching { api.tambahItem(baru) }
-                }
-            }
+            api.terapkanMasuk(masuk)
             segarkan()
             item
         }

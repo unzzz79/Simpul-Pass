@@ -8,6 +8,7 @@ import id.simpul.app.data.MuatanItem
 import id.simpul.app.data.SinkronDesktop
 import id.simpul.app.data.KlienSinkronJvm
 import id.simpul.app.data.JejakHapus
+import id.simpul.app.data.terapkanMasuk
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.net.HttpURLConnection
@@ -45,13 +46,7 @@ fun main() {
     server.setSumberHapus { api.daftarHapus() }
     server.setPenampungItem { masuk, hapusMasuk ->
         runCatching { api.terapkanHapus(hapusMasuk) }
-        val sudahAda = api.daftarItem().map { JejakHapus.kunciDari(it) }.toSet()
-        val terkunci = sudahAda + api.daftarHapus().map { it.kunci }
-        masuk.forEach { baru ->
-            if (JejakHapus.kunciDari(baru) !in terkunci) {
-                api.tambahItem(baru)
-            }
-        }
+        api.terapkanMasuk(masuk)
         api.daftarItem()
     }
     server.mulai(8788)

@@ -67,7 +67,13 @@ class SinkronDesktop : ServerSinkron {
         baru.createContext("/info") { tukar -> jawab(tukar) { info(tukar) } }
         baru.createContext("/pasang") { tukar -> jawab(tukar) { pasang(tukar) } }
         baru.createContext("/item") { tukar -> jawab(tukar) { item(tukar) } }
-        baru.executor = java.util.concurrent.Executors.newFixedThreadPool(2)
+        /*
+         * Thread daemon: kalau tidak, proses tetap hidup setelah sinkron
+         * dihentikan (uji menggantung, aplikasi tidak bisa ditutup bersih).
+         */
+        baru.executor = java.util.concurrent.Executors.newFixedThreadPool(2) { tugas ->
+            Thread(tugas, "simpul-sinkron").apply { isDaemon = true }
+        }
         baru.start()
         server = baru
     }
