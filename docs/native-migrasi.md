@@ -67,6 +67,21 @@ lintas perangkat.
 Perintah build dan jebakannya ada di `references/build-native.md` pada skill
 `simpul-desktop`.
 
+## Keputusan: native menggantikan desktop juga
+
+Kaka memutuskan versi native dipakai untuk **desktop dan HP**; WebView tidak
+lagi jadi aplikasi utama. Urutan pemindahan sengaja tidak dilakukan sekarang,
+karena master baru boleh pindah setelah native terbukti:
+
+1. sinkron dua perangkat terbukti (uji dua brankas sudah ada: `UjiDuaPerangkat`)
+2. fitur langkah 4 dan 5 yang masih kurang dilengkapi
+3. setelah itu baru: `master` menjadi native, versi WebView dipindah ke branch
+   `webview-lama` + tag, dan `README` diperbarui
+4. rollback kapan saja: format brankas sama (`vault-core`), jadi tidak perlu
+   ekspor-impor data
+
+Selama langkah 1-2 belum tuntas, WebView tetap utuh dan tetap bisa dipakai.
+
 ## Penyesuaian Android (langkah 5)
 
 - `WindowInsets` untuk bar notifikasi dan bar gestur
