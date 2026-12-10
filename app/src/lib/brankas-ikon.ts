@@ -67,25 +67,33 @@ export const IKON_BRANKAS: { id: string; ikon: LucideIcon; nama: string }[] = [
 ]
 
 /**
- * Sembilan warna brankas.
+ * Lima belas warna brankas.
  *
- * Empat pertama memakai warna yang sama dengan pil tag node (`WARNA_PIL` di
- * `lib/format.ts`): kuning, biru, ungu, hijau — supaya brankas dan tag terlihat
- * satu keluarga. Lima sisanya pelengkap: merah, pink, oranye, sian, abu.
+ * Empat pertama memakai warna yang sama dengan pil tag node (kelas
+ * `.pil.warna-0..3` di `app.css`): kuning, biru, ungu, hijau — supaya brankas
+ * dan tag terlihat satu keluarga. Lima berikutnya pelengkap: merah, pink, oranye, sian, abu. Enam terakhir
+ * dipilih dari nada menengah (600-700) supaya tetap terbaca di tema terang
+ * maupun gelap: teal, indigo, magenta, zaitun, baja, karat.
  *
  * Sebelumnya ada 30 warna (dua baris); terlalu banyak untuk dipilih cepat dan
  * setengahnya nyaris tidak bisa dibedakan.
  */
 export const WARNA_BRANKAS: { id: string; nilai: string; nama: string }[] = [
-  { id: 'kuning', nilai: '#CA8A04', nama: 'Kuning' },
+  { id: 'kuning', nilai: '#A16207', nama: 'Kuning' },
   { id: 'biru', nilai: '#2563EB', nama: 'Biru' },
-  { id: 'ungu', nilai: '#7C3AED', nama: 'Ungu' },
+  { id: 'ungu', nilai: '#8B5CF6', nama: 'Ungu' },
   { id: 'hijau', nilai: '#059669', nama: 'Hijau' },
   { id: 'merah', nilai: '#DC2626', nama: 'Merah' },
   { id: 'pink', nilai: '#DB2777', nama: 'Pink' },
   { id: 'oranye', nilai: '#EA580C', nama: 'Oranye' },
   { id: 'sian', nilai: '#0891B2', nama: 'Sian' },
   { id: 'abu', nilai: '#64748B', nama: 'Abu' },
+  { id: 'teal', nilai: '#0D9488', nama: 'Teal' },
+  { id: 'indigo', nilai: '#6366F1', nama: 'Indigo' },
+  { id: 'magenta', nilai: '#C026D3', nama: 'Magenta' },
+  { id: 'zaitun', nilai: '#4D7C0F', nama: 'Zaitun' },
+  { id: 'baja', nilai: '#7C8AA0', nama: 'Baja' },
+  { id: 'karat', nilai: '#B45309', nama: 'Karat' },
 ]
 
 export function ikonBrankas(id: string): LucideIcon {

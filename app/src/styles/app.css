@@ -1104,7 +1104,32 @@ input[type='password']::-webkit-textfield-decoration-container {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  background: currentColor;
 }
+
+/*
+ * Empat warna pil tag/node. Nilainya dulu ditulis langsung di dalam komponen
+ * sebagai gaya sebaris; di tema gelap latar pastelnya tetap terang sehingga
+ * terlihat menyala. Sekarang dipindah ke kelas supaya tema gelap punya
+ * padanan yang lebih redup.
+ */
+.pil.warna-0 { background: #E0F2FE; color: #1D4ED8; }
+.pil.warna-0 .dot { background: #2563EB; }
+.pil.warna-1 { background: #EDE9FE; color: #6D28D9; }
+.pil.warna-1 .dot { background: #7C3AED; }
+.pil.warna-2 { background: #DCFCE7; color: #047857; }
+.pil.warna-2 .dot { background: #059669; }
+.pil.warna-3 { background: #FEF3C7; color: #B45309; }
+.pil.warna-3 .dot { background: #D97706; }
+
+:root[data-tema='gelap'] .pil.warna-0 { background: #10243B; color: #8FC0F5; }
+:root[data-tema='gelap'] .pil.warna-0 .dot { background: #5B9BE8; }
+:root[data-tema='gelap'] .pil.warna-1 { background: #221A42; color: #BDA6F5; }
+:root[data-tema='gelap'] .pil.warna-1 .dot { background: #9575E8; }
+:root[data-tema='gelap'] .pil.warna-2 { background: #102A22; color: #7FCCA6; }
+:root[data-tema='gelap'] .pil.warna-2 .dot { background: #4FA97C; }
+:root[data-tema='gelap'] .pil.warna-3 { background: #2E2312; color: #DBBB7C; }
+:root[data-tema='gelap'] .pil.warna-3 .dot { background: #BE9155; }
 
 .pil-tambah {
   border: 1px dashed var(--garis);
@@ -2956,8 +2981,8 @@ svg.lucide {
 
 .kb-warna {
   display: grid;
-  /* sembilan warna brankas, satu baris */
-  grid-template-columns: repeat(9, 24px);
+  /* lima belas warna brankas: dua baris, delapan kolom */
+  grid-template-columns: repeat(8, 24px);
   gap: var(--jarak-2);
   justify-content: space-between;
 }

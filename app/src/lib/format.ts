@@ -31,12 +31,13 @@ export function tanggalIndo(iso: string): string {
 }
 
 /** Warna pil tag, dipakai bergiliran supaya tiap tag mudah dibedakan. */
-export const WARNA_PIL = [
-  { bg: '#E0F2FE', fg: '#1D4ED8', dot: '#2563EB' },
-  { bg: '#EDE9FE', fg: '#6D28D9', dot: '#7C3AED' },
-  { bg: '#DCFCE7', fg: '#047857', dot: '#059669' },
-  { bg: '#FEF3C7', fg: '#B45309', dot: '#D97706' },
-]
+/**
+ * Warna pil tag/node kini tinggal di CSS (`.pil.warna-0..3` di `app.css`),
+ * bukan sebagai nilai sebaris. Alasannya: latar pastel tidak bisa ikut tema
+ * gelap kalau ditulis di JavaScript, sehingga pil terlihat menyala di mode
+ * gelap. Daftar di sini disimpan sebagai rujukan nilai terangnya saja.
+ */
+export const WARNA_PIL_NILAI = ['#2563EB', '#7C3AED', '#059669', '#D97706']
 
 /** Samakan bentuk domain: tambah https:// kalau belum ada skema. */
 export function keUrl(domain: string): string {

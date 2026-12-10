@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import { bukaTautan } from '../jembatan'
-import { keUrl, tanggalIndo, WARNA_PIL } from '../lib/format'
+import { keUrl, tanggalIndo } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
 import { useTotp } from '../hook/useTotp'
@@ -505,31 +505,24 @@ export function PanelDetail({
         <div id="kartu-tag-isi" className={'lipat' + (tagBuka ? ' terbuka' : '')}>
           <div className="lipat-dalam">
             <div className="pil-baris">
-              {(item.nodes ?? []).map((n, i) => {
-                const w = WARNA_PIL[i % WARNA_PIL.length]
-                return (
-                  <button
-                    key={`node-${n}`}
-                    type="button"
-                    className="pil pil-node pil-klik"
-                    style={{ background: w.bg, color: w.fg }}
-                    title={t('detail.node.buka', { nama: n })}
-                    onClick={() => onBukaNode(n)}
-                  >
-                    <span className="dot" style={{ background: w.dot }} />
-                    {n}
-                  </button>
-                )
-              })}
-              {item.tags.map((tag, i) => {
-                const w = WARNA_PIL[i % WARNA_PIL.length]
-                return (
-                  <span key={tag} className="pil" style={{ background: w.bg, color: w.fg }}>
-                    <span className="dot" style={{ background: w.dot }} />
-                    {tag}
-                  </span>
-                )
-              })}
+              {(item.nodes ?? []).map((n, i) => (
+                <button
+                  key={`node-${n}`}
+                  type="button"
+                  className={`pil pil-node pil-klik warna-${i % 4}`}
+                  title={t('detail.node.buka', { nama: n })}
+                  onClick={() => onBukaNode(n)}
+                >
+                  <span className="dot" />
+                  {n}
+                </button>
+              ))}
+              {item.tags.map((tag, i) => (
+                <span key={tag} className={`pil warna-${i % 4}`}>
+                  <span className="dot" />
+                  {tag}
+                </span>
+              ))}
               <button className="pil pil-tambah" onClick={onTag}>
                 <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.tag')}
               </button>
