@@ -4,7 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import id.simpul.app.data.BrankasApi
+import id.simpul.app.data.KlienSinkron
 import id.simpul.app.data.ServerSinkron
+import id.simpul.app.data.klienSinkron
+import id.simpul.app.data.rapikanAlamat
 import id.simpul.app.data.serverSinkron
 import id.simpul.app.data.Item
 
@@ -18,6 +21,20 @@ import id.simpul.app.data.Item
 class StatusBrankas(private val api: BrankasApi) {
 
     private val server: ServerSinkron = serverSinkron()
+    private val klien: KlienSinkron = klienSinkron()
+    private var tokenDesktop: String? = null
+
+    /** Alamat desktop yang terakhir dipakai. */
+    var alamatDesktop by mutableStateOf("")
+        private set
+
+    /** Benar bila sudah dipasangkan dengan desktop. */
+    var tersambung by mutableStateOf(false)
+        private set
+
+    /** Keterangan hasil sinkron terakhir, ditampilkan apa adanya. */
+    var pesanSinkron by mutableStateOf<String?>(null)
+        private set
 
     var sinkronMenyala by mutableStateOf(false)
         private set
@@ -161,5 +178,75 @@ class StatusBrankas(private val api: BrankasApi) {
         server.hentikan()
         sinkronMenyala = false
         alamatSinkron = emptyList()
+    }
+
+    /* ---------- sebagai tamu: menghubungi desktop ---------- */
+
+    /**
+     * Pasangkan perangkat ini ke desktop memakai kode 6 angka.
+     *
+     * Setelah token didapat, daftar item langsung ditarik sekali supaya
+     * pengguna melihat hasilnya tanpa menunggu.
+     */
+    fun hubungkanKeDesktop(alamat: String, kode: String): Boolean {
+        pesanSinkron = null
+        return try {
+            val rapi = rapikanAlamat(alamat)
+            val baru = klien.pasang(rapi, kode, "simpul")
+            tokenDesktop = baru
+            alamatDesktop = rapi
+            tersambung = true
+            pesanSinkron = "Terhubung ke $rapi."
+            sinkronSekarang()
+            true
+        } catch (e: Exception) {
+            tersambung = false
+            pesanSinkron = e.message ?: "Gagal terhubung ke desktop."
+            false
+        }
+    }
+
+    fun putuskanDariDesktop() {
+        tokenDesktop = null
+        tersambung = false
+        alamatDesktop = ""
+        pesanSinkron = null
+    }
+
+    /**
+     * Tarik dari desktop, gabungkan dengan lokal, lalu kirim balik.
+     *
+     * Aturan gabung sama dengan sisi server: item yang belum ada ditambahkan,
+     * tidak ada penghapusan otomatis.
+     */
+    fun sinkronSekarang(): Boolean {
+        val token = tokenDesktop
+        val alamat = alamatDesktop
+        if (token == null || alamat.isBlank()) {
+            pesanSinkron = "Belum terhubung ke desktop."
+            return false
+        }
+
+        return try {
+            val dariDesktop = klien.tarik(alamat, token)
+            val lokal = api.daftarItem()
+
+            val kunciLokal = lokal.map { it.judul.lowercase() to it.pengguna.lowercase() }.toSet()
+            val baru = dariDesktop.filter {
+                (it.judul.lowercase() to it.pengguna.lowercase()) !in kunciLokal
+            }
+            baru.forEach { runCatching { api.tambahItem(it) } }
+
+            val setelahTarik = api.daftarItem()
+            klien.kirim(alamat, token, setelahTarik)
+            segarkan()
+
+            pesanSinkron = "Tersinkron: ${baru.size} item baru dari desktop, " +
+                "${setelahTarik.size} item terkirim."
+            true
+        } catch (e: Exception) {
+            pesanSinkron = e.message ?: "Sinkronisasi gagal."
+            false
+        }
     }
 }

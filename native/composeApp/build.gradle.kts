@@ -25,7 +25,15 @@ kotlin {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
             }
         }
+        /* jvmMain: kode JVM yang dipakai desktop dan Android sekaligus */
+        val jvmMain by creating {
+            dependsOn(commonMain)
+            dependencies {
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+            }
+        }
         val androidMain by getting {
+            dependsOn(jvmMain)
             dependencies {
                 implementation("androidx.activity:activity-compose:1.9.3")
                 /* JNA dari AAR: membawa pustaka asli untuk tiap ABI Android */
@@ -33,6 +41,7 @@ kotlin {
             }
         }
         val desktopMain by getting {
+            dependsOn(jvmMain)
             dependencies {
                 implementation(compose.desktop.currentOs)
                 /* JNA: dipakai binding UniFFI untuk memanggil vault_bridge.dll */

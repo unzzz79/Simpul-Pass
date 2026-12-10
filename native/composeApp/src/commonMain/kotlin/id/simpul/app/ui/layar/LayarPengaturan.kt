@@ -18,6 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import id.simpul.app.data.AturanSandi
@@ -49,12 +51,20 @@ fun LayarPengaturan(
     kodeSinkron: String,
     onNyalakanSinkron: () -> Unit,
     onHentikanSinkron: () -> Unit,
+    tersambung: Boolean,
+    alamatDesktop: String,
+    pesanSinkron: String?,
+    onHubungkan: (alamat: String, kode: String) -> Boolean,
+    onSinkronSekarang: () -> Unit,
+    onPutuskan: () -> Unit,
 ) {
     var lama by remember { mutableStateOf("") }
     var baru by remember { mutableStateOf("") }
     var ulang by remember { mutableStateOf("") }
     var pesan by remember { mutableStateOf<String?>(null) }
     var berhasil by remember { mutableStateOf(false) }
+    var alamat by remember { mutableStateOf("") }
+    var kode by remember { mutableStateOf("") }
 
     val hasil = AturanSandi.periksa(baru)
     val sama = baru.isNotEmpty() && baru == ulang
@@ -106,6 +116,86 @@ fun LayarPengaturan(
                 onClick = onHentikanSinkron,
                 modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth().height(46.dp),
             ) { Text("Hentikan sinkronisasi") }
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        Text("Hubungkan ke desktop", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "Isi alamat dan kode yang tampil di komputer. Setelah terhubung, " +
+                "item di kedua perangkat bisa disamakan kapan saja.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+
+        Column(
+            Modifier.widthIn(max = 460.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedTextField(
+                value = alamat,
+                onValueChange = { alamat = it; pesan = null },
+                label = { Text("Alamat desktop") },
+                placeholder = { Text("contoh: 192.168.1.33:8787") },
+                singleLine = true,
+                shape = RoundedCornerShape(9.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            OutlinedTextField(
+                value = kode,
+                onValueChange = { kode = it; pesan = null },
+                label = { Text("Kode 6 angka") },
+                placeholder = { Text("contoh: 123456") },
+                singleLine = true,
+                shape = RoundedCornerShape(9.dp),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            if (!tersambung) {
+                Button(
+                    onClick = {
+                        val sukses = onHubungkan(alamat, kode)
+                        if (sukses) { alamat = ""; kode = "" }
+                    },
+                    enabled = alamat.isNotBlank() && kode.length >= 6,
+                    modifier = Modifier.fillMaxWidth().height(46.dp),
+                ) { Text("Hubungkan", fontWeight = FontWeight.SemiBold) }
+            } else {
+                Text(
+                    "Terhubung ke $alamatDesktop",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = onSinkronSekarang,
+                        modifier = Modifier.weight(1f).height(46.dp),
+                    ) { Text("Sinkron sekarang") }
+                    TextButton(onClick = onPutuskan, modifier = Modifier.height(46.dp)) {
+                        Text("Putuskan")
+                    }
+                }
+            }
+
+            if (pesanSinkron != null) {
+                Text(
+                    pesanSinkron,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (tersambung) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+            }
         }
 
         Spacer(Modifier.height(22.dp))

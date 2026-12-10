@@ -217,6 +217,12 @@ private fun IsiTab(
             kodeSinkron = status.kodeSinkron,
             onNyalakanSinkron = { status.nyalakanSinkron() },
             onHentikanSinkron = { status.hentikanSinkron() },
+            tersambung = status.tersambung,
+            alamatDesktop = status.alamatDesktop,
+            pesanSinkron = status.pesanSinkron,
+            onHubungkan = status::hubungkanKeDesktop,
+            onSinkronSekarang = { status.sinkronSekarang() },
+            onPutuskan = { status.putuskanDariDesktop() },
         )
     }
 }

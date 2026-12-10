@@ -6,6 +6,7 @@ import id.simpul.app.data.ItemJaringan
 import id.simpul.app.data.JawabanPasang
 import id.simpul.app.data.MuatanItem
 import id.simpul.app.data.SinkronDesktop
+import id.simpul.app.data.KlienSinkronJvm
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.net.HttpURLConnection
@@ -110,6 +111,23 @@ fun main() {
     // 7. kirim ulang item yang sama tidak menggandakan
     kirim("$dasar/item", json.encodeToString(MuatanItem.serializer(), MuatanItem(baru)), token)
     periksa("tidak menggandakan item", api.daftarItem().size == 2)
+
+
+    // 8. klien sungguhan (yang dipakai HP) terhadap server ini
+    val klien = id.simpul.app.data.KlienSinkronJvm()
+    val tokenKlien = klien.pasang(dasar, server.kodePasangan, "uji-hp")
+    periksa("klien terpasang", tokenKlien.isNotBlank())
+
+    val ditarik = klien.tarik(dasar, tokenKlien)
+    periksa("klien menarik item", ditarik.size == 2)
+
+    val hasilKirim = klien.kirim(
+        dasar,
+        tokenKlien,
+        listOf(Item(judul = "Twitter", pengguna = "rizky@contoh.id", sandi = "SandiTwitter#2026!")),
+    )
+    periksa("klien mengirim item", hasilKirim.any { it.judul == "Twitter" })
+    periksa("desktop menerima kiriman", api.daftarItem().any { it.judul == "Twitter" })
 
     server.hentikan()
     periksa("server berhenti", !server.menyala)
