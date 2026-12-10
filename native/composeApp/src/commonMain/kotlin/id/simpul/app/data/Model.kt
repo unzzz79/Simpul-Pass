@@ -50,22 +50,6 @@ data class GayaBrankas(
     val warna: String = "#1F4FD8",
 )
 
-/** Jenis item beserta nama yang ditampilkan. */
-object Kategori {
-    val semua = listOf(
-        "login" to "Login",
-        "catatan" to "Catatan aman",
-        "kartu" to "Kartu",
-        "identitas" to "Identitas",
-        "wifi" to "Wi-Fi",
-        "ssh" to "SSH",
-        "lain" to "Lainnya",
-    )
-
-    fun nama(kode: String): String =
-        semua.firstOrNull { it.first == kode }?.second ?: kode
-}
-
 /** Tab navigasi. Urutan di sini menentukan urutan di bilah bawah. */
 enum class Tab(val label: String) {
     Brankas("Brankas"),

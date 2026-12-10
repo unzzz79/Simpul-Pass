@@ -136,10 +136,10 @@ fun SisiBrankas(
                     warna = rupa?.warna ?: "#1F4FD8",
                     ikon = { warna ->
                         Icon(
-                            Icons.Filled.Shield,
+                            ikonBrankas(rupa?.ikon),
                             contentDescription = null,
                             tint = warna,
-                            modifier = Modifier.size(17.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                     },
                     onClick = { onPilih(nama) },

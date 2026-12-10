@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -181,10 +182,10 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                                     sunting = null
                                     formulir = true
                                 },
-                                modifier = Modifier.width(368.dp),
+                                modifier = Modifier.weight(695f).widthIn(min = 380.dp),
                             )
                             VerticalDivider(color = MaterialTheme.colorScheme.outline)
-                            Box(Modifier.weight(1f).fillMaxHeight()) {
+                            Box(Modifier.weight(955f).widthIn(min = 425.dp).fillMaxHeight()) {
                                 PanelDetail(
                                     item = terpilih,
                                     onSunting = {

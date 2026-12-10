@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.simpul.app.data.Item
+import id.simpul.app.ui.komponen.Tile
 
 /**
  * Kolom tengah: kontrol kecil di atas, lalu daftar item.
@@ -152,17 +153,7 @@ private fun Baris(item: Item, aktif: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                item.judul.trim().take(1).uppercase().ifEmpty { "?" },
-                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
+        Tile(item.kategori, ukuran = 36.dp)
 
         Spacer(Modifier.width(13.dp))
 
