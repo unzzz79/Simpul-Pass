@@ -37,21 +37,35 @@ UI React 6.341 baris → Compose. Ini pekerjaan utama, bukan tambahan.
 
 ## Urutan
 
-1. **Kerangka** — Gradle, tema warna, layar kunci, daftar, navigasi bawah.
-   *(sedang dikerjakan di `native/`)*
+1. **Kerangka** — Gradle, tema warna, layar kunci, daftar, navigasi bawah. **Selesai.**
 2. **Jembatan Rust** — `uniffi` di `vault-core`, binding Kotlin, muat `.dll`
-   di desktop dan `.so` di Android.
-3. **Alur data nyata** — buka/buat brankas, daftar, detail, simpan, hapus.
+   di desktop dan `.so` di Android. **Selesai.**
+3. **Alur data nyata** — buka/buat brankas, daftar, detail, simpan, hapus. **Selesai.**
 4. **Fitur lengkap** — formulir item, kolom kustom, lampiran, tag, Monitor,
-   Sampah, Setelan, pembuat sandi.
+   Sampah, Setelan, pembuat sandi. **Sebagian**: formulir item dasar sudah;
+   sisanya belum.
 5. **Android** — target kedua, dengan penyesuaian yang Kaka sebut: ukuran
    layar, safe-area, dan tarikan kartu bawah yang mengikuti gestur asli.
+   **Sebagian**: target dan APK jalan; sidik jari, safe-area, tombol kembali
+   belum.
+
+Tambahan di luar rancangan awal: **sinkronisasi** (`docs/sinkronisasi.md`) —
+desktop menjadi tuan rumah, HP klien. Teruji di satu mesin, belum lintas
+perangkat.
 
 ## Keadaan sekarang
 
-`native/` berisi kerangka UI yang masih memakai data contoh di memori. Belum
-ada kripto, belum ada penyimpanan. Jangan dipakai menyimpan sandi sungguhan
-sampai langkah 2 dan 3 selesai.
+`native/` sudah memakai kripto dan penyimpanan sungguhan: brankas terenkripsi
+`vault-core` lewat `vault-bridge`, berkas di folder privat aplikasi. Item yang
+disimpan bertahan setelah dibuka ulang, sandi salah ditolak, dan sandi mentah
+tidak ditemukan di dalam berkas (diperiksa uji `UjiJembatan` dan `UjiBrankas`).
+
+Yang **belum** ada, jadi jangan diandalkan: kolom kustom, lampiran, tag,
+Monitor, Sampah, pembuat sandi, sidik jari Android, dan bukti sinkronisasi
+lintas perangkat.
+
+Perintah build dan jebakannya ada di `references/build-native.md` pada skill
+`simpul-desktop`.
 
 ## Penyesuaian Android (langkah 5)
 
