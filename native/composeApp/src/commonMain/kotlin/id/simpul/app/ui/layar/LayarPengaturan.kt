@@ -1,24 +1,26 @@
 package id.simpul.app.ui.layar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,289 +28,232 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import id.simpul.app.data.AturanSandi
-import id.simpul.app.ui.komponen.Syarat
+import androidx.compose.ui.unit.sp
+import id.simpul.app.ui.StatusBrankas
+import id.simpul.app.ui.komponen.LatarBerpola
 
 /**
- * Layar Pengaturan.
+ * Setelan: ringkasan brankas, ganti kunci master, dan sinkronisasi.
  *
- * Berisi kebijakan yang masih tetap dan formulir ganti kunci master. Aturan
- * sandi baru sama dengan aturan pembuatan brankas — satu sumber di
- * `AturanSandi`, tidak ditulis ulang di sini.
+ * Sinkronisasi dipisah ke bagiannya sendiri dan masih ditandai belum aktif
+ * penuh — antar perangkat belum diuji, jadi tombolnya jujur menyebut keadaan.
  */
 @Composable
-fun LayarPengaturan(
-    menitKunciOtomatis: Int,
-    galat: String?,
-    onGantiSandi: (lama: String, baru: String) -> Boolean,
-    sinkronMenyala: Boolean,
-    alamatSinkron: List<String>,
-    kodeSinkron: String,
-    onNyalakanSinkron: () -> Unit,
-    onHentikanSinkron: () -> Unit,
-    tersambung: Boolean,
-    alamatDesktop: String,
-    pesanSinkron: String?,
-    onHubungkan: (alamat: String, kode: String) -> Boolean,
-    onSinkronSekarang: () -> Unit,
-    onPutuskan: () -> Unit,
-) {
+fun LayarPengaturan(status: StatusBrankas) {
     var lama by remember { mutableStateOf("") }
     var baru by remember { mutableStateOf("") }
     var ulang by remember { mutableStateOf("") }
     var pesan by remember { mutableStateOf<String?>(null) }
-    var berhasil by remember { mutableStateOf(false) }
-    var alamat by remember { mutableStateOf("") }
-    var kode by remember { mutableStateOf("") }
+    var tampil by remember { mutableStateOf(false) }
 
-    val hasil = AturanSandi.periksa(baru)
-    val sama = baru.isNotEmpty() && baru == ulang
-    val siap = lama.isNotEmpty() && hasil.lulus && sama
+    val siapGanti = lama.isNotEmpty() && baru == ulang && baru.isNotEmpty()
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 18.dp),
     ) {
-        Text("Pengaturan", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "Setelan",
+            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight(650)),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         Spacer(Modifier.height(14.dp))
 
-        BarisPengaturan("Kunci otomatis", "$menitKunciOtomatis menit")
-        BarisPengaturan("Bersihkan clipboard", "30 detik")
-        BarisPengaturan("Bahasa", "Indonesia")
+        Kartu("Brankas ini") {
+            Baris("Jumlah item", status.item.size.toString())
+            Baris("Jumlah brankas", status.brankasDaftar.size.toString())
+            Baris("Item di sampah", status.sampah.size.toString())
+            Baris("Id brankas", status.idBrankas.ifBlank { "—" }, kecil = true)
+        }
 
-        Spacer(Modifier.height(22.dp))
-
-        Text("Sinkronisasi", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Komputer ini menjadi tuan rumah. Perangkat lain di jaringan rumah " +
-                "menarik dan mengirim item lewat alamat di bawah.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Spacer(Modifier.height(12.dp))
 
-        if (!sinkronMenyala) {
-            Button(
-                onClick = onNyalakanSinkron,
-                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth().height(46.dp),
-            ) { Text("Nyalakan sinkronisasi", fontWeight = FontWeight.SemiBold) }
-        } else {
+        Kartu("Ganti kunci master") {
             Text(
-                kodeSinkron,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                "Masukkan kode ini di perangkat lain. Berlaku selama server menyala.",
-                style = MaterialTheme.typography.bodySmall,
+                "Aturannya sama seperti saat membuat brankas: minimal 15 karakter, huruf besar " +
+                    "dan kecil, ada angka atau simbol, tanpa spasi.",
+                style = TextStyle(fontSize = 12.5.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
-            alamatSinkron.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Spacer(Modifier.height(10.dp))
-            Button(
-                onClick = onHentikanSinkron,
-                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth().height(46.dp),
-            ) { Text("Hentikan sinkronisasi") }
-        }
+            Kolom("Kunci master sekarang", lama, { lama = it }, tampil, { tampil = !tampil })
+            Spacer(Modifier.height(8.dp))
+            Kolom("Kunci baru", baru, { baru = it }, tampil, { tampil = !tampil })
+            Spacer(Modifier.height(8.dp))
+            Kolom("Ulangi kunci baru", ulang, { ulang = it }, tampil, { tampil = !tampil })
 
-        Spacer(Modifier.height(20.dp))
-
-        Text("Hubungkan ke desktop", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Isi alamat dan kode yang tampil di komputer. Setelah terhubung, " +
-                "item di kedua perangkat bisa disamakan kapan saja.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-
-        Column(
-            Modifier.widthIn(max = 460.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            OutlinedTextField(
-                value = alamat,
-                onValueChange = { alamat = it; pesan = null },
-                label = { Text("Alamat desktop") },
-                placeholder = { Text("contoh: 192.168.1.33:8787") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = kode,
-                onValueChange = { kode = it; pesan = null },
-                label = { Text("Kode 6 angka") },
-                placeholder = { Text("contoh: 123456") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            if (!tersambung) {
-                Button(
-                    onClick = {
-                        val sukses = onHubungkan(alamat, kode)
-                        if (sukses) { alamat = ""; kode = "" }
-                    },
-                    enabled = alamat.isNotBlank() && kode.length >= 6,
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                ) { Text("Hubungkan", fontWeight = FontWeight.SemiBold) }
-            } else {
+            if (pesan != null) {
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    "Terhubung ke $alamatDesktop",
-                    style = MaterialTheme.typography.bodySmall,
+                    pesan!!,
+                    style = TextStyle(fontSize = 12.5.sp),
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = onSinkronSekarang,
-                        modifier = Modifier.weight(1f).height(46.dp),
-                    ) { Text("Sinkron sekarang") }
-                    TextButton(onClick = onPutuskan, modifier = Modifier.height(46.dp)) {
-                        Text("Putuskan")
-                    }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            Tombol("Simpan kunci baru", siapGanti) {
+                pesan = if (status.gantiSandi(lama, baru)) {
+                    lama = ""; baru = ""; ulang = ""
+                    "Kunci master sudah diganti."
+                } else {
+                    status.galat ?: "Kunci master gagal diganti."
                 }
             }
-
-            if (pesanSinkron != null) {
-                Text(
-                    pesanSinkron,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (tersambung) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.error
-                    },
-                )
-            }
         }
-
-        Spacer(Modifier.height(22.dp))
-
-        Text("Kunci master", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Mengganti kunci master akan mengenkripsi ulang seluruh isi brankas.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
 
         Spacer(Modifier.height(12.dp))
 
-        Column(
-            Modifier.widthIn(max = 460.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            OutlinedTextField(
-                value = lama,
-                onValueChange = { lama = it; pesan = null },
-                label = { Text("Kunci master sekarang") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = baru,
-                onValueChange = { baru = it; pesan = null; berhasil = false },
-                label = { Text("Kunci master baru") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = ulang,
-                onValueChange = { ulang = it; pesan = null; berhasil = false },
-                label = { Text("Ulangi kunci master baru") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Syarat("Minimal ${AturanSandi.PANJANG_MINIMAL} karakter", hasil.panjangCukup)
-                Syarat("Huruf besar dan huruf kecil", hasil.besarKecil)
-                Syarat("Mengandung angka atau simbol", hasil.angkaAtauSimbol)
-                Syarat("Tanpa spasi", hasil.tanpaSpasi)
-            }
-
-            if (baru.isNotEmpty() && ulang.isNotEmpty() && !sama) {
+        Kartu("Sinkronisasi antar perangkat") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.clip(RoundedCornerShape(999.dp))
+                        .background(
+                            if (status.sinkronMenyala) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                        )
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                ) {
+                    Text(
+                        if (status.sinkronMenyala) "Menyala" else "Mati",
+                        style = TextStyle(fontSize = 11.5.sp, fontWeight = FontWeight.Medium),
+                        color = if (status.sinkronMenyala) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(
-                    "Kedua kunci master baru belum sama.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    "Belum diuji antar perangkat sungguhan.",
+                    style = TextStyle(fontSize = 12.5.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            val tampilGalat = pesan ?: galat
-            if (tampilGalat != null) {
-                Text(
-                    tampilGalat,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
+            if (status.sinkronMenyala) {
+                Spacer(Modifier.height(8.dp))
+                Baris("Kode pasangan", status.kodeSinkron, kecil = true)
+                status.alamatSinkron.forEach { Baris("Alamat", it, kecil = true) }
             }
 
-            if (berhasil) {
-                Text(
-                    "Kunci master berhasil diganti.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+            Spacer(Modifier.height(10.dp))
+            Tombol(
+                if (status.sinkronMenyala) "Hentikan sinkronisasi" else "Nyalakan sinkronisasi",
+                true,
+            ) {
+                if (status.sinkronMenyala) status.hentikanSinkron() else status.nyalakanSinkron()
             }
 
-            Button(
-                onClick = {
-                    val sukses = onGantiSandi(lama, baru)
-                    berhasil = sukses
-                    pesan = if (sukses) null else "Kunci master lama salah."
-                    if (sukses) {
-                        lama = ""
-                        baru = ""
-                        ulang = ""
-                    }
-                },
-                enabled = siap,
-                modifier = Modifier.fillMaxWidth().height(46.dp),
-            ) { Text("Ganti kunci master", fontWeight = FontWeight.SemiBold) }
+            status.pesanSinkron?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    it,
+                    style = TextStyle(fontSize = 12.5.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun BarisPengaturan(judul: String, nilai: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun Kartu(judul: String, isi: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.widthIn(max = 620.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .padding(16.dp),
     ) {
-        Text(judul, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(
+            judul,
+            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(8.dp))
+        isi()
+    }
+}
+
+@Composable
+private fun Baris(nama: String, nilai: String, kecil: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text(
+            nama,
+            style = TextStyle(fontSize = if (kecil) 12.sp else 13.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(150.dp),
+        )
         Text(
             nilai,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = TextStyle(fontSize = if (kecil) 12.sp else 13.sp),
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+}
+
+@Composable
+private fun Kolom(
+    label: String,
+    nilai: String,
+    onNilai: (String) -> Unit,
+    tampil: Boolean,
+    onTampil: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            label,
+            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(5.dp))
+        Box(
+            Modifier.fillMaxWidth().height(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            BasicTextField(
+                value = nilai,
+                onValueChange = onNilai,
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                visualTransformation = if (tampil) VisualTransformation.None
+                else PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Tombol(teks: String, aktif: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.height(36.dp).clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = if (aktif) 1f else 0.45f))
+            .clickable(enabled = aktif, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            teks,
+            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+    }
 }

@@ -38,7 +38,7 @@ fun main() {
             judul = "Gmail",
             pengguna = "rizky@contoh.id",
             sandi = "SandiItem#2026!panjang",
-            domain = "gmail.com",
+            domain = listOf("gmail.com"),
             catatan = "akun kerja",
             brankas = "Pribadi",
         ),
@@ -48,7 +48,7 @@ fun main() {
     periksa("judul benar", isi.firstOrNull()?.judul == "Gmail")
     periksa("brankas benar", isi.firstOrNull()?.brankas == "Pribadi")
     periksa("sandi item tersimpan", isi.firstOrNull()?.sandi == "SandiItem#2026!panjang")
-    periksa("domain tersimpan", isi.firstOrNull()?.domain == "gmail.com")
+    periksa("domain tersimpan", isi.firstOrNull()?.domain == listOf("gmail.com"))
     periksa("catatan tersimpan", isi.firstOrNull()?.catatan == "akun kerja")
 
     // 3. tutup lalu buka lagi dengan sandi benar

@@ -29,8 +29,15 @@ fun main() {
             brankas = "Pribadi",
             catatan = "",
             totp = "",
-            domain = "gmail.com",
+            domain = listOf("gmail.com"),
             tag = listOf("kerja"),
+            node = emptyList(),
+            diubah = "2026-01-01",
+            dibuat = "2026-01-01",
+            ubahKali = 0u,
+            semat = false,
+            tambahan = emptyList(),
+            ikon = "",
         ),
     )
     hasil += "item ditambah        : $id"

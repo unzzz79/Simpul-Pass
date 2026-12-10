@@ -39,7 +39,7 @@ fun main() {
                 judul = judul,
                 pengguna = pengguna,
                 sandi = sandiItem,
-                domain = domain,
+                domain = if (domain.isBlank()) emptyList() else listOf(domain),
                 brankas = "Pribadi",
             ),
         )

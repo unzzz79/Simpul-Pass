@@ -1,92 +1,135 @@
 package id.simpul.app.ui.komponen
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.painterResource
+import simpul_native.composeapp.generated.resources.Res
+import simpul_native.composeapp.generated.resources.logo_simpul
 
 /**
- * Kepala aplikasi: nama daftar, jumlah item, tombol kunci dan tema.
+ * Kepala jendela: merek, kolom cari, dan tombol Buat.
  *
- * Di ponsel ini juga tempat ruang untuk bilah notifikasi disisakan lewat
- * padding dari pemanggil, bukan dari sini.
+ * Tinggi 56 px, latar putih, garis bawah 1 px — sama dengan `.header` di
+ * `app.css`.
  */
 @Composable
 fun Kepala(
-    jumlah: Int,
-    gelap: Boolean,
-    onTema: () -> Unit,
-    onKunci: () -> Unit,
-    onBaru: (() -> Unit)? = null,
+    cari: String,
+    onCari: (String) -> Unit,
+    onBuat: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        Modifier.fillMaxWidth()
+    Row(
+        modifier.fillMaxWidth().height(56.dp)
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(34.dp).clip(RoundedCornerShape(9.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Filled.Shield,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+        Image(
+            painter = painterResource(Res.drawable.logo_simpul),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(9.dp))
+        Text(
+            "SIMPUL",
+            style = TextStyle(
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight(650),
+                letterSpacing = 1.1.sp,
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
 
-            Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(13.dp))
 
-            Column(Modifier.weight(1f)) {
-                Text("Semua item", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "$jumlah item",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            onBaru?.let {
-                IconButton(it) {
-                    Icon(Icons.Filled.Add, contentDescription = "Item baru")
+        /* Kolom cari mengisi sisa lebar, seperti `.cari { flex: 1 }`. */
+        Row(
+            Modifier.weight(1f).height(36.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(15.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (cari.isEmpty()) {
+                    Text(
+                        "Cari item, pengguna, atau situs",
+                        style = TextStyle(fontSize = 14.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                    )
                 }
-            }
-            IconButton(onKunci) {
-                Icon(Icons.Filled.Lock, contentDescription = "Kunci brankas")
-            }
-            IconButton(onTema) {
-                Icon(
-                    if (gelap) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                    contentDescription = "Ganti tema",
+                BasicTextField(
+                    value = cari,
+                    onValueChange = onCari,
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
+
+        Spacer(Modifier.width(13.dp))
+
+        Row(
+            Modifier.height(36.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.primary)
+                .clickable(onClick = onBuat)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(14.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                "Buat",
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 }

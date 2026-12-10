@@ -7,3 +7,5 @@ package id.simpul.app.data
  * lewat antarmuka `BrankasApi`.
  */
 expect fun brankasLokal(): BrankasApi
+/** Tanggal hari ini dalam bentuk ISO `YYYY-MM-DD`. */
+expect fun hariIni(): String

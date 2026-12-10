@@ -742,6 +742,30 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -769,28 +793,52 @@ internal interface UniffiLib : Library {
     ): Pointer
     fun uniffi_vault_bridge_fn_constructor_brankas_buka(`isiBerkas`: RustBuffer.ByValue,`sandi`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Pointer
+    fun uniffi_vault_bridge_fn_method_brankas_ambil_item(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_buang_item(`ptr`: Pointer,`id`: RustBuffer.ByValue,`tanggal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_buat_frasa(`ptr`: Pointer,`jumlahKata`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_vault_bridge_fn_method_brankas_daftar_brankas(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_daftar_gaya_brankas(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_daftar_sampah(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_vault_bridge_fn_method_brankas_ganti_sandi(`ptr`: Pointer,`lama`: RustBuffer.ByValue,`baru`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_vault_bridge_fn_method_brankas_hapus_brankas(`ptr`: Pointer,`nama`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_hapus_item(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_vault_bridge_fn_method_brankas_hapus_permanen(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_id_brankas(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_vault_bridge_fn_method_brankas_ke_teks(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_kode_totp(`ptr`: Pointer,`seed`: RustBuffer.ByValue,`detik`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_kosongkan_sampah(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    fun uniffi_vault_bridge_fn_method_brankas_pulihkan_item(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_semua_item(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_set_gaya_brankas(`ptr`: Pointer,`nama`: RustBuffer.ByValue,`ikon`: RustBuffer.ByValue,`warna`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_tambah_brankas(`ptr`: Pointer,`nama`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_tambah_item(`ptr`: Pointer,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_method_brankas_ubah_brankas(`ptr`: Pointer,`lama`: RustBuffer.ByValue,`baru`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_vault_bridge_fn_method_brankas_ubah_item(`ptr`: Pointer,`id`: RustBuffer.ByValue,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_vault_bridge_fn_func_buat_frasa_pemulihan(`jumlahKata`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_vault_bridge_fn_func_sisa_totp(`detik`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
     fun uniffi_vault_bridge_fn_func_versi_jembatan(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun ffi_vault_bridge_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -907,25 +955,49 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_vault_bridge_checksum_func_buat_frasa_pemulihan(
     ): Short
+    fun uniffi_vault_bridge_checksum_func_sisa_totp(
+    ): Short
     fun uniffi_vault_bridge_checksum_func_versi_jembatan(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_ambil_item(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_buang_item(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_buat_frasa(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_daftar_brankas(
     ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_daftar_gaya_brankas(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_daftar_sampah(
+    ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_ganti_sandi(
     ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_hapus_brankas(
+    ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_hapus_item(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_hapus_permanen(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_id_brankas(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_ke_teks(
     ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_kode_totp(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_kosongkan_sampah(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_pulihkan_item(
+    ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_semua_item(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_set_gaya_brankas(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_tambah_brankas(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_tambah_item(
+    ): Short
+    fun uniffi_vault_bridge_checksum_method_brankas_ubah_brankas(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_ubah_item(
     ): Short
@@ -953,7 +1025,16 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_vault_bridge_checksum_func_buat_frasa_pemulihan() != 3721.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_vault_bridge_checksum_func_sisa_totp() != 3784.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_vault_bridge_checksum_func_versi_jembatan() != 35892.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_ambil_item() != 38402.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_buang_item() != 33178.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_buat_frasa() != 34846.toShort()) {
@@ -962,10 +1043,22 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_vault_bridge_checksum_method_brankas_daftar_brankas() != 15644.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_daftar_gaya_brankas() != 20973.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_daftar_sampah() != 59508.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_ganti_sandi() != 16129.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_vault_bridge_checksum_method_brankas_hapus_item() != 35129.toShort()) {
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_hapus_brankas() != 59203.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_hapus_item() != 25309.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_hapus_permanen() != 45130.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_id_brankas() != 11206.toShort()) {
@@ -974,13 +1067,28 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_vault_bridge_checksum_method_brankas_ke_teks() != 18918.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_kode_totp() != 55167.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_kosongkan_sampah() != 45734.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_pulihkan_item() != 64178.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_semua_item() != 13476.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_set_gaya_brankas() != 28595.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_tambah_brankas() != 64976.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_tambah_item() != 31395.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_vault_bridge_checksum_method_brankas_ubah_brankas() != 22949.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_vault_bridge_checksum_method_brankas_ubah_item() != 11251.toShort()) {
@@ -1059,6 +1167,52 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 
     override fun write(value: UInt, buf: ByteBuffer) {
         buf.putInt(value.toInt())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterULong: FfiConverter<ULong, Long> {
+    override fun lift(value: Long): ULong {
+        return value.toULong()
+    }
+
+    override fun read(buf: ByteBuffer): ULong {
+        return lift(buf.getLong())
+    }
+
+    override fun lower(value: ULong): Long {
+        return value.toLong()
+    }
+
+    override fun allocationSize(value: ULong) = 8UL
+
+    override fun write(value: ULong, buf: ByteBuffer) {
+        buf.putLong(value.toLong())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
+    override fun lift(value: Byte): Boolean {
+        return value.toInt() != 0
+    }
+
+    override fun read(buf: ByteBuffer): Boolean {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: Boolean): Byte {
+        return if (value) 1.toByte() else 0.toByte()
+    }
+
+    override fun allocationSize(value: Boolean) = 1UL
+
+    override fun write(value: Boolean, buf: ByteBuffer) {
+        buf.put(lower(value))
     }
 }
 
@@ -1290,15 +1444,36 @@ private class JavaLangRefCleanable(
 public interface BrankasInterface {
     
     /**
+     * Item terkini; kosong bila id tidak ada (mis. sudah dipindah ke Sampah).
+     */
+    fun `ambilItem`(`id`: kotlin.String): ItemKotak?
+    
+    /**
+     * Pindahkan item ke Sampah.
+     */
+    fun `buangItem`(`id`: kotlin.String, `tanggal`: kotlin.String)
+    
+    /**
      * Buat frasa pemulihan baru untuk brankas ini.
      */
     fun `buatFrasa`(`jumlahKata`: kotlin.UInt): List<kotlin.String>
     
     fun `daftarBrankas`(): List<kotlin.String>
     
+    fun `daftarGayaBrankas`(): List<GayaBrankas>
+    
+    fun `daftarSampah`(): List<ItemSampah>
+    
     fun `gantiSandi`(`lama`: kotlin.String, `baru`: kotlin.String)
     
+    fun `hapusBrankas`(`nama`: kotlin.String)
+    
+    /**
+     * Hapus permanen. Untuk memindahkan ke Sampah, pakai `buang_item`.
+     */
     fun `hapusItem`(`id`: kotlin.String)
+    
+    fun `hapusPermanen`(`id`: kotlin.String)
     
     fun `idBrankas`(): kotlin.String
     
@@ -1307,11 +1482,27 @@ public interface BrankasInterface {
      */
     fun `keTeks`(): kotlin.String
     
+    /**
+     * Kode 2FA saat ini untuk sebuah seed base32.
+     */
+    fun `kodeTotp`(`seed`: kotlin.String, `detik`: kotlin.ULong): kotlin.String
+    
+    /**
+     * Kosongkan Sampah sekaligus. Mengembalikan jumlah yang dibuang.
+     */
+    fun `kosongkanSampah`(): kotlin.UInt
+    
+    fun `pulihkanItem`(`id`: kotlin.String)
+    
     fun `semuaItem`(): List<ItemKotak>
+    
+    fun `setGayaBrankas`(`nama`: kotlin.String, `ikon`: kotlin.String, `warna`: kotlin.String)
     
     fun `tambahBrankas`(`nama`: kotlin.String)
     
     fun `tambahItem`(`item`: ItemKotak): kotlin.String
+    
+    fun `ubahBrankas`(`lama`: kotlin.String, `baru`: kotlin.String)
     
     fun `ubahItem`(`id`: kotlin.String, `item`: ItemKotak)
     
@@ -1407,6 +1598,37 @@ open class Brankas: Disposable, AutoCloseable, BrankasInterface {
 
     
     /**
+     * Item terkini; kosong bila id tidak ada (mis. sudah dipindah ke Sampah).
+     */
+    @Throws(GalatBrankas::class)override fun `ambilItem`(`id`: kotlin.String): ItemKotak? {
+            return FfiConverterOptionalTypeItemKotak.lift(
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_ambil_item(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Pindahkan item ke Sampah.
+     */
+    @Throws(GalatBrankas::class)override fun `buangItem`(`id`: kotlin.String, `tanggal`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_buang_item(
+        it, FfiConverterString.lower(`id`),FfiConverterString.lower(`tanggal`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Buat frasa pemulihan baru untuk brankas ini.
      */
     @Throws(GalatBrankas::class)override fun `buatFrasa`(`jumlahKata`: kotlin.UInt): List<kotlin.String> {
@@ -1435,6 +1657,32 @@ open class Brankas: Disposable, AutoCloseable, BrankasInterface {
     
 
     
+    @Throws(GalatBrankas::class)override fun `daftarGayaBrankas`(): List<GayaBrankas> {
+            return FfiConverterSequenceTypeGayaBrankas.lift(
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_daftar_gaya_brankas(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(GalatBrankas::class)override fun `daftarSampah`(): List<ItemSampah> {
+            return FfiConverterSequenceTypeItemSampah.lift(
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_daftar_sampah(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(GalatBrankas::class)override fun `gantiSandi`(`lama`: kotlin.String, `baru`: kotlin.String)
         = 
     callWithPointer {
@@ -1447,11 +1695,38 @@ open class Brankas: Disposable, AutoCloseable, BrankasInterface {
     
 
     
+    @Throws(GalatBrankas::class)override fun `hapusBrankas`(`nama`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_hapus_brankas(
+        it, FfiConverterString.lower(`nama`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Hapus permanen. Untuk memindahkan ke Sampah, pakai `buang_item`.
+     */
     @Throws(GalatBrankas::class)override fun `hapusItem`(`id`: kotlin.String)
         = 
     callWithPointer {
     uniffiRustCallWithError(GalatBrankas) { _status ->
     UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_hapus_item(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(GalatBrankas::class)override fun `hapusPermanen`(`id`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_hapus_permanen(
         it, FfiConverterString.lower(`id`),_status)
 }
     }
@@ -1488,6 +1763,50 @@ open class Brankas: Disposable, AutoCloseable, BrankasInterface {
     
 
     
+    /**
+     * Kode 2FA saat ini untuk sebuah seed base32.
+     */
+    @Throws(GalatBrankas::class)override fun `kodeTotp`(`seed`: kotlin.String, `detik`: kotlin.ULong): kotlin.String {
+            return FfiConverterString.lift(
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_kode_totp(
+        it, FfiConverterString.lower(`seed`),FfiConverterULong.lower(`detik`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Kosongkan Sampah sekaligus. Mengembalikan jumlah yang dibuang.
+     */
+    @Throws(GalatBrankas::class)override fun `kosongkanSampah`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_kosongkan_sampah(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(GalatBrankas::class)override fun `pulihkanItem`(`id`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_pulihkan_item(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(GalatBrankas::class)override fun `semuaItem`(): List<ItemKotak> {
             return FfiConverterSequenceTypeItemKotak.lift(
     callWithPointer {
@@ -1498,6 +1817,18 @@ open class Brankas: Disposable, AutoCloseable, BrankasInterface {
     }
     )
     }
+    
+
+    
+    @Throws(GalatBrankas::class)override fun `setGayaBrankas`(`nama`: kotlin.String, `ikon`: kotlin.String, `warna`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_set_gaya_brankas(
+        it, FfiConverterString.lower(`nama`),FfiConverterString.lower(`ikon`),FfiConverterString.lower(`warna`),_status)
+}
+    }
+    
     
 
     
@@ -1523,6 +1854,18 @@ open class Brankas: Disposable, AutoCloseable, BrankasInterface {
     }
     )
     }
+    
+
+    
+    @Throws(GalatBrankas::class)override fun `ubahBrankas`(`lama`: kotlin.String, `baru`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_method_brankas_ubah_brankas(
+        it, FfiConverterString.lower(`lama`),FfiConverterString.lower(`baru`),_status)
+}
+    }
+    
     
 
     
@@ -1605,6 +1948,45 @@ public object FfiConverterTypeBrankas: FfiConverter<Brankas, Pointer> {
 
 
 /**
+ * Rupa satu brankas: ikon dan warna.
+ */
+data class GayaBrankas (
+    var `nama`: kotlin.String, 
+    var `ikon`: kotlin.String, 
+    var `warna`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGayaBrankas: FfiConverterRustBuffer<GayaBrankas> {
+    override fun read(buf: ByteBuffer): GayaBrankas {
+        return GayaBrankas(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GayaBrankas) = (
+            FfiConverterString.allocationSize(value.`nama`) +
+            FfiConverterString.allocationSize(value.`ikon`) +
+            FfiConverterString.allocationSize(value.`warna`)
+    )
+
+    override fun write(value: GayaBrankas, buf: ByteBuffer) {
+            FfiConverterString.write(value.`nama`, buf)
+            FfiConverterString.write(value.`ikon`, buf)
+            FfiConverterString.write(value.`warna`, buf)
+    }
+}
+
+
+
+/**
  * Satu item seperti yang dipakai antarmuka.
  *
  * Nilainya sudah didekripsi: penyembunyian sandi adalah urusan UI, bukan
@@ -1619,8 +2001,38 @@ data class ItemKotak (
     var `brankas`: kotlin.String, 
     var `catatan`: kotlin.String, 
     var `totp`: kotlin.String, 
-    var `domain`: kotlin.String, 
-    var `tag`: List<kotlin.String>
+    /**
+     * Semua domain item. Versi web menyimpan daftar, bukan satu nilai.
+     */
+    var `domain`: List<kotlin.String>, 
+    var `tag`: List<kotlin.String>, 
+    /**
+     * Node otomatis: judul item lain dengan surel sama. Dihitung ulang Rust
+     * setiap menyimpan; dari UI hanya dibaca.
+     */
+    var `node`: List<kotlin.String>, 
+    /**
+     * Tanggal ISO (YYYY-MM-DD) perubahan terakhir.
+     */
+    var `diubah`: kotlin.String, 
+    /**
+     * Tanggal ISO pembuatan.
+     */
+    var `dibuat`: kotlin.String, 
+    /**
+     * Berapa kali item pernah diubah.
+     */
+    var `ubahKali`: kotlin.UInt, 
+    var `semat`: kotlin.Boolean, 
+    /**
+     * Isian khusus per jenis item (SSID, nomor kartu, host SSH, dan lainnya).
+     * Dipakai daftar pasangan karena UniFFI belum mendukung peta langsung.
+     */
+    var `tambahan`: List<MedanTambahan>, 
+    /**
+     * Ikon khusus berupa data URL. Kosong berarti favicon atau huruf pertama.
+     */
+    var `ikon`: kotlin.String
 ) {
     
     companion object
@@ -1640,8 +2052,15 @@ public object FfiConverterTypeItemKotak: FfiConverterRustBuffer<ItemKotak> {
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
             FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeMedanTambahan.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -1654,8 +2073,15 @@ public object FfiConverterTypeItemKotak: FfiConverterRustBuffer<ItemKotak> {
             FfiConverterString.allocationSize(value.`brankas`) +
             FfiConverterString.allocationSize(value.`catatan`) +
             FfiConverterString.allocationSize(value.`totp`) +
-            FfiConverterString.allocationSize(value.`domain`) +
-            FfiConverterSequenceString.allocationSize(value.`tag`)
+            FfiConverterSequenceString.allocationSize(value.`domain`) +
+            FfiConverterSequenceString.allocationSize(value.`tag`) +
+            FfiConverterSequenceString.allocationSize(value.`node`) +
+            FfiConverterString.allocationSize(value.`diubah`) +
+            FfiConverterString.allocationSize(value.`dibuat`) +
+            FfiConverterUInt.allocationSize(value.`ubahKali`) +
+            FfiConverterBoolean.allocationSize(value.`semat`) +
+            FfiConverterSequenceTypeMedanTambahan.allocationSize(value.`tambahan`) +
+            FfiConverterString.allocationSize(value.`ikon`)
     )
 
     override fun write(value: ItemKotak, buf: ByteBuffer) {
@@ -1667,8 +2093,85 @@ public object FfiConverterTypeItemKotak: FfiConverterRustBuffer<ItemKotak> {
             FfiConverterString.write(value.`brankas`, buf)
             FfiConverterString.write(value.`catatan`, buf)
             FfiConverterString.write(value.`totp`, buf)
-            FfiConverterString.write(value.`domain`, buf)
+            FfiConverterSequenceString.write(value.`domain`, buf)
             FfiConverterSequenceString.write(value.`tag`, buf)
+            FfiConverterSequenceString.write(value.`node`, buf)
+            FfiConverterString.write(value.`diubah`, buf)
+            FfiConverterString.write(value.`dibuat`, buf)
+            FfiConverterUInt.write(value.`ubahKali`, buf)
+            FfiConverterBoolean.write(value.`semat`, buf)
+            FfiConverterSequenceTypeMedanTambahan.write(value.`tambahan`, buf)
+            FfiConverterString.write(value.`ikon`, buf)
+    }
+}
+
+
+
+/**
+ * Satu item di Sampah: isi item + tanggal dipindahkan.
+ */
+data class ItemSampah (
+    var `item`: ItemKotak, 
+    var `tanggal`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeItemSampah: FfiConverterRustBuffer<ItemSampah> {
+    override fun read(buf: ByteBuffer): ItemSampah {
+        return ItemSampah(
+            FfiConverterTypeItemKotak.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ItemSampah) = (
+            FfiConverterTypeItemKotak.allocationSize(value.`item`) +
+            FfiConverterString.allocationSize(value.`tanggal`)
+    )
+
+    override fun write(value: ItemSampah, buf: ByteBuffer) {
+            FfiConverterTypeItemKotak.write(value.`item`, buf)
+            FfiConverterString.write(value.`tanggal`, buf)
+    }
+}
+
+
+
+/**
+ * Satu isian khusus: nama kolom dan nilainya.
+ */
+data class MedanTambahan (
+    var `kunci`: kotlin.String, 
+    var `nilai`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMedanTambahan: FfiConverterRustBuffer<MedanTambahan> {
+    override fun read(buf: ByteBuffer): MedanTambahan {
+        return MedanTambahan(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MedanTambahan) = (
+            FfiConverterString.allocationSize(value.`kunci`) +
+            FfiConverterString.allocationSize(value.`nilai`)
+    )
+
+    override fun write(value: MedanTambahan, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kunci`, buf)
+            FfiConverterString.write(value.`nilai`, buf)
     }
 }
 
@@ -1772,6 +2275,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeItemKotak: FfiConverterRustBuffer<ItemKotak?> {
+    override fun read(buf: ByteBuffer): ItemKotak? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeItemKotak.read(buf)
+    }
+
+    override fun allocationSize(value: ItemKotak?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeItemKotak.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ItemKotak?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeItemKotak.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -1790,6 +2325,34 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGayaBrankas: FfiConverterRustBuffer<List<GayaBrankas>> {
+    override fun read(buf: ByteBuffer): List<GayaBrankas> {
+        val len = buf.getInt()
+        return List<GayaBrankas>(len) {
+            FfiConverterTypeGayaBrankas.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GayaBrankas>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGayaBrankas.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GayaBrankas>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGayaBrankas.write(it, buf)
         }
     }
 }
@@ -1821,6 +2384,62 @@ public object FfiConverterSequenceTypeItemKotak: FfiConverterRustBuffer<List<Ite
         }
     }
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeItemSampah: FfiConverterRustBuffer<List<ItemSampah>> {
+    override fun read(buf: ByteBuffer): List<ItemSampah> {
+        val len = buf.getInt()
+        return List<ItemSampah>(len) {
+            FfiConverterTypeItemSampah.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ItemSampah>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeItemSampah.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ItemSampah>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeItemSampah.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMedanTambahan: FfiConverterRustBuffer<List<MedanTambahan>> {
+    override fun read(buf: ByteBuffer): List<MedanTambahan> {
+        val len = buf.getInt()
+        return List<MedanTambahan>(len) {
+            FfiConverterTypeMedanTambahan.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MedanTambahan>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMedanTambahan.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MedanTambahan>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMedanTambahan.write(it, buf)
+        }
+    }
+}
         /**
          * Buat frasa pemulihan **sebelum** brankas ada.
          *
@@ -1833,6 +2452,18 @@ public object FfiConverterSequenceTypeItemKotak: FfiConverterRustBuffer<List<Ite
     uniffiRustCallWithError(GalatBrankas) { _status ->
     UniffiLib.INSTANCE.uniffi_vault_bridge_fn_func_buat_frasa_pemulihan(
         FfiConverterUInt.lower(`jumlahKata`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Sisa detik sampai kode 2FA berganti.
+         */ fun `sisaTotp`(`detik`: kotlin.ULong): kotlin.ULong {
+            return FfiConverterULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_func_sisa_totp(
+        FfiConverterULong.lower(`detik`),_status)
 }
     )
     }

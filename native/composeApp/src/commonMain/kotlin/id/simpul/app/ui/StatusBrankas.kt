@@ -9,7 +9,10 @@ import id.simpul.app.data.ServerSinkron
 import id.simpul.app.data.klienSinkron
 import id.simpul.app.data.rapikanAlamat
 import id.simpul.app.data.serverSinkron
+import id.simpul.app.data.GayaBrankas
+import id.simpul.app.data.hariIni
 import id.simpul.app.data.Item
+import id.simpul.app.data.ItemSampah
 import id.simpul.app.data.JejakHapus
 import id.simpul.app.data.terapkanMasuk
 
@@ -55,6 +58,20 @@ class StatusBrankas(private val api: BrankasApi) {
         private set
 
     var item by mutableStateOf<List<Item>>(emptyList())
+        private set
+
+    /** Isi Sampah. */
+    var sampah by mutableStateOf<List<ItemSampah>>(emptyList())
+        private set
+
+    /** Nama brankas beserta rupanya. */
+    var brankasDaftar by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    var gayaBrankas by mutableStateOf<Map<String, GayaBrankas>>(emptyMap())
+        private set
+
+    var idBrankas by mutableStateOf("")
         private set
 
     var galat by mutableStateOf<String?>(null)
@@ -111,7 +128,114 @@ class StatusBrankas(private val api: BrankasApi) {
             galat = e.message ?: "Daftar item tidak dapat dibaca."
             emptyList()
         }
+        sampah = runCatching { api.daftarSampah() }.getOrDefault(emptyList())
+        brankasDaftar = runCatching { api.daftarBrankas() }.getOrDefault(emptyList())
+        gayaBrankas = runCatching { api.daftarGayaBrankas().associateBy { it.nama } }
+            .getOrDefault(emptyMap())
+        idBrankas = runCatching { api.idBrankas() }.getOrDefault("")
     }
+
+    /* ---------- item ---------- */
+
+    fun ubah(id: String, baru: Item): Boolean = try {
+        api.ubahItem(id, baru)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Item tidak dapat disimpan."
+        false
+    }
+
+    fun ambil(id: String): Item? = try {
+        api.ambilItem(id)
+    } catch (e: Exception) {
+        galat = e.message ?: "Item tidak dapat dibaca."
+        null
+    }
+
+    /** Pindahkan ke Sampah, bukan hapus permanen. */
+    fun buang(id: String): Boolean = try {
+        api.buangItem(id, hariIni())
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Item tidak dapat dibuang."
+        false
+    }
+
+    fun pulihkan(id: String): Boolean = try {
+        api.pulihkanItem(id)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Item tidak dapat dipulihkan."
+        false
+    }
+
+    fun hapusPermanen(id: String): Boolean = try {
+        api.hapusPermanen(id)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Item tidak dapat dihapus."
+        false
+    }
+
+    fun kosongkanSampah(): Int = try {
+        val jumlah = api.kosongkanSampah()
+        segarkan()
+        jumlah
+    } catch (e: Exception) {
+        galat = e.message ?: "Sampah tidak dapat dikosongkan."
+        0
+    }
+
+    fun sematkan(itemAwal: Item, jadi: Boolean): Boolean {
+        val baru = itemAwal.copy(semat = jadi)
+        return ubah(itemAwal.id, baru)
+    }
+
+    /* ---------- brankas ---------- */
+
+    fun tambahBrankas(nama: String): Boolean = try {
+        api.tambahBrankas(nama)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Brankas tidak dapat dibuat."
+        false
+    }
+
+    fun ubahBrankas(lama: String, baru: String): Boolean = try {
+        api.ubahBrankas(lama, baru)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Nama brankas tidak dapat diubah."
+        false
+    }
+
+    fun hapusBrankas(nama: String): Boolean = try {
+        api.hapusBrankas(nama)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Brankas tidak dapat dihapus."
+        false
+    }
+
+    fun setGayaBrankas(nama: String, ikon: String, warna: String): Boolean = try {
+        api.setGayaBrankas(nama, ikon, warna)
+        segarkan()
+        true
+    } catch (e: Exception) {
+        galat = e.message ?: "Rupa brankas tidak dapat disimpan."
+        false
+    }
+
+    /** Kode 2FA untuk seed tertentu; kosong bila gagal. */
+    fun totp(seed: String, detik: Long): String = runCatching { api.kodeTotp(seed, detik) }
+        .getOrDefault("")
 
     fun tambah(itemBaru: Item): Boolean = try {
         api.tambahItem(itemBaru)

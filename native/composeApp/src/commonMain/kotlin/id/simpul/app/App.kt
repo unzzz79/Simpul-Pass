@@ -1,13 +1,18 @@
 package id.simpul.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,38 +26,41 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.time.TimeSource
 import id.simpul.app.data.Item
-import id.simpul.app.data.Tab
 import id.simpul.app.data.brankasLokal
 import id.simpul.app.data.cari
 import id.simpul.app.ui.StatusBrankas
 import id.simpul.app.ui.komponen.Kepala
-import id.simpul.app.ui.komponen.NavBawah
+import id.simpul.app.ui.komponen.LayarSisi
 import id.simpul.app.ui.komponen.PanelDetail
 import id.simpul.app.ui.komponen.SisiBrankas
-import id.simpul.app.ui.layar.Beranda
+import id.simpul.app.ui.layar.DaftarItem
 import id.simpul.app.ui.layar.FormItem
-import id.simpul.app.ui.layar.LayarBuat
 import id.simpul.app.ui.layar.LayarKunci
 import id.simpul.app.ui.layar.LayarMonitor
 import id.simpul.app.ui.layar.LayarPengaturan
+import id.simpul.app.ui.layar.LayarSampah
 import id.simpul.app.ui.tema.TemaSimpul
 
 /**
- * Akar aplikasi.
+ * Akar aplikasi desktop.
  *
- * Berkas ini hanya mengurus dua hal: keadaan yang dipakai bersama, dan
- * susunan mana yang dipakai pada lebar layar tertentu. Semua isi layar ada di
- * `ui/layar`, semua potongan kecil di `ui/komponen`.
+ * Susunannya mengikuti versi WebView: kepala 56 px, lalu tiga kolom —
+ * sidebar 270 px, daftar item, dan panel detail. Susunan ini tidak lagi
+ * berubah menurut lebar jendela karena aplikasi ini untuk desktop; jendela
+ * sendiri sudah dibatasi minimum 865 x 580.
  */
 @Composable
 fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
     var gelap by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf(Tab.Brankas) }
     var cari by remember { mutableStateOf("") }
     var dipilih by remember { mutableStateOf<String?>(null) }
+    var layar by remember { mutableStateOf(LayarSisi.Brankas) }
+    var brankasAktif by remember { mutableStateOf<String?>(null) }
+    var urutNaik by remember { mutableStateOf(true) }
 
     val status = statusBrankas ?: remember { StatusBrankas(brankasLokal()) }
     var formulir by remember { mutableStateOf(formulirAwal) }
+    var sunting by remember { mutableStateOf<Item?>(null) }
 
     /* Kunci otomatis: 5 menit tanpa sentuhan sejak ketukan terakhir. */
     val jam = remember { TimeSource.Monotonic }
@@ -63,6 +71,7 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
             delay(15_000)
             if (sentuhanTerakhir.elapsedNow().inWholeMinutes >= MENIT_KUNCI_OTOMATIS) {
                 formulir = false
+                sunting = null
                 status.kunci()
             }
         }
@@ -90,101 +99,126 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
                 return@Surface
             }
 
-            val daftar = status.item.cari(cari)
-            val terpilih = daftar.firstOrNull { it.id == dipilih }
-
             if (formulir) {
                 FormItem(
-                    brankasTersedia = status.brankas().ifEmpty { listOf("Pribadi") },
-                    onSimpan = { baru ->
-                        if (status.tambah(baru)) {
+                    awal = sunting,
+                    brankasTersedia = status.brankasDaftar.ifEmpty { listOf("Pribadi") },
+                    brankasAwal = brankasAktif ?: status.brankasDaftar.firstOrNull() ?: "Pribadi",
+                    onSimpan = { id, baru ->
+                        val berhasil = if (id.isNullOrBlank()) status.tambah(baru) else status.ubah(id, baru)
+                        if (berhasil) {
                             formulir = false
-                            tab = Tab.Brankas
+                            sunting = null
+                            layar = LayarSisi.Brankas
                         }
                     },
-                    onBatal = { formulir = false },
+                    onBatal = {
+                        formulir = false
+                        sunting = null
+                    },
                 )
                 return@Surface
             }
 
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                /* Di bawah 700dp kolom brankas 260dp menyisakan terlalu
-                   sedikit ruang untuk daftar, jadi ponsel memakai satu kolom. */
-                val sempit = maxWidth < 700.dp
+            val daftarSemua = status.item.cari(cari)
+            val daftar = if (brankasAktif == null) {
+                daftarSemua
+            } else {
+                daftarSemua.filter { it.brankas == brankasAktif }
+            }.let { if (urutNaik) it else it.reversed() }
 
-                if (sempit) {
-                    Column(Modifier.fillMaxSize()) {
-                        Kepala(
-                            jumlah = status.item.size,
-                            gelap = gelap,
-                            onTema = { gelap = !gelap },
-                            onKunci = { status.kunci() },
-                            onBaru = { formulir = true },
-                        )
-                        Box(Modifier.weight(1f)) {
-                            IsiTab(
-                                tab = tab,
+            val terpilih = status.item.firstOrNull { it.id == dipilih }
+
+            Column(Modifier.fillMaxSize()) {
+                Kepala(
+                    cari = cari,
+                    onCari = { cari = it },
+                    onBuat = {
+                        sunting = null
+                        formulir = true
+                    },
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+                Row(Modifier.fillMaxSize()) {
+                    SisiBrankas(
+                        layar = layar,
+                        brankasAktif = brankasAktif,
+                        brankas = status.brankasDaftar,
+                        gaya = status.gayaBrankas,
+                        itemPerBrankas = { nama -> status.item.count { it.brankas == nama } },
+                        jumlahSemua = status.item.size,
+                        jumlahSampah = status.sampah.size,
+                        gelap = gelap,
+                        onPilih = { nama ->
+                            layar = LayarSisi.Brankas
+                            brankasAktif = nama
+                            dipilih = null
+                        },
+                        onBrankasBaru = {
+                            status.tambahBrankas("Brankas ${status.brankasDaftar.size + 1}")
+                        },
+                        onUbahBrankas = { },
+                        onMonitor = { layar = LayarSisi.Monitor },
+                        onSampah = { layar = LayarSisi.Sampah },
+                        onKunci = { status.kunci() },
+                        onTema = { gelap = !gelap },
+                        onSetelan = { layar = LayarSisi.Setelan },
+                    )
+                    VerticalDivider(color = MaterialTheme.colorScheme.outline)
+
+                    when (layar) {
+                        LayarSisi.Brankas -> {
+                            DaftarItem(
                                 daftar = daftar,
-                                cari = cari,
-                                onCari = { cari = it },
-                                terpilih = terpilih,
+                                totalItem = status.item.size,
+                                judul = brankasAktif ?: "Semua item",
+                                aktifId = dipilih,
+                                urutNaik = urutNaik,
+                                onBalikUrut = { urutNaik = !urutNaik },
                                 onPilih = { dipilih = it.id },
-                                jumlahItem = status.item.size,
-                                onItemBaru = { formulir = true },
-                                status = status,
+                                onBuat = {
+                                    sunting = null
+                                    formulir = true
+                                },
+                                modifier = Modifier.width(368.dp),
+                            )
+                            VerticalDivider(color = MaterialTheme.colorScheme.outline)
+                            Box(Modifier.weight(1f).fillMaxHeight()) {
+                                PanelDetail(
+                                    item = terpilih,
+                                    onSunting = {
+                                        sunting = terpilih
+                                        formulir = true
+                                    },
+                                    onHapus = {
+                                        terpilih?.let {
+                                            status.buang(it.id)
+                                            dipilih = null
+                                        }
+                                    },
+                                    onSemat = {
+                                        terpilih?.let { status.sematkan(it, !it.semat) }
+                                    },
+                                )
+                            }
+                        }
+
+                        LayarSisi.Monitor -> Box(Modifier.weight(1f).fillMaxHeight()) {
+                            LayarMonitor(status.item)
+                        }
+
+                        LayarSisi.Sampah -> Box(Modifier.weight(1f).fillMaxHeight()) {
+                            LayarSampah(
+                                isi = status.sampah,
+                                onPulihkan = { status.pulihkan(it) },
+                                onHapusPermanen = { status.hapusPermanen(it) },
+                                onKosongkan = { status.kosongkanSampah() },
                             )
                         }
-                        NavBawah(tab) { tab = it }
-                    }
-                } else {
-                    Row(Modifier.fillMaxSize()) {
-                        SisiBrankas(
-                            aktif = tab,
-                            jumlahItem = status.item.size,
-                            namaBrankas = status.brankas(),
-                            onPilih = { tab = it },
-                        )
 
-                        Column(Modifier.weight(1f)) {
-                            Kepala(
-                                jumlah = status.item.size,
-                                gelap = gelap,
-                                onTema = { gelap = !gelap },
-                                onKunci = { status.kunci() },
-                                onBaru = { formulir = true },
-                            )
-                            Box(Modifier.weight(1f)) {
-                                if (tab == Tab.Brankas) {
-                                    Row(Modifier.fillMaxSize()) {
-                                        Box(Modifier.weight(1f)) {
-                                            Beranda(
-                                                items = daftar,
-                                                cari = cari,
-                                                onCari = { cari = it },
-                                                aktif = terpilih,
-                                                onPilih = { dipilih = it.id },
-                                            )
-                                        }
-                                        PanelDetail(
-                                            item = terpilih,
-                                            modifier = Modifier.width(360.dp),
-                                            onHapus = { status.hapus(it.id) },
-                                        )
-                                    }
-                                } else {
-                                    IsiTab(
-                                        tab = tab,
-                                        daftar = daftar,
-                                        cari = cari,
-                                        onCari = { cari = it },
-                                        terpilih = terpilih,
-                                        onPilih = { dipilih = it.id },
-                                        jumlahItem = status.item.size,
-                                        onItemBaru = { formulir = true },
-                                        status = status,
-                                    )
-                                }
-                            }
+                        LayarSisi.Setelan -> Box(Modifier.weight(1f).fillMaxHeight()) {
+                            LayarPengaturan(status = status)
                         }
                     }
                 }
@@ -193,41 +227,4 @@ fun App(statusBrankas: StatusBrankas? = null, formulirAwal: Boolean = false) {
     }
 }
 
-/** Isi untuk tab selain Brankas; dipakai susunan ponsel dan desktop. */
-@Composable
-private fun IsiTab(
-    tab: Tab,
-    daftar: List<Item>,
-    cari: String,
-    onCari: (String) -> Unit,
-    terpilih: Item?,
-    onPilih: (Item) -> Unit,
-    jumlahItem: Int,
-    onItemBaru: () -> Unit,
-    status: StatusBrankas,
-) {
-    when (tab) {
-        Tab.Brankas -> Beranda(daftar, cari, onCari, terpilih, onPilih)
-        Tab.Buat -> LayarBuat(onItemBaru)
-        Tab.Monitor -> LayarMonitor(jumlahItem = jumlahItem, itemTanpa2fa = jumlahItem)
-        Tab.Pengaturan -> LayarPengaturan(
-            menitKunciOtomatis = MENIT_KUNCI_OTOMATIS,
-            galat = status.galat,
-            onGantiSandi = status::gantiSandi,
-            sinkronMenyala = status.sinkronMenyala,
-            alamatSinkron = status.alamatSinkron,
-            kodeSinkron = status.kodeSinkron,
-            onNyalakanSinkron = { status.nyalakanSinkron() },
-            onHentikanSinkron = { status.hentikanSinkron() },
-            tersambung = status.tersambung,
-            alamatDesktop = status.alamatDesktop,
-            pesanSinkron = status.pesanSinkron,
-            onHubungkan = status::hubungkanKeDesktop,
-            onSinkronSekarang = { status.sinkronSekarang() },
-            onPutuskan = { status.putuskanDariDesktop() },
-        )
-    }
-}
-
-/** Lama brankas boleh menganggur sebelum terkunci sendiri. */
 private const val MENIT_KUNCI_OTOMATIS = 5

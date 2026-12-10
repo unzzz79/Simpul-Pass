@@ -66,7 +66,7 @@ fun Item.keJaringan(diubahPada: Long = 0L) = ItemJaringan(
     pengguna = pengguna,
     sandi = sandi,
     catatan = catatan,
-    domain = domain,
+    domain = domain.firstOrNull().orEmpty(),
     brankas = brankas,
     kategori = kategori,
     diubahPada = diubahPada,
@@ -78,7 +78,7 @@ fun ItemJaringan.keItem() = Item(
     pengguna = pengguna,
     sandi = sandi,
     catatan = catatan,
-    domain = domain,
+    domain = if (domain.isBlank()) emptyList() else listOf(domain),
     brankas = brankas,
     kategori = kategori,
 )

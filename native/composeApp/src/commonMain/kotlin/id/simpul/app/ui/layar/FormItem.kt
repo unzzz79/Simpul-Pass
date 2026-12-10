@@ -1,29 +1,26 @@
 package id.simpul.app.ui.layar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,158 +28,236 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import id.simpul.app.data.Item
+import id.simpul.app.data.Kategori
+import id.simpul.app.ui.tema.HurufInter
 
 /**
- * Formulir item baru.
+ * Kartu isian item: tambah baru atau sunting yang sudah ada.
  *
- * Aturan sandi 15 karakter **tidak** dipaksakan di sini: aturan itu milik
- * kunci master dan penggantian sandi brankas. Sandi item boleh apa saja,
- * karena banyak layanan lama masih membatasi panjang sandi.
+ * Tampil sebagai panel melayang di atas tirai gelap, sama seperti `KartuItem`
+ * di versi WebView. Ukuran kartu dibatasi 520 px supaya baris isian tidak
+ * melebar mengikuti jendela.
  */
 @Composable
 fun FormItem(
+    awal: Item?,
     brankasTersedia: List<String>,
-    onSimpan: (Item) -> Unit,
+    brankasAwal: String,
+    onSimpan: (id: String?, item: Item) -> Unit,
     onBatal: () -> Unit,
 ) {
-    var judul by remember { mutableStateOf("") }
-    var pengguna by remember { mutableStateOf("") }
-    var sandi by remember { mutableStateOf("") }
-    var domain by remember { mutableStateOf("") }
-    var catatan by remember { mutableStateOf("") }
-    var tampil by remember { mutableStateOf(false) }
+    var kategori by remember(awal) { mutableStateOf(awal?.kategori ?: "login") }
+    var judul by remember(awal) { mutableStateOf(awal?.judul ?: "") }
+    var pengguna by remember(awal) { mutableStateOf(awal?.pengguna ?: "") }
+    var sandi by remember(awal) { mutableStateOf(awal?.sandi ?: "") }
+    var domain by remember(awal) { mutableStateOf(awal?.domainUtama ?: "") }
+    var catatan by remember(awal) { mutableStateOf(awal?.catatan ?: "") }
+    var brankas by remember(awal) {
+        mutableStateOf(awal?.brankas?.ifBlank { brankasAwal } ?: brankasAwal)
+    }
 
-    val brankas = brankasTersedia.firstOrNull() ?: "Pribadi"
     val siap = judul.isNotBlank()
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+    Box(
+        Modifier.fillMaxSize().background(Color(0x571_F293A)).padding(24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Item baru", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "Disimpan di brankas $brankas.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
         Column(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.widthIn(max = 520.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(21.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(21.dp))
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 22.dp),
         ) {
-            OutlinedTextField(
-                value = judul,
-                onValueChange = { judul = it },
-                label = { Text("Judul") },
-                placeholder = { Text("contoh: Gmail") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = pengguna,
-                onValueChange = { pengguna = it },
-                label = { Text("Email atau nama pengguna") },
-                placeholder = { Text("contoh: nama@contoh.id") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = sandi,
-                onValueChange = { sandi = it },
-                label = { Text("Kata sandi") },
-                placeholder = { Text("contoh: SandiPanjang#2026") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                visualTransformation = if (tampil) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                trailingIcon = {
-                    IconButton({ tampil = !tampil }) {
-                        Icon(
-                            if (tampil) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                            contentDescription = if (tampil) "Sembunyikan sandi" else "Tampilkan sandi",
-                        )
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            OutlinedTextField(
-                value = domain,
-                onValueChange = { domain = it },
-                label = { Text("Situs web") },
-                placeholder = { Text("contoh: gmail.com") },
-                singleLine = true,
-                shape = RoundedCornerShape(9.dp),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Uri,
-                    imeAction = ImeAction.Next,
+            Text(
+                if (awal == null) "Item baru" else "Sunting item",
+                style = TextStyle(
+                    fontFamily = HurufInter,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight(650),
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurface,
             )
 
-            OutlinedTextField(
-                value = catatan,
-                onValueChange = { catatan = it },
-                label = { Text("Catatan") },
-                placeholder = { Text("contoh: akun kerja, dipakai bersama tim") },
-                shape = RoundedCornerShape(9.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
-            )
-        }
+            Spacer(Modifier.height(14.dp))
 
-        Spacer(Modifier.height(18.dp))
-
-        Row(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Button(
-                onClick = {
-                    onSimpan(
-                        Item(
-                            judul = judul.trim(),
-                            pengguna = pengguna.trim(),
-                            sandi = sandi,
-                            domain = domain.trim(),
-                            catatan = catatan.trim(),
-                            brankas = brankas,
-                        ),
-                    )
-                },
-                enabled = siap,
-                modifier = Modifier.weight(1f).height(46.dp),
-            ) {
-                Text("Simpan item", fontWeight = FontWeight.SemiBold)
+            Label("Jenis")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                Kategori.semua.take(4).forEach { (kode, nama) ->
+                    Pilihan(nama, kode == kategori) { kategori = kode }
+                }
             }
 
-            TextButton(
-                onClick = onBatal,
-                modifier = Modifier.height(46.dp),
-            ) { Text("Batal") }
+            Spacer(Modifier.height(12.dp))
+            Label("Judul")
+            Isian(judul, { judul = it }, "Contoh: Gmail kantor")
+
+            Spacer(Modifier.height(12.dp))
+            Label("Pengguna")
+            Isian(pengguna, { pengguna = it }, "Contoh: nama@perusahaan.id")
+
+            Spacer(Modifier.height(12.dp))
+            Label("Sandi")
+            Isian(sandi, { sandi = it }, "Sandi item", mono = true)
+
+            Spacer(Modifier.height(12.dp))
+            Label("Situs web")
+            Isian(domain, { domain = it }, "Contoh: mail.google.com")
+
+            Spacer(Modifier.height(12.dp))
+            Label("Catatan")
+            Isian(catatan, { catatan = it }, "Catatan tambahan (tidak wajib)", banyak = true)
+
+            Spacer(Modifier.height(12.dp))
+            Label("Brankas")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                brankasTersedia.take(5).forEach { nama ->
+                    Pilihan(nama, nama == brankas) { brankas = nama }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.height(36.dp).clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                        .clickable(onClick = onBatal)
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "Batal",
+                        style = TextStyle(fontSize = 14.sp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier.height(36.dp).clip(RoundedCornerShape(8.dp))
+                        .background(
+                            MaterialTheme.colorScheme.primary.copy(alpha = if (siap) 1f else 0.5f),
+                        )
+                        .clickable(enabled = siap) {
+                            onSimpan(
+                                awal?.id,
+                                Item(
+                                    id = awal?.id ?: "",
+                                    judul = judul.trim(),
+                                    pengguna = pengguna.trim(),
+                                    sandi = sandi,
+                                    catatan = catatan.trim(),
+                                    domain = if (domain.isBlank()) emptyList() else listOf(domain.trim()),
+                                    brankas = brankas,
+                                    kategori = kategori,
+                                    tag = awal?.tag ?: emptyList(),
+                                    totp = awal?.totp ?: "",
+                                    diubah = awal?.diubah ?: "",
+                                    dibuat = awal?.dibuat ?: "",
+                                    ubahKali = awal?.ubahKali ?: 0,
+                                    semat = awal?.semat ?: false,
+                                    tambahan = awal?.tambahan ?: emptyMap(),
+                                    ikon = awal?.ikon ?: "",
+                                ),
+                            )
+                        }
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        if (awal == null) "Simpan item" else "Simpan perubahan",
+                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun Label(teks: String) {
+    Text(
+        teks,
+        style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 6.dp),
+    )
+}
+
+@Composable
+private fun Isian(
+    nilai: String,
+    onNilai: (String) -> Unit,
+    petunjuk: String,
+    mono: Boolean = false,
+    banyak: Boolean = false,
+) {
+    Box(
+        Modifier.fillMaxWidth()
+            .height(if (banyak) 88.dp else 40.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = if (banyak) 10.dp else 0.dp),
+        contentAlignment = if (banyak) Alignment.TopStart else Alignment.CenterStart,
+    ) {
+        if (nilai.isEmpty()) {
+            Text(
+                petunjuk,
+                style = TextStyle(fontSize = 14.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+            )
+        }
+        BasicTextField(
+            value = nilai,
+            onValueChange = onNilai,
+            textStyle = TextStyle(
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontFamily = if (mono) androidx.compose.ui.text.font.FontFamily.Monospace
+                else HurufInter,
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun Pilihan(teks: String, aktif: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.height(30.dp).clip(RoundedCornerShape(8.dp))
+            .background(
+                if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+            )
+            .border(
+                1.dp,
+                if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                RoundedCornerShape(8.dp),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            teks,
+            style = TextStyle(fontSize = 13.sp),
+            color = if (aktif) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
