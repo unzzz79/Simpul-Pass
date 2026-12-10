@@ -73,7 +73,7 @@ class StatusBrankas(private val api: BrankasApi) {
      * Kegagalan tidak melempar ke tampilan: ditangkap, disimpan sebagai
      * `galat`, dan brankas tetap terkunci.
      */
-    fun bukaDengan(sandi: String) {
+    fun bukaDengan(sandi: String, frasa: List<String>? = null) {
         if (sibuk) return
         sibuk = true
         galat = null
@@ -81,7 +81,7 @@ class StatusBrankas(private val api: BrankasApi) {
             if (adaBrankas) {
                 api.buka(sandi)
             } else {
-                api.buat(sandi)
+                api.buat(sandi, frasa)
                 adaBrankas = true
             }
             terkunci = false
@@ -93,6 +93,9 @@ class StatusBrankas(private val api: BrankasApi) {
             sibuk = false
         }
     }
+
+    /** Frasa pemulihan baru untuk brankas yang belum dibuat. */
+    fun frasaPemulihan(jumlahKata: Int = 12): List<String> = api.frasaBaru(jumlahKata)
 
     fun kunci() {
         api.kunci()

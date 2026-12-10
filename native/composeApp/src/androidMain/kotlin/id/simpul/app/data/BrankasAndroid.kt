@@ -17,6 +17,13 @@ class BrankasAndroid(
     private var mesin: Brankas? = null
     private val jejak = BerkasJejak(berkas)
 
+    override fun frasaBaru(jumlahKata: Int): List<String> =
+        try {
+            uniffi.vault_bridge.buatFrasaPemulihan(jumlahKata.toUInt())
+        } catch (e: Exception) {
+            throw GalatBrankas(e.message ?: "Frasa pemulihan gagal dibuat.")
+        }
+
     override val sudahAda: Boolean
         get() = berkas.isFile && berkas.length() > 0
 

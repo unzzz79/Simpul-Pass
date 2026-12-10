@@ -207,3 +207,14 @@ impl Brankas {
 pub fn versi_jembatan() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
+
+/// Buat frasa pemulihan **sebelum** brankas ada.
+///
+/// `Brankas.buat_frasa` menuntut brankas sudah terbuka, padahal frasa harus
+/// sudah ditentukan saat brankas dibuat pertama kali. Karena itu pembuatan
+/// frasa dipisah ke fungsi bebas di sini.
+#[uniffi::export]
+pub fn buat_frasa_pemulihan(jumlah_kata: u32) -> Hasil<Vec<String>> {
+    let frasa = vault_core::frasa::buat(jumlah_kata as usize)?;
+    Ok(frasa.split_whitespace().map(|k| k.to_string()).collect())
+}

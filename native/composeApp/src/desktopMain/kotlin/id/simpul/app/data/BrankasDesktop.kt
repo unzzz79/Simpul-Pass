@@ -25,13 +25,20 @@ class BrankasDesktop(
         siapkanPustaka()
     }
 
+    override fun frasaBaru(jumlahKata: Int): List<String> =
+        try {
+            uniffi.vault_bridge.buatFrasaPemulihan(jumlahKata.toUInt())
+        } catch (e: Exception) {
+            throw GalatBrankas(e.message ?: "Frasa pemulihan gagal dibuat.")
+        }
+
     override val sudahAda: Boolean
         get() = berkas.isFile && berkas.length() > 0
 
-    override fun buat(sandi: String) {
+    override fun buat(sandi: String, frasa: List<String>?) {
         AturanSandi.wajib(sandi)
         val baru = try {
-            Brankas.baru(sandi, null)
+            Brankas.baru(sandi, frasa?.joinToString(" "))
         } catch (e: Exception) {
             throw GalatBrankas(e.message ?: "Brankas gagal dibuat.")
         }

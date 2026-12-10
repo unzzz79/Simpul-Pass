@@ -23,18 +23,28 @@ import id.simpul.app.ui.tema.Warna
  * mana yang belum lulus tanpa harus menebak.
  */
 @Composable
-fun Syarat(teks: String, lulus: Boolean) {
+fun Syarat(teks: String, lulus: Boolean, netral: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(8.dp)
                 .clip(CircleShape)
-                .background(if (lulus) Warna.aman else MaterialTheme.colorScheme.outline),
+                .background(
+                    when {
+                        netral -> MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+                        lulus -> Warna.aman
+                        else -> MaterialTheme.colorScheme.outline
+                    },
+                ),
         )
         Spacer(Modifier.width(8.dp))
         Text(
             teks,
             style = MaterialTheme.typography.bodySmall,
-            color = if (lulus) Warna.aman else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = when {
+                netral -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                lulus -> Warna.aman
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
     }
 }

@@ -740,6 +740,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -787,6 +789,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_vault_bridge_fn_method_brankas_ubah_item(`ptr`: Pointer,`id`: RustBuffer.ByValue,`item`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_vault_bridge_fn_func_buat_frasa_pemulihan(`jumlahKata`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_vault_bridge_fn_func_versi_jembatan(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun ffi_vault_bridge_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -901,6 +905,8 @@ internal interface UniffiLib : Library {
     ): Unit
     fun ffi_vault_bridge_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_vault_bridge_checksum_func_buat_frasa_pemulihan(
+    ): Short
     fun uniffi_vault_bridge_checksum_func_versi_jembatan(
     ): Short
     fun uniffi_vault_bridge_checksum_method_brankas_buat_frasa(
@@ -944,6 +950,9 @@ private fun uniffiCheckContractApiVersion(lib: UniffiLib) {
 
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: UniffiLib) {
+    if (lib.uniffi_vault_bridge_checksum_func_buat_frasa_pemulihan() != 3721.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_vault_bridge_checksum_func_versi_jembatan() != 35892.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1812,6 +1821,23 @@ public object FfiConverterSequenceTypeItemKotak: FfiConverterRustBuffer<List<Ite
         }
     }
 }
+        /**
+         * Buat frasa pemulihan **sebelum** brankas ada.
+         *
+         * `Brankas.buat_frasa` menuntut brankas sudah terbuka, padahal frasa harus
+         * sudah ditentukan saat brankas dibuat pertama kali. Karena itu pembuatan
+         * frasa dipisah ke fungsi bebas di sini.
+         */
+    @Throws(GalatBrankas::class) fun `buatFrasaPemulihan`(`jumlahKata`: kotlin.UInt): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    uniffiRustCallWithError(GalatBrankas) { _status ->
+    UniffiLib.INSTANCE.uniffi_vault_bridge_fn_func_buat_frasa_pemulihan(
+        FfiConverterUInt.lower(`jumlahKata`),_status)
+}
+    )
+    }
+    
+
         /**
          * Versi protokol jembatan; dipakai Kotlin untuk memastikan pustaka cocok.
          */ fun `versiJembatan`(): kotlin.String {

@@ -16,7 +16,11 @@ interface BrankasApi {
     val sudahAda: Boolean
 
     /** Buat brankas baru dan simpan ke disk. Melempar bila sandi tidak memenuhi syarat. */
-    fun buat(sandi: String)
+    /** Buat brankas baru. `frasa` dipakai bila pemulihan dipasang sejak awal. */
+    fun buat(sandi: String, frasa: List<String>? = null)
+
+    /** Frasa pemulihan baru, dibuat sebelum brankas ada. */
+    fun frasaBaru(jumlahKata: Int = 12): List<String>
 
     /** Buka brankas yang ada. Melempar bila sandi salah. */
     fun buka(sandi: String)
