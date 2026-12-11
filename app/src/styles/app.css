@@ -3383,6 +3383,12 @@ svg.lucide {
   color: var(--teks-2);
 }
 
+/* lambang dialog Hubungkan ke akun: warna aksen, bukan abu-abu netral */
+.kk-lambang-aksen {
+  background: var(--aksen-muda);
+  color: var(--aksen-teks);
+}
+
 /* kartu yang isinya baris-baris, tanpa padding luar */
 .kartu-daftar {
   padding: 6px 10px;
@@ -5883,7 +5889,7 @@ textarea.galat-medan:focus {
 .pil-tambah.terbuka {
   border-style: solid;
   border-color: var(--aksen-garis);
-  background: var(--aksen-lembut);
+  background: var(--aksen-muda);
   color: var(--aksen);
 }
 
@@ -5921,7 +5927,7 @@ textarea.galat-medan:focus {
 
 .mt-opsi {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--jarak-2);
   padding: 8px 9px;
   border: 0;
@@ -5940,12 +5946,12 @@ textarea.galat-medan:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   flex: none;
   border-radius: var(--sudut-kontrol);
-  background: var(--aksen-lembut);
-  color: var(--aksen);
+  background: var(--aksen-muda);
+  color: var(--aksen-teks);
 }
 
 .mt-teks {
@@ -6023,6 +6029,11 @@ textarea.galat-medan:focus {
   background: var(--surface-2);
 }
 
+.pa-baris .tile {
+  width: 28px;
+  height: 28px;
+}
+
 .pa-tile {
   display: grid;
   place-items: center;
@@ -6030,7 +6041,7 @@ textarea.galat-medan:focus {
   height: 28px;
   flex: none;
   border-radius: var(--sudut-kontrol);
-  background: var(--aksen-lembut);
+  background: var(--aksen-muda);
   color: var(--aksen);
   font-size: var(--huruf-mikro);
   font-weight: 600;

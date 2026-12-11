@@ -82,7 +82,7 @@ export function MenuTambah({ jangkar, onHubungkan, onTag, onTutup }: Props) {
         onClick={() => tutup(onHubungkan)}
       >
         <span className="mt-ikon">
-          <Ikon ikon={IKON.tautan} size={15} />
+          <Ikon ikon={IKON.tautan} size={16} tebal={2} />
         </span>
         <span className="mt-teks">
           <span className="mt-judul">{t('detail.hubungkan.akun')}</span>
@@ -92,7 +92,7 @@ export function MenuTambah({ jangkar, onHubungkan, onTag, onTutup }: Props) {
 
       <button type="button" role="menuitem" className="mt-opsi" onClick={() => tutup(onTag)}>
         <span className="mt-ikon">
-          <Ikon ikon={IKON.tag} size={15} />
+          <Ikon ikon={IKON.tag} size={16} tebal={2} />
         </span>
         <span className="mt-teks">
           <span className="mt-judul">{t('detail.tag.bebas')}</span>

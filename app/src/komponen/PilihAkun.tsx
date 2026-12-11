@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
+import { Tile } from './Tile'
 import type { Item } from '../jembatan'
 
 type Props = {
@@ -65,7 +66,7 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
         aria-label={t('detail.hubungkan.akun')}
       >
         <div className="kk-kepala">
-          <span className="kk-lambang">
+          <span className="kk-lambang kk-lambang-aksen">
             <Ikon ikon={IKON.tautan} size={18} />
           </span>
           <h3 className="kk-judul">{t('detail.hubungkan.akun')}</h3>
@@ -97,7 +98,7 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
                 className="pa-baris"
                 onClick={() => void pilih(i.judul)}
               >
-                <span className="pa-tile">{(i.judul[0] ?? '?').toUpperCase()}</span>
+                <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain?.[0]} />
                 <span className="pa-teks">
                   <span className="pa-judul">{i.judul}</span>
                   <span className="pa-ket">{i.email || i.kategori}</span>
