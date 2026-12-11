@@ -5135,15 +5135,14 @@ a.lampiran-nama:hover {
     animation: none;
   }
 
-  .masuk-bawah {
-    animation: none;
-  }
-
-  .masuk-bawah .input {
-    animation: none;
-  }
-
+  .masuk-bawah,
+  .masuk-bawah .input,
   .keluar-atas {
+    animation: none;
+  }
+
+  /* kotak nama pengguna adalah <input>-nya sendiri, bukan anak .masuk-bawah */
+  .input.masuk-bawah {
     animation: none;
   }
 
