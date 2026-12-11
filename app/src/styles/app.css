@@ -5069,47 +5069,9 @@ a.lampiran-nama:hover {
   }
 }
 
-/*
- * Isian yang baru muncul (hasil pisah) berkilau sekali di tepinya, sama
- * seperti isian kolom kustom yang baru ditambah. Dua bentuk perlu disebut:
- * isian email dibungkus `.input-pil`, sedangkan kotak nama pengguna adalah
- * `<input>`-nya sendiri — tanpa selektor kedua, kotak itu tidak berkilau.
- */
-.masuk-bawah .input,
-.input.masuk-bawah {
-  animation: isian-sorot 700ms ease-out;
-}
-
-.masuk-bawah.kedua .input,
-.input.masuk-bawah.kedua {
-  animation-delay: 60ms;
-}
-
-@keyframes masuk-bawah {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .medan-satu.medan-baru,
   .medan-satu.medan-baru .input {
-    animation: none;
-  }
-
-  .masuk-bawah,
-  .masuk-bawah .input,
-  .keluar-atas {
-    animation: none;
-  }
-
-  /* kotak nama pengguna adalah <input>-nya sendiri, bukan anak .masuk-bawah */
-  .input.masuk-bawah {
     animation: none;
   }
 
