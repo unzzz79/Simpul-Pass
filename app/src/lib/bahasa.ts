@@ -98,7 +98,7 @@ const TEKS: Record<string, Empat> = {
   /* ---------- daftar item ---------- */
   'daftar.saring': ['Saring daftar', 'Filter list', 'リストを絞り込む', '筛选列表'],
   'daftar.urut': ['Balik urutan', 'Reverse order', '並び順を反転', '反转顺序'],
-  'daftar.pilih': ['Pilih beberapa', 'Select multiple', '複数選択', '多选'],
+  'daftar.pilih': ['Pilih item', 'Select items', '項目を選択', '选择条目'],
   'daftar.kosong.judul': [
     'Brankas masih kosong',
     'The vault is empty',

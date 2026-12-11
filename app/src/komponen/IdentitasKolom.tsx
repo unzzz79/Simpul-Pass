@@ -44,8 +44,8 @@ export function IdentitasKolom({
   if (pisah) {
     return (
       <>
-        <label className="label label-medan">{t('form.email')}</label>
-        <div className="input-pil">
+        <label className="label label-medan masuk-bawah">{t('form.email')}</label>
+        <div className="input-pil masuk-bawah">
           <input
             className={kelas(salahEmail) + ' email'}
             value={email}
@@ -65,9 +65,11 @@ export function IdentitasKolom({
           )}
         </div>
 
-        <label className="label label-medan">{t('form.pengguna.saja')}</label>
+        <label className="label label-medan masuk-bawah kedua">
+          {t('form.pengguna.saja')}
+        </label>
         <input
-          className={kelas(salahPengguna) + ' pengguna'}
+          className={kelas(salahPengguna) + ' pengguna masuk-bawah kedua'}
           value={pengguna}
           onChange={(e) => onPengguna(e.target.value)}
           placeholder={contoh('rizky.unzzz')}

@@ -24,6 +24,9 @@
   /* urutan wajib: teks > teks-2 > teks-3 (kontras 17.7 / 6.5 / 4.8) */
   --teks-2: #565f6b;
   --teks-3: #6b7280;
+  /* paling samar: label kolom kustom, ikon sekunder di dalam isian.
+     Tanpa definisi ini browser memakai warna warisan (hitam pekat). */
+  --teks-lemah: #8b95a5;
 
   /* aksen */
   /*
@@ -135,6 +138,7 @@
   --ikon: #a8b3c4;
   --teks-2: #b8c1cf;
   --teks-3: #9aa4b5;
+  --teks-lemah: #76818f;
 
   /* latar tetap biru tua (teks putih 6.63:1); teks/ikon memakai versi terang
      dari rona yang sama (4.81:1 di atas #161a23) */

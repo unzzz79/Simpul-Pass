@@ -166,6 +166,12 @@ input[type='password']::-webkit-textfield-decoration-container {
   border: 1px solid var(--garis);
   border-radius: var(--radius);
   background: var(--surface);
+  /*
+   * Warna teks ditulis eksplisit. Sebelumnya tidak: <input> mewarisi warna
+   * body dan tampak benar, tetapi <textarea> memakai hitam bawaan browser,
+   * sehingga isi catatan di tema gelap nyaris tak terbaca.
+   */
+  color: var(--teks);
   outline: none;
   width: 100%;
   font-size: 14.5px;
@@ -4916,6 +4922,40 @@ a.lampiran-nama:hover {
   color: var(--aksen-teks);
 }
 
+/*
+ * Tombol lihat di kolom kustom memakai dua ikon bertumpuk seperti tombol mata
+ * sandi. Aturan tumpuknya milik `.tombol-mata`, sedangkan tombol ini hanya
+ * berkelas `.kustom-lihat` — akibatnya dua ikon tampil berdampingan. Di sini
+ * aturan tumpuk itu diulang untuk kelasnya sendiri.
+ */
+.kustom-lihat {
+  position: relative;
+  overflow: hidden;
+}
+
+.kustom-lihat .lapis-mata {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transform: scale(0.5) rotate(-25deg);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  pointer-events: none;
+}
+
+.kustom-lihat .lapis-mata.aktif {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kustom-lihat .lapis-mata {
+    transition-duration: 1ms;
+  }
+}
+
 .kustom-aksi .kustom-hapus {
   position: static;
 }
@@ -5006,9 +5046,37 @@ a.lampiran-nama:hover {
   }
 }
 
+/*
+ * Pemisahan Email + Nama pengguna memakai gerak yang sama dengan kolom kustom:
+ * muncul dari atas sambil memudar, baris kedua menyusul 60 ms kemudian supaya
+ * terlihat mengalir, bukan melompat.
+ */
+.masuk-bawah {
+  animation: masuk-bawah 220ms cubic-bezier(.2,.8,.3,1) both;
+}
+
+.masuk-bawah.kedua {
+  animation-delay: 60ms;
+}
+
+@keyframes masuk-bawah {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .medan-satu.medan-baru,
   .medan-satu.medan-baru .input {
+    animation: none;
+  }
+
+  .masuk-bawah {
     animation: none;
   }
 }
