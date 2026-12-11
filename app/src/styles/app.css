@@ -5197,6 +5197,16 @@ a.lampiran-nama:hover {
   .label-ganti {
     animation: none;
   }
+
+  /*
+   * Tanpa animasi, tinggi tidak menyusut sendiri; elemen baru dibuang 210 ms
+   * kemudian, jadi isinya akan terlihat penuh lalu lenyap mendadak. Selektor
+   * dibedakan dengan :not agar tidak menimpa aturan di atas.
+   */
+  .identitas-extra.keluar:not(.masuk) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 }
 
 /* pesan galat: masuk sambil kartu mengembang (tinggi lewat ResizeObserver) */
