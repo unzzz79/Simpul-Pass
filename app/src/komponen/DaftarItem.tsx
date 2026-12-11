@@ -88,7 +88,7 @@ export function DaftarItem(props: Props) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const butir = Array.from(el.querySelectorAll<HTMLElement>('.baris'))
-    butir.forEach((b, i) => b.style.setProperty('--jeda', `${Math.min(i, 7) * 14}ms`))
+    butir.forEach((b, i) => b.style.setProperty('--jeda', `${40 + Math.min(i, 7) * 18}ms`))
 
     /* baris yang belum masuk layar disembunyikan; sisanya dibiarkan
        beranimasi masuk sebagaimana adanya */
@@ -103,14 +103,28 @@ export function DaftarItem(props: Props) {
     let waktu = performance.now()
     let jedaCepat: number | undefined
 
+    /*
+     * Baris dipicu setelah separuh badannya melewati tepi bawah daftar, ditambah
+     * 24 px — tinggi gradien tepi. Kalau dipicu lebih dini, animasinya berlangsung
+     * di balik gradien tepi, jadi mata tidak pernah melihatnya; itulah sebabnya
+     * versi pertama terasa "tidak ada animasi".
+     */
+    let nomorKelompok = 0
     const periksa = (cepat: boolean) => {
       const kotak = el.getBoundingClientRect()
+      let urutan = 0
       for (const b of butir) {
         if (!b.classList.contains('menunggu') || b.classList.contains('tampil')) continue
-        if (cepat || b.getBoundingClientRect().top < kotak.bottom - 8) {
+        const r = b.getBoundingClientRect()
+        const terlihat = kotak.bottom - r.top
+        if (cepat || terlihat > r.height * 0.5 + 24) {
+          /* baris yang masuk berbarengan diberi jeda 0/30/60/90 ms */
+          b.style.setProperty('--jeda-masuk', `${Math.min(urutan, 3) * 30}ms`)
           b.classList.add('tampil')
+          urutan += 1
         }
       }
+      if (urutan > 0) nomorKelompok += 1
     }
 
     const saatGulir = () => {

@@ -684,7 +684,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 @keyframes baris-masuk {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -693,22 +693,22 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .daftar-isi[data-reveal='1'] .baris {
-  animation: baris-masuk 180ms ease-out var(--jeda, 0ms) both;
+  animation: baris-masuk 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--jeda, 0ms) both;
 }
 
 /* baris di bawah lipatan: menunggu sampai menyentuh tepi bawah */
 .daftar-isi[data-reveal='1'] .baris.menunggu {
   animation: none;
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(18px);
 }
 
 .daftar-isi[data-reveal='1'] .baris.menunggu.tampil {
   opacity: 1;
   transform: none;
   transition:
-    opacity 180ms ease-out,
-    transform 180ms ease-out;
+    opacity 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--jeda-masuk, 0ms),
+    transform 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--jeda-masuk, 0ms);
 }
 
 /* menggulir cepat: langsung tampil semua, tanpa kedip */
