@@ -5100,18 +5100,53 @@ a.lampiran-nama:hover {
 .identitas-extra-isi {
   display: grid;
   gap: var(--jarak-2);
-  overflow: hidden;
   min-height: 0;
+  /*
+   * Isi harus terpotong saat tinggi menyusut, tetapi `overflow: hidden` juga
+   * memotong cincin fokus 3 px di tepi isian — itulah garis tepi yang tampak
+   * kepotong. `overflow: clip` + `overflow-clip-margin` memotong hanya yang
+   * benar-benar jauh di luar kotak, sehingga cincin tetap utuh.
+   *
+   * Tanpa padding/margin: kotak ini harus setinggi-lebar isiannya saja, agar
+   * rata dengan kolom lain. Cincin fokus tetap utuh karena `clip-margin`
+   * memperluas daerah gambar 8 px ke luar kotak.
+   */
+  overflow: clip;
+  overflow-clip-margin: 8px;
 }
 
+/*
+ * Masuk: tingginya ikut tumbuh. Dulu hanya opacity + geser yang dianimasikan,
+ * sehingga wadah langsung setinggi penuh di frame pertama — kolom di bawahnya
+ * terlonjak turun, lalu isinya baru memudar. Itu yang terasa kaku/jegleg.
+ */
 .identitas-extra.masuk {
-  animation: identitas-masuk 220ms cubic-bezier(.2,.8,.3,1) both;
+  animation: identitas-masuk 260ms cubic-bezier(.2,.8,.3,1) both;
 }
 
 @keyframes identitas-masuk {
   from {
+    grid-template-rows: 0fr;
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* nama kolom email berganti dengan pudar halus, bukan ditimpa seketika */
+.label-ganti {
+  display: inline-block;
+  animation: label-ganti 200ms ease both;
+}
+
+@keyframes label-ganti {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
   }
   to {
     opacity: 1;
@@ -5130,16 +5165,23 @@ a.lampiran-nama:hover {
  * nilainya ditahan `animation-fill-mode: both` milik animasi masuk, sehingga
  * isinya jatuh transparan seketika dan yang terlihat hanya kotak kosong.
  */
+/*
+ * Menutup: tinggi dianimasikan lewat keyframes, bukan transition.
+ * `animation-fill-mode: both` dari animasi masuk menahan `grid-template-rows`
+ * di 1fr, sehingga transition tidak punya nilai awal dan langsung melompat ke
+ * 0 — persis gejala "jegleg". Di dalam keyframes nilai awal ditulis eksplisit.
+ */
 .identitas-extra.keluar {
-  grid-template-rows: 0fr;
-  animation: identitas-keluar 200ms cubic-bezier(.4,0,1,1) both;
+  animation: identitas-keluar 220ms cubic-bezier(.4,0,.2,1) both;
 }
 
 @keyframes identitas-keluar {
   from {
+    grid-template-rows: 1fr;
     opacity: 1;
   }
   to {
+    grid-template-rows: 0fr;
     opacity: 0;
   }
 }
@@ -5151,7 +5193,8 @@ a.lampiran-nama:hover {
 
   .identitas-extra.masuk,
   .identitas-extra.masuk .input,
-  .identitas-extra.keluar {
+  .identitas-extra.keluar,
+  .label-ganti {
     animation: none;
   }
 }
