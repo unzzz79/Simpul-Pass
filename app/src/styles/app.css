@@ -657,67 +657,9 @@ input[type='password']::-webkit-textfield-decoration-container {
   min-height: 0;
 }
 
-/* tepi atas dan bawah: isi yang terpotong melembut, bukan terpangkas tajam */
-.tepi-daftar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 22px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.tepi-daftar.atas {
-  top: 0;
-  background: linear-gradient(var(--surface), transparent);
-}
-
-.tepi-daftar.bawah {
-  bottom: 0;
-  background: linear-gradient(transparent, var(--surface));
-}
-
-/*
- * Baris masuk bertahap saat daftar tampil. `both` menjaga keadaan akhir, jadi
- * tidak ada kedip setelah animasi selesai.
- */
-@keyframes baris-masuk {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.daftar-isi[data-reveal='1'] .baris {
-  animation: baris-masuk 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--jeda, 0ms) both;
-}
-
-/* baris di bawah lipatan: menunggu sampai menyentuh tepi bawah */
-.daftar-isi[data-reveal='1'] .baris.menunggu {
-  animation: none;
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.daftar-isi[data-reveal='1'] .baris.menunggu.tampil {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--jeda-masuk, 0ms),
-    transform 280ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--jeda-masuk, 0ms);
-}
-
-/* menggulir cepat: langsung tampil semua, tanpa kedip */
-.daftar-isi.gulir-cepat .baris,
-.daftar-isi.gulir-cepat .baris.menunggu {
-  animation: none;
-  opacity: 1;
-  transform: none;
-  transition: none;
+/* baris digerakkan langsung oleh posisi gulir, bukan oleh animasi waktu */
+.daftar-isi .baris {
+  transform-origin: center;
 }
 
 /* kepala daftar menandai bahwa isi sedang bergeser */
@@ -727,30 +669,13 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .daftar-isi[data-reveal='1'] .baris,
-  .daftar-isi[data-reveal='1'] .baris.menunggu {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .daftar-isi .baris {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
-.baris {
-  display: flex;
-  align-items: center;
-  gap: var(--jarak-3);
-  height: 62px;
-  padding: 0 10px;
-  border-radius: var(--sudut-kontrol);
-  border: 1px solid transparent;
-  text-align: left;
-  width: 100%;
-  /* anak grid defaultnya min-width:auto, jadi judul panjang bisa melebarkan
-     baris dan memunculkan gulir horizontal di kolom daftar */
-  min-width: 0;
-  overflow: hidden;
-}
+
 
 .baris:hover {
   background: var(--surface-2);

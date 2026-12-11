@@ -69,18 +69,15 @@ export function DaftarItem(props: Props) {
   }, [bukaSaring])
 
   /*
-   * Animasi daftar.
+   * Kabur tepi: baris memudar dan sedikit mengecil saat mendekati tepi atas
+   * atau bawah daftar, lalu kembali penuh ketika sampai di tengah.
    *
-   * Baris di layar pertama dianimasikan masuk dengan jeda bertingkat (dibatasi
-   * delapan baris supaya 209 item tidak memakan satu detik). Baris di bawah
-   * lipatan ditandai `menunggu` lalu muncul saat menyentuh tepi bawah.
+   * Dihitung dari posisi tiap baris terhadap kotak daftar, bukan dari waktu.
+   * Keuntungannya: keadaan selalu cocok dengan posisi gulir, tidak ada animasi
+   * yang tertinggal atau berulang saat pengguna menggulir bolak-balik.
    *
-   * IntersectionObserver tidak dipakai: di sebagian lingkungan (tab latar,
-   * WebView yang dijeda) callback-nya tidak pernah datang, dan kalau itu
-   * terjadi daftar akan tinggal kosong. Pengukuran `getBoundingClientRect`
-   * pada satu penangan gulir lebih dapat diprediksi.
-   *
-   * `prefers-reduced-motion` mematikan seluruhnya, termasuk penandaan.
+   * Baris yang jauh di luar layar dilewati, jadi biaya per gulir tetap kecil
+   * walau brankas berisi ratusan item.
    */
   useEffect(() => {
     const el = isiGulir.current
@@ -88,71 +85,63 @@ export function DaftarItem(props: Props) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const butir = Array.from(el.querySelectorAll<HTMLElement>('.baris'))
-    butir.forEach((b, i) => b.style.setProperty('--jeda', `${40 + Math.min(i, 7) * 18}ms`))
-
-    /* baris yang belum masuk layar disembunyikan; sisanya dibiarkan
-       beranimasi masuk sebagaimana adanya */
-    const kotakAwal = el.getBoundingClientRect()
-    for (const b of butir) {
-      const r = b.getBoundingClientRect()
-      if (r.top > kotakAwal.bottom - 8) b.classList.add('menunggu')
-    }
-    el.dataset.reveal = '1'
-
-    let terakhir = el.scrollTop
-    let waktu = performance.now()
-    let jedaCepat: number | undefined
-
-    /*
-     * Baris dipicu setelah separuh badannya melewati tepi bawah daftar, ditambah
-     * 24 px — tinggi gradien tepi. Kalau dipicu lebih dini, animasinya berlangsung
-     * di balik gradien tepi, jadi mata tidak pernah melihatnya; itulah sebabnya
-     * versi pertama terasa "tidak ada animasi".
-     */
-    let nomorKelompok = 0
-    const periksa = (cepat: boolean) => {
+    const skalaMinimum = 0.92
+    const hitung = () => {
       const kotak = el.getBoundingClientRect()
-      let urutan = 0
+      /*
+       * Zona pemudaran dihitung dari ruang sisa setelah satu baris utuh.
+       * Rumus lama (persentase tinggi daftar) membuat jendela pendek tidak
+       * punya satu baris pun yang tampil penuh — semuanya ikut memudar.
+       */
+      const tinggiBaris = butir[0]?.getBoundingClientRect().height ?? 68
+      const zona = Math.min(76, Math.max(16, (kotak.height - tinggiBaris) * 0.28))
+      /* di puncak dan dasar gulir, pemudaran sisi itu dimatikan: isinya memang
+         tidak bisa bergeser lagi, jadi tidak ada yang perlu disembunyikan */
+      const mentokAtas = el.scrollTop <= 1
+      const mentokBawah = el.scrollTop >= el.scrollHeight - el.clientHeight - 1
       for (const b of butir) {
-        if (!b.classList.contains('menunggu') || b.classList.contains('tampil')) continue
         const r = b.getBoundingClientRect()
-        const terlihat = kotak.bottom - r.top
-        if (cepat || terlihat > r.height * 0.5 + 24) {
-          /* baris yang masuk berbarengan diberi jeda 0/30/60/90 ms */
-          b.style.setProperty('--jeda-masuk', `${Math.min(urutan, 3) * 30}ms`)
-          b.classList.add('tampil')
-          urutan += 1
-        }
+        if (r.bottom < kotak.top - zona || r.top > kotak.bottom + zona) continue
+
+        const dariAtas = mentokAtas ? 1 : (r.top - kotak.top - 8) / zona
+        const dariBawah = mentokBawah ? 1 : (kotak.bottom - r.bottom - 8) / zona
+        let t = Math.min(dariAtas, dariBawah, 1)
+        t = Math.max(0, t)
+        /* smoothstep: peralihan terasa lembut di kedua ujung */
+        const halus = t * t * (3 - 2 * t)
+
+        /*
+         * `!important` perlu: animasi masuk bawaan (`muncul`) menahan nilai
+         * transform dan opacity miliknya sendiri, dan animasi mengalahkan
+         * gaya inline biasa. Tanpa ini baris memudar tetapi tidak mengecil.
+         */
+        b.style.setProperty('opacity', String(0.02 + 0.98 * halus), 'important')
+        b.style.setProperty(
+          'transform',
+          `scale(${skalaMinimum + (1 - skalaMinimum) * halus})`,
+          'important',
+        )
       }
-      if (urutan > 0) nomorKelompok += 1
     }
 
     const saatGulir = () => {
-      const kini = performance.now()
-      const kecepatan = Math.abs(el.scrollTop - terakhir) / Math.max(1, kini - waktu)
-      terakhir = el.scrollTop
-      waktu = kini
-      setBergulir(el.scrollTop > 4)
-
-      if (kecepatan > 1.6) {
-        el.classList.add('gulir-cepat')
-        periksa(true)
-        window.clearTimeout(jedaCepat)
-        jedaCepat = window.setTimeout(() => el.classList.remove('gulir-cepat'), 220)
-      } else {
-        periksa(false)
-      }
+      setBergulir(Math.abs(el.scrollTop) > 4)
+      /* dihitung langsung, tanpa requestAnimationFrame: satu kali ukur per
+         kejadian gulir, hasilnya selalu cocok dengan posisi terakhir */
+      hitung()
     }
 
     el.addEventListener('scroll', saatGulir, { passive: true })
-    window.addEventListener('resize', () => periksa(false))
-    periksa(false)
+    window.addEventListener('resize', hitung)
+    hitung()
 
     return () => {
       el.removeEventListener('scroll', saatGulir)
-      window.removeEventListener('resize', () => periksa(false))
-      window.clearTimeout(jedaCepat)
-      delete el.dataset.reveal
+      window.removeEventListener('resize', hitung)
+      for (const b of butir) {
+        b.style.removeProperty('opacity')
+        b.style.removeProperty('transform')
+      }
     }
   }, [daftar])
 
@@ -241,8 +230,6 @@ export function DaftarItem(props: Props) {
       )}
 
       <div className="daftar-gulir">
-        {bergulir && <span className="tepi-daftar atas" aria-hidden="true" />}
-        <span className="tepi-daftar bawah" aria-hidden="true" />
       <div className="daftar-isi" ref={isiGulir}>
         {daftar.map((i) => {
           const dicentang = terpilih.includes(i.id)
