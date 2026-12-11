@@ -5080,31 +5080,31 @@ a.lampiran-nama:hover {
   }
 }
 
-/* ---------- blok identitas: buka/tutup beranimasi ---------- */
+/* ---------- kolom tambahan: nama pengguna ---------- */
 
 /*
- * Blok dibungkus satu div supaya tingginya bisa disusutkan. `grid-template-rows`
- * 1fr -> 0fr adalah satu-satunya cara menutup tinggi elemen yang isinya tidak
- * diketahui tanpa menebak max-height, dan hasilnya benar-benar halus.
+ * Kolom nama pengguna adalah kolom tambahan, bukan hasil belah kolom email —
+ * jadi hanya bagian ini yang beranimasi. Dibungkus satu wadah supaya tingginya
+ * bisa disusutkan; `grid-template-rows 1fr -> 0fr` adalah satu-satunya cara
+ * menutup tinggi elemen yang isinya tidak diketahui tanpa menebak max-height.
  */
-.identitas-blok {
+.identitas-extra {
   display: grid;
   grid-template-rows: 1fr;
-  transition:
-    grid-template-rows 220ms cubic-bezier(.2,.8,.3,1),
-    opacity 180ms ease,
-    margin-top 180ms ease;
+  grid-column: 1 / -1;
+  /* tanpa transisi, 1fr -> 0fr berlaku seketika: ruangnya hilang dalam satu
+     frame dan sisa formulir tetap melompat walau isinya memudar */
+  transition: grid-template-rows 200ms cubic-bezier(.4,0,.2,1);
 }
 
-.identitas-isi {
+.identitas-extra-isi {
   display: grid;
   gap: var(--jarak-2);
-  /* isi tidak boleh melimpah keluar saat tingginya menyusut */
   overflow: hidden;
   min-height: 0;
 }
 
-.identitas-blok.masuk {
+.identitas-extra.masuk {
   animation: identitas-masuk 220ms cubic-bezier(.2,.8,.3,1) both;
 }
 
@@ -5119,15 +5119,18 @@ a.lampiran-nama:hover {
   }
 }
 
+/* kilau tepi isian, sama seperti kolom kustom yang baru ditambah */
+.identitas-extra.masuk .input {
+  animation: isian-sorot 700ms ease-out;
+}
+
 /*
- * Menutup: tinggi menyusut DAN isinya memudar bersamaan.
- *
- * Opacity dijalankan sebagai animasi, bukan transition. Sebelumnya memakai
- * transition, tetapi nilainya ditahan oleh `animation-fill-mode: both` milik
- * animasi masuk — transisi tidak punya titik awal, sehingga opacity jatuh ke 0
- * seketika dan yang terlihat hanya kotak kosong yang mengecil.
+ * Menutup: tinggi menyusut DAN isinya memudar bersamaan. Opacity dijalankan
+ * sebagai animasi, bukan transition — transition tidak punya titik awal karena
+ * nilainya ditahan `animation-fill-mode: both` milik animasi masuk, sehingga
+ * isinya jatuh transparan seketika dan yang terlihat hanya kotak kosong.
  */
-.identitas-blok.keluar {
+.identitas-extra.keluar {
   grid-template-rows: 0fr;
   animation: identitas-keluar 200ms cubic-bezier(.4,0,1,1) both;
 }
@@ -5141,45 +5144,14 @@ a.lampiran-nama:hover {
   }
 }
 
-.identitas-blok.keluar .identitas-isi {
-  overflow: hidden;
-}
-
-/* kilau tepi isian yang baru muncul, sama seperti kolom kustom baru */
-.identitas-blok.masuk .input {
-  animation: isian-sorot 700ms ease-out;
-}
-
-.identitas-blok.masuk .input.pengguna {
-  animation-delay: 60ms;
-}
-
-/* kolom tunggal yang baru lahir dari penggabungan: memudar masuk, tidak
-   berkedip muncul seketika setelah blok dua kolom menutup */
-.identitas-blok.gabung {
-  animation: identitas-gabung 200ms cubic-bezier(.2,.8,.3,1) both;
-}
-
-@keyframes identitas-gabung {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .identitas-blok {
+  .identitas-extra {
     transition-duration: 1ms;
   }
 
-  .identitas-blok.masuk,
-  .identitas-blok.masuk .input,
-  .identitas-blok.gabung,
-  .identitas-blok.keluar {
+  .identitas-extra.masuk,
+  .identitas-extra.masuk .input,
+  .identitas-extra.keluar {
     animation: none;
   }
 }

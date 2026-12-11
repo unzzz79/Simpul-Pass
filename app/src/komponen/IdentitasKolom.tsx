@@ -3,8 +3,9 @@ import { t } from '../lib/bahasa'
 import { contoh } from '../lib/bahasa'
 
 type Props = {
-  /** kategori ini boleh membelah kolom jadi Email + Nama pengguna */
+  /** kategori ini boleh menambah kolom nama pengguna */
   bisaPisah: boolean
+  /** kolom nama pengguna sedang ditampilkan */
   pisah: boolean
   email: string
   pengguna: string
@@ -12,30 +13,27 @@ type Props = {
   salahPengguna: boolean
   onEmail: (v: string) => void
   onPengguna: (v: string) => void
-  /** `dariEmail` = isi email yang ada ditebak lalu dipindah ke kolom yang cocok */
-  onPisah: (dariEmail: boolean) => void
+  onPisah: () => void
   onGabung: () => void
-  /** blok sedang dianimasikan menutup sebelum digabung lagi */
+  /** kolom nama pengguna sedang dianimasikan menutup sebelum dibuang */
   keluar?: boolean
-  /** kolom tunggal baru saja muncul dari penggabungan */
-  baruGabung?: boolean
 }
 
 /**
- * Kolom identitas: satu kolom "Email atau nama pengguna" yang bisa dibelah
- * jadi dua lewat tombol + di dalam kolom, seperti Proton Pass.
+ * Kolom identitas: satu kolom "Email atau nama pengguna" dengan tombol + untuk
+ * **menambah** satu kolom nama pengguna di bawahnya.
  *
- * Kenapa tidak selalu dua kolom: hampir semua situs memakai satu kolom untuk
+ * Bedanya dengan versi sebelumnya: dulu tombol + membelah kolom yang ada jadi
+ * dua — kolom lama ikut hilang dan digambar ulang, sehingga animasinya terlihat
+ * seperti seluruh blok dibongkar. Sekarang kolom email tidak pernah disentuh;
+ * labelnya hanya berganti nama ("Email atau nama pengguna" -> "Email"), dan
+ * kolom nama pengguna muncul sebagai kolom tambahan, sama seperti menambah
+ * kolom kustom.
+ *
+ * Kenapa default-nya satu kolom: hampir semua situs memakai satu kolom untuk
  * email maupun nama pengguna. Dua kotak kosong sejak awal membuat pemakai
- * harus menebak, dan kalau salah tempat maka isi-otomatis peramban tidak
- * menemukan kolomnya. Jadi default satu kolom, dan yang butuh memisah tinggal
- * menekan +.
- *
- * Kenapa dibungkus satu div: sebelumnya label dan isian ditulis sebagai anak
- * langsung grid formulir, sehingga saat digabung ruang dua baris itu hilang
- * sekaligus — animasi memudar tidak sempat menutup tinggi, dan tata letak
- * melompat. Dengan satu pembungkus, tinggi blok bisa disusutkan beranimasi
- * (grid-template-rows 1fr -> 0fr) dan sisa formulir bergeser halus.
+ * harus menebak, dan kalau salah tempat isi-otomatis peramban tidak menemukan
+ * kolomnya.
  */
 export function IdentitasKolom({
   bisaPisah,
@@ -49,40 +47,42 @@ export function IdentitasKolom({
   onPisah,
   onGabung,
   keluar = false,
-  baruGabung = false,
 }: Props) {
   const kelas = (salah: boolean) => 'input' + (salah ? ' galat-medan' : '')
 
-  const kelasBlok =
-    'identitas-blok' +
-    (keluar ? ' keluar' : pisah ? ' masuk' : baruGabung ? ' gabung' : '')
-
   return (
-    <div className={kelasBlok}>
-      <div className="identitas-isi">
-        {pisah ? (
-          <>
-            <label className="label label-medan">{t('form.email')}</label>
-            <div className="input-pil">
-              <input
-                className={kelas(salahEmail) + ' email'}
-                value={email}
-                onChange={(e) => onEmail(e.target.value)}
-                placeholder={contoh('nama@contoh.id')}
-              />
-              {bisaPisah && (
-                <button
-                  className="btn-ikon tombol-pisah"
-                  type="button"
-                  onClick={onGabung}
-                  title={t('form.gabung')}
-                  aria-label={t('form.gabung')}
-                >
-                  <Ikon ikon={IKON.silang} size={13} />
-                </button>
-              )}
-            </div>
+    <>
+      {/* kolom email: selalu ada, tidak pernah ikut beranimasi keluar-masuk.
+          Yang berubah cuma namanya saat kolom nama pengguna ditambahkan. */}
+      <label className="label label-medan">
+        {pisah ? t('form.email') : t('form.pengguna')}
+      </label>
+      <div className="input-pil">
+        <input
+          className={kelas(salahEmail) + ' email'}
+          value={email}
+          onChange={(e) => onEmail(e.target.value)}
+          placeholder={contoh('nama@contoh.id')}
+        />
+        {bisaPisah && (
+          <button
+            className="btn-ikon tombol-pisah"
+            type="button"
+            onClick={() => (pisah ? onGabung() : onPisah())}
+            title={pisah ? t('form.gabung') : t('form.pisah')}
+            aria-label={pisah ? t('form.gabung') : t('form.pisah')}
+          >
+            <Ikon ikon={pisah ? IKON.silang : IKON.tambah} size={13} />
+          </button>
+        )}
+      </div>
 
+      {/* kolom tambahan: nama pengguna. Dibungkus satu wadah supaya tingginya
+          bisa disusutkan beranimasi saat ditutup — tanpa ini ruangnya hilang
+          seketika dan sisa formulir melompat. */}
+      {pisah && (
+        <div className={'identitas-extra' + (keluar ? ' keluar' : ' masuk')}>
+          <div className="identitas-extra-isi">
             <label className="label label-medan">{t('form.pengguna.saja')}</label>
             <input
               className={kelas(salahPengguna) + ' pengguna'}
@@ -90,32 +90,9 @@ export function IdentitasKolom({
               onChange={(e) => onPengguna(e.target.value)}
               placeholder={contoh('rizky.unzzz')}
             />
-          </>
-        ) : (
-          <>
-            <label className="label label-medan">{t('form.pengguna')}</label>
-            <div className="input-pil">
-              <input
-                className={kelas(salahEmail) + ' email'}
-                value={email}
-                onChange={(e) => onEmail(e.target.value)}
-                placeholder={contoh('nama@contoh.id')}
-              />
-              {bisaPisah && (
-                <button
-                  className="btn-ikon tombol-pisah"
-                  type="button"
-                  onClick={() => onPisah(true)}
-                  title={t('form.pisah')}
-                  aria-label={t('form.pisah')}
-                >
-                  <Ikon ikon={IKON.tambah} size={13} />
-                </button>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

@@ -75,10 +75,8 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   /* indeks baris yang sedang dianimasikan keluar. Baris baru benar-benar
      dibuang setelah animasinya selesai, supaya tidak hilang mendadak. */
   const [keluarKustom, setKeluarKustom] = useState(-1)
-  /* kolom Email + Nama pengguna sedang dianimasikan keluar sebelum digabung */
+  /* kolom nama pengguna sedang dianimasikan menutup */
   const [keluarPisah, setKeluarPisah] = useState(false)
-  /* sesaat setelah digabung: kolom tunggal muncul memudar, bukan berkedip */
-  const [munculGabung, setMunculGabung] = useState(false)
   /* kolom identitas terbelah jadi Email + Nama pengguna. Awalnya menyatu —
      hanya terbelah kalau pemakai menekan tombol + atau item lama sudah punya
      nama pengguna tersimpan. */
@@ -253,7 +251,6 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
           bisaPisah={BISA_PISAH.includes(kategori)}
           pisah={pisah}
           keluar={keluarPisah}
-          baruGabung={munculGabung}
           email={f.email}
           pengguna={tambahan['pengguna'] ?? ''}
           salahEmail={salah('email')}
@@ -264,20 +261,16 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             setF((p) => ({ ...p, email: v }))
           }}
           onPengguna={(v) => ubahTambahan('pengguna', v)}
-          onPisah={(dariEmail) => {
+          onPisah={() => {
             hapusGalat()
-            bersihkan('email')
             bersihkan('pengguna')
-            if (dariEmail) {
-              // tebak: ada "@" → email, tidak ada → nama pengguna
-              const isi = f.email.trim()
-              if (isi.includes('@')) {
-                setTambahan((p) => ({ ...p, pengguna: '' }))
-              } else {
-                setTambahan((p) => ({ ...p, pengguna: isi }))
-                setF((p) => ({ ...p, email: '' }))
-              }
-            }
+            /*
+             * Kolom email TIDAK dikosongkan dan isinya tidak ditebak-tebak.
+             * Menambah kolom nama pengguna kini hanya menambah satu kolom
+             * kosong di bawahnya — persis seperti menambah kolom kustom.
+             * Kalau pemakai memang mengisi nama pengguna di kolom gabungan,
+             * isinya tetap di sana sampai ia sendiri memindahkannya.
+             */
             setPisah(true)
           }}
           onGabung={() => {
@@ -304,9 +297,6 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
               setF((p) => ({ ...p, email: email || pengguna }))
               setTambahan((p) => ({ ...p, pengguna: '' }))
               setPisah(false)
-              // kolom tunggal masuk dengan memudar supaya tidak berkedip
-              setMunculGabung(true)
-              window.setTimeout(() => setMunculGabung(false), 240)
             }, 210)
           }}
         />
