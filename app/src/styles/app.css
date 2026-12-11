@@ -5135,8 +5135,14 @@ a.lampiran-nama:hover {
     animation: none;
   }
 
-  .masuk-bawah,
-  .masuk-bawah .input,
+  .masuk-bawah {
+    animation: none;
+  }
+
+  .masuk-bawah .input {
+    animation: none;
+  }
+
   .keluar-atas {
     animation: none;
   }
