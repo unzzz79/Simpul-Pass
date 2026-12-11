@@ -174,6 +174,7 @@ const TEKS: Record<string, Empat> = {
   'detail.hubungkan.ket': ['Pilih item yang sudah ada', 'Pick an existing item', '既存の項目を選ぶ', '选择已有条目'],
   'detail.hubungkan.cari': ['Cari item...', 'Search items...', '項目を検索...', '搜索条目...'],
   'detail.hubungkan.kosong': ['Tidak ada item yang bisa dihubungkan', 'No item to link', '接続できる項目がありません', '没有可关联的条目'],
+  'detail.hubungkan.jumlah': ['{n} item bisa dihubungkan', '{n} items to link', '接続できる項目 {n} 件', '可关联 {n} 个条目'],
   'detail.tag.bebas': ['Tag bebas', 'Free tag', '自由タグ', '自由标签'],
   'detail.tag.bebas.ket': ['Tulis nama tag sendiri', 'Type your own tag', 'タグ名を入力', '输入标签名'],
   'kabar.tautan.ada': ['Item itu sudah terhubung', 'That item is already linked', 'すでに接続されています', '该项目已关联'],

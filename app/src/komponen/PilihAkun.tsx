@@ -24,6 +24,7 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
   const [cari, setCari] = useState('')
   const [keluar, setKeluar] = useState(false)
   const kotak = useRef<HTMLInputElement>(null)
+  const daftarEl = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const t0 = window.setTimeout(() => kotak.current?.focus(), 190)
@@ -32,10 +33,31 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
 
   const daftar = useMemo(() => {
     const kunci = cari.trim().toLowerCase()
-    const sudah = new Set([...item.nodes, ...(item.tautan ?? [])].map((x) => x.toLowerCase()))
+    /*
+     * Yang sudah terhubung tidak ditawarkan lagi, dari dua arah:
+     * - judulnya ada di node/tautan item ini, dan
+     * - item ini ada di node/tautan mereka (hubungan yang sama, ditulis
+     *   dari sisi seberang). Tanpa arah kedua, akun yang sudah tampil di
+     *   kartu Tag Node tetap muncul di sini dan pemakai bisa menambah
+     *   tautan ganda.
+     */
+    const judulKu = item.judul.trim().toLowerCase()
+    const sudah = new Set(
+      [...item.nodes, ...(item.tautan ?? [])].map((x) => x.trim().toLowerCase()),
+    )
+    const menautkanAku = new Set(
+      semua
+        .filter((i) =>
+          [...(i.nodes ?? []), ...(i.tautan ?? [])].some(
+            (x) => x.trim().toLowerCase() === judulKu,
+          ),
+        )
+        .map((i) => i.judul.trim().toLowerCase()),
+    )
     return semua
       .filter((i) => i.id !== item.id)
       .filter((i) => !sudah.has(i.judul.trim().toLowerCase()))
+      .filter((i) => !menautkanAku.has(i.judul.trim().toLowerCase()))
       .filter((i) => {
         if (!kunci) return true
         return (
@@ -45,6 +67,52 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
       })
       .sort((a, b) => a.judul.localeCompare(b.judul, 'id'))
   }, [semua, item, cari])
+
+  /*
+   * Animasi sama seperti daftar item di halaman utama: baris memudar dan
+   * sedikit mengecil saat mendekati tepi atas/bawah kotak gulir.
+   * Dihitung dari posisi, bukan waktu — jadi tidak ada animasi tertinggal
+   * saat pemakai menggulir bolak-balik.
+   */
+  useEffect(() => {
+    const el = daftarEl.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const baris = Array.from(el.querySelectorAll<HTMLElement>('.pa-baris'))
+    if (baris.length === 0) return
+
+    const hitung = () => {
+      const kotak = el.getBoundingClientRect()
+      const tinggiBaris = baris[0].getBoundingClientRect().height || 44
+      const zona = Math.min(40, Math.max(16, (kotak.height - tinggiBaris) * 0.28))
+      const mentokAtas = el.scrollTop <= 1
+      const mentokBawah = el.scrollTop >= el.scrollHeight - el.clientHeight - 1
+
+      /* margin tiga baris: baris yang masuk cepat sudah dihitung sebelum
+         terlihat, jadi tidak ada kedip saat daftar digulir kencang */
+      const margin = tinggiBaris * 3
+      for (const b of baris) {
+        const r = b.getBoundingClientRect()
+        if (r.bottom < kotak.top - margin || r.top > kotak.bottom + margin) continue
+        const dariAtas = mentokAtas ? 1 : (r.top - kotak.top) / zona
+        const dariBawah = mentokBawah ? 1 : (kotak.bottom - r.bottom) / zona
+        const halus = Math.max(0, Math.min(dariAtas, dariBawah, 1))
+        b.style.opacity = String(0.06 + 0.94 * halus)
+        b.style.transform = `scale(${0.96 + 0.04 * halus})`
+      }
+    }
+
+    el.addEventListener('scroll', hitung, { passive: true })
+    hitung()
+    return () => {
+      el.removeEventListener('scroll', hitung)
+      for (const b of baris) {
+        b.style.opacity = ''
+        b.style.transform = ''
+      }
+    }
+  }, [daftar])
 
   const tutup = () => {
     setKeluar(true)
@@ -87,7 +155,7 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
           />
         </div>
 
-        <div className="pa-daftar">
+        <div className="pa-daftar" ref={daftarEl}>
           {daftar.length === 0 ? (
             <p className="pa-kosong">{t('detail.hubungkan.kosong')}</p>
           ) : (
@@ -109,6 +177,9 @@ export function PilihAkun({ item, semua, onPilih, onTutup }: Props) {
         </div>
 
         <div className="kk-kaki">
+          <span className="pa-jumlah">
+            {t('detail.hubungkan.jumlah', { n: daftar.length })}
+          </span>
           <button className="btn btn-sekunder" type="button" onClick={tutup}>
             {t('umum.batal')}
           </button>

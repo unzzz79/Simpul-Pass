@@ -5982,23 +5982,41 @@ textarea.galat-medan:focus {
   display: flex;
   align-items: center;
   gap: var(--jarak-2);
-  padding: 0 10px;
+  padding: 0 11px;
+  height: 42px;
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kontrol);
   background: var(--bg);
   color: var(--teks-3);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/*
+ * Cincin fokus digambar oleh pembungkusnya, bukan oleh <input> di dalamnya.
+ * Sebelumnya keduanya punya bingkai sendiri: garis 1 px pembungkus ditambah
+ * bayangan cincin 3 px milik input, sehingga terlihat dua garis dengan ukuran
+ * berbeda saat kolom diklik.
+ */
+.pa-cari:focus-within {
+  border-color: var(--aksen-garis);
+  box-shadow: var(--cincin);
 }
 
 .pa-cari .input {
   border: 0;
   background: transparent;
-  padding: 9px 0;
+  padding: 0;
+  height: auto;
   flex: 1;
   min-width: 0;
 }
 
 .pa-cari .input:focus {
   outline: none;
+  box-shadow: none;
+  border-color: transparent;
 }
 
 .pa-daftar {
@@ -6016,7 +6034,7 @@ textarea.galat-medan:focus {
   display: flex;
   align-items: center;
   gap: var(--jarak-3);
-  padding: 7px 8px;
+  padding: 8px 8px;
   border: 0;
   border-radius: var(--sudut-kontrol);
   background: transparent;
@@ -6030,8 +6048,8 @@ textarea.galat-medan:focus {
 }
 
 .pa-baris .tile {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
 }
 
 .pa-tile {
@@ -6074,6 +6092,18 @@ textarea.galat-medan:focus {
   padding: 18px 8px;
   text-align: center;
   font-size: var(--huruf-kecil);
+  color: var(--teks-3);
+}
+
+/* kaki dialog pemilih akun: jumlah di kiri, tombol di kanan — ruang kiri
+   tidak dibiarkan kosong tanpa keterangan */
+.kartu-pilih-akun .kk-kaki {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pa-jumlah {
+  font-size: var(--huruf-mikro);
   color: var(--teks-3);
 }
 
