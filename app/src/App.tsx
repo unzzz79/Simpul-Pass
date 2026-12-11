@@ -18,6 +18,7 @@ import { Kabar } from './komponen/Kabar'
 import { Ikon, IKON } from './komponen/Ikon'
 import { Konfirmasi } from './komponen/Konfirmasi'
 import { MasukanTeks } from './komponen/MasukanTeks'
+import { PilihAkun } from './komponen/PilihAkun'
 import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Sampah } from './komponen/Sampah'
@@ -293,6 +294,21 @@ export default function App() {
 
   const tambahTag = (item: Item) => setTagBaru(item)
 
+  /* Tautan manual: judul item lain yang dihubungkan pemakai. Disimpan di
+     `tautan`, bukan `nodes` — `nodes` dihitung ulang Rust setiap simpan,
+     jadi apa pun yang ditulis ke sana akan hilang. */
+  const [pilihAkun, setPilihAkun] = useState<Item | null>(null)
+
+  const hubungkan = async (judul: string) => {
+    if (!pilihAkun) return
+    const sudah = [...(pilihAkun.tautan ?? []), ...(pilihAkun.nodes ?? [])]
+    if (sudah.some((x) => x.toLowerCase() === judul.toLowerCase())) {
+      kabar(t('kabar.tautan.ada'), 'biasa')
+      return
+    }
+    await vault.ubah(pilihAkun, { tautan: [...(pilihAkun.tautan ?? []), judul] })
+  }
+
   const simpanTag = async (nama: string) => {
     if (!tagBaru) return
     const ada = tagBaru.tags.some((x) => x.toLowerCase() === nama.toLowerCase())
@@ -562,6 +578,7 @@ export default function App() {
               onGandakan={() => itemAktif && void gandakan(itemAktif)}
               onPindah={() => itemAktif && setPindah(itemAktif)}
               onTag={() => itemAktif && tambahTag(itemAktif)}
+              onHubungkan={() => itemAktif && setPilihAkun(itemAktif)}
               onBukaNode={bukaNode}
             />
             </LembarDetail>
@@ -656,6 +673,15 @@ export default function App() {
       )}
 
       <Kabar />
+
+      {pilihAkun && (
+        <PilihAkun
+          item={pilihAkun}
+          semua={vault.items}
+          onPilih={hubungkan}
+          onTutup={() => setPilihAkun(null)}
+        />
+      )}
 
       {tagBaru && (
         <MasukanTeks

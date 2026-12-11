@@ -69,6 +69,9 @@ pub struct ItemUi {
     /// node otomatis; dari UI hanya dibaca, dihitung ulang Rust saat simpan
     #[serde(default)]
     pub nodes: Option<Vec<String>>,
+    /// tautan buatan pemakai (judul item lain); disimpan apa adanya
+    #[serde(default)]
+    pub tautan: Option<Vec<String>>,
     #[serde(default)]
     pub totp: Option<String>,
     #[serde(default)]
@@ -194,6 +197,7 @@ fn ke_item(ui: &ItemUi) -> Item {
         tags: ui.tags.clone(),
         domains: ui.domain.clone(),
         nodes: ui.nodes.clone().unwrap_or_default(),
+        tautan: ui.tautan.clone().unwrap_or_default(),
     }
 }
 
@@ -216,6 +220,7 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
         totp: ambil("totp"),
         tags: item.tags.clone(),
         nodes: Some(item.nodes.clone()),
+        tautan: Some(item.tautan.clone()),
         diubah: ambil("diubah").unwrap_or_default(),
         dibuat: ambil("dibuat")
             .or_else(|| ambil("diubah"))
@@ -1001,6 +1006,7 @@ pub fn jalankan_impor_inti(
             catatan: if b.catatan.is_empty() { None } else { Some(b.catatan.clone()) },
             tags: vec!["impor".to_string()],
             nodes: None,
+            tautan: None,
             totp: if b.totp.is_empty() { None } else { Some(b.totp.clone()) },
             diubah: hari.clone(),
             dibuat: hari.clone(),

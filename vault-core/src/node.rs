@@ -187,6 +187,7 @@ mod uji {
             tags: vec![],
             domains: if domain.is_empty() { vec![] } else { vec![domain.into()] },
             nodes: vec![],
+            tautan: vec![],
         }
     }
 

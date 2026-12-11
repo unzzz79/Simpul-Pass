@@ -12,6 +12,8 @@ export type Item = {
   tags: string[]
   /** node otomatis dari Rust: judul item lain yang memakai surel sama */
   nodes: string[]
+  /** tautan buatan pemakai: judul item lain yang dihubungkan sendiri */
+  tautan?: string[]
   totp?: string | null
   diubah: string
   dibuat: string

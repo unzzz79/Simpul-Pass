@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import { bukaTautan } from '../jembatan'
@@ -13,6 +13,7 @@ import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { medanUmum } from '../data/jenis'
 import { Ikon, IKON } from './Ikon'
+import { MenuTambah } from './MenuTambah'
 
 type Props = {
   item: Item | null
@@ -27,6 +28,8 @@ type Props = {
   onGandakan: () => void
   onPindah: () => void
   onTag: () => void
+  /** buka pemilih akun untuk menghubungkan ke item lain */
+  onHubungkan: () => void
   /** pindah ke item lain lewat pil node (judul item tujuan) */
   onBukaNode: (judul: string) => void
 }
@@ -43,12 +46,15 @@ export function PanelDetail({
   onGandakan,
   onPindah,
   onTag,
+  onHubungkan,
   onBukaNode,
 }: Props) {
   const [menu, setMenu] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
   const [infoBuka, setInfoBuka] = useState(true)
   const [tagBuka, setTagBuka] = useState(true)
+  const [menuTambah, setMenuTambah] = useState(false)
+  const tombolTambah = useRef<HTMLButtonElement>(null)
 
   // TOTP dihitung di sini, bukan di App: kalau di App, setiap detik seluruh
   // pohon (termasuk ratusan baris daftar) ikut dirender ulang.
@@ -505,6 +511,18 @@ export function PanelDetail({
         <div id="kartu-tag-isi" className={'lipat' + (tagBuka ? ' terbuka' : '')}>
           <div className="lipat-dalam">
             <div className="pil-baris">
+              {(item.tautan ?? []).map((n, i) => (
+                <button
+                  key={`tautan-${n}`}
+                  type="button"
+                  className={`pil pil-node pil-klik warna-${i % 4}`}
+                  title={t('detail.node.buka', { nama: n })}
+                  onClick={() => onBukaNode(n)}
+                >
+                  <span className="dot" />
+                  {n}
+                </button>
+              ))}
               {(item.nodes ?? []).map((n, i) => (
                 <button
                   key={`node-${n}`}
@@ -523,9 +541,24 @@ export function PanelDetail({
                   {tag}
                 </span>
               ))}
-              <button className="pil pil-tambah" onClick={onTag}>
-                <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.tag')}
+              <button
+                ref={tombolTambah}
+                type="button"
+                className={'pil pil-tambah' + (menuTambah ? ' terbuka' : '')}
+                aria-haspopup="menu"
+                aria-expanded={menuTambah}
+                onClick={() => setMenuTambah((v) => !v)}
+              >
+                <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.node')}
               </button>
+              {menuTambah && (
+                <MenuTambah
+                  jangkar={tombolTambah.current}
+                  onHubungkan={onHubungkan}
+                  onTag={onTag}
+                  onTutup={() => setMenuTambah(false)}
+                />
+              )}
             </div>
           </div>
         </div>

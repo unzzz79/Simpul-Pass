@@ -90,6 +90,11 @@ pub struct Item {
     /// Terpisah dari `tags` supaya tag buatan pemakai tidak pernah tertimpa.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub nodes: Vec<String>,
+    /// Tautan buatan pemakai: judul item lain yang dihubungkan sendiri.
+    /// Terpisah dari `nodes` (yang dihitung ulang Rust) supaya pilihan pemakai
+    /// tidak pernah terhapus saat node dihitung ulang.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tautan: Vec<String>,
 }
 
 /// Rekaman tersimpan: kunci item dibungkus vault key, isi dibungkus kunci item.

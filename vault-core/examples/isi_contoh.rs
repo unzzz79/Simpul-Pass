@@ -41,6 +41,7 @@ fn item(
         tags: tags.iter().map(|s| s.to_string()).collect(),
         domains: domain.iter().map(|s| s.to_string()).collect(),
         nodes: vec![],
+        tautan: vec![],
     }
 }
 

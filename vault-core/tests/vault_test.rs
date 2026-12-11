@@ -14,6 +14,7 @@ fn item_github() -> Item {
         tags: vec!["kerja".into()],
         domains: vec!["github.com".into()],
         nodes: vec![],
+        tautan: vec![],
     }
 }
 
