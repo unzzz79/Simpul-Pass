@@ -110,6 +110,7 @@ pub fn run_dengan(baru: bool) {
             pulihkan_cadangan,
             pratinjau_impor,
             jalankan_impor,
+            pindahkan_impor,
             kode_2fa,
             tambah_lampiran,
             baca_lampiran,

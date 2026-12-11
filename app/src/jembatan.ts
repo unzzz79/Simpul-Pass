@@ -57,6 +57,16 @@ export type PratinjauImpor = {
 }
 
 export type HasilImpor = { masuk: number; dilewati: number }
+
+/** Ringkasan pemindahan item impor lama ke brankas asalnya. */
+export type RingkasPindah = {
+  total: number
+  cocok: number
+  tidak_cocok: number
+  per_brankas: [string, number][]
+  contoh_tidak: string[]
+  uji: boolean
+}
 export type InfoCadangan = { format: string; versi: number; jumlah: number; ada_pemulihan: boolean }
 
 /** true kalau UI berjalan di dalam Tauri (bukan browser biasa). */
@@ -145,6 +155,13 @@ export const kode2fa = (seed: string) => invoke<Kode2fa>('kode_2fa', { seed })
 /** Baca teks CSV dan bandingkan dengan isi brankas, tanpa menyimpan apa pun. */
 export const pratinjauImpor = (teks: string) =>
   invoke<PratinjauImpor>('pratinjau_impor', { teks })
+
+/**
+ * Pindahkan item lama bertanda "impor" yang belum punya brankas ke brankas
+ * asal menurut berkas CSV. `uji` hanya menghitung.
+ */
+export const pindahkanImpor = (teks: string, uji: boolean) =>
+  invoke<RingkasPindah>('pindahkan_impor', { teks, uji })
 
 /** Masukkan baris terpilih. Item masuk tanpa brankas → tampil di "Semua item". */
 export const jalankanImpor = (teks: string, pilih: number[]) =>

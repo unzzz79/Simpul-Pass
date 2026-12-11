@@ -619,6 +619,23 @@ const TEKS: Record<string, Empat> = {
   'impor.pilih.semua': ['Pilih semua yang belum ada', 'Select all new rows', '未登録をすべて選択', '全选新增项'],
   'impor.tombol': ['Impor {n} item', 'Import {n} items', '{n} 件を読み込む', '导入 {n} 个项目'],
   'impor.mengimpor': ['Mengimpor…', 'Importing…', '読み込み中…', '导入中…'],
+  'impor.rapikan': ['Rapikan item lama', 'Tidy old items', '既存項目を整理', '整理旧条目'],
+  'impor.rapikan.ket': [
+    'Item yang sudah masuk sebelum brankas dipetakan belum punya wadah. Periksa dulu berapa yang bisa dipindah.',
+    'Items imported before vaults were mapped have no home. Check how many can be moved first.',
+    '庫が対応付けられる前に取り込んだ項目には保管場所がありません。まず移動可能な件数を確認します。',
+    '在映射保险库之前导入的条目尚无归属。先检查可移动的数量。',
+  ],
+  'impor.rapikan.cek': ['Periksa', 'Check', '確認', '检查'],
+  'impor.rapikan.hasil': [
+    '{cocok} dari {total} item bisa dipindah ke brankas asalnya. {tidak} tidak cocok dan dibiarkan di tempatnya.',
+    '{cocok} of {total} items can move to their original vault. {tidak} did not match and stay where they are.',
+    '{total} 件中 {cocok} 件を元の保管庫へ移動できます。{tidak} 件は一致せずそのままです。',
+    '{total} 个条目中有 {cocok} 个可移至原保险库。{tidak} 个未匹配，保持原样。',
+  ],
+  'impor.rapikan.jalan': ['Pindahkan {n} item', 'Move {n} items', '{n} 件を移動', '移动 {n} 个条目'],
+  'impor.rapikan.selesai': ['{n} item dipindahkan ke brankas asalnya', '{n} items moved to their original vault', '{n} 件を元の保管庫へ移動しました', '已将 {n} 个条目移至原保险库'],
+  'impor.rapikan.kosong': ['Tidak ada item lama yang perlu dirapikan', 'No old items need tidying', '整理が必要な既存項目はありません', '没有需要整理的旧条目'],
   'impor.hasil': ['{masuk} item masuk, {lewat} dilewati.', '{masuk} items added, {lewat} skipped.', '{masuk} 件を追加、{lewat} 件を除外。', '已添加 {masuk} 项，跳过 {lewat} 项。'],
 
   /* ---------- sampah ---------- */

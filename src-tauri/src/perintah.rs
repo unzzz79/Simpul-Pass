@@ -1047,6 +1047,62 @@ pub fn jalankan_impor_inti(
 }
 
 
+/* ---------- rapikan brankas item impor lama ---------- */
+
+/// Ringkasan pemindahan item impor lama ke brankas asalnya.
+#[derive(Serialize, Deserialize, Clone, Default)]
+pub struct RingkasPindah {
+    pub total: usize,
+    pub cocok: usize,
+    pub tidak_cocok: usize,
+    pub per_brankas: Vec<(String, usize)>,
+    pub contoh_tidak: Vec<String>,
+    pub uji: bool,
+}
+
+/// Pindahkan item lama (bertanda tag "impor" dan brankasnya masih kosong) ke
+/// brankas asal menurut berkas CSV-nya. Logika pencocokan ada di
+/// `vault_core::pindah` supaya bisa diuji tanpa UI.
+///
+/// `uji = true` hanya menghitung; tidak ada yang ditulis ke disk.
+pub fn pindahkan_impor_inti(
+    kondisi: &Kondisi,
+    teks: &str,
+    uji: bool,
+) -> Result<RingkasPindah, String> {
+    let baca = vault_core::impor::baca(teks).map_err(|e| e.to_string())?;
+    let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
+    let vault = slot.as_mut().ok_or("vault terkunci")?;
+
+    let ringkas = if uji {
+        vault_core::pindah::rencana(vault, &baca.baris).map_err(|e| e.to_string())?
+    } else {
+        vault_core::pindah::jalankan(vault, &baca.baris).map_err(|e| e.to_string())?
+    };
+
+    if !uji {
+        simpan(kondisi, vault)?;
+    }
+
+    Ok(RingkasPindah {
+        total: ringkas.total,
+        cocok: ringkas.cocok,
+        tidak_cocok: ringkas.tidak_cocok,
+        per_brankas: ringkas.per_brankas,
+        contoh_tidak: ringkas.contoh_tidak,
+        uji,
+    })
+}
+
+#[tauri::command]
+pub fn pindahkan_impor(
+    kondisi: tauri::State<Kondisi>,
+    teks: String,
+    uji: bool,
+) -> Result<RingkasPindah, String> {
+    pindahkan_impor_inti(&kondisi, &teks, uji)
+}
+
 /* ---------- pulihkan dari cadangan ---------- */
 
 #[derive(Serialize, Deserialize, Clone)]

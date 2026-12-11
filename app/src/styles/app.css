@@ -3630,6 +3630,33 @@ svg.lucide {
   flex-wrap: wrap;
 }
 
+/* Panel rapikan: memindahkan item lama ke brankas asalnya. Ditampilkan
+   terpisah dari tabel pratinjau supaya pemakai tidak mengira ikut terimpor. */
+.impor-rapikan {
+  display: grid;
+  gap: var(--jarak-2);
+  padding: 12px 14px;
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-kontrol);
+  background: var(--surface-2);
+}
+
+.impor-rapikan-teks {
+  display: grid;
+  gap: 2px;
+}
+
+.impor-rapikan-teks strong {
+  font-size: var(--huruf-dasar);
+  font-weight: 600;
+}
+
+.impor-rapikan-aksi {
+  display: flex;
+  gap: var(--jarak-2);
+  flex-wrap: wrap;
+}
+
 .impor-hasil {
   font-size: var(--huruf-dasar);
   color: var(--aman);

@@ -26,6 +26,10 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
   const [sibuk, setSibuk] = useState(false)
   const [hasil, setHasil] = useState('')
   const [keluar, setKeluar] = useState(false)
+  // ringkasan rapikan item lama: null = belum diperiksa
+  const [ringkas, setRingkas] = useState<jb.RingkasPindah | null>(null)
+  const [pesanRapikan, setPesanRapikan] = useState('')
+  const [sibukRapikan, setSibukRapikan] = useState(false)
   const berkas = useRef<HTMLInputElement>(null)
 
   const tutup = () => {
@@ -42,6 +46,8 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
       const p = await jb.pratinjauImpor(isi)
       setTeks(isi)
       setPratinjau(p)
+      setRingkas(null)
+      setPesanRapikan('')
       // baris yang belum ada di brankas langsung dicentang
       setPilih(p.baris.filter((b) => !b.duplikat).map((b) => b.indeks))
     } catch (e) {
@@ -71,6 +77,35 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
       setGalat(jb.pesanError(e))
     } finally {
       setSibuk(false)
+    }
+  }
+
+  const periksaRapikan = async () => {
+    if (!teks) return
+    setSibukRapikan(true)
+    setPesanRapikan('')
+    try {
+      setRingkas(await jb.pindahkanImpor(teks, true))
+    } catch (e) {
+      setGalat(jb.pesanError(e))
+    } finally {
+      setSibukRapikan(false)
+    }
+  }
+
+  const jalankanRapikan = async () => {
+    if (!teks) return
+    setSibukRapikan(true)
+    setPesanRapikan('')
+    try {
+      const h = await jb.pindahkanImpor(teks, false)
+      setRingkas(h)
+      setPesanRapikan(t('impor.rapikan.selesai', { n: h.cocok }))
+      await onSelesai()
+    } catch (e) {
+      setGalat(jb.pesanError(e))
+    } finally {
+      setSibukRapikan(false)
     }
   }
 
@@ -158,6 +193,47 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
             </div>
 
           </>
+        )}
+
+        {pratinjau && (
+          <div className="impor-rapikan">
+            <div className="impor-rapikan-teks">
+              <strong>{t('impor.rapikan')}</strong>
+              <span className="label">{t('impor.rapikan.ket')}</span>
+            </div>
+            {ringkas && (
+              <p className="label" style={{ margin: 0 }}>
+                {ringkas.total === 0
+                  ? t('impor.rapikan.kosong')
+                  : t('impor.rapikan.hasil', {
+                      cocok: ringkas.cocok,
+                      total: ringkas.total,
+                      tidak: ringkas.tidak_cocok,
+                    })}
+              </p>
+            )}
+            {pesanRapikan && <p className="impor-hasil">{pesanRapikan}</p>}
+            <div className="impor-rapikan-aksi">
+              <button
+                className="btn btn-sekunder"
+                type="button"
+                disabled={sibukRapikan}
+                onClick={() => void periksaRapikan()}
+              >
+                {t('impor.rapikan.cek')}
+              </button>
+              {ringkas && ringkas.cocok > 0 && (
+                <button
+                  className="btn btn-utama"
+                  type="button"
+                  disabled={sibukRapikan}
+                  onClick={() => void jalankanRapikan()}
+                >
+                  {t('impor.rapikan.jalan', { n: ringkas.cocok })}
+                </button>
+              )}
+            </div>
+          </div>
         )}
 
         {galat && <p className="kb-galat">{galat}</p>}
