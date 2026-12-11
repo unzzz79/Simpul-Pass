@@ -51,7 +51,18 @@ export function IdentitasKolom({
   const kelas = (salah: boolean) => 'input' + (salah ? ' galat-medan' : '')
 
   return (
-    <>
+    /*
+     * Email dan kolom tambahannya dibungkus satu wadah. Alasannya bukan
+     * kerapian: sebagai anak langsung grid formulir, kolom nama pengguna
+     * menambah satu celah `gap` (8 px) di atas dan di bawahnya. Saat elemen
+     * itu dilepas setelah animasi, celahnya ikut hilang dan sisa formulir
+     * melompat 8 px — persis "jegleg" yang masih terasa.
+     *
+     * Di dalam wadah ini jarak diatur lewat margin, bukan gap, sehingga saat
+     * kolom tambahan mengecil marginnya ikut mengecil dan tidak ada celah
+     * yang tersisa untuk hilang mendadak.
+     */
+    <div className="identitas-pasangan">
       {/* kolom email: selalu ada, tidak pernah ikut beranimasi keluar-masuk.
           Yang berubah cuma namanya saat kolom nama pengguna ditambahkan. */}
       <label className="label label-medan">
@@ -104,6 +115,6 @@ export function IdentitasKolom({
           </div>
         </div>
       )}
-    </>
+    </div>
   )
 }

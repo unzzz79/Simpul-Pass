@@ -292,12 +292,18 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
              * tidak hilang mendadak.
              */
             setKeluarPisah(true)
+            /*
+             * Dibuang setelah 200 ms: animasi menutup berjalan 180 ms, jadi
+             * tersisa 20 ms untuk memastikan animasinya benar-benar tuntas.
+             * Sebelumnya 210 ms melawan animasi 220 ms — elemen dihapus
+             * sebelum selesai, sisa tinggi terpotong mendadak.
+             */
             window.setTimeout(() => {
               setKeluarPisah(false)
               setF((p) => ({ ...p, email: email || pengguna }))
               setTambahan((p) => ({ ...p, pengguna: '' }))
               setPisah(false)
-            }, 210)
+            }, 200)
           }}
         />
       )}

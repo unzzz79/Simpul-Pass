@@ -5088,13 +5088,27 @@ a.lampiran-nama:hover {
  * bisa disusutkan; `grid-template-rows 1fr -> 0fr` adalah satu-satunya cara
  * menutup tinggi elemen yang isinya tidak diketahui tanpa menebak max-height.
  */
+/*
+ * Pembungkus kolom email + kolom tambahan. Gap dinolkan dan jarak diatur
+ * lewat margin, supaya saat kolom tambahan dibuang tidak ada celah grid yang
+ * hilang serentak (itu penyebab lompatan 8 px).
+ */
+.identitas-pasangan {
+  display: grid;
+  gap: 0;
+}
+
+.identitas-pasangan > .label-medan {
+  margin-bottom: var(--jarak-2);
+}
+
 .identitas-extra {
   display: grid;
   grid-template-rows: 1fr;
-  grid-column: 1 / -1;
-  /* tanpa transisi, 1fr -> 0fr berlaku seketika: ruangnya hilang dalam satu
-     frame dan sisa formulir tetap melompat walau isinya memudar */
-  transition: grid-template-rows 200ms cubic-bezier(.4,0,.2,1);
+  margin-top: var(--jarak-2);
+  transition:
+    grid-template-rows 200ms cubic-bezier(.4,0,.2,1),
+    margin-top 200ms cubic-bezier(.4,0,.2,1);
 }
 
 .identitas-extra-isi {
@@ -5173,18 +5187,29 @@ a.lampiran-nama:hover {
  * di 1fr, sehingga transition tidak punya nilai awal dan langsung melompat ke
  * 0 — persis gejala "jegleg". Di dalam keyframes nilai awal ditulis eksplisit.
  */
+/*
+ * Durasi, kurva, dan skala disamakan dengan kolom kustom (medan-keluar) supaya
+ * rasa keduanya identik — Kaka menilai kolom kustom sudah pas.
+ */
 .identitas-extra.keluar {
-  animation: identitas-keluar 220ms cubic-bezier(.4,0,.2,1) both;
+  animation: identitas-keluar 180ms cubic-bezier(.4,0,1,1) both;
+  pointer-events: none;
 }
 
 @keyframes identitas-keluar {
   from {
     grid-template-rows: 1fr;
     opacity: 1;
+    margin-top: var(--jarak-2);
+    transform: none;
   }
   to {
     grid-template-rows: 0fr;
     opacity: 0;
+    /* jarak atas ikut menutup: tanpa ini tersisa 8 px yang hilang mendadak
+       saat elemen dibuang */
+    margin-top: 0;
+    transform: translateY(-4px) scale(0.985);
   }
 }
 
