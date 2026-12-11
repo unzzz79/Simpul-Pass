@@ -5036,6 +5036,29 @@ a.lampiran-nama:hover {
   animation: isian-sorot 700ms ease-out;
 }
 
+/*
+ * Keluar: kebalikan dari masuk — memudar, mengecil sedikit, lalu ruangnya
+ * menutup. Baris dibuang dari state setelah 160 ms (lihat hapusKustom), jadi
+ * durasi di sini 180 ms dengan `forwards` supaya tidak melompat balik.
+ */
+.medan-satu.medan-keluar {
+  animation: medan-keluar 180ms cubic-bezier(.4,0,1,1) forwards;
+  pointer-events: none;
+}
+
+@keyframes medan-keluar {
+  from {
+    opacity: 1;
+    transform: none;
+    max-height: 120px;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+    max-height: 0;
+  }
+}
+
 @keyframes isian-sorot {
   0%,
   100% {
@@ -5059,6 +5082,42 @@ a.lampiran-nama:hover {
   animation-delay: 60ms;
 }
 
+/*
+ * Isian yang baru muncul (hasil pisah) berkilau sekali di tepinya, sama
+ * seperti isian kolom kustom yang baru ditambah. Dua bentuk perlu disebut:
+ * isian email dibungkus `.input-pil`, sedangkan kotak nama pengguna adalah
+ * `<input>`-nya sendiri — tanpa selektor kedua, kotak itu tidak berkilau.
+ */
+.masuk-bawah .input,
+.input.masuk-bawah {
+  animation: isian-sorot 700ms ease-out;
+}
+
+.masuk-bawah.kedua .input,
+.input.masuk-bawah.kedua {
+  animation-delay: 60ms;
+}
+
+/* kebalikannya: dipakai saat Email + Nama pengguna digabung lagi */
+.keluar-atas {
+  animation: keluar-atas 180ms cubic-bezier(.4,0,1,1) both;
+}
+
+.keluar-atas.kedua {
+  animation-delay: 40ms;
+}
+
+@keyframes keluar-atas {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 @keyframes masuk-bawah {
   from {
     opacity: 0;
@@ -5076,8 +5135,14 @@ a.lampiran-nama:hover {
     animation: none;
   }
 
-  .masuk-bawah {
+  .masuk-bawah,
+  .masuk-bawah .input,
+  .keluar-atas {
     animation: none;
+  }
+
+  .medan-satu.medan-keluar {
+    animation-duration: 1ms;
   }
 }
 

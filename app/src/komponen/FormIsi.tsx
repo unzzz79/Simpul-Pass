@@ -72,6 +72,11 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
     })
   /* indeks baris yang baru ditambah — dipakai sekali untuk animasi masuk */
   const [baruKustom, setBaruKustom] = useState(-1)
+  /* indeks baris yang sedang dianimasikan keluar. Baris baru benar-benar
+     dibuang setelah animasinya selesai, supaya tidak hilang mendadak. */
+  const [keluarKustom, setKeluarKustom] = useState(-1)
+  /* kolom Email + Nama pengguna sedang dianimasikan keluar sebelum digabung */
+  const [keluarPisah, setKeluarPisah] = useState(false)
   /* kolom identitas terbelah jadi Email + Nama pengguna. Awalnya menyatu —
      hanya terbelah kalau pemakai menekan tombol + atau item lama sudah punya
      nama pengguna tersimpan. */
@@ -86,6 +91,22 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
      pesannya memang menetap di tempatnya, tapi tidak boleh terus terlihat
      setelah kesalahannya diperbaiki */
   const hapusGalat = () => setGalat('')
+
+  /*
+   * Hapus kolom kustom dengan animasi keluar lebih dulu. Baris dibuang dari
+   * state setelah 160 ms (sedikit di bawah durasi animasi 180 ms) supaya
+   * tidak berkedip hilang sebelum sempat mengecil.
+   */
+  const hapusKustom = (i: number) => {
+    hapusGalat()
+    setKeluarKustom(i)
+    setBaruKustom(-1)
+    window.setTimeout(() => {
+      setKustom((p) => p.filter((_, j) => j !== i))
+      setKeluarKustom(-1)
+      setBukaKustom(new Set())
+    }, 160)
+  }
 
   /* kolom yang mulai diperbaiki langsung kehilangan tanda merahnya */
   const bersihkan = (kunci: string) =>
@@ -229,6 +250,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
         <IdentitasKolom
           bisaPisah={BISA_PISAH.includes(kategori)}
           pisah={pisah}
+          keluar={keluarPisah}
           email={f.email}
           pengguna={tambahan['pengguna'] ?? ''}
           salahEmail={salah('email')}
@@ -262,13 +284,24 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
             const pengguna = (tambahan['pengguna'] ?? '').trim()
             const email = f.email.trim()
             // tolak menggabung bila dua-duanya terisi: mana yang dipakai?
+            // diperiksa SEBELUM animasi, supaya kolom tidak sempat menutup
+            // lalu muncul lagi karena penggabungan ditolak
             if (pengguna && email) {
               setGalat(t('form.gabung.tolak'))
               return
             }
-            setF((p) => ({ ...p, email: email || pengguna }))
-            setTambahan((p) => ({ ...p, pengguna: '' }))
-            setPisah(false)
+            /*
+             * Aturan tetap: yang punya animasi masuk harus punya animasi
+             * keluar. Kolom digabung setelah 150 ms (animasi 180 ms), jadi
+             * tidak hilang mendadak.
+             */
+            setKeluarPisah(true)
+            window.setTimeout(() => {
+              setKeluarPisah(false)
+              setF((p) => ({ ...p, email: email || pengguna }))
+              setTambahan((p) => ({ ...p, pengguna: '' }))
+              setPisah(false)
+            }, 150)
           }}
         />
       )}
@@ -400,7 +433,14 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {/* kolom buatan sendiri — bentuknya sama dengan medan template:
           label di atas, isian selebar formulir, tombol hapus di dalam kolom */}
       {kustom.map((k, i) => (
-        <div className={'medan-satu' + (baruKustom === i ? ' medan-baru' : '')} key={i}>
+        <div
+          className={
+            'medan-satu' +
+            (baruKustom === i ? ' medan-baru' : '') +
+            (keluarKustom === i ? ' medan-keluar' : '')
+          }
+          key={i}
+        >
           {/* nama kolom ditulis di tempat label, jadi tidak ada kolom terpisah
               yang membuat barisnya beda bentuk dari Email / Nama pengguna */}
           <input
@@ -444,35 +484,16 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
                 <Ikon ikon={k.sensor ? IKON.kunci : IKON.kunciKecil} size={15} />
               </button>
               {k.sensor && k.nilai.length > 0 && (
-                <button
-                  type="button"
-                  className="btn-ikon kustom-lihat"
-                  title={t('detail.tampilkan.sandi')}
-                  aria-label={t('detail.tampilkan.sandi')}
-                  onClick={() => tukarBukaKustom(i)}
-                >
-                  <Ikon
-                    ikon={IKON.mata}
-                    size={15}
-                    className={'lapis-mata' + (bukaKustom.has(i) ? ' aktif' : '')}
-                  />
-                  <Ikon
-                    ikon={IKON.mataTutup}
-                    size={15}
-                    className={'lapis-mata' + (bukaKustom.has(i) ? '' : ' aktif')}
-                  />
-                </button>
+                // memakai komponen yang sama dengan kolom sandi: satu sumber
+                // aturan ikon, jadi tidak bisa terbalik sendiri
+                <TombolMata tampil={bukaKustom.has(i)} onKlik={() => tukarBukaKustom(i)} />
               )}
               <button
                 type="button"
                 className="btn-ikon kustom-hapus"
                 title={t('form.kustom.hapus')}
                 aria-label={t('form.kustom.hapus')}
-                onClick={() => {
-                  setKustom((p) => p.filter((_, j) => j !== i))
-                  setBukaKustom(new Set())
-                  setBaruKustom(-1)
-                }}
+                onClick={() => hapusKustom(i)}
               >
                 <Ikon ikon={IKON.silang} size={15} />
               </button>

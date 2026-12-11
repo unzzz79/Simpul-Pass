@@ -15,6 +15,8 @@ type Props = {
   /** `dariEmail` = isi email yang ada ditebak lalu dipindah ke kolom yang cocok */
   onPisah: (dariEmail: boolean) => void
   onGabung: () => void
+  /** kolom hasil pisah sedang dianimasikan keluar sebelum digabung lagi */
+  keluar?: boolean
 }
 
 /**
@@ -38,14 +40,17 @@ export function IdentitasKolom({
   onPengguna,
   onPisah,
   onGabung,
+  keluar = false,
 }: Props) {
   const kelas = (salah: boolean) => 'input' + (salah ? ' galat-medan' : '')
 
   if (pisah) {
     return (
       <>
-        <label className="label label-medan masuk-bawah">{t('form.email')}</label>
-        <div className="input-pil masuk-bawah">
+        <label className={'label label-medan ' + (keluar ? 'keluar-atas' : 'masuk-bawah')}>
+          {t('form.email')}
+        </label>
+        <div className={'input-pil ' + (keluar ? 'keluar-atas' : 'masuk-bawah')}>
           <input
             className={kelas(salahEmail) + ' email'}
             value={email}
@@ -65,11 +70,19 @@ export function IdentitasKolom({
           )}
         </div>
 
-        <label className="label label-medan masuk-bawah kedua">
+        <label
+          className={
+            'label label-medan ' + (keluar ? 'keluar-atas kedua' : 'masuk-bawah kedua')
+          }
+        >
           {t('form.pengguna.saja')}
         </label>
         <input
-          className={kelas(salahPengguna) + ' pengguna masuk-bawah kedua'}
+          className={
+            kelas(salahPengguna) +
+            ' pengguna ' +
+            (keluar ? 'keluar-atas kedua' : 'masuk-bawah kedua')
+          }
           value={pengguna}
           onChange={(e) => onPengguna(e.target.value)}
           placeholder={contoh('rizky.unzzz')}

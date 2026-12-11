@@ -7,6 +7,7 @@ import { salin as salinAman } from '../lib/klip'
 import { t } from '../lib/bahasa'
 import { useTotp } from '../hook/useTotp'
 import { MedanSeed } from './MedanSeed'
+import { TombolMata } from './TombolMata'
 import { LampiranDaftar, bacaLampiran } from './Lampiran'
 import { bacaKustom } from '../lib/kustom'
 import { nilaiSandi } from '../lib/sandi'
@@ -453,31 +454,10 @@ export function PanelDetail({
                       : k.nilai || '—'}
                     <span className="aksi-field">
                       {k.sensor && k.nilai && (
-                        <button
-                          className="btn-ikon tombol-mata"
-                          onClick={() => tukarKustom(k.label)}
-                          aria-label={
-                            tampilKustom.has(k.label)
-                              ? t('detail.sembunyikan.sandi')
-                              : t('detail.tampilkan.sandi')
-                          }
-                          title={
-                            tampilKustom.has(k.label)
-                              ? t('detail.sembunyikan.sandi')
-                              : t('detail.tampilkan.sandi')
-                          }
-                        >
-                          <Ikon
-                            ikon={IKON.mata}
-                            size={15}
-                            className={'lapis-mata' + (tampilKustom.has(k.label) ? ' aktif' : '')}
-                          />
-                          <Ikon
-                            ikon={IKON.mataTutup}
-                            size={15}
-                            className={'lapis-mata' + (tampilKustom.has(k.label) ? '' : ' aktif')}
-                          />
-                        </button>
+                        <TombolMata
+                          tampil={tampilKustom.has(k.label)}
+                          onKlik={() => tukarKustom(k.label)}
+                        />
                       )}
                       {k.nilai && (
                         <button
