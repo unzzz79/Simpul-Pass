@@ -4410,6 +4410,32 @@ textarea:focus-visible,
   margin-top: 6px;
 }
 
+/*
+ * Kolom buatan sendiri tampil sebagai baris biasa, jadi butuh garis pemisah
+ * yang sama dengan medan template. `gap` grid membuat jarak antarbaris,
+ * sehingga garis `+ .field` tadi tidak terlihat menyambung; di sini jaraknya
+ * dinolkan dan garis digambar per baris supaya rapat seperti daftar medan.
+ */
+.bagian-kustom {
+  gap: 0;
+  /* blok ini bukan .field, jadi garis `+ .field` di atas dan di bawahnya
+     tidak otomatis muncul — digambar sendiri supaya sambung dengan daftar */
+  border-top: 1px solid var(--garis-halus);
+  margin-top: 2px;
+}
+
+.bagian-kustom + .field {
+  border-top: 1px solid var(--garis-halus);
+}
+
+.bagian-kustom .field {
+  padding: 9px 0;
+}
+
+.bagian-kustom .field + .field {
+  border-top: 1px solid var(--garis-halus);
+}
+
 .judul-bagian {
   margin: 8px 0 2px;
   font-size: var(--huruf-mikro);
@@ -4854,9 +4880,48 @@ a.lampiran-nama:hover {
   border-bottom-color: var(--aksen-teks);
 }
 
-/* isian diberi ruang kanan supaya teks tidak menempel tombol hapus */
+/* isian diberi ruang kanan supaya teks tidak menempel tombol aksi */
 .medan-satu .input-pil .input {
   padding-right: 38px;
+}
+
+/* dua atau tiga tombol aksi di ujung kanan isian kustom */
+.medan-satu .input-pil.ada-sensor .input {
+  padding-right: 72px;
+}
+
+.kustom-aksi {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.kustom-aksi .btn-ikon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--sudut-kontrol);
+  color: var(--teks-lemah);
+  transition: color 130ms ease, background-color 130ms ease;
+}
+
+.kustom-aksi .btn-ikon:hover {
+  color: var(--teks);
+  background: var(--surface-2);
+}
+
+/* penanda "kolom ini disensor" menyala seperti tombol mata sandi */
+.kustom-aksi .kustom-sensor.aktif {
+  color: var(--aksen-teks);
+}
+
+.kustom-aksi .kustom-hapus {
+  position: static;
+}
+
+.kustom-aksi .kustom-hapus:hover {
+  color: var(--bahaya);
 }
 
 .kustom-hapus {
@@ -4874,10 +4939,78 @@ a.lampiran-nama:hover {
   background: var(--surface-2);
 }
 
-/* tombol tambah selebar isian formulir, bukan selebar isi teksnya */
+/*
+ * Tombol tambah berbentuk kolom: kotak selebar formulir dengan garis putus
+ * putus setinggi isian, bukan pil kecil. Tujuannya supaya terbaca sebagai
+ * "satu kolom baru di sini", bukan sebagai menu.
+ */
 .kustom-tambah {
-  justify-self: stretch;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: var(--huruf-kecil);
+  font-weight: 550;
+  color: var(--teks-2);
+  background: transparent;
+  border: 1px dashed var(--garis);
+  border-radius: var(--sudut-kontrol);
+  cursor: pointer;
+  transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
+}
+
+.kustom-tambah:hover {
+  border-color: var(--aksen-garis);
+  color: var(--aksen-teks);
+  background: var(--aksen-muda);
+}
+
+.kustom-tambah:focus-visible {
+  outline: none;
+  box-shadow: var(--cincin);
+}
+
+/* baris kustom yang baru ditambah: mengembang dari atas */
+.medan-satu.medan-baru {
+  animation: medan-muncul 220ms cubic-bezier(.2,.8,.3,1);
+}
+
+@keyframes medan-muncul {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    max-height: 120px;
+  }
+}
+
+.medan-satu.medan-baru .input {
+  animation: isian-sorot 700ms ease-out;
+}
+
+@keyframes isian-sorot {
+  0%,
+  100% {
+    box-shadow: none;
+  }
+  25% {
+    box-shadow: var(--cincin);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medan-satu.medan-baru,
+  .medan-satu.medan-baru .input {
+    animation: none;
+  }
 }
 
 /* pesan galat: masuk sambil kartu mengembang (tinggi lewat ResizeObserver) */

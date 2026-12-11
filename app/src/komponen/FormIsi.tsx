@@ -61,6 +61,17 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
+  /* kolom kustom bersensor yang sedang dibuka, disimpan per indeks */
+  const [bukaKustom, setBukaKustom] = useState<Set<number>>(new Set())
+  const tukarBukaKustom = (i: number) =>
+    setBukaKustom((p) => {
+      const b = new Set(p)
+      if (b.has(i)) b.delete(i)
+      else b.add(i)
+      return b
+    })
+  /* indeks baris yang baru ditambah — dipakai sekali untuk animasi masuk */
+  const [baruKustom, setBaruKustom] = useState(-1)
   /* kolom identitas terbelah jadi Email + Nama pengguna. Awalnya menyatu —
      hanya terbelah kalau pemakai menekan tombol + atau item lama sudah punya
      nama pengguna tersimpan. */
@@ -389,7 +400,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {/* kolom buatan sendiri — bentuknya sama dengan medan template:
           label di atas, isian selebar formulir, tombol hapus di dalam kolom */}
       {kustom.map((k, i) => (
-        <div className="medan-satu" key={i}>
+        <div className={'medan-satu' + (baruKustom === i ? ' medan-baru' : '')} key={i}>
           {/* nama kolom ditulis di tempat label, jadi tidak ada kolom terpisah
               yang membuat barisnya beda bentuk dari Email / Nama pengguna */}
           <input
@@ -402,35 +413,89 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
               setKustom((p) => p.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
             }
           />
-          <div className="input-pil">
+          <div className={'input-pil' + (k.sensor ? ' ada-sensor' : '')}>
             <input
               className="input"
+              type={k.sensor && !bukaKustom.has(i) ? 'password' : 'text'}
               value={k.nilai}
               placeholder={contoh(t('form.kustom.contoh'))}
               aria-label={k.label || t('form.kustom.nilai')}
-              onChange={(e) =>
+              onChange={(e) => {
+                hapusGalat()
                 setKustom((p) => p.map((x, j) => (j === i ? { ...x, nilai: e.target.value } : x)))
-              }
+              }}
             />
-            <button
-              type="button"
-              className="btn-ikon kustom-hapus"
-              title={t('form.kustom.hapus')}
-              aria-label={t('form.kustom.hapus')}
-              onClick={() => setKustom((p) => p.filter((_, j) => j !== i))}
-            >
-              <Ikon ikon={IKON.silang} size={15} />
-            </button>
+            <div className="kustom-aksi">
+              <button
+                type="button"
+                className={'btn-ikon kustom-sensor' + (k.sensor ? ' aktif' : '')}
+                title={k.sensor ? t('form.kustom.sensor.mati') : t('form.kustom.sensor.hidup')}
+                aria-label={k.sensor ? t('form.kustom.sensor.mati') : t('form.kustom.sensor.hidup')}
+                aria-pressed={!!k.sensor}
+                onClick={() => {
+                  hapusGalat()
+                  setKustom((p) =>
+                    p.map((x, j) => (j === i ? { ...x, sensor: !x.sensor } : x)),
+                  )
+                }}
+              >
+                {/* ikon gembok, bukan mata: mata dipakai tombol lihat di
+                    sebelahnya — dua mata berdampingan membingungkan */}
+                <Ikon ikon={k.sensor ? IKON.kunci : IKON.kunciKecil} size={15} />
+              </button>
+              {k.sensor && k.nilai.length > 0 && (
+                <button
+                  type="button"
+                  className="btn-ikon kustom-lihat"
+                  title={t('detail.tampilkan.sandi')}
+                  aria-label={t('detail.tampilkan.sandi')}
+                  onClick={() => tukarBukaKustom(i)}
+                >
+                  <Ikon
+                    ikon={IKON.mata}
+                    size={15}
+                    className={'lapis-mata' + (bukaKustom.has(i) ? ' aktif' : '')}
+                  />
+                  <Ikon
+                    ikon={IKON.mataTutup}
+                    size={15}
+                    className={'lapis-mata' + (bukaKustom.has(i) ? '' : ' aktif')}
+                  />
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn-ikon kustom-hapus"
+                title={t('form.kustom.hapus')}
+                aria-label={t('form.kustom.hapus')}
+                onClick={() => {
+                  setKustom((p) => p.filter((_, j) => j !== i))
+                  setBukaKustom(new Set())
+                  setBaruKustom(-1)
+                }}
+              >
+                <Ikon ikon={IKON.silang} size={15} />
+              </button>
+            </div>
           </div>
         </div>
       ))}
 
+      {/* Bentuknya mengikuti kolom lain: kotak selebar formulir, bukan pil
+          kecil — supaya jelas ini menambah satu kolom, bukan membuka menu. */}
       <button
         type="button"
-        className="pil-tambah kustom-tambah"
-        onClick={() => setKustom((p) => [...p, { label: '', nilai: '' }])}
+        className="kustom-tambah"
+        onClick={() => {
+          hapusGalat()
+          // indeks dihitung di luar pembaru state: memanggil setState di dalam
+          // fungsi pembaru membuat React membuang hasilnya saat render ganda
+          setBaruKustom(kustom.length)
+          setKustom((p) => [...p, { label: '', nilai: '' }])
+        }}
       >
-        <Ikon ikon={IKON.tambah} size={13} /> {t('form.kustom.tambah')}
+        <Ikon ikon={IKON.tambah} size={14} />
+        {t('form.kustom.tambah')}
       </button>
 
       {/* ruang galat selalu ada: tinggi tidak berubah saat pesan muncul,

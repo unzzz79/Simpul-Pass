@@ -252,6 +252,18 @@ const TEKS: Record<string, Empat> = {
   'form.situs': ['Situs web (pisahkan dengan koma)', 'Websites (comma separated)', 'ウェブサイト（カンマ区切り）', '网址（逗号分隔）'],
   'form.seed': ['Seed 2FA (base32, opsional)', '2FA seed (base32, optional)', '2FA シード（base32・任意）', '2FA 密钥（base32，可选）'],
   'form.catatan': ['Catatan', 'Notes', 'メモ', '备注'],
+  'form.kustom.sensor.hidup': [
+    'Sembunyikan isi kolom ini',
+    'Hide this column',
+    'この列を隠す',
+    '隐藏此列',
+  ],
+  'form.kustom.sensor.mati': [
+    'Tampilkan isi kolom ini',
+    'Show this column',
+    'この列を表示',
+    '显示此列',
+  ],
   'form.kustom.tambah': [
     'Buat kolom kustom',
     'Create custom field',

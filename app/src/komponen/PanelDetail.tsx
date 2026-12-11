@@ -51,6 +51,16 @@ export function PanelDetail({
 }: Props) {
   const [menu, setMenu] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
+  /* kolom kustom bertanda sensor yang sedang dibuka; disimpan per label
+     supaya membuka satu kolom tidak ikut membuka yang lain */
+  const [tampilKustom, setTampilKustom] = useState<Set<string>>(new Set())
+  const tukarKustom = (label: string) =>
+    setTampilKustom((p) => {
+      const b = new Set(p)
+      if (b.has(label)) b.delete(label)
+      else b.add(label)
+      return b
+    })
   const [infoBuka, setInfoBuka] = useState(true)
   const [tagBuka, setTagBuka] = useState(true)
   const [menuTambah, setMenuTambah] = useState(false)
@@ -333,35 +343,6 @@ export function PanelDetail({
           )
         })}
 
-        {bacaKustom(item.tambahan).length > 0 && (
-          <div className="bagian-detail">
-            {bacaKustom(item.tambahan).map((k) => (
-              <div className="field" key={k.label}>
-                <span className="ikon-field">
-                  <Ikon ikon={IKON.dokumen} size={17} />
-                </span>
-                <div className="isi-field">
-                  <div className="label">{k.label}</div>
-                  <div className="nilai">
-                    {k.nilai || '—'}
-                    {k.nilai && (
-                      <span className="aksi-field">
-                        <button
-                          className="btn-ikon"
-                          onClick={() => salin(k.nilai)}
-                          aria-label={`Salin ${k.label}`}
-                        >
-                          <Ikon ikon={IKON.salin} size={15} />
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
         {bacaLampiran(item.tambahan['lampiran']).length > 0 && (
           <div className="bagian-detail">
             <LampiranDaftar nilai={item.tambahan['lampiran']} />
@@ -449,6 +430,69 @@ export function PanelDetail({
                 </p>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Kolom buatan sendiri: ditaruh tepat di atas catatan, memakai
+            bentuk baris yang sama dengan medan template supaya bergaris
+            pemisah dan tidak terlihat sebagai sisipan lepas. */}
+        {bacaKustom(item.tambahan).length > 0 && (
+          <div className="bagian-detail bagian-kustom">
+            {bacaKustom(item.tambahan).map((k) => (
+              <div className="field" key={k.label}>
+                <span className="ikon-field">
+                  <Ikon ikon={IKON.dokumen} size={17} />
+                </span>
+                <div className="isi-field">
+                  <div className="label">{k.label}</div>
+                  <div className="nilai">
+                    {k.sensor && !tampilKustom.has(k.label)
+                      ? k.nilai
+                        ? '••••••••'
+                        : '—'
+                      : k.nilai || '—'}
+                    <span className="aksi-field">
+                      {k.sensor && k.nilai && (
+                        <button
+                          className="btn-ikon tombol-mata"
+                          onClick={() => tukarKustom(k.label)}
+                          aria-label={
+                            tampilKustom.has(k.label)
+                              ? t('detail.sembunyikan.sandi')
+                              : t('detail.tampilkan.sandi')
+                          }
+                          title={
+                            tampilKustom.has(k.label)
+                              ? t('detail.sembunyikan.sandi')
+                              : t('detail.tampilkan.sandi')
+                          }
+                        >
+                          <Ikon
+                            ikon={IKON.mata}
+                            size={15}
+                            className={'lapis-mata' + (tampilKustom.has(k.label) ? ' aktif' : '')}
+                          />
+                          <Ikon
+                            ikon={IKON.mataTutup}
+                            size={15}
+                            className={'lapis-mata' + (tampilKustom.has(k.label) ? '' : ' aktif')}
+                          />
+                        </button>
+                      )}
+                      {k.nilai && (
+                        <button
+                          className="btn-ikon"
+                          onClick={() => salin(k.nilai)}
+                          aria-label={`Salin ${k.label}`}
+                        >
+                          <Ikon ikon={IKON.salin} size={15} />
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
