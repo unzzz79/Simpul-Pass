@@ -634,6 +634,7 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .daftar-isi {
+  position: relative; /* acuan offsetTop baris */
   overflow-x: hidden;
   overflow-y: auto;
   padding: 8px;

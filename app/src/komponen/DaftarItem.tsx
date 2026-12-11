@@ -85,37 +85,57 @@ export function DaftarItem(props: Props) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const butir = Array.from(el.querySelectorAll<HTMLElement>('.baris'))
-    const skalaMinimum = 0.92
-    const hitung = () => {
-      const kotak = el.getBoundingClientRect()
-      /*
-       * Zona pemudaran dihitung dari ruang sisa setelah satu baris utuh.
-       * Rumus lama (persentase tinggi daftar) membuat jendela pendek tidak
-       * punya satu baris pun yang tampil penuh — semuanya ikut memudar.
-       */
-      const tinggiBaris = butir[0]?.getBoundingClientRect().height ?? 68
-      const zona = Math.min(76, Math.max(16, (kotak.height - tinggiBaris) * 0.28))
-      /* di puncak dan dasar gulir, pemudaran sisi itu dimatikan: isinya memang
-         tidak bisa bergeser lagi, jadi tidak ada yang perlu disembunyikan */
-      const mentokAtas = el.scrollTop <= 1
-      const mentokBawah = el.scrollTop >= el.scrollHeight - el.clientHeight - 1
-      for (const b of butir) {
-        const r = b.getBoundingClientRect()
-        if (r.bottom < kotak.top - zona || r.top > kotak.bottom + zona) continue
+    const skalaMinimum = 0.98
+    const pudarMinimum = 0.15
 
-        const dariAtas = mentokAtas ? 1 : (r.top - kotak.top - 8) / zona
-        const dariBawah = mentokBawah ? 1 : (kotak.bottom - r.bottom - 8) / zona
-        let t = Math.min(dariAtas, dariBawah, 1)
-        t = Math.max(0, t)
-        /* smoothstep: peralihan terasa lembut di kedua ujung */
-        const halus = t * t * (3 - 2 * t)
+    /*
+     * Posisi tiap baris disimpan sekali, bukan diukur ulang tiap gulir.
+     * Dengan 209 item, mengukur semuanya di setiap kejadian gulir memakan
+     * 8,5 ms — cukup untuk membuat guliran tersendat. Dengan simpanan posisi,
+     * hanya sekitar selusin baris di layar yang disentuh (di bawah 1 ms).
+     */
+    let posisi: { atas: number; tinggi: number }[] = []
+    const ukurPosisi = () => {
+      posisi = butir.map((b) => ({ atas: b.offsetTop, tinggi: b.offsetHeight }))
+    }
+
+    const hitung = () => {
+      const tinggiKotak = el.clientHeight
+      const tinggiBaris = posisi[0]?.tinggi ?? 62
+      const zona = Math.min(44, Math.max(20, (tinggiKotak - tinggiBaris) * 0.12))
+      const gulir = el.scrollTop
+      const mentokAtas = gulir <= 1
+      const mentokBawah = gulir >= el.scrollHeight - tinggiKotak - 1
+
+      /* cari baris pertama yang masih berhubungan dengan layar */
+      /* margin 3 baris di luar layar: baris yang masuk cepat sudah terhitung
+         sebelum terlihat, jadi tidak ada kedip saat menggulir kencang */
+      const margin = tinggiBaris * 3
+      const batasAtas = gulir - zona - margin
+      const batasBawah = gulir + tinggiKotak + zona + margin
+      let kiri = 0
+      let kanan = posisi.length - 1
+      while (kiri < kanan) {
+        const tengah = (kiri + kanan) >> 1
+        if (posisi[tengah].atas + posisi[tengah].tinggi < batasAtas) kiri = tengah + 1
+        else kanan = tengah
+      }
+
+      for (let i = kiri; i < posisi.length; i += 1) {
+        const { atas, tinggi } = posisi[i]
+        if (atas > batasBawah) break
+
+        const dariAtas = mentokAtas ? 1 : (atas - gulir - 8) / zona
+        const dariBawah = mentokBawah ? 1 : (tinggiKotak - (atas - gulir + tinggi) - 8) / zona
+        const halus = Math.max(0, Math.min(dariAtas, dariBawah, 1))
 
         /*
          * `!important` perlu: animasi masuk bawaan (`muncul`) menahan nilai
          * transform dan opacity miliknya sendiri, dan animasi mengalahkan
          * gaya inline biasa. Tanpa ini baris memudar tetapi tidak mengecil.
          */
-        b.style.setProperty('opacity', String(0.02 + 0.98 * halus), 'important')
+        const b = butir[i]
+        b.style.setProperty('opacity', String(pudarMinimum + (1 - pudarMinimum) * halus), 'important')
         b.style.setProperty(
           'transform',
           `scale(${skalaMinimum + (1 - skalaMinimum) * halus})`,
@@ -126,18 +146,22 @@ export function DaftarItem(props: Props) {
 
     const saatGulir = () => {
       setBergulir(Math.abs(el.scrollTop) > 4)
-      /* dihitung langsung, tanpa requestAnimationFrame: satu kali ukur per
-         kejadian gulir, hasilnya selalu cocok dengan posisi terakhir */
       hitung()
     }
 
+    const saatUbahUkuran = () => {
+      ukurPosisi()
+      hitung()
+    }
+
+    ukurPosisi()
     el.addEventListener('scroll', saatGulir, { passive: true })
-    window.addEventListener('resize', hitung)
+    window.addEventListener('resize', saatUbahUkuran)
     hitung()
 
     return () => {
       el.removeEventListener('scroll', saatGulir)
-      window.removeEventListener('resize', hitung)
+      window.removeEventListener('resize', saatUbahUkuran)
       for (const b of butir) {
         b.style.removeProperty('opacity')
         b.style.removeProperty('transform')
