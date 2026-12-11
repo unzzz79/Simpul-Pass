@@ -56,12 +56,16 @@ export function IdentitasKolom({
           Yang berubah cuma namanya saat kolom nama pengguna ditambahkan. */}
       <label className="label label-medan">
         {/*
-         * `key` membuat React mengganti elemen saat namanya berubah, sehingga
-         * animasi pudar dijalankan. Tanpa key, teks hanya ditimpa seketika dan
-         * terlihat kaku.
+         * Dua teks ditumpuk di satu sel grid, lalu saling tukar opasitas:
+         * yang lama memudar keluar sambil yang baru memudar masuk. Dulu teks
+         * diganti dengan `key` sehingga hanya ada animasi masuk — teks lama
+         * hilang seketika dan tidak terlihat seperti silang-pudar.
          */}
-        <span className="label-ganti" key={pisah ? 'email' : 'gabung'}>
-          {pisah ? t('form.email') : t('form.pengguna')}
+        <span className="label-tukar">
+          <span className={pisah ? 'pudar' : ''}>{t('form.pengguna')}</span>
+          <span className={pisah ? '' : 'pudar'} aria-hidden={!pisah}>
+            {t('form.email')}
+          </span>
         </span>
       </label>
       <div className="input-pil">

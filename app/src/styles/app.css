@@ -5137,21 +5137,23 @@ a.lampiran-nama:hover {
   }
 }
 
-/* nama kolom email berganti dengan pudar halus, bukan ditimpa seketika */
-.label-ganti {
-  display: inline-block;
-  animation: label-ganti 200ms ease both;
+/*
+ * Nama kolom berganti dengan silang-pudar: kedua teks menempati sel grid yang
+ * sama (bertumpuk), lalu opasitasnya ditukar lewat transition. Tumpang-tindih
+ * di satu sel membuat label tidak melompat dan tidak mengubah tinggi baris.
+ */
+.label-tukar {
+  display: inline-grid;
 }
 
-@keyframes label-ganti {
-  from {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.label-tukar > span {
+  grid-area: 1 / 1;
+  transition: opacity 160ms ease;
+}
+
+.label-tukar > span.pudar {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* kilau tepi isian, sama seperti kolom kustom yang baru ditambah */
@@ -5194,8 +5196,8 @@ a.lampiran-nama:hover {
   .identitas-extra.masuk,
   .identitas-extra.masuk .input,
   .identitas-extra.keluar,
-  .label-ganti {
-    animation: none;
+  .label-tukar > span {
+    transition-duration: 1ms;
   }
 
   /*
