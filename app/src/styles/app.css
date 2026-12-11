@@ -678,6 +678,22 @@ input[type='password']::-webkit-textfield-decoration-container {
 
 
 
+.baris {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-3);
+  height: 62px;
+  padding: 0 10px;
+  border-radius: var(--sudut-kontrol);
+  border: 1px solid transparent;
+  text-align: left;
+  width: 100%;
+  /* anak grid defaultnya min-width:auto, jadi judul panjang bisa melebarkan
+     baris dan memunculkan gulir horizontal di kolom daftar */
+  min-width: 0;
+  overflow: hidden;
+}
+
 .baris:hover {
   background: var(--surface-2);
 }
