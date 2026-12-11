@@ -902,6 +902,8 @@ pub struct BarisPratinjau {
     pub domain: Vec<String>,
     pub ada_totp: bool,
     pub duplikat: bool,
+    /// kategori tujuan (login, kartu, identitas, catatan)
+    pub kategori: String,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -955,6 +957,7 @@ pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauIm
                 domain: b.domain.clone(),
                 ada_totp: !b.totp.is_empty(),
                 duplikat: d,
+                kategori: b.kategori.clone(),
             }
         })
         .collect();
@@ -967,10 +970,12 @@ pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauIm
     })
 }
 
-/// Impor baris CSV peramban. Item masuk tanpa brankas — jadi hanya tampil di
-/// "Semua item", bukan di salah satu brankas buatan pemakai. Dulu fungsi ini
-/// menuntut brankas tujuan, sehingga pemakai harus memilih wadah lebih dulu
-/// sebelum impor bisa jalan.
+/// Impor baris CSV peramban.
+///
+/// Kategori mengikuti kolom `type` berkas: login, kartu, identitas, atau
+/// catatan. Bila berkas punya kolom `vault` (Proton), brankas dibuat otomatis
+/// dengan nama itu dan item langsung masuk ke dalamnya; berkas tanpa kolom
+/// vault tetap masuk tanpa brankas seperti sebelumnya.
 pub fn jalankan_impor_inti(
     kondisi: &Kondisi,
     teks: &str,
@@ -994,11 +999,27 @@ pub fn jalankan_impor_inti(
             continue;
         }
 
-        let tambahan = std::collections::BTreeMap::new();
+        let tambahan = b.tambahan.clone();
+
+        // Brankas asal (kolom vault): buat bila belum ada. Nama kembar tanpa
+        // beda huruf besar/kecil diabaikan — item tetap masuk ke brankas yang
+        // sudah ada.
+        if !b.brankas.trim().is_empty() && !vault
+            .meta
+            .brankas
+            .iter()
+            .any(|x| x.eq_ignore_ascii_case(b.brankas.trim()))
+        {
+            let _ = vault.add_brankas(b.brankas.trim());
+        }
 
         let ui = ItemUi {
             id: String::new(),
-            kategori: "login".into(),
+            kategori: if b.kategori.is_empty() {
+                "login".into()
+            } else {
+                b.kategori.clone()
+            },
             judul: b.judul.clone(),
             email: if b.pengguna.is_empty() { None } else { Some(b.pengguna.clone()) },
             sandi: if b.sandi.is_empty() { None } else { Some(b.sandi.clone()) },
@@ -1012,7 +1033,7 @@ pub fn jalankan_impor_inti(
             dibuat: hari.clone(),
             ubah_kali: 0,
             semat: false,
-            brankas: String::new(),
+            brankas: b.brankas.trim().to_string(),
             tambahan,
             ikon: String::new(),
         };

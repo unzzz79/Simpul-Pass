@@ -3556,7 +3556,7 @@ svg.lucide {
 .impor-kepala,
 .impor-baris {
   display: grid;
-  grid-template-columns: 26px 1.1fr 1.2fr 1.2fr;
+  grid-template-columns: 26px 1.05fr 1.1fr 1.1fr 84px;
   gap: var(--jarak-2);
   align-items: center;
   padding: 7px 10px;
@@ -3578,6 +3578,24 @@ svg.lucide {
 }
 
 .impor-baris:hover {
+  background: var(--surface-2);
+}
+
+/* Penanda jenis baris: kartu dan identitas berasal dari kolom "type" berkas
+   Proton, bukan dari sandi — pemakai perlu melihatnya sebelum menekan impor. */
+.impor-jenis {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--garis);
+  background: var(--surface-2);
+  color: var(--teks-2);
+  font-size: var(--huruf-mikro);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.impor-baris:hover .impor-jenis {
   background: var(--surface-2);
 }
 

@@ -45,6 +45,8 @@ export type BarisPratinjau = {
   domain: string[]
   ada_totp: boolean
   duplikat: boolean
+  /** kategori tujuan: login, kartu, identitas, catatan */
+  kategori: string
 }
 
 export type PratinjauImpor = {

@@ -3,6 +3,14 @@ import { t } from '../lib/bahasa'
 import * as jb from '../jembatan'
 import { Ikon, IKON } from './Ikon'
 
+/** Nama jenis yang ditampilkan di pratinjau, mengikuti kategori tiap baris. */
+const JENIS: Record<string, string> = {
+  login: 'impor.jenis.login',
+  kartu: 'impor.jenis.kartu',
+  identitas: 'impor.jenis.identitas',
+  catatan: 'impor.jenis.catatan',
+}
+
 type Props = {
   onSelesai: () => Promise<void>
   onTutup: () => void
@@ -125,6 +133,7 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
                 <span>{t('impor.kolom.judul')}</span>
                 <span>{t('impor.kolom.pengguna')}</span>
                 <span>{t('impor.kolom.domain')}</span>
+                <span>{t('impor.kolom.jenis')}</span>
               </div>
               {pratinjau.baris.map((b) => (
                 <div className={'impor-baris' + (b.duplikat ? ' lewat' : '')} key={b.indeks}>
@@ -139,6 +148,11 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
                   <span className="impor-sel">{b.judul}</span>
                   <span className="impor-sel mono">{b.pengguna || '·'}</span>
                   <span className="impor-sel">{b.domain.join(', ') || '·'}</span>
+                  <span className="impor-sel">
+                    <span className="impor-jenis">
+                      {t(JENIS[b.kategori] ?? 'impor.jenis.lain')}
+                    </span>
+                  </span>
                 </div>
               ))}
             </div>
