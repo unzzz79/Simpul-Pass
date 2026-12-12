@@ -3918,22 +3918,25 @@ textarea:focus-visible,
   display: flex;
   flex-direction: column;
   /*
-   * Padding mendatar 0: batang gulir menempel tepi kanan kartu. Padding
-   * atas-bawah dan mendatar untuk isi ada di `.menu-kecil-isi`.
+   * Padding mendatar 0 supaya batang gulir tidak terdorong ke dalam; padding
+   * tegak 14 px membuat kotak gulir lebih pendek dari kartu, sehingga batang
+   * gulir berhenti sebelum sudut melengkung (jari-jari 21 px; pada jarak 14 px
+   * tepi melengkung baru masuk 1,2 px, masih di bawah tebal garis batang).
    */
-  padding: 0;
+  padding: 14px 0;
   background: var(--surface);
   border: 1px solid var(--kartu-garis);
   border-radius: var(--sudut-kartu);
   box-shadow: var(--bayang-naik);
-  max-height: 70vh;
+  /* setengah dari 70vh: daftar brankas tidak perlu memakan seluruh tinggi */
+  max-height: 35vh;
   overflow: hidden;
 }
 
 .menu-kecil-isi {
   display: grid;
   gap: 2px;
-  padding: 8px;
+  padding: 0 8px;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
@@ -3947,7 +3950,7 @@ textarea:focus-visible,
 
 /* padding kartu pindah ke dalam kotak gulir */
 .menu-kecil-kartu .menu-kecil-isi {
-  padding: 8px;
+  padding: 0 8px;
 }
 
 .menu-kecil-judul {
@@ -3960,14 +3963,14 @@ textarea:focus-visible,
 /* kartu brankas mengambang memakai ukuran yang sama dengan sidebar:
    kartu 52px, kotak ikon 32px, judul + jumlah bertumpuk */
 .menu-kecil-kartu.brankas {
-  /* padding mendatar + tegak pindah ke `.menu-kecil-isi` (12 px), jadi
-     ukuran kartu sama persis seperti sebelum batang gulir dipindahkan */
-  padding: 0;
+  /* sama seperti kartu lain: hanya padding tegak, supaya batang gulir
+     berhenti sebelum sudut melengkung; padding mendatar di `.menu-kecil-isi` */
+  padding: 14px 0;
 }
 
 .menu-kecil-kartu.brankas .menu-kecil-isi {
   /* 272 - 2x12 = 248, sama dengan lebar baris di sidebar */
-  padding: 12px;
+  padding: 0 12px;
 }
 
 .menu-kecil-kartu.brankas .judul-bagian {
@@ -4253,12 +4256,8 @@ textarea:focus-visible,
 }
 
 /* isi kartu semat lainnya */
-.menu-kecil-kartu.semat-lain {
-  padding: 8px 0;
-}
-
 .menu-kecil-kartu.semat-lain .menu-kecil-isi {
-  padding: 8px;
+  padding: 0 8px;
 }
 
 .menu-kecil-kartu.semat-lain {
