@@ -3,21 +3,15 @@ import { useEffect } from 'react'
 /**
  * Inersia gulir untuk seluruh daftar di aplikasi.
  *
- * Kenapa satu pendengar global, bukan hook per komponen: gulir terjadi di
- * banyak wadah (sidebar, daftar item, Setelan, Monitor, isi kartu mengambang)
- * dan jumlahnya berubah-ubah. Satu pendengar di `document` mencari wadah
- * bergulir terdekat dari kursor, jadi wadah baru otomatis ikut tanpa
- * didaftarkan satu per satu.
+ * Satu pendengar global di `document`, bukan hook per komponen: gulir terjadi
+ * di banyak wadah (sidebar, daftar item, Setelan, Monitor, detail, isi kartu
+ * mengambang) dan jumlahnya berubah-ubah. Pendengar mencari wadah bergulir
+ * terdekat dari kursor, jadi wadah baru otomatis ikut.
  *
- * Nilai: glide 0.12, pengali 1.0.
- *
- * Uji angka sebelum memilih, memakai 250 px (satu klik roda 100 px x 2.5):
- *
- *   glide 0.04 → 2,63 s meluncur   0,12 → 0,85 s   0,25 → 0,38 s
- *
- * 0.04 + 2.5x terasa menggantung: 95 px/detik rata-rata, dan di kartu brankas
- * yang rentangnya hanya 57 px satu klik langsung mentok. 0.12 menyisakan ekor
- * luncur tanpa membuat daftar terasa lambat.
+ * Nilai: glide 0.12, pengali 1.0. Angka ini hasil uji untuk 250 px
+ * (satu klik roda 100 px x 2.5): glide 0.04 -> 2,63 s, 0.12 -> 0,85 s,
+ * 0.25 -> 0,38 s. 0.04 terasa menggantung (rata-rata 95 px/detik) dan di
+ * kartu brankas yang rentangnya 57 px satu klik langsung mentok.
  */
 
 /** Faktor lerp per bingkai. Kecil = meluncur lebih jauh. */
@@ -29,14 +23,10 @@ const PENGGALI = 1
 /** Sisa jarak di bawah ini dianggap selesai (px). */
 const AMBANG = 0.4
 
-type Wadah = {
-  target: number
-  pos: number
-  frame: number
-}
+type Wadah = { target: number; pos: number; frame: number }
 
 const wadah = new WeakMap<HTMLElement, Wadah>()
-let sedangJalan: { el: HTMLElement; w: Wadah } | null = null
+let aktif: { el: HTMLElement; w: Wadah } | null = null
 
 function bisaGulir(el: HTMLElement) {
   return el.scrollHeight - el.clientHeight > 1
@@ -55,39 +45,20 @@ function cariWadah(target: EventTarget | null): HTMLElement | null {
   return null
 }
 
-function hentikan(el?: HTMLElement) {
-  if (!sedangJalan) return
-  if (el && sedangJalan.el !== el) return
-  cancelAnimationFrame(sedangJalan.w.frame)
-  sedangJalan.w.frame = 0
-  sedangJalan = null
+function hentikan() {
+  if (!aktif) return
+  cancelAnimationFrame(aktif.w.frame)
+  aktif.w.frame = 0
+  aktif = null
 }
 
 function langkah(el: HTMLElement, w: Wadah) {
-  /*
-   * Tulisan kita sendiri selalu membuat `scrollTop` sama dengan `w.pos`.
-   * Kalau sebelum menulis angkanya sudah berbeda, yang menggeser adalah orang
-   * lain - seret batang, PgDn, roda sentuh. Hentikan dan ikuti dia.
-   *
-   * Pemeriksaan ini harus di dalam bingkai, bukan di penangan `scroll`:
-   * kejadian `scroll` datang belakangan, setelah bingkai berikutnya sempat
-   * menimpa posisi pengguna. Sudah Aca buktikan - seret ke 350 saat animasi
-   * berjalan mendarat di 190 karena animasi menang lebih dulu.
-   */
-  if (Math.abs(el.scrollTop - w.pos) > 1.5) {
-    w.pos = el.scrollTop
-    w.target = el.scrollTop
-    w.frame = 0
-    if (sedangJalan?.el === el) sedangJalan = null
-    return
-  }
-
   const sisa = w.target - w.pos
   if (Math.abs(sisa) < AMBANG) {
     w.pos = w.target
     el.scrollTop = w.pos
     w.frame = 0
-    if (sedangJalan?.el === el) sedangJalan = null
+    if (aktif?.el === el) aktif = null
     return
   }
   w.pos += sisa * GLIDE
@@ -100,7 +71,7 @@ export function useGulirLembut() {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
 
     const saatRoda = (e: WheelEvent) => {
-      /* Ctrl+roda = perbesar, Shift+roda = geser mendatar: jangan diambil alih */
+      /* Ctrl/Meta+roda = perbesar, Shift+roda = geser mendatar: bukan urusan kita */
       if (e.ctrlKey || e.metaKey || e.shiftKey) return
       if (Math.abs(e.deltaY) < 0.5) return
 
@@ -115,46 +86,65 @@ export function useGulirLembut() {
         wadah.set(el, w)
       }
 
+      /*
+       * Tidak sedang beranimasi: kedudukan nyata adalah titik awal, bukan
+       * target lama. Tanpa ini, jarak roda ditambahkan di atas sisa target
+       * lama (terukur 120 px menjadi 180 px).
+       *
+       * Urutannya penting: selaraskan DULU, baru tambahkan delta. Kalau
+       * dibalik, penyelarasan menghapus delta yang baru dihitung dan daftar
+       * tidak bergerak sama sekali.
+       */
+      if (!w.frame) {
+        w.pos = el.scrollTop
+        w.target = el.scrollTop
+      }
+
       const maks = el.scrollHeight - el.clientHeight
       w.target = Math.max(0, Math.min(maks, w.target + e.deltaY * PENGGALI))
 
-      /* gulir seret batang / papan ketik sedang berjalan: ambil alih dari sini */
-      if (!w.frame) w.pos = el.scrollTop
-
-      if (sedangJalan && sedangJalan.el !== el) hentikan()
-      sedangJalan = { el, w }
+      if (aktif && aktif.el !== el) hentikan()
+      aktif = { el, w }
       if (!w.frame) w.frame = requestAnimationFrame(() => langkah(el, w))
     }
 
     /*
-     * Pengguna menyeret batang gulir, menekan PgDn/panah, atau memakai roda
-     * sentuh: posisi berubah tanpa lewat roda. Tanpa penyelarasan ini, gulir
-     * berikutnya akan melompat kembali ke target lama.
+     * Pengguna menggeser tanpa roda: seret batang, PgDn, panah, Home/End,
+     * roda sentuh, ketuk. Semuanya harus mengalahkan inersia.
      *
-     * Pembedanya: tulisan kita sendiri selalu membuat `scrollTop` sama dengan
-     * `w.pos`. Kalau keduanya berbeda, yang menggeser bukan kita — hentikan
-     * animasi dan ikuti posisi pengguna. Tanpa ini, menyeret batang saat
-     * animasi berjalan akan dilawan balik dan batangnya terasa macet.
+     * Dulu Aca mencoba menebak dari angka `scrollTop` (kalau berbeda dari
+     * posisi animasi, berarti orang lain yang menggeser). Gagal: kejadian
+     * `scroll` datang terlambat, dan `scrollTop` yang ditulis animasi sendiri
+     * bisa berbeda sepersekian piksel sehingga dianggap geseran luar. Sekarang
+     * yang didengar adalah NIAT pengguna - pointer dan tombol - bukan angkanya.
      */
-    const saatGulir = (e: Event) => {
-      const el = e.target
-      if (!(el instanceof HTMLElement)) return
-      const w = wadah.get(el)
-      if (!w) return
-      if (w.frame) return
-      w.pos = el.scrollTop
-      w.target = el.scrollTop
+    const saatClick = () => hentikan()
+
+    const saatTombol = (e: KeyboardEvent) => {
+      const tombol = ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End', ' ', 'Spacebar']
+      if (tombol.includes(e.key)) hentikan()
+    }
+
+    const saatGeserPointer = (e: PointerEvent) => {
+      if (!aktif || e.buttons === 0) return
+      const kotak = aktif.el.getBoundingClientRect()
+      if (e.clientX >= kotak.right - 18) hentikan()
     }
 
     document.addEventListener('wheel', saatRoda, { passive: false })
-    document.addEventListener('scroll', saatGulir, { capture: true, passive: true })
-    const saatKabur = () => hentikan()
-    window.addEventListener('blur', saatKabur)
+    document.addEventListener('pointerdown', saatClick, { capture: true, passive: true })
+    document.addEventListener('pointermove', saatGeserPointer, { capture: true, passive: true })
+    document.addEventListener('keydown', saatTombol, { capture: true })
+    document.addEventListener('touchstart', saatClick, { capture: true, passive: true })
+    window.addEventListener('blur', saatClick)
 
     return () => {
       document.removeEventListener('wheel', saatRoda)
-      document.removeEventListener('scroll', saatGulir, { capture: true } as EventListenerOptions)
-      window.removeEventListener('blur', saatKabur)
+      document.removeEventListener('pointerdown', saatClick, { capture: true } as EventListenerOptions)
+      document.removeEventListener('pointermove', saatGeserPointer, { capture: true } as EventListenerOptions)
+      document.removeEventListener('keydown', saatTombol, { capture: true } as EventListenerOptions)
+      document.removeEventListener('touchstart', saatClick, { capture: true } as EventListenerOptions)
+      window.removeEventListener('blur', saatClick)
       hentikan()
     }
   }, [])
