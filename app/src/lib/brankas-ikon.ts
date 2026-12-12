@@ -3,7 +3,6 @@ import {
   Archive,
   Baby,
   Banknote,
-  Bitcoin,
   Bookmark,
   BookOpen,
   Briefcase,
@@ -33,6 +32,7 @@ import {
   Home,
   Keyboard,
   KeyRound,
+  Landmark,
   Leaf,
   Lock,
   Mail,
@@ -93,7 +93,7 @@ export const IKON_BRANKAS: { id: string; ikon: LucideIcon; nama: string }[] = [
   { id: 'server', ikon: Server, nama: 'Server' },
   { id: 'kamera', ikon: Camera, nama: 'Kamera' },
   { id: 'seni', ikon: Palette, nama: 'Seni' },
-  { id: 'bitcoin', ikon: Bitcoin, nama: 'Bitcoin' },
+  { id: 'landmark', ikon: Landmark, nama: 'Bank' },
   { id: 'perkakas', ikon: Wrench, nama: 'Perkakas' },
   { id: 'sehat', ikon: Stethoscope, nama: 'Sehat' },
   { id: 'hukum', ikon: Scale, nama: 'Hukum' },
@@ -165,11 +165,12 @@ export const WARNA_BRANKAS: { id: string; nilai: string; nama: string }[] = [
 
 export function ikonBrankas(id: string): LucideIcon {
   /*
-   * `kriya` adalah id lama ikon gunting. Brankas yang dibuat sebelum ikon ini
-   * diganti ke Bitcoin masih menyimpan id itu; tanpa padanan di sini ikonnya
-   * jatuh ke kopral default (koper) dan terlihat seperti berubah sendiri.
+   * `kriya` adalah id lama ikon gunting; `bitcoin` sempat dipakai sebentar
+   * sebelum diganti ke Landmark. Brankas yang dibuat saat itu masih menyimpan
+   * id lamanya, dan tanpa padanan di sini ikonnya jatuh ke kopral default
+   * (koper) sehingga terlihat seperti berubah sendiri.
    */
-  const lama: Record<string, string> = { kriya: 'bitcoin' }
+  const lama: Record<string, string> = { kriya: 'landmark', bitcoin: 'landmark' }
   const kunci = lama[id] ?? id
   return IKON_BRANKAS.find((i) => i.id === kunci)?.ikon ?? Briefcase
 }
