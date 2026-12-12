@@ -250,12 +250,82 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
     }
 }
 
-fn simpan(kondisi: &Kondisi, vault: &Vault) -> Result<(), String> {
-    let teks = vault.to_json().map_err(|e| e.to_string())?;
-    if let Some(induk) = kondisi.lokasi.parent() {
+/// Tulis berkas dengan pola tulis-lalu-ganti-nama (atomic replace).
+///
+/// Kenapa tidak `std::fs::write` langsung: perintah itu memotong berkas tujuan
+/// lebih dulu, jadi bila listrik mati atau aplikasi dibunuh di tengah penulisan,
+/// isi vault tinggal separuh dan seluruh brankas hilang. Yang dipakai di sini:
+/// tulis ke berkas sementara di folder yang sama, `sync_all` supaya byte benar-
+/// benar sampai ke disk, baru `rename` menimpa berkas asli. `rename` di NTFS
+/// bersifat atomik — pembaca melihat versi lama atau versi baru, tidak pernah
+/// campuran.
+///
+/// `rename` di Windows bisa gagal sesaat bila antivirus atau indekser sedang
+/// memegang berkas tujuan, jadi dicoba beberapa kali sebelum menyerah. Berkas
+/// sementara selalu dibersihkan walau gagal.
+fn tulis_aman(jalur: &std::path::Path, isi: &[u8]) -> Result<(), String> {
+    use std::io::Write;
+
+    if let Some(induk) = jalur.parent() {
         std::fs::create_dir_all(induk).map_err(|e| format!("gagal buat folder: {e}"))?;
     }
-    std::fs::write(&kondisi.lokasi, teks).map_err(|e| format!("gagal menulis vault: {e}"))
+
+    let mut nama = jalur
+        .file_name()
+        .ok_or_else(|| "nama berkas tidak valid".to_string())?
+        .to_os_string();
+    nama.push(".tmp");
+    let sementara = jalur.with_file_name(nama);
+
+    let hasil = (|| -> Result<(), String> {
+        let mut berkas = std::fs::File::create(&sementara)
+            .map_err(|e| format!("gagal buat berkas sementara: {e}"))?;
+        berkas
+            .write_all(isi)
+            .map_err(|e| format!("gagal tulis berkas sementara: {e}"))?;
+        berkas
+            .sync_all()
+            .map_err(|e| format!("gagal sync ke disk: {e}"))?;
+        drop(berkas);
+
+        let mut galat = String::new();
+        for percobaan in 0..5 {
+            match std::fs::rename(&sementara, jalur) {
+                Ok(()) => return Ok(()),
+                Err(e) => {
+                    galat = e.to_string();
+                    if percobaan < 4 {
+                        std::thread::sleep(std::time::Duration::from_millis(30));
+                    }
+                }
+            }
+        }
+        Err(format!("gagal pindah berkas: {galat}"))
+    })();
+
+    if hasil.is_err() {
+        let _ = std::fs::remove_file(&sementara);
+    }
+    hasil
+}
+
+/// Buang sisa berkas sementara dari penulisan yang terputus (listrik mati,
+/// proses dibunuh). Isinya tidak pernah dipakai, dan kalau dibiarkan menumpuk
+/// di folder brankas ia bisa membingungkan saat memeriksa berkas.
+pub fn bersihkan_sisa_sementara(jalur: &std::path::Path) {
+    if let Some(nama) = jalur.file_name() {
+        let mut calon = nama.to_os_string();
+        calon.push(".tmp");
+        let sisa = jalur.with_file_name(calon);
+        if sisa.exists() {
+            let _ = std::fs::remove_file(sisa);
+        }
+    }
+}
+
+fn simpan(kondisi: &Kondisi, vault: &Vault) -> Result<(), String> {
+    let teks = vault.to_json().map_err(|e| e.to_string())?;
+    tulis_aman(&kondisi.lokasi, teks.as_bytes()).map_err(|e| format!("gagal menulis vault: {e}"))
 }
 
 fn status_dari(kondisi: &Kondisi) -> Status {
@@ -1392,7 +1462,7 @@ pub fn simpan_lampiran(nama: String, isi_b64: String) -> Result<String, String> 
         }
     };
 
-    std::fs::write(&jalur, isi).map_err(|e| format!("gagal menulis berkas: {e}"))?;
+    tulis_aman(&jalur, &isi).map_err(|e| format!("gagal menulis berkas: {e}"))?;
     Ok(jalur.to_string_lossy().to_string())
 }
 
@@ -1496,3 +1566,63 @@ pub fn info_pratinjau(jendela: tauri::WebviewWindow) -> Option<InfoPratinjau> {
 }
 
 
+
+#[cfg(test)]
+mod tes_tulis_aman {
+    use super::tulis_aman;
+
+    fn folder_uji(nama: &str) -> std::path::PathBuf {
+        let unik = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let d = std::env::temp_dir().join(format!("simpul-tulis-{nama}-{unik}"));
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    /// Tidak boleh ada berkas `.tmp` tertinggal setelah penulisan berhasil.
+    /// Kalau tertinggal, folder brankas akan penuh sampah dan `to_json` berikutnya
+    /// bisa salah membaca.
+    #[test]
+    fn tidak_meninggalkan_berkas_sementara() {
+        let d = folder_uji("bersih");
+        let jalur = d.join("vault.simpul");
+        tulis_aman(&jalur, b"isi pertama").unwrap();
+        tulis_aman(&jalur, b"isi kedua").unwrap();
+
+        assert_eq!(std::fs::read(&jalur).unwrap(), b"isi kedua");
+        let tmp: Vec<_> = std::fs::read_dir(&d)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.contains(".tmp"))
+            .collect();
+        assert!(tmp.is_empty(), "berkas sementara tertinggal: {tmp:?}");
+    }
+
+    /// Saat penggantian nama gagal, isi lama WAJIB utuh dan berkas sementara
+    /// dibersihkan. Inilah inti janji "tidak pernah setengah jadi".
+    #[test]
+    fn gagal_ganti_nama_tidak_merusak_isi_lama() {
+        let d = folder_uji("gagal");
+        let jalur = d.join("vault.simpul");
+        tulis_aman(&jalur, b"isi lama utuh").unwrap();
+
+        // Halangi `rename`: tujuan dibuat sebagai folder, sehingga rename ke
+        // sana selalu gagal di Windows maupun POSIX.
+        let penghalang = d.join("tujuan");
+        let jalur_salah = penghalang.join("vault.simpul");
+        std::fs::create_dir_all(&jalur_salah).unwrap();
+        assert!(tulis_aman(&jalur_salah, b"isi baru").is_err());
+
+        assert_eq!(std::fs::read(&jalur).unwrap(), b"isi lama utuh");
+        let sisa: Vec<_> = std::fs::read_dir(&penghalang)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.contains(".tmp"))
+            .collect();
+        assert!(sisa.is_empty(), "berkas sementara tertinggal: {sisa:?}");
+    }
+}

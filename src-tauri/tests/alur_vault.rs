@@ -32,6 +32,7 @@ fn item_contoh() -> ItemUi {
         ubah_kali: 0,
         semat: false,
         ikon: String::new(),
+        tautan: None,
         tambahan: Default::default(),
         brankas: "Pribadi".into(),
         nodes: None,

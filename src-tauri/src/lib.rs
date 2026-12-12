@@ -62,7 +62,10 @@ pub fn run_dengan(baru: bool) {
              * `app_data_dir()` mengembalikan folder milik aplikasi sendiri di
              * setiap sistem.
              */
-            app.manage(Kondisi::di(lokasi_vault(app.handle())));
+            let lokasi = lokasi_vault(app.handle());
+            // Sisa `.tmp` dari penulisan yang terputus tidak pernah dipakai.
+            perintah::bersihkan_sisa_sementara(&lokasi);
+            app.manage(Kondisi::di(lokasi));
 
             // jembatan isi otomatis hanya ada di desktop: peramban ekstensi
             // memanggil proses lokal, sedangkan di ponsel tidak ada host-nya.
