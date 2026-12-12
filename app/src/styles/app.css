@@ -3917,7 +3917,14 @@ textarea:focus-visible,
   z-index: 60;
   display: flex;
   flex-direction: column;
-  padding: 0;
+  /*
+   * Padding hanya atas-bawah, dan hanya kartu panjang (brankas) yang besar.
+   * Kotak gulir di dalamnya jadi lebih pendek dari kartu, sehingga batang
+   * gulirnya berhenti sebelum sudut melengkung. `padding` mendatar 0 membuat
+   * batangnya tetap menempel tepi kanan; padding mendatar diatur oleh
+   * `.menu-kecil-isi`.
+   */
+  padding: 8px 0;
   background: var(--surface);
   border: 1px solid var(--kartu-garis);
   border-radius: var(--sudut-kartu);
@@ -3929,7 +3936,7 @@ textarea:focus-visible,
 .menu-kecil-isi {
   display: grid;
   gap: 2px;
-  padding: 8px;
+  padding: 0 8px;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
@@ -3943,7 +3950,7 @@ textarea:focus-visible,
 
 /* padding kartu pindah ke dalam kotak gulir */
 .menu-kecil-kartu .menu-kecil-isi {
-  padding: 8px;
+  padding: 0 8px;
 }
 
 .menu-kecil-judul {
@@ -3957,16 +3964,18 @@ textarea:focus-visible,
    kartu 52px, kotak ikon 32px, judul + jumlah bertumpuk */
 .menu-kecil-kartu.brankas {
   /*
-   * Padding sengaja 0 dan dipindah ke `.menu-kecil-isi` di bawah. Kalau
-   * padding tetap di bingkai kartu, batang gulirnya duduk 12 px di dalam tepi
-   * dan terlihat melayang — persis keluhan yang diperbaiki di sini.
+   * 18 px dipilih dari hitungan, bukan rasa. Sudut kartu 21 px; pada jarak d
+   * dari tepi atas, tepi melengkung sudah masuk (21 - akar(21^2 - (21-d)^2)) px.
+   * Pada d = 18 lengkungan cuma masuk 0,2 px, jadi batang gulir 10 px tidak
+   * terpotong sudut dan ruang kosongnya tidak berlebihan.
+   * Kartu lain tetap 8 px karena isinya pendek dan tidak pernah menggulir.
    */
-  padding: 0;
+  padding: 18px 0;
 }
 
 .menu-kecil-kartu.brankas .menu-kecil-isi {
   /* 272 - 2x12 = 248, sama dengan lebar baris di sidebar */
-  padding: 12px;
+  padding: 0 12px;
 }
 
 .menu-kecil-kartu.brankas .judul-bagian {
@@ -4253,7 +4262,7 @@ textarea:focus-visible,
 
 /* isi kartu semat lainnya */
 .menu-kecil-kartu.semat-lain .menu-kecil-isi {
-  padding: 8px;
+  padding: 0 8px;
 }
 
 .menu-kecil-kartu.semat-lain {
@@ -7061,4 +7070,32 @@ html.tema-beralih *::after {
   .menu-kecil-isi .nav-item {
     transition: none;
   }
+}
+
+
+/* ---------- batang gulir kartu mengambang ----------
+   Batang gulir selalu memanjang setinggi kotak gulirnya. Karena itu
+   pemendekannya TIDAK bisa lewat `::-webkit-scrollbar-track { margin }` —
+   Chromium mengabaikan properti itu (sudah dicoba, tidak mengubah apa pun).
+   Yang bekerja: kotak gulirnya sendiri dibuat lebih pendek dari kartu lewat
+   `padding` atas-bawah pada `.menu-kecil-kartu`, sehingga batangnya berhenti
+   16 px sebelum sudut melengkung.
+   Lebar 10 px dan bentuk kapsul tetap diatur di sini. */
+.menu-kecil-isi::-webkit-scrollbar {
+  width: 10px;
+}
+
+.menu-kecil-isi::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menu-kecil-isi::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--teks-3) 38%, transparent);
+  border: 3px solid transparent;
+  border-radius: var(--sudut-pil);
+  background-clip: content-box;
+}
+
+.menu-kecil-isi::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--teks-3) 62%, transparent);
 }
