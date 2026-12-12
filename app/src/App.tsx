@@ -415,7 +415,7 @@ export default function App() {
         onNode={() => ubah({ tampilan: 'node' })}
         kecil={
           <>
-            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas" tarik>
+            <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
               {/* kepala kartu memakai kelas yang sama dengan sidebar, supaya
                   huruf, jarak, dan tombol tambah persis sama */}
               <div className="judul-bagian">
@@ -659,7 +659,7 @@ export default function App() {
           onKeluarNode={() => ubah({ tampilan: 'daftar' })}
           menu={
             <>
-              <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas" tarik>
+              <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
                 <div className="judul-bagian">{t('nav.brankas')}</div>
                 <button
                   className={'nav-item' + (brankasAktif === null ? ' aktif' : '')}
