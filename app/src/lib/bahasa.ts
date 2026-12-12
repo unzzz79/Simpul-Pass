@@ -825,6 +825,18 @@ const TEKS: Record<string, Empat> = {
     '{nama} のアカウントを開く',
     '打开 {nama} 账户',
   ],
+  'detail.node.lepas': [
+    'Lepas tautan ke {nama}',
+    'Remove the link to {nama}',
+    '{nama} へのリンクを外す',
+    '取消与 {nama} 的关联',
+  ],
+  'kabar.tautan.lepas': [
+    'Tautan ke {nama} dilepas.',
+    'Link to {nama} removed.',
+    '{nama} へのリンクを外しました。',
+    '已取消与 {nama} 的关联。',
+  ],
   'kabar.tag.ada': [
     'Tag itu sudah ada.',
     'That tag already exists.',

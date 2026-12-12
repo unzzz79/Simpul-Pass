@@ -7174,3 +7174,54 @@ textarea.galat-medan:focus {
     animation: none !important;
   }
 }
+
+/*
+ * Pil tautan manual + tombol lepas.
+ *
+ * Tombol lepas tidak boleh berada di dalam `<button>` pil (bersarang tidak
+ * sah), jadi pembungkus `<span class="pil ...">` yang tampil sebagai pil utuh
+ * dan berisi dua tombol: satu untuk membuka akun, satu untuk melepas tautan.
+ * Warna pil tetap dari kelas `warna-N` pada pembungkus.
+ */
+.pil-wrap {
+  padding-right: 3px;
+}
+
+.pil-utama {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pil-lepas {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.pil-lepas:hover,
+.pil-lepas:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pil-lepas { transition: none; }
+}

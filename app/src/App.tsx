@@ -314,6 +314,17 @@ export default function App() {
     await vault.ubah(pilihAkun, { tautan: [...(pilihAkun.tautan ?? []), judul] })
   }
 
+  /*
+   * Lepas tautan manual. `nodes` tidak disentuh: isinya hasil hitung Rust dan
+   * akan kembali sendiri. Karena pil tautan dan pil node tampil sama, pemakai
+   * tidak perlu tahu bedanya — yang penting tautan yang salah bisa dibuang.
+   */
+  const lepasTautan = async (item: Item, judul: string) => {
+    const sisa = (item.tautan ?? []).filter((x) => x !== judul)
+    await vault.ubah(item, { tautan: sisa })
+    kabar(t('kabar.tautan.lepas', { nama: judul }), 'biasa')
+  }
+
   const simpanTag = async (nama: string) => {
     if (!tagBaru) return
     const ada = tagBaru.tags.some((x) => x.toLowerCase() === nama.toLowerCase())
@@ -586,6 +597,7 @@ export default function App() {
               onTag={() => itemAktif && tambahTag(itemAktif)}
               onHubungkan={() => itemAktif && setPilihAkun(itemAktif)}
               onBukaNode={bukaNode}
+              onLepasNode={(judul) => itemAktif && void lepasTautan(itemAktif, judul)}
             />
             </LembarDetail>
           </>

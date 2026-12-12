@@ -33,6 +33,8 @@ type Props = {
   onHubungkan: () => void
   /** pindah ke item lain lewat pil node (judul item tujuan) */
   onBukaNode: (judul: string) => void
+  /** lepas tautan manual ke item lain */
+  onLepasNode: (judul: string) => void
 }
 
 /** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
@@ -49,6 +51,7 @@ export function PanelDetail({
   onTag,
   onHubungkan,
   onBukaNode,
+  onLepasNode,
 }: Props) {
   const [menu, setMenu] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
@@ -535,17 +538,38 @@ export function PanelDetail({
         <div id="kartu-tag-isi" className={'lipat' + (tagBuka ? ' terbuka' : '')}>
           <div className="lipat-dalam">
             <div className="pil-baris">
+              {/*
+                * Tautan manual bisa dilepas; node otomatis tidak.
+                *
+                * `nodes` dihitung ulang Rust setiap simpan (node.rs), jadi
+                * tombol lepas di sana hanya akan menghapusnya sampai simpan
+                * berikutnya. `tautan` milik pemakai, jadi hanya pil ini yang
+                * mendapat tombol silang.
+                */}
               {(item.tautan ?? []).map((n, i) => (
-                <button
+                <span
                   key={`tautan-${n}`}
-                  type="button"
-                  className={`pil pil-node pil-klik warna-${i % 4}`}
-                  title={t('detail.node.buka', { nama: n })}
-                  onClick={() => onBukaNode(n)}
+                  className={`pil pil-node pil-klik pil-wrap warna-${i % 4}`}
                 >
-                  <span className="dot" />
-                  {n}
-                </button>
+                  <button
+                    type="button"
+                    className="pil-utama"
+                    title={t('detail.node.buka', { nama: n })}
+                    onClick={() => onBukaNode(n)}
+                  >
+                    <span className="dot" />
+                    {n}
+                  </button>
+                  <button
+                    type="button"
+                    className="pil-lepas"
+                    title={t('detail.node.lepas', { nama: n })}
+                    aria-label={t('detail.node.lepas', { nama: n })}
+                    onClick={() => onLepasNode(n)}
+                  >
+                    <Ikon ikon={IKON.silang} size={11} />
+                  </button>
+                </span>
               ))}
               {(item.nodes ?? []).map((n, i) => (
                 <button
