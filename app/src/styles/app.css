@@ -690,6 +690,17 @@ input[type='password']::-webkit-textfield-decoration-container {
   transform: none;
 }
 
+/*
+ * Keadaan awal tanpa transisi.
+ *
+ * Dipakai sesaat saat baris baru dipasang: baris itu sudah terlanjur dilukis
+ * penuh, jadi tanpa ini ia memudar TURUN dulu (1 -> 0) sebelum animasi masuk
+ * dimulai. Terukur pada kartu brankas: 1,00 -> 0,28 -> 0 -> naik.
+ */
+.siap-muncul.segera {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .siap-muncul {
     opacity: 1;

@@ -35,6 +35,9 @@ const TUNDA_AMATI = 60
 const SELEKTOR = [
   '.daftar-isi .baris',
   '.daftar-nav .nav-item',
+  /* kartu mengambang brankas & menu: dirender lewat portal ke <body>,
+     jadi tidak pernah cocok dengan `.daftar-nav` di atas */
+  '.menu-kecil-isi .nav-item',
   '.monitor-baris',
   '.set-baris',
 ].join(', ')
@@ -113,9 +116,21 @@ export function useMunculDaftar() {
     const siapkan = (el: HTMLElement) => {
       if (el.dataset.munculSiap === '1') return
       el.dataset.munculSiap = '1'
-      el.classList.add('siap-muncul')
+      /*
+       * `segera` mematikan transisi sesaat.
+       *
+       * Baris baru (kartu mengambang yang baru dibuka, hasil saringan baru)
+       * sudah terlanjur dilukis penuh sebelum kelas ini terpasang, sehingga
+       * memudarkannya ke 0 berjalan sebagai animasi 1 -> 0 lebih dulu. Terukur
+       * pada kartu brankas: opacity 1,00 -> 0,28 -> 0 -> baru naik. Itu yang
+       * terlihat seperti kedip. Dengan transisi dimatikan sesaat, opacity
+       * langsung 0 tanpa fase turun, lalu animasi masuk berjalan normal.
+       */
+      el.classList.add('siap-muncul', 'segera')
       window.setTimeout(() => {
-        if (el.isConnected && el.dataset.munculSiap === '1') amat.observe(el)
+        if (!el.isConnected || el.dataset.munculSiap !== '1') return
+        el.classList.remove('segera')
+        amat.observe(el)
       }, TUNDA_AMATI)
     }
 
@@ -151,7 +166,7 @@ export function useMunculDaftar() {
       mutasi.disconnect()
       document.removeEventListener('transitionend', pantau, true)
       document.querySelectorAll<HTMLElement>('.siap-muncul').forEach((el) => {
-        el.classList.remove('siap-muncul', 'muncul')
+        el.classList.remove('siap-muncul', 'muncul', 'segera')
         el.style.removeProperty('transition-delay')
         delete el.dataset.munculSiap
       })
