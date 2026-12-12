@@ -27,6 +27,8 @@ import {
   Lock,
   Mail,
   Moon,
+  Minus,
+  Square,
   Pencil,
   Pin,
   Plus,
@@ -83,6 +85,11 @@ export function Ikon({ ikon: I, size = 16, tebal, className }: Props) {
 
 export const IKON = {
   cari: Search,
+  /* tombol jendela: garis untuk minimize, kotak untuk maksimalkan,
+     salinan bertumpuk untuk memulihkan (bentuk khas tiang Windows) */
+  minim: Minus,
+  maksim: Square,
+  pulih: Copy,
   kotakEmpat,
   tambah: Plus,
   unduh: Download,

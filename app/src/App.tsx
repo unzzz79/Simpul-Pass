@@ -25,6 +25,7 @@ import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
+import { BilahJendela } from './komponen/BilahJendela'
 import { KanvasNode } from './komponen/KanvasNode'
 import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
@@ -396,18 +397,26 @@ export default function App() {
   if (vault.frasaBaru)
     return <FrasePemulihan frasa={vault.frasaBaru} onSelesai={vault.selesaiFrasa} />
 
+  /*
+   * Layar kunci juga jendela tanpa dekorasi: tanpa tiang, tidak ada cara
+   * menutup atau memindahkan jendela saat brankas masih terkunci. Seluruh
+   * layar dipakai sebagai area seret, tombol jendela menempel di kanan atas.
+   */
   if (vault.gerbang !== null)
     return (
-      <Gerbang
-        mode={vault.gerbang}
-        onKirim={vault.bukaDengan}
-        onPulih={vault.pulihDengan}
-        onPulihBaru={vault.pulihDenganKunciBaru}
-        onBersih={vault.bersihkanGalat}
-        galat={vault.galat}
-        sibuk={vault.sibuk}
-        key={vault.gerbang}
-      />
+      <div className="layar-kunci" data-tauri-drag-region="deep">
+        <Gerbang
+          mode={vault.gerbang}
+          onKirim={vault.bukaDengan}
+          onPulih={vault.pulihDengan}
+          onPulihBaru={vault.pulihDenganKunciBaru}
+          onBersih={vault.bersihkanGalat}
+          galat={vault.galat}
+          sibuk={vault.sibuk}
+          key={vault.gerbang}
+        />
+        <BilahJendela />
+      </div>
     )
 
   return (

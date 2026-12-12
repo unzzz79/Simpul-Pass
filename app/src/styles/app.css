@@ -285,6 +285,62 @@ input[type='password']::-webkit-textfield-decoration-container {
   padding: 0 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--garis);
+  /*
+   * Jendela tanpa dekorasi Windows: kepala ini sekaligus tiang jendela.
+   * `user-select: none` mencegah teks tersorot saat pemakai menyeret, dan
+   * `app-region: no-drag` tidak dipakai — penyeretan ditangani Tauri lewat
+   * atribut `data-tauri-drag-region="deep"` yang mengabaikan elemen klik.
+   */
+  user-select: none;
+}
+
+/*
+ * Tombol jendela sendiri (minimize / maksimalkan / tutup).
+ *
+ * Ukuran mengikuti kebiasaan Windows (46x32) supaya terasa sama dengan tiang
+ * bawaan. Tombol tutup merah hanya saat disorot, bukan selalu, karena jendela
+ * ini dipakai seharian.
+ */
+.bilah-jendela {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  margin: 0 -16px 0 0;
+}
+
+.bj-tombol {
+  width: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teks-lemah);
+  cursor: default;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.bj-tombol:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--teks);
+}
+
+.bj-tombol:active {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.bj-tutup:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.bj-tutup:active {
+  background: #b0261a;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bj-tombol { transition: none; }
 }
 
 .lampu {
@@ -7224,4 +7280,21 @@ textarea.galat-medan:focus {
 
 @media (prefers-reduced-motion: reduce) {
   .pil-lepas { transition: none; }
+}
+
+/* Layar kunci (jendela tanpa dekorasi): seluruh layar bisa dipakai menyeret,
+   tombol jendela menempel di kanan atas. */
+.layar-kunci {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+}
+
+.layar-kunci .bilah-jendela {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 36px;
+  margin: 0;
+  z-index: 60;
 }

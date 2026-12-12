@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Ikon, IKON } from './Ikon'
 import { Logo } from './Logo'
+import { BilahJendela } from './BilahJendela'
 import { t } from '../lib/bahasa'
 
 type Props = {
@@ -15,8 +16,13 @@ type Props = {
 
 /** Header: merek, pencarian, tombol tampilan node, dan Buat. */
 export function Kepala({ cari, onCari, onBuat, onNode, kecil }: Props) {
+  /*
+   * `deep` = seluruh kepala bisa dipakai menyeret jendela, kecuali elemen yang
+   * memang bisa diklik (input, tombol). Tauri sendiri yang memeriksa itu,
+   * termasuk klik ganda untuk maksimalkan.
+   */
   return (
-    <header className="header">
+    <header className="header" data-tauri-drag-region="deep">
       <div className="merek">
         <Logo ukuran={22} />
         SIMPUL
@@ -44,6 +50,8 @@ export function Kepala({ cari, onCari, onBuat, onNode, kecil }: Props) {
           <Ikon ikon={IKON.tambah} size={14} /> {t('umum.buat')}
         </button>
       </div>
+
+      <BilahJendela />
     </header>
   )
 }
