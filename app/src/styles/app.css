@@ -3906,18 +3906,44 @@ textarea:focus-visible,
   color: var(--teks);
 }
 
+/*
+ * Kartu mengambang. Guliran tidak lagi di kartu ini melainkan di
+ * `.menu-kecil-isi`: kalau kartu sendiri yang menggulir, batang gulirnya
+ * duduk di dalam padding (8 px) dan terlihat melayang, tidak menempel tepi.
+ * Bingkai kartu karena itu hanya memotong sudut, tidak menggulir.
+ */
 .menu-kecil-kartu {
   position: fixed;
   z-index: 60;
-  display: grid;
-  gap: 2px;
-  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
   background: var(--surface);
   border: 1px solid var(--kartu-garis);
   border-radius: var(--sudut-kartu);
   box-shadow: var(--bayang-naik);
   max-height: 70vh;
-  overflow: auto;
+  overflow: hidden;
+}
+
+.menu-kecil-isi {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  border-radius: inherit;
+  /*
+   * Ruang batang gulir selalu dipesan, walau isinya belum perlu digulir.
+   * Tanpa ini isi kartu bergeser 10 px mendatar begitu daftar jadi panjang.
+   */
+  scrollbar-gutter: stable;
+}
+
+/* padding kartu pindah ke dalam kotak gulir */
+.menu-kecil-kartu .menu-kecil-isi {
+  padding: 8px;
 }
 
 .menu-kecil-judul {
@@ -3930,6 +3956,15 @@ textarea:focus-visible,
 /* kartu brankas mengambang memakai ukuran yang sama dengan sidebar:
    kartu 52px, kotak ikon 32px, judul + jumlah bertumpuk */
 .menu-kecil-kartu.brankas {
+  /*
+   * Padding sengaja 0 dan dipindah ke `.menu-kecil-isi` di bawah. Kalau
+   * padding tetap di bingkai kartu, batang gulirnya duduk 12 px di dalam tepi
+   * dan terlihat melayang — persis keluhan yang diperbaiki di sini.
+   */
+  padding: 0;
+}
+
+.menu-kecil-kartu.brankas .menu-kecil-isi {
   /* 272 - 2x12 = 248, sama dengan lebar baris di sidebar */
   padding: 12px;
 }
@@ -4217,8 +4252,11 @@ textarea:focus-visible,
 }
 
 /* isi kartu semat lainnya */
-.menu-kecil-kartu.semat-lain {
+.menu-kecil-kartu.semat-lain .menu-kecil-isi {
   padding: 8px;
+}
+
+.menu-kecil-kartu.semat-lain {
   width: 280px;
 }
 
@@ -7006,5 +7044,21 @@ html.tema-beralih *::after {
   html.tema-beralih *::before,
   html.tema-beralih *::after {
     transition: none !important;
+  }
+}
+
+
+/* ---------- tarik-magnet daftar brankas ----------
+   Baris tertinggal sedikit saat kartu digulir lalu kembali sendiri.
+   Jeda bertingkatnya dipasang dari MenuKecil (per baris), bukan di sini.
+   Kurva ini yang membuat gerakannya berhenti seperti magnet, tidak memantul. */
+.menu-kecil-isi .nav-item {
+  transition: transform 220ms cubic-bezier(.22, .9, .28, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-kecil-isi .nav-item {
+    transition: none;
   }
 }
