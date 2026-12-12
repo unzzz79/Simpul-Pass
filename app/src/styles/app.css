@@ -7119,6 +7119,22 @@ textarea.galat-medan:focus {
    `padding` atas-bawah pada `.menu-kecil-kartu`, sehingga batangnya berhenti
    16 px sebelum sudut melengkung.
    Lebar 10 px dan bentuk kapsul tetap diatur di sini. */
+/*
+ * Kartu menu alat: tanpa batang gulir.
+ *
+ * Isinya tetap (5 baris, terukur isi 235 px di kotak 235 px) sehingga tidak
+ * pernah perlu digulir. Batangnya tetap SEMPAT muncul karena animasi masuk
+ * memakai `translateY(20px)`: transform ikut menambah tinggi area gulir, jadi
+ * selisihnya 20 px lalu menyusut ke 0 dalam 0,7 s - terukur 20 -> 19 -> ... -> 0.
+ * Yang terlihat: batang muncul lalu hilang, dan Kaka menilainya mengganggu.
+ *
+ * Batang disembunyikan hanya pada kartu ini; kartu brankas tetap punya batang
+ * karena isinya bisa puluhan baris.
+ */
+.menu-kecil-kartu:not(.brankas) .menu-kecil-isi::-webkit-scrollbar {
+  width: 0;
+}
+
 .menu-kecil-isi::-webkit-scrollbar {
   width: 10px;
 }
