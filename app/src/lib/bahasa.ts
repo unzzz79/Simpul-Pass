@@ -835,6 +835,35 @@ const TEKS: Record<string, Empat> = {
     '例：仕事、個人',
     '例如：工作、个人',
   ],
+  /* ---------- nama kategori & kelompoknya ---------- */
+  'kategori.kelompok.Umum': ['Umum', 'General', '一般', '通用'],
+  'kategori.kelompok.Teknologi': ['Teknologi', 'Technology', 'テクノロジー', '技术'],
+  'kategori.kelompok.Keuangan': ['Keuangan', 'Finance', '金融', '财务'],
+  'kategori.kelompok.Pribadi': ['Pribadi', 'Personal', '個人', '个人'],
+  'kategori.kelompok.Lama': ['Lama', 'Legacy', '旧形式', '旧类型'],
+  'kategori.login': ['Login', 'Login', 'ログイン', '登录'],
+  'kategori.catatan': ['Catatan', 'Note', 'メモ', '笔记'],
+  'kategori.identitas': ['Identitas', 'Identity', '身元情報', '身份信息'],
+  'kategori.katasandi': ['Kata sandi', 'Password', 'パスワード', '密码'],
+  'kategori.apikey': ['API Key', 'API Key', 'APIキー', 'API 密钥'],
+  'kategori.lisensi': ['Lisensi perangkat lunak', 'Software license', 'ソフトウェアライセンス', '软件许可证'],
+  'kategori.basisdata': ['Basis data', 'Database', 'データベース', '数据库'],
+  'kategori.server': ['Server', 'Server', 'サーバー', '服务器'],
+  'kategori.ssh': ['Kunci SSH', 'SSH key', 'SSHキー', 'SSH 密钥'],
+  'kategori.wifi': ['WiFi', 'WiFi', 'Wi-Fi', 'WiFi'],
+  'kategori.bank': ['Akun bank', 'Bank account', '銀行口座', '银行账户'],
+  'kategori.kartu': ['Kartu kredit', 'Credit card', 'クレジットカード', '信用卡'],
+  'kategori.crypto': ['Wallet crypto', 'Crypto wallet', '暗号資産ウォレット', '加密钱包'],
+  'kategori.sim': ['Surat izin mengemudi', "Driver's license", '運転免許証', '驾驶证'],
+  'kategori.medis': ['Rekam medis', 'Medical record', '診療記録', '病历'],
+  'kategori.keanggotaan': ['Keanggotaan', 'Membership', '会員証', '会员卡'],
+  'kategori.paspor': ['Paspor', 'Passport', 'パスポート', '护照'],
+  'kategori.hadiah': ['Program hadiah', 'Rewards program', 'ポイントプログラム', '奖励计划'],
+  'kategori.ssn': ['Nomor jaminan sosial', 'Social security number', '社会保障番号', '社会安全号码'],
+  'kategori.kontak': ['Kontak', 'Contact', '連絡先', '联系人'],
+  'kategori.alamat': ['Alamat', 'Address', '住所', '地址'],
+  'kategori.passkey': ['Passkey', 'Passkey', 'パスキー', '通行密钥'],
+  'kategori.produk': ['Kunci produk', 'Product key', 'プロダクトキー', '产品密钥'],
 }
 
 let bahasaAktif: Bahasa = 'id'
@@ -895,6 +924,26 @@ export function jumlahItem(n: number): string {
   if (bahasaAktif === 'jp') return `${n}件`
   if (bahasaAktif === 'cn') return `${n}项`
   return `${n} item`
+}
+
+/**
+ * Nama kategori yang mengikuti bahasa aktif.
+ *
+ * Nama di `data/kategori.ts` adalah bahasa Indonesia dan dipakai sebagai
+ * cadangan: kategori baru yang belum punya terjemahan tetap tampil dengan
+ * namanya sendiri, bukan kunci mentah. Dulu panel "Buat item" memakai
+ * `k.nama` langsung sehingga judul kelompok dan nama kategori tetap Indonesia
+ * walau aplikasi sudah diganti ke English/日本語/中文.
+ */
+export function namaKategori(id: string, bawaan: string): string {
+  const baris = TEKS[`kategori.${id}`]
+  return baris ? baris[indeks(bahasaAktif)] ?? bawaan : bawaan
+}
+
+/** Nama kelompok kategori (Umum, Teknologi, ...) dalam bahasa aktif. */
+export function namaKelompok(nama: string): string {
+  const baris = TEKS[`kategori.kelompok.${nama}`]
+  return baris ? baris[indeks(bahasaAktif)] ?? nama : nama
 }
 
 export function jumlahTeks(): number {

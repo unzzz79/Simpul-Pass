@@ -4225,6 +4225,19 @@ textarea:focus-visible,
   border-radius: 7px;
   display: grid;
   place-items: center;
+  background: var(--latar-kat);
+  color: var(--warna-kat);
+}
+
+/*
+ * Mode gelap: latar pastel kategori hampir putih, jadi di atas latar gelap ia
+ * menyilaukan dan ikonnya yang berwarna tua nyaris tidak terbaca. Latarnya
+ * dicampur ke permukaan gelap dan warnanya dinaikkan ke arah putih, memakai
+ * warna kategori itu sendiri sebagai rona. Sama seperti perlakuan `.tile`.
+ */
+:root[data-tema='gelap'] .ikon-kategori {
+  background: color-mix(in srgb, var(--warna-kat) 22%, var(--surface));
+  color: color-mix(in srgb, var(--warna-kat) 62%, #e8edfb);
 }
 
 .teks-kategori {

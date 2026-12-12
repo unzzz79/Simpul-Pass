@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cariKategori } from '../data/kategori'
 import type { Item } from '../hook/useVault'
-import { t } from '../lib/bahasa'
+import { namaKategori, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { IkonKosong } from './IkonKosong'
 import { Tile } from './Tile'
@@ -193,7 +193,7 @@ export function DaftarItem(props: Props) {
                 <div className="nama">
                   <span className="nama-teks">{i.judul}</span>
                 </div>
-                <div className="meta">{i.email || i.domain[0] || cariKategori(i.kategori)?.nama}</div>
+                <div className="meta">{i.email || i.domain[0] || namaKategori(i.kategori, cariKategori(i.kategori)?.nama ?? i.kategori)}</div>
               </span>
               {!pilihMode && aktifId === i.id && <span className="titik" />}
             </button>

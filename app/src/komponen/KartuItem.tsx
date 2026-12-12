@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { cariKategori } from '../data/kategori'
-import { t } from '../lib/bahasa'
+import { namaKategori, t } from '../lib/bahasa'
 import { IsiKategori } from './PilihKategori'
 import { IsiForm } from './FormIsi'
 import { Ikon, IKON } from './Ikon'
@@ -114,7 +114,7 @@ export function KartuItem({
       ? t('form.pilih.kategori')
       : awal?.id
         ? t('form.sunting')
-        : `${t('form.item.baru')} · ${cariKategori(kategori)?.nama ?? kategori}`
+        : `${t('form.item.baru')} · ${namaKategori(kategori, cariKategori(kategori)?.nama ?? kategori)}`
 
   return (
     <>

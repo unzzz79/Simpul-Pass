@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { KATEGORI_BARU } from '../data/kategori'
-import { t } from '../lib/bahasa'
+import { namaKategori, namaKelompok, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
 /**
@@ -54,7 +54,7 @@ export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }
         if (!isi.length) return null
         return (
           <section key={grup} className="kelompok-kategori">
-            <h4 className="judul-kelompok">{grup}</h4>
+            <h4 className="judul-kelompok">{namaKelompok(grup)}</h4>
             <div className="grid-kategori">
               {isi.map((k) => (
                 <button
@@ -65,12 +65,23 @@ export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }
                 >
                   <span
                     className="ikon-kategori"
-                    style={{ background: k.latar, color: k.warna }}
+                    /*
+                     * Warna diserahkan ke CSS lewat variabel, bukan dipasang
+                     * langsung. Latar pastel (#EFF6FF) hampir putih, jadi di
+                     * mode gelap ia menyilaukan; CSS mencampurnya ke permukaan
+                     * gelap memakai warna kategori itu sendiri.
+                     */
+                    style={
+                      {
+                        '--warna-kat': k.warna,
+                        '--latar-kat': k.latar,
+                      } as CSSProperties
+                    }
                   >
                     <k.ikon size={17} strokeWidth={1.9} />
                   </span>
                   <span className="teks-kategori">
-                    <NamaKategori teks={k.nama} />
+                    <NamaKategori teks={namaKategori(k.id, k.nama)} />
                   </span>
                 </button>
               ))}

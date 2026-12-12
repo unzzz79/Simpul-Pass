@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cariKategori } from '../data/kategori'
+import { namaKategori } from '../lib/bahasa'
 import { faviconDomain } from '../lib/ikon'
 import { Ikon, IKON } from './Ikon'
 
@@ -49,7 +50,7 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
         overflow: 'hidden',
         padding: 0,
       }}
-      title={k?.nama ?? kategori}
+      title={namaKategori(kategori, k?.nama ?? kategori)}
     >
       {pakaiGambar ? (
         <img

@@ -8,7 +8,7 @@ import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
 import { bacaIkon } from '../lib/ikon'
-import { contoh, t } from '../lib/bahasa'
+import { contoh, namaKategori, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
@@ -545,5 +545,6 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
 /** Nama kategori untuk kepala kartu. */
 export function judulKategori(kategori: string) {
-  return cariKategori(kategori)?.nama ?? kategori
+  const k = cariKategori(kategori)
+  return k ? namaKategori(k.id, k.nama) : kategori
 }
