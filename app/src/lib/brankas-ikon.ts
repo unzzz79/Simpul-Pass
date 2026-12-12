@@ -3,6 +3,7 @@ import {
   Archive,
   Baby,
   Banknote,
+  Bitcoin,
   Bookmark,
   BookOpen,
   Briefcase,
@@ -46,7 +47,6 @@ import {
   Printer,
   Router,
   Scale,
-  Scissors,
   Server,
   ShieldCheck,
   ShoppingBag,
@@ -93,7 +93,7 @@ export const IKON_BRANKAS: { id: string; ikon: LucideIcon; nama: string }[] = [
   { id: 'server', ikon: Server, nama: 'Server' },
   { id: 'kamera', ikon: Camera, nama: 'Kamera' },
   { id: 'seni', ikon: Palette, nama: 'Seni' },
-  { id: 'kriya', ikon: Scissors, nama: 'Kriya' },
+  { id: 'bitcoin', ikon: Bitcoin, nama: 'Bitcoin' },
   { id: 'perkakas', ikon: Wrench, nama: 'Perkakas' },
   { id: 'sehat', ikon: Stethoscope, nama: 'Sehat' },
   { id: 'hukum', ikon: Scale, nama: 'Hukum' },
@@ -164,7 +164,14 @@ export const WARNA_BRANKAS: { id: string; nilai: string; nama: string }[] = [
 ]
 
 export function ikonBrankas(id: string): LucideIcon {
-  return IKON_BRANKAS.find((i) => i.id === id)?.ikon ?? Briefcase
+  /*
+   * `kriya` adalah id lama ikon gunting. Brankas yang dibuat sebelum ikon ini
+   * diganti ke Bitcoin masih menyimpan id itu; tanpa padanan di sini ikonnya
+   * jatuh ke kopral default (koper) dan terlihat seperti berubah sendiri.
+   */
+  const lama: Record<string, string> = { kriya: 'bitcoin' }
+  const kunci = lama[id] ?? id
+  return IKON_BRANKAS.find((i) => i.id === kunci)?.ikon ?? Briefcase
 }
 
 export function warnaBrankas(nilai?: string): string {
