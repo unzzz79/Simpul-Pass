@@ -6984,3 +6984,27 @@ textarea.galat-medan:focus {
     animation: none;
   }
 }
+
+
+/* ---------- peralihan tema ----------
+   Kelas ini hanya hidup 320 ms setiap kali tema berganti. Tanpa batas waktu,
+   transisi ikut memperlambat hover, fokus, dan ketikan. */
+
+html.tema-beralih *,
+html.tema-beralih *::before,
+html.tema-beralih *::after {
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    border-color 240ms ease,
+    fill 240ms ease,
+    stroke 240ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tema-beralih *,
+  html.tema-beralih *::before,
+  html.tema-beralih *::after {
+    transition: none !important;
+  }
+}

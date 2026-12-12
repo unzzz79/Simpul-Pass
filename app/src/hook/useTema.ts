@@ -36,6 +36,17 @@ export function useTema() {
   useEffect(() => {
     document.documentElement.dataset.tema = tema
     localStorage.setItem(KUNCI, pilihan)
+
+    /*
+     * Warna tidak bisa dianimasikan dengan sendirinya: mengganti atribut
+     * `data-tema` menukar seluruh variabel dalam satu frame. Kelas sementara
+     * ini menyalakan transisi warna selama 320 ms, lalu dilepas lagi —
+     * kalau dibiarkan, setiap hover dan setiap ketikan ikut tertunda.
+     */
+    const akar = document.documentElement
+    akar.classList.add('tema-beralih')
+    const jeda = window.setTimeout(() => akar.classList.remove('tema-beralih'), 320)
+    return () => window.clearTimeout(jeda)
   }, [tema, pilihan])
 
   const balik = () => setPilihan(tema === 'gelap' ? 'terang' : 'gelap')
