@@ -661,6 +661,43 @@ input[type='password']::-webkit-textfield-decoration-container {
   align-content: start;
 }
 
+/* ---------- animasi daftar: fade slide up ----------
+   Mengikuti demo Rea: baris mulai 0 px opacity + 20 px ke bawah, lalu masuk
+   0,5 s dengan jeda 50 ms per baris (jeda dipasang JS per kelompok).
+
+   Keadaan awal sengaja TIDAK ditulis di sini melainkan lewat kelas
+   `siap-muncul` yang dipasang skrip. Kalau `opacity: 0` ada di CSS dan
+   IntersectionObserver gagal jalan, seluruh daftar tampil kosong - pernah
+   terjadi di WebView2 saat jendela tersembunyi. */
+
+.siap-muncul {
+  opacity: 0;
+  transform: translateY(20px);
+  /*
+   * `!important` di sini bukan kelalaian. Baris sudah punya transisi sendiri
+   * (transform 120 ms untuk umpan balik klik, warna 140 ms). Tanpa prioritas,
+   * transisi itu yang dipakai dan `opacity` tidak ikut dianimasikan - terukur
+   * baris melompat 0 ke 1 dalam 5 ms. Kelas ini dilepas setelah animasi
+   * selesai, jadi hover kembali normal.
+   */
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease !important;
+}
+
+.siap-muncul.muncul {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .siap-muncul {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ---------- animasi daftar ---------- */
 
 /* wadah gulir: jadi acuan tepi yang memudar, tanpa mengubah tata letak */

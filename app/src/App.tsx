@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBahasa } from './hook/useBahasa'
 import { usePengaturan } from './hook/usePengaturan'
 import { useGulirLembut } from './hook/useGulirLembut'
+import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -49,6 +50,7 @@ export default function App() {
   const { pengaturan, ubah } = usePengaturan()
   const { tema, pilihan, setPilihan, balik: balikTema } = useTema()
   useGulirLembut()
+  useMunculDaftar()
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()

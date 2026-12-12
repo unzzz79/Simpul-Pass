@@ -8,17 +8,16 @@ import { useEffect } from 'react'
  * mengambang) dan jumlahnya berubah-ubah. Pendengar mencari wadah bergulir
  * terdekat dari kursor, jadi wadah baru otomatis ikut.
  *
- * Nilai: glide 0.12, pengali 1.0. Angka ini hasil uji untuk 250 px
- * (satu klik roda 100 px x 2.5): glide 0.04 -> 2,63 s, 0.12 -> 0,85 s,
- * 0.25 -> 0,38 s. 0.04 terasa menggantung (rata-rata 95 px/detik) dan di
- * kartu brankas yang rentangnya 57 px satu klik langsung mentok.
+ * Nilai mengikuti demo Rea: glide 0.04, pengali 2.5. Artinya satu klik roda
+ * 60 px meluncur sejauh 150 px target dan masih bergerak sekitar 1,1 detik
+ * setelah roda berhenti. Jangan diganti tanpa perintah Kaka.
  */
 
 /** Faktor lerp per bingkai. Kecil = meluncur lebih jauh. */
-const GLIDE = 0.12
+const GLIDE = 0.04
 
-/** Pengali jarak roda. 1.0 = sejauh roda aslinya. */
-const PENGGALI = 1
+/** Pengali jarak roda. 2.5 = dua setengah kali jarak roda aslinya. */
+const PENGGALI = 2.5
 
 /** Sisa jarak di bawah ini dianggap selesai (px). */
 const AMBANG = 0.4
