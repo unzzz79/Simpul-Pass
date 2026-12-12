@@ -5,10 +5,12 @@ export type Pengaturan = {
   autoKunci: number
   /** detik sebelum isi clipboard dibersihkan; 0 = tidak dibersihkan */
   klipDetik: number
+  /** cara memandang brankas: baris item, atau kanvas node */
+  tampilan: 'daftar' | 'node'
 }
 
 const KUNCI = 'simpul-pengaturan'
-const BAWAAN: Pengaturan = { autoKunci: 5, klipDetik: 30 }
+const BAWAAN: Pengaturan = { autoKunci: 5, klipDetik: 30, tampilan: 'daftar' }
 
 function baca(): Pengaturan {
   try {
@@ -18,6 +20,7 @@ function baca(): Pengaturan {
     return {
       autoKunci: typeof isi.autoKunci === 'number' ? isi.autoKunci : BAWAAN.autoKunci,
       klipDetik: typeof isi.klipDetik === 'number' ? isi.klipDetik : BAWAAN.klipDetik,
+      tampilan: isi.tampilan === 'node' ? 'node' : 'daftar',
     }
   } catch {
     return BAWAAN

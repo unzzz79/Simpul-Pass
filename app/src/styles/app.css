@@ -6514,3 +6514,473 @@ textarea.galat-medan:focus {
     animation-duration: 1ms;
   }
 }
+
+/* ============================================================
+   Tampilan node — kanvas mengambang
+   Semua kendali melayang di atas kanvas: header, sidebar, daftar,
+   dan panel detail disembunyikan. Yang tersisa hanya kanvas.
+   ============================================================ */
+
+.jendela-node {
+  /* header dan isi disembunyikan, kanvas mengisi seluruh jendela */
+  grid-template-rows: 1fr;
+}
+
+.jendela-node > .header,
+.jendela-node > .isi,
+.jendela-node > .pon-kepala,
+.jendela-node > .pon-nav,
+.jendela-node > .pon-fab {
+  display: none;
+}
+
+.kanvas-node {
+  position: relative;
+  grid-row: 1 / -1;
+  /*
+   * Di bawah 700px `.jendela` berubah dari grid menjadi flex kolom. Tanpa
+   * flex: 1 kanvas ikut menyusut jadi 0 px — terukur tinggi 0 sebelum ini.
+   */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--latar);
+  /*
+   * Kisi titik digambar dengan gradien, bukan berkas gambar: ikut warna tema
+   * dan tidak perlu diunduh.
+   */
+  background-image: radial-gradient(var(--garis) 1px, transparent 1px);
+  background-size: 24px 24px;
+  animation: kanvas-masuk 260ms cubic-bezier(.2,.8,.3,1) both;
+}
+
+@keyframes kanvas-masuk {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- kendali mengambang ---------- */
+
+.kn-atas {
+  position: absolute;
+  top: var(--jarak-4);
+  left: var(--jarak-4);
+  right: var(--jarak-4);
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.kn-atas > * {
+  pointer-events: auto;
+}
+
+.kn-kiri {
+  display: flex;
+  gap: var(--jarak-1);
+  padding: 5px;
+  border-radius: var(--sudut-pil);
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  box-shadow: var(--bayang-naik);
+}
+
+/* tombol di dalam kapsul mengambang tidak perlu bingkai sendiri */
+.kn-kiri .btn-ikon {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+}
+
+.kn-kiri .btn-ikon:hover {
+  background: var(--surface-2);
+}
+
+/* MenuKecil membungkus tombolnya dalam span — ratakan di dalam kapsul */
+.kn-kiri .menu-kecil {
+  display: inline-flex;
+}
+
+.kn-cari {
+  flex: none;
+  width: min(420px, 40vw);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  height: var(--tinggi-kontrol);
+  padding: 0 var(--jarak-3);
+  border-radius: var(--sudut-pil);
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  box-shadow: var(--bayang-naik);
+  color: var(--teks-3);
+}
+
+.kn-cari:focus-within {
+  border-color: var(--aksen-garis);
+  box-shadow: var(--bayang-naik), var(--cincin);
+}
+
+.kn-cari-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--teks);
+  font-family: inherit;
+  font-size: var(--huruf-kecil);
+}
+
+.kn-cari-input::placeholder {
+  color: var(--teks-lemah);
+}
+
+.kn-cari-hapus {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--teks-3);
+  cursor: pointer;
+}
+
+.kn-buat {
+  position: absolute;
+  right: var(--jarak-4);
+  bottom: var(--jarak-4);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  height: 44px;
+  padding: 0 var(--jarak-4);
+  border: none;
+  border-radius: var(--sudut-pil);
+  background: var(--aksen-latar);
+  color: var(--di-aksen);
+  font-family: inherit;
+  font-size: var(--huruf-kecil);
+  font-weight: var(--tebal-label);
+  cursor: pointer;
+  box-shadow: 0 10px 28px -8px rgba(31, 79, 216, 0.5);
+  transition: transform 140ms cubic-bezier(.2,.8,.3,1), box-shadow 140ms;
+}
+
+.kn-buat:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px -8px rgba(31, 79, 216, 0.55);
+}
+
+.kn-buat:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* ---------- daftar hub ---------- */
+
+.kn-kepala {
+  position: absolute;
+  top: calc(var(--jarak-4) + 58px);
+  left: var(--jarak-4);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 300px;
+}
+
+.kn-kepala b {
+  font-size: var(--huruf-dasar);
+  font-weight: var(--tebal-judul);
+  color: var(--teks);
+}
+
+.kn-kepala span {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  line-height: 1.45;
+}
+
+.kn-pusat-daun {
+  position: absolute;
+  inset: 0;
+}
+
+.kn-hub {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: var(--jarak-2) var(--jarak-3);
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-panel);
+  background: var(--surface);
+  box-shadow: var(--bayang-kartu);
+  cursor: pointer;
+  font-family: inherit;
+  animation: hub-muncul 300ms cubic-bezier(.2,.8,.3,1) both;
+  transition: border-color 140ms, box-shadow 140ms, transform 140ms;
+}
+
+@keyframes hub-muncul {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.kn-hub:hover {
+  border-color: var(--aksen-garis);
+  box-shadow: var(--bayang-naik);
+  z-index: 3;
+}
+
+.kn-hub-biji {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--aksen-muda);
+  border: 1.5px solid var(--aksen-garis);
+  color: var(--aksen-teks);
+  font-size: 15px;
+  font-weight: var(--tebal-judul);
+}
+
+.kn-hub-nama {
+  font-size: var(--huruf-mikro);
+  font-weight: var(--tebal-label);
+  color: var(--teks);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kn-hub-jml {
+  font-size: 11px;
+  color: var(--teks-3);
+}
+
+/* ---------- radial ---------- */
+
+.kn-radial {
+  position: absolute;
+  inset: 0;
+}
+
+.kn-garis {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.kn-tali {
+  stroke: var(--garis);
+  stroke-width: 1;
+  transition: stroke 160ms;
+}
+
+.kn-tali.nyala {
+  stroke: var(--aksen-teks);
+  stroke-width: 1.4;
+}
+
+.kn-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.4px solid var(--garis-layang);
+  background: var(--surface);
+  cursor: pointer;
+  animation: dot-muncul 260ms cubic-bezier(.2,.8,.3,1) both;
+  transition: border-color 140ms, background-color 140ms, width 140ms, height 140ms;
+}
+
+@keyframes dot-muncul {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.kn-dot:hover,
+.kn-dot.nyala {
+  width: 15px;
+  height: 15px;
+  border-color: var(--aksen-teks);
+  border-width: 2px;
+  background: var(--aksen-muda);
+  z-index: 3;
+}
+
+.kn-label {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px var(--jarak-2);
+  border-radius: var(--sudut-kontrol);
+  background: var(--surface);
+  border: 1px solid var(--garis-layang);
+  box-shadow: var(--bayang-kartu);
+  color: var(--teks);
+  font-size: 11.5px;
+  font-weight: var(--tebal-label);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: label-muncul 120ms ease-out both;
+}
+
+@keyframes label-muncul {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.kn-dot-pusat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kn-pusat-lingkar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--aksen-garis);
+  box-shadow: var(--bayang-naik);
+  color: var(--aksen-teks);
+}
+
+.kn-dot-pusat b {
+  font-size: var(--huruf-kecil);
+  font-weight: var(--tebal-judul);
+  color: var(--teks);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kn-dot-pusat span {
+  font-size: 11px;
+  color: var(--teks-3);
+}
+
+.kn-kembali {
+  position: absolute;
+  left: var(--jarak-4);
+  bottom: var(--jarak-4);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 var(--jarak-3);
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-pil);
+  background: var(--surface);
+  box-shadow: var(--bayang-naik);
+  color: var(--teks-2);
+  font-family: inherit;
+  font-size: var(--huruf-mikro);
+  font-weight: var(--tebal-label);
+  cursor: pointer;
+}
+
+.kn-kembali:hover {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-garis);
+}
+
+@media (max-width: 900px) {
+  .kn-cari {
+    width: min(300px, 46vw);
+  }
+  .kn-kepala {
+    max-width: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kanvas-node,
+  .kn-hub,
+  .kn-dot,
+  .kn-label {
+    animation: none;
+  }
+  .kn-buat,
+  .kn-hub,
+  .kn-dot {
+    transition: none;
+  }
+}
+
+/* ---------- peralihan kembali ke daftar ----------
+   Kanvas punya animasi masuk; tanpa pasangan, kembali ke daftar terasa
+   melompat. Keduanya sama-sama 260 ms dan kurvanya sama. */
+
+.jendela > .isi,
+.jendela > .header {
+  animation: balik-daftar 220ms cubic-bezier(.2,.8,.3,1) both;
+}
+
+@keyframes balik-daftar {
+  from {
+    opacity: 0;
+    transform: scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jendela > .isi,
+  .jendela > .header {
+    animation: none;
+  }
+}

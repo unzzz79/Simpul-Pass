@@ -23,6 +23,7 @@ import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
+import { KanvasNode } from './komponen/KanvasNode'
 import { Monitor } from './komponen/Monitor'
 import { PanelDetail } from './komponen/PanelDetail'
 import { Pengaturan } from './komponen/Pengaturan'
@@ -395,7 +396,7 @@ export default function App() {
     )
 
   return (
-    <div className="jendela">
+    <div className={'jendela' + (pengaturan.tampilan === 'node' ? ' jendela-node' : '')}>
       <KepalaPonsel
         jumlah={vault.items.length}
         judul={brankasAktif ?? t('nav.semua')}
@@ -411,6 +412,7 @@ export default function App() {
         cari={cari}
         onCari={setCari}
         onBuat={tombolBuat}
+        onNode={() => ubah({ tampilan: 'node' })}
         kecil={
           <>
             <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
@@ -647,6 +649,76 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {pengaturan.tampilan === 'node' && (
+        <KanvasNode
+          items={vault.items}
+          cari={cari}
+          onCari={setCari}
+          onBuat={tombolBuat}
+          onKeluarNode={() => ubah({ tampilan: 'daftar' })}
+          menu={
+            <>
+              <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
+                <div className="judul-bagian">{t('nav.brankas')}</div>
+                <button
+                  className={'nav-item' + (brankasAktif === null ? ' aktif' : '')}
+                  onClick={() => setBrankasAktif(null)}
+                >
+                  <span className="ikon-kat ikon-semua"><Ikon ikon={IKON.simpul} size={16} /></span>
+                  <span className="nav-teks"><span className="nav-nama">{t('nav.semua')}</span></span>
+                </button>
+                {vault.brankas.map((b) => (
+                  <button
+                    key={b}
+                    className={'nav-item' + (brankasAktif === b ? ' aktif' : '')}
+                    onClick={() => setBrankasAktif(b)}
+                  >
+                    <span
+                      className="ikon-kat"
+                      style={{
+                        background: (vault.gayaBrankas[b]?.warna ?? '#1f4fd8') + '1A',
+                        color: vault.gayaBrankas[b]?.warna ?? '#1f4fd8',
+                      }}
+                    >
+                      <Ikon ikon={ikonBrankas(vault.gayaBrankas[b]?.ikon)} size={15} />
+                    </span>
+                    <span className="nav-teks"><span className="nav-nama">{b}</span></span>
+                  </button>
+                ))}
+              </MenuKecil>
+
+              <MenuKecil ikon={IKON.daftarCentang} label={t('nav.menu')} lebar={232}>
+                <div className="menu-kecil-judul">{t('nav.menu')}</div>
+                <button className="nav-item" onClick={() => { setLayar('monitor'); ubah({ tampilan: 'daftar' }) }}>
+                  <span className="ikon-kat"><Ikon ikon={IKON.monitor} size={15} /></span>
+                  <span className="nav-teks"><span className="nav-nama">{t('nav.monitor')}</span></span>
+                </button>
+                <button className="nav-item" onClick={() => { setLayar('sampah'); ubah({ tampilan: 'daftar' }) }}>
+                  <span className="ikon-kat"><Ikon ikon={IKON.sampah} size={15} /></span>
+                  <span className="nav-teks"><span className="nav-nama">{t('nav.sampah')}</span></span>
+                </button>
+                <button className="nav-item" onClick={() => void vault.kunci()}>
+                  <span className="ikon-kat"><Ikon ikon={IKON.kunci} size={15} /></span>
+                  <span className="nav-teks"><span className="nav-nama">{t('nav.kunci')}</span></span>
+                </button>
+                <button className="nav-item" onClick={balikTema}>
+                  <span className="ikon-kat">
+                    <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={15} />
+                  </span>
+                  <span className="nav-teks">
+                    <span className="nav-nama">{tema === 'gelap' ? t('nav.terang') : t('nav.gelap')}</span>
+                  </span>
+                </button>
+                <button className="nav-item" onClick={() => { setLayar('setelan'); ubah({ tampilan: 'daftar' }) }}>
+                  <span className="ikon-kat"><Ikon ikon={IKON.gerigi} size={15} /></span>
+                  <span className="nav-teks"><span className="nav-nama">{t('nav.setelan')}</span></span>
+                </button>
+              </MenuKecil>
+            </>
+          }
+        />
+      )}
 
       {kartu && (
         <KartuItem

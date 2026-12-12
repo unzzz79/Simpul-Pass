@@ -22,6 +22,27 @@ export const ITEM_DEMO: Item[] = [
     ikon: '',
   },
   {
+    /* akun surel — hub di tampilan node. `nodes` berisi judul situs yang
+       memakai surel ini; di aplikasi asli kolom itu dihitung Rust. */
+    id: 'demo-5',
+    kategori: 'login',
+    judul: 'Gmail',
+    email: 'contoh@example.com',
+    sandi: 'r4hasia-Gmail-2026',
+    domain: ['accounts.google.com'],
+    catatan: '',
+    tags: ['utama'],
+    nodes: ['GitHub', 'Pixiv'],
+    totp: '',
+    diubah: '2026-11-29',
+    dibuat: '2026-07-14',
+    ubah_kali: 2,
+    semat: false,
+    brankas: 'Kerja',
+    tambahan: {},
+    ikon: '',
+  },
+  {
     id: 'demo-2',
     kategori: 'bank',
     judul: 'SeaBank',

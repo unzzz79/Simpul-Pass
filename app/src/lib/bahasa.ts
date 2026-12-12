@@ -94,6 +94,17 @@ const TEKS: Record<string, Empat> = {
 
   /* ---------- kepala ---------- */
   'kepala.cari': ['Cari di semua item…', 'Search all items…', 'すべての項目を検索…', '搜索全部项目…'],
+  'kepala.node': ['Tampilan node', 'Node view', 'ノード表示', '节点视图'],
+  'node.keluar': ['Kembali ke daftar', 'Back to list', 'リストに戻る', '返回列表'],
+  'node.judul': ['{n} akun surel', '{n} email accounts', 'メールアカウント {n} 件', '{n} 个邮箱账户'],
+  'node.ket': [
+    'Ukuran lingkaran mengikuti jumlah situs yang memakai akun itu',
+    'Circle size follows how many sites use that account',
+    '円の大きさは、そのアカウントを使うサイト数に応じます',
+    '圆圈大小取决于使用该账户的网站数量',
+  ],
+  'node.situs': ['{n} situs', '{n} sites', 'サイト {n} 件', '{n} 个网站'],
+  'node.semua': ['Semua akun', 'All accounts', 'すべてのアカウント', '全部账户'],
 
   /* ---------- daftar item ---------- */
   'daftar.saring': ['Saring daftar', 'Filter list', 'リストを絞り込む', '筛选列表'],
