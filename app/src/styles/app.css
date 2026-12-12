@@ -4245,14 +4245,25 @@ textarea:focus-visible,
   animation: kartu-pergi 100ms ease-in forwards;
 }
 
+/*
+ * Tanpa `scale`, dan itu bukan pilihan rasa.
+ *
+ * Dengan scale(.98), seluruh isi kartu — termasuk ikon 32 px dan teksnya —
+ * digambar ulang pada skala pecahan selama 140 ms, lalu menjejak ke ukuran
+ * bulat di akhir. Terukur pada ikon: lebar 31,4 px naik ke 32 px dan posisinya
+ * bergeser 73,6 → 71,6 → 76,9 px. Mata membacanya sebagai "jegleg".
+ *
+ * Geser 4 px + memudar memberi kesan muncul yang sama tanpa satu pun piksel
+ * ikon berubah ukuran.
+ */
 @keyframes kartu-masuk {
-  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: none; }
 }
 
 @keyframes kartu-pergi {
   from { opacity: 1; transform: none; }
-  to   { opacity: 0; transform: translateY(-3px) scale(.985); }
+  to   { opacity: 0; transform: translateY(-3px); }
 }
 
 /* isi kartu semat lainnya */
