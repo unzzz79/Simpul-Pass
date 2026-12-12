@@ -4,6 +4,25 @@ export type Tema = 'terang' | 'gelap' | 'sistem'
 
 const KUNCI = 'simpul-tema'
 
+/**
+ * Transisi tema yang sedang berjalan, atau null.
+ * Disimpan di tingkat modul supaya seluruh pemanggil (tombol sidebar dan
+ * setelan) berbagi satu penjaga yang sama.
+ */
+let transisiBerjalan: ViewTransition | null = null
+
+/**
+ * Animasi `clip-path` yang sedang berjalan.
+ *
+ * WAJIB dibatalkan sebelum transisi berikutnya dimulai. Sudah Aca buktikan:
+ * tiga klik beruntun (jeda 250 ms) membuat halaman menggantung total bila
+ * animasi lama dibiarkan hidup — tab berhenti menjawab sampai dimuat ulang.
+ */
+let animasiBerjalan: Animation | null = null
+
+/** 550 ms, sama dengan demo Rea. Cukup terasa, tidak menahan lama. */
+const DURASI = 550
+
 function temaAwal(): Tema {
   const tersimpan = localStorage.getItem(KUNCI)
   if (tersimpan === 'terang' || tersimpan === 'gelap' || tersimpan === 'sistem') return tersimpan
@@ -33,23 +52,146 @@ export function useTema() {
 
   const tema = pilihan === 'sistem' ? sistem : pilihan
 
+  /*
+   * Pilihan disimpan tiap kali berubah. Perubahan yang datang dari sistem
+   * (bukan dari tombol) cukup menulis atribut langsung: tidak ada titik asal
+   * klik, jadi tidak ada lingkaran yang bisa digambar.
+   */
   useEffect(() => {
     document.documentElement.dataset.tema = tema
     localStorage.setItem(KUNCI, pilihan)
-
-    /*
-     * Warna tidak bisa dianimasikan dengan sendirinya: mengganti atribut
-     * `data-tema` menukar seluruh variabel dalam satu frame. Kelas sementara
-     * ini menyalakan transisi warna selama 320 ms, lalu dilepas lagi —
-     * kalau dibiarkan, setiap hover dan setiap ketikan ikut tertunda.
-     */
-    const akar = document.documentElement
-    akar.classList.add('tema-beralih')
-    const jeda = window.setTimeout(() => akar.classList.remove('tema-beralih'), 320)
-    return () => window.clearTimeout(jeda)
   }, [tema, pilihan])
 
-  const balik = () => setPilihan(tema === 'gelap' ? 'terang' : 'gelap')
+  /**
+   * Ganti tema dengan lingkaran yang menyebar dari titik klik.
+   *
+   * Kenapa bukan transisi warna biasa: dulu kelas `tema-beralih` menyalakan
+   * `transition` pada SELURUH elemen - terukur 490 dari 491 elemen, dan 67 ms
+   * hanya untuk menghitung gaya. Hasilnya tepi bergaris muncul satu per satu
+   * dan jendela tersendat. View Transitions mengambil satu potret layar lama
+   * dan satu potret layar baru, lalu menyilangkannya lewat `clip-path`: satu
+   * lapisan, bukan 490 transisi.
+   */
+  const gantiTema = (baru: Tema, asal?: { x: number; y: number }) => {
+    const berikut = baru === 'sistem' ? temaSistem() : baru
+    const akar = document.documentElement
 
-  return { tema, pilihan, setPilihan, balik }
+    const pasang = () => {
+      akar.dataset.tema = berikut
+      setPilihan(baru)
+      localStorage.setItem(KUNCI, baru)
+    }
+
+    if (berikut === akar.dataset.tema) {
+      setPilihan(baru)
+      localStorage.setItem(KUNCI, baru)
+      return
+    }
+
+    const kurangiGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (kurangiGerak || typeof document.startViewTransition !== 'function') {
+      pasang()
+      return
+    }
+
+    const x = asal?.x ?? window.innerWidth / 2
+    const y = asal?.y ?? window.innerHeight / 2
+    const jariJari = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+
+    /*
+     * Hanya satu transisi boleh hidup.
+     *
+     * Ini bukan kehati-hatian berlebih: tanpa penjaga ini, tiga klik beruntun
+     * (jeda 250 ms, masih di dalam 550 ms) membuat halaman MENGGANTUNG total —
+     * sudah Aca buktikan, tab berhenti menjawab `Runtime.evaluate` dan baru
+     * hidup lagi setelah dimuat ulang. Setiap transisi baru memotret layar
+     * saat transisi sebelumnya masih berjalan, dan potret-potret itu menumpuk
+     * di compositor.
+     *
+     * Yang dilakukan: transisi yang sedang berjalan dibatalkan lebih dulu
+     * (`skipTransition`) sehingga layarnya kembali ke keadaan biasa, baru
+     * yang baru dimulai. Kalau tema diminta berubah lagi saat satu transisi
+     * belum selesai, hasil akhirnya tetap benar.
+     */
+    if (animasiBerjalan) {
+      try {
+        animasiBerjalan.cancel()
+      } catch {
+        /* sudah selesai sendiri */
+      }
+      animasiBerjalan = null
+    }
+
+    if (transisiBerjalan) {
+      try {
+        transisiBerjalan.skipTransition()
+      } catch {
+        /* sudah selesai sendiri */
+      }
+      transisiBerjalan = null
+    }
+
+    const transisi = document.startViewTransition(() => {
+      /*
+       * Ditulis ke DOM lebih dulu, bukan menunggu React: potret layar baru
+       * diambil tepat setelah fungsi ini selesai, jadi atribut harus sudah
+       * berganti sekarang. State React menyusul dengan nilai yang sama.
+       */
+      akar.dataset.tema = berikut
+      setPilihan(baru)
+      localStorage.setItem(KUNCI, baru)
+    })
+
+    transisiBerjalan = transisi
+
+    transisi.finished
+      .catch(() => {
+        /* dibatalkan; bukan kesalahan */
+      })
+      .finally(() => {
+        if (transisiBerjalan === transisi) transisiBerjalan = null
+      })
+
+    transisi.ready
+      .then(() => {
+        const animasi = akar.animate(
+          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${jariJari}px at ${x}px ${y}px)`] },
+          {
+            duration: DURASI,
+            easing: 'cubic-bezier(.25,.46,.45,.94)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+        animasiBerjalan = animasi
+        animasi.finished
+          .catch(() => {
+            /* dibatalkan; bukan kesalahan */
+          })
+          .finally(() => {
+            if (animasiBerjalan === animasi) animasiBerjalan = null
+          })
+      })
+      .catch(() => {
+        /* transisi dibatalkan, mis. tema diganti lagi sebelum selesai */
+      })
+  }
+
+  /** Tombol tema: lingkaran tumbuh dari tombol yang ditekan. */
+  const balik = (e?: { clientX?: number; clientY?: number; currentTarget?: EventTarget | null }) => {
+    const berikut: Tema = tema === 'gelap' ? 'terang' : 'gelap'
+    let asal: { x: number; y: number } | undefined
+
+    if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+      const el = e.currentTarget as HTMLElement | null
+      const kotak = el?.getBoundingClientRect?.()
+      /* tombol lebar: titik tengahnya lebih enak dilihat daripada tepi huruf */
+      asal = kotak
+        ? { x: kotak.left + kotak.width / 2, y: kotak.top + kotak.height / 2 }
+        : { x: e.clientX, y: e.clientY }
+    }
+
+    gantiTema(berikut, asal)
+  }
+
+  return { tema, pilihan, setPilihan: (t: Tema) => gantiTema(t), balik }
 }

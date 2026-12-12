@@ -41,6 +41,18 @@ body,
   margin: 0;
 }
 
+/*
+ * Latar di <html>, bukan hanya di <body>.
+ *
+ * Sebelum ini <html> transparan (terukur `rgba(0, 0, 0, 0)`), sehingga area
+ * yang belum tertutup body - tepi jendela saat layar dipotret, dan wilayah di
+ * luar #root selama tata letak bergeser - menampilkan putih bawaan WebView2.
+ * Itulah "garis tepi" yang sempat muncul saat tema berganti.
+ */
+html {
+  background: var(--latar);
+}
+
 body {
   font-family: var(--font-ui);
   font-size: var(--huruf-dasar);
@@ -7024,27 +7036,29 @@ textarea.galat-medan:focus {
 }
 
 
-/* ---------- peralihan tema ----------
-   Kelas ini hanya hidup 320 ms setiap kali tema berganti. Tanpa batas waktu,
-   transisi ikut memperlambat hover, fokus, dan ketikan. */
+/* ---------- peralihan tema: lingkaran menyebar ----------
+   Dulu di sini ada `html.tema-beralih * { transition: ... !important }` yang
+   menyalakan transisi warna pada 490 dari 491 elemen. Dua akibatnya terukur:
+   67 ms hanya untuk menghitung gaya, dan tepi bergaris muncul satu per satu
+   karena tiap elemen menyelesaikan transisinya di waktu yang sedikit berbeda.
 
-html.tema-beralih *,
-html.tema-beralih *::before,
-html.tema-beralih *::after {
-  transition:
-    background-color 240ms ease,
-    color 240ms ease,
-    border-color 240ms ease,
-    fill 240ms ease,
-    stroke 240ms ease !important;
+   Sekarang pergantiannya lewat View Transitions: satu potret layar lama, satu
+   potret layar baru, disilangkan dengan `clip-path` lingkaran dari titik klik.
+   Tidak ada transisi per elemen. Aturan di bawah hanya mematikan silang-pudar
+   bawaan supaya lingkaran yang kita gambar sendiri yang terlihat. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html.tema-beralih *,
-  html.tema-beralih *::before,
-  html.tema-beralih *::after {
-    transition: none !important;
-  }
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 
@@ -7074,4 +7088,12 @@ html.tema-beralih *::after {
 
 .menu-kecil-isi::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in srgb, var(--teks-3) 62%, transparent);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }
