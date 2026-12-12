@@ -4,7 +4,7 @@ import type { Item } from '../hook/useVault'
 import { bukaTautan } from '../jembatan'
 import { keUrl, tanggalIndo } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
-import { t } from '../lib/bahasa'
+import { bagianMedan, labelMedan, t } from '../lib/bahasa'
 import { useTotp } from '../hook/useTotp'
 import { MedanSeed } from './MedanSeed'
 import { TombolMata } from './TombolMata'
@@ -311,11 +311,11 @@ export function PanelDetail({
           if (!isi.length) return null
           return (
             <div key={bagian || 'utama'} className="bagian-detail">
-              {bagian && <h4 className="judul-bagian">{bagian}</h4>}
+              {bagian && <h4 className="judul-bagian">{bagianMedan(bagian)}</h4>}
               {isi.map((m) => {
                 const nilai = item.tambahan[m.kunci]
                 if (m.seed) {
-                  return <MedanSeed key={m.kunci} label={m.label} nilai={nilai} onSalin={salin} />
+                  return <MedanSeed key={m.kunci} label={labelMedan(m.label)} nilai={nilai} onSalin={salin} />
                 }
                 return (
                   <div className="field" key={m.kunci}>
@@ -323,14 +323,14 @@ export function PanelDetail({
                       <Ikon ikon={IKON.dokumen} size={17} />
                     </span>
                     <div className="isi-field">
-                      <div className="label">{m.label}</div>
+                      <div className="label">{labelMedan(m.label)}</div>
                       <div className="nilai">
                         {m.rahasia ? '••••••••' : nilai}
                         <span className="aksi-field">
                           <button
                             className="btn-ikon"
                             onClick={() => salin(nilai)}
-                            aria-label={`Salin ${m.label}`}
+                            aria-label={`${t('umum.salin')} ${labelMedan(m.label)}`}
                           >
                             <Ikon ikon={IKON.salin} size={15} />
                           </button>

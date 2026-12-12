@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { contoh, t } from '../lib/bahasa'
+import { hariSingkat, judulBulan, tanggalPanjang } from '../lib/format'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -8,23 +9,6 @@ type Props = {
   onChange: (iso: string) => void
   id?: string
 }
-
-const NAMA_BULAN = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-]
-
-const HARI_SINGKAT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 
 /** ISO YYYY-MM-DD → Date lokal (hindari geser zona waktu karena UTC). */
 function keTanggal(iso: string): Date | null {
@@ -42,7 +26,7 @@ function keIso(d: Date): string {
 
 /** Tampilan enak dibaca: 5 Des 2026 */
 function keRapi(d: Date): string {
-  return `${d.getDate()} ${NAMA_BULAN[d.getMonth()]} ${d.getFullYear()}`
+  return tanggalPanjang(d)
 }
 
 /** Ketik bebas "5/12/2026", "05-12-2026", "2026-12-05" → ISO. */
@@ -172,7 +156,8 @@ export function Kalender({ nilai, onChange, id }: Props) {
           id={id}
           className="input"
           value={ketik}
-          placeholder={contoh('5 Desember 2026')}
+          /* contoh tanggal memakai hari ini supaya bulan dan urutannya ikut bahasa */
+          placeholder={contoh(tanggalPanjang(new Date()))}
           autoComplete="off"
           onChange={(e) => {
             setKetik(e.target.value)
@@ -210,7 +195,7 @@ export function Kalender({ nilai, onChange, id }: Props) {
               <Ikon ikon={IKON.kiri} size={16} />
             </button>
             <span className="kalender-judul">
-              {NAMA_BULAN[bulanLihat.getMonth()]} {bulanLihat.getFullYear()}
+              {judulBulan(bulanLihat)}
             </span>
             <button type="button" className="btn-ikon" onClick={() => geserBulan(1)} aria-label={t('umum.bulan.sesudah')}>
               <Ikon ikon={IKON.panah} size={16} />
@@ -218,7 +203,7 @@ export function Kalender({ nilai, onChange, id }: Props) {
           </div>
 
           <div className="kalender-hari">
-            {HARI_SINGKAT.map((h) => (
+            {hariSingkat().map((h) => (
               <span key={h}>{h}</span>
             ))}
           </div>

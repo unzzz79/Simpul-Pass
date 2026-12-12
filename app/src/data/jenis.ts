@@ -47,7 +47,7 @@ export const MEDAN: Record<string, Medan[]> = {
     { kunci: 'telepon', label: 'No. telepon', bagian: 'Detail pribadi', wajib: true, jenis: 'tel', placeholder: '0812 3456 7890' },
 
     { kunci: 'organisasi', label: 'Organisasi', bagian: 'Detail alamat', wajib: true, placeholder: 'PT Contoh Jaya' },
-    { kunci: 'alamat', label: 'Alamat jalan, P.O Box', bagian: 'Detail alamat', wajib: true, placeholder: '0xabc123…' },
+    { kunci: 'alamat', label: 'Alamat jalan, P.O Box', bagian: 'Detail alamat', wajib: true, placeholder: 'Jl. Melati No. 5' },
     { kunci: 'kode_pos', label: 'Kode pos', bagian: 'Detail alamat', wajib: true, placeholder: '12345' },
     { kunci: 'kota', label: 'Kota', bagian: 'Detail alamat', wajib: true, placeholder: 'Jakarta Selatan' },
     { kunci: 'provinsi', label: 'Negara bagian / provinsi', bagian: 'Detail alamat', wajib: true, placeholder: 'DKI Jakarta' },
@@ -116,7 +116,7 @@ export const MEDAN: Record<string, Medan[]> = {
 
   crypto: [
     { kunci: 'nama_dompet', label: 'Nama dompet', placeholder: 'Dompet Utama' },
-    { kunci: 'alamat', label: 'Alamat', placeholder: '0xabc123…' },
+    { kunci: 'alamat', label: 'Alamat', placeholder: 'Jl. Melati No. 5' },
     { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum / Solana' },
     { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true, placeholder: '0xabc123…' },
     { kunci: 'frasa', label: 'Frasa pemulihan (12/24 kata)', rahasia: true, panjang: true, seed: true, placeholder: '12 atau 24 kata, dipisah spasi' },

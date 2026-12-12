@@ -27,6 +27,8 @@ const TEKS: Record<string, Empat> = {
   'umum.menyimpan': ['Menyimpan…', 'Saving…', '保存中…', '保存中…'],
   // dipakai contoh(); jangan dihapus walau tidak ada t() literal di komponen
   'umum.contoh': ['contoh {isi}', 'e.g. {isi}', '例: {isi}', '例如 {isi}'],
+  'form.wajib.kurang': ['Wajib diisi', 'Required', '必須', '必填'],
+  'umum.salin': ['Salin', 'Copy', 'コピー', '复制'],
   'umum.hapus': ['Hapus', 'Delete', '削除', '删除'],
   'umum.selesai': ['Selesai', 'Done', '完了', '完成'],
   'umum.pindahkan': ['Pindahkan', 'Move', '移動', '移动'],
@@ -946,6 +948,134 @@ export function namaKelompok(nama: string): string {
   return baris ? baris[indeks(bahasaAktif)] ?? nama : nama
 }
 
+/* ---------- label & bagian formulir (data/jenis.ts) ---------- */
+/*
+ * Label isian tinggal di `data/jenis.ts` dalam bahasa Indonesia. Tabel ini
+ * menerjemahkannya saat dirender; kunci berupa teks Indonesianya sendiri
+ * karena `kunci` medan tidak unik (mis. `nomor` dipakai untuk nomor kartu,
+ * paspor, SIM, dan jaminan sosial sekaligus).
+ */
+const LABEL_MEDAN: Record<string, Empat> = {
+  'Alamat': ['Alamat', 'Address', '住所', '地址'],
+  'Alamat / IP server': ['Alamat / IP server', 'Server address / IP', 'サーバーアドレス / IP', '服务器地址 / IP'],
+  'Alamat jalan, P.O Box': ['Alamat jalan, P.O Box', 'Street address, P.O. Box', '番地・私書箱', '街道地址、邮政信箱'],
+  'Alergi': ['Alergi', 'Allergies', 'アレルギー', '过敏史'],
+  'BSSID (opsional)': ['BSSID (opsional)', 'BSSID (optional)', 'BSSID（任意）', 'BSSID（可选）'],
+  'Berlaku sampai': ['Berlaku sampai', 'Valid until', '有効期限', '有效期至'],
+  'CVV (kode keamanan)': ['CVV (kode keamanan)', 'CVV (security code)', 'CVV（セキュリティコード）', 'CVV（安全码）'],
+  'Dokter': ['Dokter', 'Doctor', '主治医', '医生'],
+  'Email': ['Email', 'Email', 'メール', '邮箱'],
+  'Frasa pemulihan (12/24 kata)': ['Frasa pemulihan (12/24 kata)', 'Recovery phrase (12/24 words)', 'リカバリーフレーズ（12/24語）', '恢复短语（12/24 个词）'],
+  'Golongan': ['Golongan', 'Class', '等級', '等级'],
+  'Golongan darah': ['Golongan darah', 'Blood type', '血液型', '血型'],
+  'Host': ['Host', 'Host', 'ホスト', '主机'],
+  'Jalan dan nomor': ['Jalan dan nomor', 'Street and number', '番地', '街道与门牌号'],
+  'Jaringan': ['Jaringan', 'Network', 'ネットワーク', '网络'],
+  'Jenis kelamin': ['Jenis kelamin', 'Gender', '性別', '性别'],
+  'Kadaluarsa': ['Kadaluarsa', 'Expiry date', '有効期限', '到期日'],
+  'Keamanan': ['Keamanan', 'Security', 'セキュリティ', '安全性'],
+  'Klinik / rumah sakit': ['Klinik / rumah sakit', 'Clinic / hospital', 'クリニック・病院', '诊所 / 医院'],
+  'Kode pos': ['Kode pos', 'Postal code', '郵便番号', '邮政编码'],
+  'Kota': ['Kota', 'City', '市区町村', '城市'],
+  'Kunci API': ['Kunci API', 'API key', 'APIキー', 'API 密钥'],
+  'Kunci pribadi': ['Kunci pribadi', 'Private key', '秘密鍵', '私钥'],
+  'Kunci privat': ['Kunci privat', 'Private key', '秘密鍵', '私钥'],
+  'LinkedIn': ['LinkedIn', 'LinkedIn', 'LinkedIn', 'LinkedIn'],
+  'Lisensi key': ['Lisensi key', 'License key', 'ライセンスキー', '许可证密钥'],
+  'Masa berlaku': ['Masa berlaku', 'Validity', '有効期間', '有效期限'],
+  'Mesin': ['Mesin', 'Engine', 'エンジン', '引擎'],
+  'Nama bank': ['Nama bank', 'Bank name', '銀行名', '银行名称'],
+  'Nama basis data': ['Nama basis data', 'Database name', 'データベース名', '数据库名称'],
+  'Nama dompet': ['Nama dompet', 'Wallet name', 'ウォレット名', '钱包名称'],
+  'Nama jaringan (SSID)': ['Nama jaringan (SSID)', 'Network name (SSID)', 'ネットワーク名（SSID）', '网络名称（SSID）'],
+  'Nama lengkap': ['Nama lengkap', 'Full name', '氏名', '姓名'],
+  'Nama pada kartu': ['Nama pada kartu', 'Name on card', 'カード名義', '持卡人姓名'],
+  'Nama pengguna': ['Nama pengguna', 'Username', 'ユーザー名', '用户名'],
+  'Nama pengguna Instagram': ['Nama pengguna Instagram', 'Instagram username', 'Instagram ユーザー名', 'Instagram 用户名'],
+  'Nama pengguna Reddit': ['Nama pengguna Reddit', 'Reddit username', 'Reddit ユーザー名', 'Reddit 用户名'],
+  'Nama pengguna X': ['Nama pengguna X', 'X username', 'X ユーザー名', 'X 用户名'],
+  'Negara': ['Negara', 'Country', '国', '国家'],
+  'Negara / wilayah': ['Negara / wilayah', 'Country / region', '国・地域', '国家 / 地区'],
+  'Negara bagian / provinsi': ['Negara bagian / provinsi', 'State / province', '州・県', '州 / 省'],
+  'Negara penerbit': ['Negara penerbit', 'Issuing country', '発行国', '签发国'],
+  'No. rekening': ['No. rekening', 'Account number', '口座番号', '账号'],
+  'No. telepon': ['No. telepon', 'Phone number', '電話番号', '电话号码'],
+  'Nomor SIM': ['Nomor SIM', 'Driver\'s license number', '運転免許証番号', '驾驶证号码'],
+  'Nomor anggota': ['Nomor anggota', 'Member number', '会員番号', '会员号'],
+  'Nomor jaminan sosial': ['Nomor jaminan sosial', 'Social security number', '社会保障番号', '社会安全号码'],
+  'Nomor kartu': ['Nomor kartu', 'Card number', 'カード番号', '卡号'],
+  'Nomor kartu / kode': ['Nomor kartu / kode', 'Card number / code', 'カード番号・コード', '卡号 / 代码'],
+  'Nomor paspor': ['Nomor paspor', 'Passport number', 'パスポート番号', '护照号码'],
+  'Nomor rekam medis': ['Nomor rekam medis', 'Medical record number', 'カルテ番号', '病历号'],
+  'Organisasi': ['Organisasi', 'Organization', '組織', '组织'],
+  'Organisasi / klub': ['Organisasi / klub', 'Organization / club', '団体・クラブ', '组织 / 俱乐部'],
+  'Pemilik': ['Pemilik', 'Owner', '名義人', '持有人'],
+  'Penerbit': ['Penerbit', 'Issuer', '発行機関', '签发机构'],
+  'Pengguna': ['Pengguna', 'User', 'ユーザー', '用户'],
+  'Penyedia': ['Penyedia', 'Provider', 'プロバイダー', '服务商'],
+  'Poin terkumpul': ['Poin terkumpul', 'Points balance', '保有ポイント', '积分余额'],
+  'Port': ['Port', 'Port', 'ポート', '端口'],
+  'Port SSH': ['Port SSH', 'SSH port', 'SSHポート', 'SSH 端口'],
+  'Produk': ['Produk', 'Product', '製品', '产品'],
+  'Program': ['Program', 'Program', 'プログラム', '计划'],
+  'Provinsi': ['Provinsi', 'Province', '州', '省'],
+  'Sistem operasi': ['Sistem operasi', 'Operating system', 'OS', '操作系统'],
+  'Situs web': ['Situs web', 'Website', 'ウェブサイト', '网站'],
+  'Software': ['Software', 'Software', 'ソフトウェア', '软件'],
+  'Tanggal lahir': ['Tanggal lahir', 'Date of birth', '生年月日', '出生日期'],
+  'Tanggal terbit': ['Tanggal terbit', 'Issue date', '発行日', '签发日期'],
+  'Telepon': ['Telepon', 'Phone', '電話', '电话'],
+  'Tingkat': ['Tingkat', 'Tier', 'ランク', '等级'],
+  'Tipe rekening': ['Tipe rekening', 'Account type', '口座種別', '账户类型'],
+}
+
+const BAGIAN_MEDAN: Record<string, Empat> = {
+  'Detail pribadi': ['Detail pribadi', 'Personal details', '個人情報', '个人信息'],
+  'Detail alamat': ['Detail alamat', 'Address details', '住所情報', '地址信息'],
+  'Detail kontak': ['Detail kontak', 'Contact details', '連絡先情報', '联系方式'],
+}
+
+const CONTOH_MEDAN: Record<string, Empat> = {
+  '12 Mei 1996': ['12 Mei 1996', '12 May 1996', '1996年5月12日', '1996年5月12日'],
+  '12 Mei 2022': ['12 Mei 2022', '12 May 2022', '2022年5月12日', '2022年5月12日'],
+  '12 Mei 2027': ['12 Mei 2027', '12 May 2027', '2027年5月12日', '2027年5月12日'],
+  '31 Desember 2027': ['31 Desember 2027', '31 December 2027', '2027年12月31日', '2027年12月31日'],
+  '12 atau 24 kata, dipisah spasi': ['12 atau 24 kata, dipisah spasi', '12 or 24 words, space separated', '12語または24語（スペース区切り）', '12 或 24 个词，用空格分隔'],
+  'DKI Jakarta': ['DKI Jakarta', 'Jakarta', 'ジャカルタ', '雅加达'],
+  'Dompet Utama': ['Dompet Utama', 'Main wallet', 'メインウォレット', '主钱包'],
+  'Indonesia': ['Indonesia', 'Indonesia', 'インドネシア', '印度尼西亚'],
+  'Jakarta Selatan': ['Jakarta Selatan', 'South Jakarta', '南ジャカルタ', '雅加达南部'],
+  'Jl. Melati 5': ['Jl. Melati 5', '5 Melati Street', 'メラティ通り5', '茉莉街 5 号'],
+  'Jl. Melati No. 5': ['Jl. Melati No. 5', '5 Melati Street', 'メラティ通り5', '茉莉街 5 号'],
+  '0812 3456 7890': ['0812 3456 7890', '+1 555 0100', '090-1234-5678', '138 0013 8000'],
+  'Klinik Sehat Sentosa': ['Klinik Sehat Sentosa', 'Sentosa Clinic', 'セントサクリニック', '圣淘沙诊所'],
+  'Klub Lari Senayan': ['Klub Lari Senayan', 'Senayan Running Club', 'スナヤン・ランニングクラブ', '塞纳扬跑步俱乐部'],
+  'Laki-laki / Perempuan': ['Laki-laki / Perempuan', 'Male / Female', '男性 / 女性', '男 / 女'],
+  'PT Contoh Jaya': ['PT Contoh Jaya', 'Example Jaya Ltd', '例・ジャヤ株式会社', '示例佳雅有限公司'],
+  'Polres Jakarta Selatan': ['Polres Jakarta Selatan', 'South Jakarta Police', '南ジャカルタ警察署', '雅加达南部警察局'],
+  'Stamp kopi': ['Stamp kopi', 'Coffee stamp', 'コーヒースタンプ', '咖啡集章'],
+  'Tabungan / Giro': ['Tabungan / Giro', 'Savings / Checking', '普通預金 / 当座預金', '储蓄 / 支票'],
+  'aku@contoh.id': ['aku@contoh.id', 'me@example.com', '私@example.jp', '我@example.cn'],
+  'contoh.id': ['contoh.id', 'example.com', 'example.jp', 'example.cn'],
+  'db.contoh.id:5432': ['db.contoh.id:5432', 'db.example.com:5432', 'db.example.jp:5432', 'db.example.cn:5432'],
+  'dr. Andi Saputra': ['dr. Andi Saputra', 'Dr. Andi Saputra', 'アンディ・サプトラ医師', '安迪·萨普特拉医生'],
+  'nama@contoh.id': ['nama@contoh.id', 'name@example.com', '名前@example.jp', '姓名@example.cn'],
+  'produksi': ['produksi', 'production', '本番', '生产环境'],
+  'udang, debu': ['udang, debu', 'shrimp, dust', 'エビ、ほこり', '虾、灰尘'],
+}
+
+/** Label isian formulir dalam bahasa aktif. */
+export function labelMedan(teks: string): string {
+  const baris = LABEL_MEDAN[teks]
+  return baris ? baris[indeks(bahasaAktif)] ?? teks : teks
+}
+
+/** Judul bagian formulir ("Detail pribadi", ...) dalam bahasa aktif. */
+export function bagianMedan(teks: string): string {
+  const baris = BAGIAN_MEDAN[teks]
+  return baris ? baris[indeks(bahasaAktif)] ?? teks : teks
+}
+
 export function jumlahTeks(): number {
   return Object.keys(TEKS).length
 }
@@ -957,5 +1087,7 @@ export function jumlahTeks(): number {
  * nilai yang benar-benar diisi pengguna.
  */
 export function contoh(isi: string): string {
-  return t('umum.contoh', { isi })
+  const baris = CONTOH_MEDAN[isi]
+  const teks = baris ? baris[indeks(bahasaAktif)] ?? isi : isi
+  return t('umum.contoh', { isi: teks })
 }

@@ -8,7 +8,7 @@ import type { Item } from '../hook/useVault'
 import * as jb from '../jembatan'
 import { pecahDaftar } from '../lib/format'
 import { bacaIkon } from '../lib/ikon'
-import { contoh, namaKategori, t } from '../lib/bahasa'
+import { bagianMedan, contoh, labelMedan, namaKategori, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
@@ -20,7 +20,7 @@ function LabelMedan({ teks, salah }: { teks: string; salah: boolean }) {
   return (
     <label className="label label-medan">
       <span>{teks}</span>
-      {salah && <span className="wajib-kurang">• Wajib diisi</span>}
+      {salah && <span className="wajib-kurang">• {t('form.wajib.kurang')}</span>}
     </label>
   )
 }
@@ -332,14 +332,14 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {/* isian khas jenis item, dikelompokkan per bagian */}
       {[...new Set(medanKategori(kategori).map((m) => m.bagian ?? ''))].map((bagian) => (
         <div key={bagian || 'utama'} className="medan-bagian">
-          {bagian && <h4 className="judul-bagian-form">{bagian}</h4>}
+          {bagian && <h4 className="judul-bagian-form">{bagianMedan(bagian)}</h4>}
           {medanKategori(kategori)
             .filter((m) => (m.bagian ?? '') === bagian)
             // 'pengguna' dirender oleh IdentitasKolom, bukan loop ini
             .filter((m) => m.kunci !== 'pengguna')
             .map((m) => (
               <div key={m.kunci} className="medan-satu">
-                <Label teks={m.label} kunci={m.kunci} />
+                <Label teks={labelMedan(m.label)} kunci={m.kunci} />
                 {m.panjang ? (
                   <textarea
                     className={kelas('input area-panjang', m.kunci)}

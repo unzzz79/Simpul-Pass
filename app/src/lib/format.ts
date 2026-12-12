@@ -5,6 +5,43 @@ const BULAN: Record<string, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 }
 
+const BULAN_PANJANG: Record<string, string[]> = {
+  id: ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  jp: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+  cn: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+}
+
+/** Nama hari, Senin lebih dulu — urutan yang dipakai kalender. */
+const HARI_SINGKAT: Record<string, string[]> = {
+  id: ['Sen','Sel','Rab','Kam','Jum','Sab','Min'],
+  en: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+  jp: ['月','火','水','木','金','土','日'],
+  cn: ['一','二','三','四','五','六','日'],
+}
+
+/** Judul bulan pada kalender: "Desember 2026" / "2026年12月". */
+export function judulBulan(tanggal: Date): string {
+  const b = bahasaSekarang()
+  const nama = BULAN_PANJANG[b] ?? BULAN_PANJANG.id
+  if (b === 'jp' || b === 'cn') return `${tanggal.getFullYear()}年${nama[tanggal.getMonth()]}`
+  return `${nama[tanggal.getMonth()]} ${tanggal.getFullYear()}`
+}
+
+/** Tanggal lengkap: "5 Desember 2026" / "2026年12月5日". */
+export function tanggalPanjang(tanggal: Date): string {
+  const b = bahasaSekarang()
+  const nama = BULAN_PANJANG[b] ?? BULAN_PANJANG.id
+  const bulan = nama[tanggal.getMonth()]
+  if (b === 'jp' || b === 'cn') return `${tanggal.getFullYear()}年${bulan}${tanggal.getDate()}日`
+  return `${tanggal.getDate()} ${bulan} ${tanggal.getFullYear()}`
+}
+
+/** Nama hari singkat sesuai bahasa aktif (Senin lebih dulu). */
+export function hariSingkat(): string[] {
+  return HARI_SINGKAT[bahasaSekarang()] ?? HARI_SINGKAT.id
+}
+
 /**
  * "2026-11-28" → "28 Nov 2026".
  *
