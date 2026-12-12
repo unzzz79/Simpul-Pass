@@ -7062,7 +7062,12 @@ html.tema-beralih *::after {
    Jeda bertingkatnya dipasang dari MenuKecil (per baris), bukan di sini.
    Kurva ini yang membuat gerakannya berhenti seperti magnet, tidak memantul. */
 .menu-kecil-isi .nav-item {
-  transition: transform 220ms cubic-bezier(.22, .9, .28, 1);
+  /*
+   * Tidak ada transisi di sini. Tarikan dan pelepasannya dihitung per 16 ms
+   * lewat timer di MenuKecil, karena transisi CSS ber-jeda selalu dibatalkan
+   * oleh penulisan nilai berikutnya saat guliran berjalan terus.
+   * `will-change` tetap dipakai supaya barisnya sudah ada di lapisan sendiri.
+   */
   will-change: transform;
 }
 

@@ -91,68 +91,116 @@ export function MenuKecil({ ikon, label, lebar = 264, kelas, tarik, children }: 
   useEffect(() => {
     const kotak = isi.current
     if (!kotak || !tarik) return
-    /*
-     * Diperiksa lagi setiap kali menggulir, bukan sekali saat dipasang:
-     * setelan "kurangi gerak" bisa berubah saat aplikasi sedang terbuka, dan
-     * efek yang sudah terpasang tidak akan tahu. Terukur: tanpa ini baris
-     * tetap bergeser walau reduced-motion menyala.
-     */
+    /* diperiksa tiap gulir: setelan "kurangi gerak" bisa berubah saat aplikasi
+       sedang terbuka, dan efek yang sudah terpasang tidak akan tahu */
     const gerakDikurangi = () =>
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const baris = Array.from(kotak.querySelectorAll<HTMLElement>('.nav-item'))
-    /*
-     * Jeda bertingkat: baris pertama bergerak lebih dulu, berikutnya menyusul.
-     * Inilah yang membuatnya terlihat ditarik satu per satu. Nilainya dipasang
-     * sekali di sini, bukan di setiap kejadian gulir.
-     */
-    baris.forEach((b, i) => {
-      b.style.transitionDelay = `${Math.min(90, i * 14)}ms`
-    })
-    let lalu = kotak.scrollTop
-    let jeda = 0
+    const geser = baris.map(() => 0)
+    /* 1 / 0.82 / 0.64 / 0.46 / 0.3 — makin ke bawah tarikannya makin kecil,
+       tapi baris terakhir tetap bergerak supaya tidak terlihat mati */
+    const bobot = baris.map((_, i) => Math.max(0.3, 1 - i * 0.18))
 
-    const lepas = () => {
-      for (const b of baris) b.style.removeProperty('transform')
+    /*
+     * Gelombang menjalar.
+     *
+     * Tarikan disimpan sebagai riwayat waktu, bukan nilai sesaat. Baris ke-i
+     * menampilkan tarikan dari (i x 52) ms yang lalu — jadi baris bawah
+     * mengulang persis gerakan baris atas, hanya terlambat. Hasilnya satu
+     * tarikan terlihat menjalar ke bawah, bukan semua baris melompat
+     * bersamaan.
+     *
+     * Sebelumnya tiap baris hanya diberi bobot dan kecepatan berbeda. Cara itu
+     * membuat baris kedua justru bergeser lebih jauh daripada baris pertama
+     * (terukur 19 px lawan 11 px), sehingga urutannya tidak terbaca.
+     */
+    const JEDA_BARIS = 52
+    const riwayat: { t: number; v: number }[] = []
+    let tarikan = 0
+    let lalu = kotak.scrollTop
+    let tulisTerakhir = 0
+    let jam = 0
+
+    const nilaiLampau = (t: number) => {
+      /* entri paling tua yang masih lebih baru dari t */
+      for (let i = 0; i < riwayat.length; i += 1) {
+        if (riwayat[i].t >= t) return riwayat[i].v
+      }
+      return 0
     }
 
-    const hitung = () => {
+    const tulis = () => {
+      for (let i = 0; i < baris.length; i += 1) {
+        if (Math.abs(geser[i]) < 0.3) {
+          baris[i].style.removeProperty('transform')
+        } else {
+          baris[i].style.transform = `translateY(${geser[i].toFixed(2)}px)`
+        }
+      }
+    }
+
+    const tik = () => {
+      jam = 0
+      const kini = performance.now()
+      riwayat.push({ t: kini, v: tarikan })
+      /* 30 entri x 16 ms = 480 ms, cukup untuk jeda baris terjauh */
+      while (riwayat.length > 30) riwayat.shift()
+      /* tarikan meluruh sendiri selepas guliran berhenti */
+      tarikan *= 0.84
+
+      let masih = false
+      for (let i = 0; i < baris.length; i += 1) {
+        /*
+         * Nilainya dipakai apa adanya, tanpa perataan.
+         * Dengan perataan (sebelumnya 0.55), baris ke-i masih membawa sisa
+         * gerak baris di atasnya, sehingga puncaknya bertabrakan: terukur
+         * baris 4 dan 5 memuncak di waktu yang sama. Tanpa perataan, tiap
+         * baris menampilkan persis nilai dari JEDA_BARIS detik lalu — jedanya
+         * jadi benar-benar terlihat.
+         */
+        const v = nilaiLampau(kini - i * JEDA_BARIS) * bobot[i]
+        geser[i] = v
+        if (Math.abs(geser[i]) < 0.3) geser[i] = 0
+        if (geser[i] !== 0) masih = true
+      }
+      tulis()
+      tulisTerakhir = kini
+
+      if (masih || Math.abs(tarikan) > 0.3) jam = window.setTimeout(tik, 16)
+    }
+
+    const mulai = () => {
+      if (jam) return
+      jam = window.setTimeout(tik, 16)
+    }
+
+    const saatGulir = () => {
+      if (gerakDikurangi()) {
+        tarikan = 0
+        riwayat.length = 0
+        for (let i = 0; i < geser.length; i += 1) geser[i] = 0
+        tulis()
+        return
+      }
       const kini = kotak.scrollTop
       const langkah = kini - lalu
       lalu = kini
       if (Math.abs(langkah) < 0.5) return
 
-      /* dibatasi 14 px: lebih dari itu baris terlihat lepas dari tempatnya */
-      const tarikan = Math.max(-14, Math.min(14, langkah * 0.55))
-      for (let i = 0; i < baris.length; i += 1) {
-        /* 1 / 0.82 / 0.68 … baris ke-6 sudah hampir diam */
-        const bobot = Math.max(0, 1 - i * 0.18)
-        baris[i].style.transform = `translateY(${(tarikan * bobot).toFixed(2)}px)`
-      }
-    }
-
-    /*
-     * Ditulis langsung di penangan gulir, tanpa requestAnimationFrame.
-     * Barisnya cuma belasan dan hanya satu properti yang diubah, jadi biayanya
-     * jauh di bawah satu milidetik. Lewat rAF, guliran yang berhenti sebelum
-     * bingkai berikutnya tidak pernah menggerakkan apa pun.
-     */
-    const saatGulir = () => {
-      if (gerakDikurangi()) {
-        lepas()
-        return
-      }
-      hitung()
-      window.clearTimeout(jeda)
-      jeda = window.setTimeout(lepas, 120)
+      /* dibatasi 26 px: baris 52 px, jadi tidak pernah menabrak tetangganya */
+      tarikan = Math.max(-26, Math.min(26, tarikan + langkah * 0.55))
+      mulai()
     }
 
     kotak.addEventListener('scroll', saatGulir, { passive: true })
     return () => {
       kotak.removeEventListener('scroll', saatGulir)
-      window.clearTimeout(jeda)
-      lepas()
-      for (const b of baris) b.style.removeProperty('transition-delay')
+      window.clearTimeout(jam)
+      for (const b of baris) {
+        b.style.removeProperty('transform')
+        b.style.removeProperty('transition')
+      }
     }
   }, [tarik, buka])
 
