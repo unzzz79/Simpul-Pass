@@ -55,14 +55,33 @@ function cariWadah(target: EventTarget | null): HTMLElement | null {
   return null
 }
 
-function hentikan() {
+function hentikan(el?: HTMLElement) {
   if (!sedangJalan) return
+  if (el && sedangJalan.el !== el) return
   cancelAnimationFrame(sedangJalan.w.frame)
   sedangJalan.w.frame = 0
   sedangJalan = null
 }
 
 function langkah(el: HTMLElement, w: Wadah) {
+  /*
+   * Tulisan kita sendiri selalu membuat `scrollTop` sama dengan `w.pos`.
+   * Kalau sebelum menulis angkanya sudah berbeda, yang menggeser adalah orang
+   * lain - seret batang, PgDn, roda sentuh. Hentikan dan ikuti dia.
+   *
+   * Pemeriksaan ini harus di dalam bingkai, bukan di penangan `scroll`:
+   * kejadian `scroll` datang belakangan, setelah bingkai berikutnya sempat
+   * menimpa posisi pengguna. Sudah Aca buktikan - seret ke 350 saat animasi
+   * berjalan mendarat di 190 karena animasi menang lebih dulu.
+   */
+  if (Math.abs(el.scrollTop - w.pos) > 1.5) {
+    w.pos = el.scrollTop
+    w.target = el.scrollTop
+    w.frame = 0
+    if (sedangJalan?.el === el) sedangJalan = null
+    return
+  }
+
   const sisa = w.target - w.pos
   if (Math.abs(sisa) < AMBANG) {
     w.pos = w.target
@@ -108,27 +127,34 @@ export function useGulirLembut() {
     }
 
     /*
-     * Pengguna menyeret batang gulir atau menekan PgDn/panah: posisi berubah
-     * tanpa lewat roda. Tanpa penyelarasan ini, gulir berikutnya akan melompat
-     * kembali ke target lama.
+     * Pengguna menyeret batang gulir, menekan PgDn/panah, atau memakai roda
+     * sentuh: posisi berubah tanpa lewat roda. Tanpa penyelarasan ini, gulir
+     * berikutnya akan melompat kembali ke target lama.
+     *
+     * Pembedanya: tulisan kita sendiri selalu membuat `scrollTop` sama dengan
+     * `w.pos`. Kalau keduanya berbeda, yang menggeser bukan kita — hentikan
+     * animasi dan ikuti posisi pengguna. Tanpa ini, menyeret batang saat
+     * animasi berjalan akan dilawan balik dan batangnya terasa macet.
      */
     const saatGulir = (e: Event) => {
       const el = e.target
       if (!(el instanceof HTMLElement)) return
       const w = wadah.get(el)
-      if (!w || w.frame) return
+      if (!w) return
+      if (w.frame) return
       w.pos = el.scrollTop
       w.target = el.scrollTop
     }
 
     document.addEventListener('wheel', saatRoda, { passive: false })
     document.addEventListener('scroll', saatGulir, { capture: true, passive: true })
-    window.addEventListener('blur', hentikan)
+    const saatKabur = () => hentikan()
+    window.addEventListener('blur', saatKabur)
 
     return () => {
       document.removeEventListener('wheel', saatRoda)
       document.removeEventListener('scroll', saatGulir, { capture: true } as EventListenerOptions)
-      window.removeEventListener('blur', hentikan)
+      window.removeEventListener('blur', saatKabur)
       hentikan()
     }
   }, [])
