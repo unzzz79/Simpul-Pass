@@ -29,6 +29,8 @@ type Props = {
   bahasa: Bahasa
   setBahasa: (b: Bahasa) => void
   onImporSelesai: () => Promise<void>
+  /** kembali ke daftar brankas */
+  onKembali: () => void
   /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
   frasaDibuat?: string
 }
@@ -75,6 +77,7 @@ export function Pengaturan({
   bahasa,
   setBahasa,
   onImporSelesai,
+  onKembali,
 }: Props) {
   const [lama, setLama] = useState('')
   const [baru, setBaru] = useState('')
@@ -168,9 +171,14 @@ export function Pengaturan({
   return (
     <div className="halaman">
       <div className="halaman-kepala">
-        <div>
-          <h2>{t('setelan.judul')}</h2>
-                  </div>
+        <div className="halaman-judul">
+          <button className="btn-ikon" type="button" title={t('umum.kembali')} onClick={onKembali}>
+            <Ikon ikon={IKON.kiri} size={16} />
+          </button>
+          <div>
+            <h2>{t('setelan.judul')}</h2>
+          </div>
+        </div>
       </div>
 
       <div className="kartu">

@@ -10,10 +10,12 @@ type Props = {
   onPulihkan: (id: string) => Promise<void>
   onHapusPermanen: (id: string) => Promise<void>
   onKosongkan: () => void
+  /** kembali ke daftar brankas */
+  onKembali: () => void
 }
 
 /** Layar Sampah: item yang dibuang masih bisa diambil kembali. */
-export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan }: Props) {
+export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan, onKembali }: Props) {
   const [sibuk, setSibuk] = useState('')
 
   const jalankan = async (id: string, aksi: (id: string) => Promise<void>) => {
@@ -28,14 +30,19 @@ export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan }: Props)
   return (
     <div className="halaman">
       <div className="halaman-kepala">
-        <div>
-          <h2>
-            {t('sampah.judul')}
-            {isi.length > 0 && <span className="halaman-jumlah">{isi.length}</span>}
-          </h2>
-          <p className="label" style={{ margin: 0 }}>
-            {t('sampah.ket')}
-          </p>
+        <div className="halaman-judul">
+          <button className="btn-ikon" type="button" title={t('umum.kembali')} onClick={onKembali}>
+            <Ikon ikon={IKON.kiri} size={16} />
+          </button>
+          <div>
+            <h2>
+              {t('sampah.judul')}
+              {isi.length > 0 && <span className="halaman-jumlah">{isi.length}</span>}
+            </h2>
+            <p className="label" style={{ margin: 0 }}>
+              {t('sampah.ket')}
+            </p>
+          </div>
         </div>
         {isi.length > 0 && (
           <button className="btn btn-garis-bahaya" type="button" onClick={onKosongkan}>

@@ -616,13 +616,19 @@ export default function App() {
 
         {layar === 'monitor' && (
           <div className="kolom-penuh">
-            <Monitor items={vault.items} brankas={vault.brankas} onBuka={bukaDariMonitor} />
+            <Monitor
+              items={vault.items}
+              brankas={vault.brankas}
+              onBuka={bukaDariMonitor}
+              onKembali={() => setLayar('brankas')}
+            />
           </div>
         )}
 
         {layar === 'sampah' && (
           <div className="kolom-penuh">
             <Sampah
+            onKembali={() => setLayar('brankas')}
             isi={vault.sampah}
             onPulihkan={vault.pulihkan}
             onHapusPermanen={vault.hapusPermanen}
@@ -672,6 +678,7 @@ export default function App() {
               setBahasa={gantiBahasa}
               onImporSelesai={vault.muat}
               frasaDibuat={vault.frasaDibuat}
+              onKembali={() => setLayar('brankas')}
             />
           </div>
         )}

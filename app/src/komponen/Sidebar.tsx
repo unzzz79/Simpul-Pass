@@ -1,6 +1,7 @@
 import type { Tema } from '../hook/useTema'
 import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
+import { LogoPadat } from './LogoPadat'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { jumlahItem, t } from '../lib/bahasa'
 
@@ -57,7 +58,7 @@ export function Sidebar({
       <div className="daftar-nav">
         <button className={'nav-item' + (aktif === null ? ' aktif' : '')} onClick={() => onPilih(null)}>
           <span className="ikon-kat ikon-semua">
-            <Ikon ikon={IKON.simpul} size={18} />
+            <LogoPadat size={17} />
           </span>
           <span className="nav-teks">
             <span className="nav-nama">{t('nav.semua')}</span>

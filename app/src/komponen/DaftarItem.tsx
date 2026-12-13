@@ -184,7 +184,7 @@ export function DaftarItem(props: Props) {
                   <Tile kategori={i.kategori} ikon={i.ikon} domain={i.domain[0]} />
                   {i.semat && (
                     <span className="badge-semat" aria-label={t('semat.judul')}>
-                      <Ikon ikon={IKON.bintang} size={8} />
+                      <Ikon ikon={IKON.bintang} size={10} isi />
                     </span>
                   )}
                 </span>

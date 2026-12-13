@@ -8,6 +8,8 @@ type Props = {
   items: Item[]
   brankas: string[]
   onBuka: (id: string) => void
+  /** kembali ke daftar brankas */
+  onKembali: () => void
 }
 
 function hariSejak(iso: string): number {
@@ -96,17 +98,22 @@ function DaftarMasalah({
 }
 
 /** Halaman SIMPUL Monitor: skor keamanan dan daftar masalah. */
-export function Monitor({ items, brankas, onBuka }: Props) {
+export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
   const m = useMemo(() => hitungMonitor(items), [items])
 
   return (
     <div className="halaman">
       <div className="halaman-kepala">
-        <div>
-          <h2>{t('monitor.judul')}</h2>
-          <p className="label" style={{ margin: 0 }}>
-            {t('monitor.diperiksa', { n: m.total, b: brankas.length })}
-          </p>
+        <div className="halaman-judul">
+          <button className="btn-ikon" type="button" title={t('umum.kembali')} onClick={onKembali}>
+            <Ikon ikon={IKON.kiri} size={16} />
+          </button>
+          <div>
+            <h2>{t('monitor.judul')}</h2>
+            <p className="label" style={{ margin: 0 }}>
+              {t('monitor.diperiksa', { n: m.total, b: brankas.length })}
+            </p>
+          </div>
         </div>
       </div>
 

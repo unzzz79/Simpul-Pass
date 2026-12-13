@@ -185,7 +185,7 @@ export function PanelDetail({
                   onSemat()
                 }}
               >
-                <Ikon ikon={IKON.bintang} size={15} /> {item.semat ? t('detail.lepas.semat') : t('detail.semat')}
+                <Ikon ikon={IKON.bintang} size={15} isi={item.semat} /> {item.semat ? t('detail.lepas.semat') : t('detail.semat')}
               </button>
               <button disabled title={t('detail.bagikan')}>
                 <Ikon ikon={IKON.bagikan} size={15} /> {t('detail.bagikan.singkat')}

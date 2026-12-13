@@ -384,9 +384,11 @@ input[type='password']::-webkit-textfield-decoration-container {
 }
 
 .cari {
+  /* Membentang penuh antara merek di kiri dan tombol aksi di kanan.
+     Sebelumnya dibatasi 520 px lalu dipusatkan, sehingga menyisakan ruang
+     kosong di kanan-kiri yang tidak berguna. */
   flex: 1;
-  max-width: 520px;
-  margin: 0 auto;
+  min-width: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -7297,4 +7299,11 @@ textarea.galat-medan:focus {
   height: 36px;
   margin: 0;
   z-index: 60;
+}
+
+/* Baris judul halaman yang punya tombol kembali di sebelah kiri. */
+.halaman-judul {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
