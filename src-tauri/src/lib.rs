@@ -131,34 +131,58 @@ pub fn run_dengan(baru: bool) {
         .expect("gagal menjalankan SIMPUL");
 }
 
-/// Matikan menu klik-kanan bawaan WebView2.
-///
-/// Yang ditutup hanya menu bawaan (Save as, Print, Reload, Inspect). Menu
-/// buatan aplikasi sendiri tetap jalan karena digambar oleh halaman, bukan
-/// oleh WebView2.
+/// Matikan menu klik-kanan bawaan WebView2 pada satu jendela.
 ///
 /// Tipe COM-nya tidak diimpor: `controller()` mengembalikan tipe dari
 /// dependensi Tauri sendiri, dan metodenya bisa dipanggil tanpa menyebut
 /// crate-nya. Menambah `webview2-com` sebagai dependensi langsung membuat dua
 /// salinan crate dengan fitur berbeda dan tautan gagal.
+#[cfg(windows)]
+pub(crate) fn matikan_menu_bawaan_jendela(jendela: &tauri::WebviewWindow) {
+    let _ = jendela.with_webview(|w| unsafe {
+        let Ok(inti) = w.controller().CoreWebView2() else {
+            return;
+        };
+        let Ok(setelan) = inti.Settings() else {
+            return;
+        };
+        let _ = setelan.SetAreDefaultContextMenusEnabled(false);
+    });
+}
+
+/// Pasang penutup menu bawaan pada setiap jendela aplikasi.
 ///
-/// Nilai setelan dibaca ulang setelah disetel, lalu ditulis ke
-/// `%APPDATA%/SIMPUL/menu-klik-kanan.txt` supaya bisa diperiksa dari luar
+/// Dua sebab tidak cukup sekali pasang:
+///   * jendela dari konfigurasi belum tentu siap saat `setup` berjalan;
+///   * jendela pratinjau lampiran dibuat belakangan dan punya webview sendiri.
+/// Karena itu utas ini memeriksa daftar jendela selama 30 detik dan memasang
+/// penutup hanya pada label yang belum pernah ditangani.
+///
+/// Nilai setelan dibaca ulang sesudahnya dan ditulis ke
+/// `%APPDATA%/SIMPUL/menu-klik-kanan.txt`, supaya bisa diperiksa dari luar
 /// aplikasi - bukan sekadar "seharusnya sudah dimatikan".
 #[cfg(windows)]
 fn matikan_menu_bawaan(app: &tauri::AppHandle) {
+    use std::collections::HashSet;
     use std::sync::{Arc, Mutex};
 
-    // Jendela dari konfigurasi belum tentu siap saat `setup` berjalan, jadi
-    // pekerjaan ini dijalankan di utas terpisah setelah jeda singkat.
     let app = app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let mut sudah: HashSet<String> = HashSet::new();
+
+        for _ in 0..60 {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            for (label, jendela) in app.webview_windows() {
+                if sudah.insert(label) {
+                    matikan_menu_bawaan_jendela(&jendela);
+                }
+            }
+        }
 
         let catatan: Arc<Mutex<String>> = Arc::new(Mutex::new(String::new()));
         let isi = Arc::clone(&catatan);
 
-        let ada_jendela = if let Some(jendela) = app.get_webview_window("main") {
+        if let Some(jendela) = app.get_webview_window("main") {
             let _ = jendela.with_webview(move |w| unsafe {
                 let tulis = |teks: String| {
                     if let Ok(mut c) = isi.lock() {
@@ -174,7 +198,6 @@ fn matikan_menu_bawaan(app: &tauri::AppHandle) {
                     tulis(String::from("Settings tidak tersedia"));
                     return;
                 };
-                let _ = setelan.SetAreDefaultContextMenusEnabled(false);
 
                 let mut nilai = Default::default();
                 match setelan.AreDefaultContextMenusEnabled(&mut nilai) {
@@ -182,16 +205,10 @@ fn matikan_menu_bawaan(app: &tauri::AppHandle) {
                     Err(e) => tulis(format!("gagal dibaca: {e}")),
                 }
             });
-            true
-        } else {
-            false
-        };
 
-        // `with_webview` menitipkan pekerjaan ke utas utama; hasilnya belum
-        // tentu siap saat baris ini tercapai. Tunggu sampai terisi, jangan
-        // menulis berkas kosong.
-        let mut hasil = String::new();
-        if ada_jendela {
+            // `with_webview` menitipkan pekerjaan ke utas utama; hasilnya belum
+            // tentu siap saat baris ini tercapai.
+            let mut hasil = String::new();
             for _ in 0..60 {
                 if let Ok(c) = catatan.lock() {
                     if !c.is_empty() {
@@ -201,15 +218,14 @@ fn matikan_menu_bawaan(app: &tauri::AppHandle) {
                 }
                 std::thread::sleep(std::time::Duration::from_millis(100));
             }
-        } else {
-            hasil = String::from("jendela 'main' tidak ditemukan");
-        }
 
-        if let Ok(dasar) = std::env::var("APPDATA") {
-            let berkas = std::path::PathBuf::from(dasar)
-                .join("SIMPUL")
-                .join("menu-klik-kanan.txt");
-            let _ = std::fs::write(berkas, format!("{hasil}\n"));
+            let jumlah = sudah.len();
+            if let Ok(dasar) = std::env::var("APPDATA") {
+                let berkas = std::path::PathBuf::from(dasar)
+                    .join("SIMPUL")
+                    .join("menu-klik-kanan.txt");
+                let _ = std::fs::write(berkas, format!("{hasil}\njendela ditangani: {jumlah}\n"));
+            }
         }
     });
 }

@@ -1529,7 +1529,16 @@ pub async fn buka_pratinjau_lampiran(
         .min_inner_size(320.0, 240.0)
         .resizable(true)
         .build()
-        .map(|_| ())
+        .map(|jendela| {
+            // Jendela pratinjau punya webview sendiri, dan webview itu tidak
+            // ikut mendapat penutup menu klik-kanan yang dipasang di jendela
+            // utama. Tanpa baris ini, klik kanan di pratinjau lampiran masih
+            // memunculkan "Save as" yang menulis isi layar jadi berkas terbaca.
+            #[cfg(windows)]
+            crate::matikan_menu_bawaan_jendela(&jendela);
+            #[cfg(not(windows))]
+            let _ = jendela;
+        })
         .map_err(|e| format!("jendela pratinjau gagal dibuka: {e}"));
 
         let _ = kirim.send(hasil);
