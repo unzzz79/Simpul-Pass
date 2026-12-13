@@ -1,6 +1,7 @@
 [package]
 name = "vault-bridge"
 version = "1.0.0"
+license = "MIT"
 edition = "2021"
 description = "Jembatan UniFFI: vault-core untuk aplikasi native (Kotlin/Compose)"
 

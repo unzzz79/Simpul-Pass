@@ -170,5 +170,6 @@ Belum ada:
 
 ## Lisensi
 
-Belum ditentukan. Tanpa berkas lisensi, secara hukum berarti semua hak dipegang
-pembuatnya — tentukan lisensinya sebelum orang lain memakai kode ini.
+MIT (c) 2026 Unzzz. Bebas dipakai, diubah, dan disebarkan, termasuk untuk
+keperluan komersial, selama keterangan hak cipta dan izin ini disertakan.
+Perangkat lunak diberikan apa adanya, tanpa jaminan.
