@@ -1,56 +1,63 @@
-# Riwayat perubahan
+# Changelog
 
-Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/),
-versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
+All notable changes to this project are documented here.
 
-## [1.0.0] — 13 Desember 2026
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+versioning follows [Semantic Versioning](https://semver.org/).
 
-Rilis stabil pertama, dan sekaligus pergantian nama menjadi **SIMPUL Pass**
-(bagian dari keluarga SIMPUL: Pass, Money, Note, Gallery).
+## [1.0.0] — 2026-12-13
 
-### Ditambahkan
+First stable release, and the rename to **SIMPUL Pass** — the first application
+of the SIMPUL family (Pass, Money, Note, Gallery).
 
-- Pemasang Windows (NSIS, per pemakai, tanpa hak administrator).
-- Jendela tanpa bingkai: bilah sendiri berisi minimize, maksimalkan, tutup, dan
-  kepala jendela bisa dipakai menyeret.
-- 23 kategori item — Login, Catatan, Identitas, Kata sandi, Kunci API, Lisensi,
-  Basis data, Server, SSH, Wi-Fi, Bank, Kartu, Crypto, SIM, Medis, Keanggotaan,
-  Paspor, Hadiah, SSN, Kontak, Alamat, Passkey, Produk.
-- Generator sandi, lampiran berkas, frasa pemulihan 12 kata, dan cadangan.
-- Tag node: tautan antar item yang dihitung ulang oleh inti; tautan manual bisa
-  dilepas dari panel detail.
-- Monitor: menandai sandi pendek, ganda, atau lebih dari 180 hari.
-- Empat bahasa antarmuka: Indonesia, Inggris, Jepang, Mandarin — termasuk label
-  formulir, contoh isian, dan nama bulan.
-- Kunci otomatis, dan clipboard yang membersihkan diri setelah beberapa detik.
+### Added
 
-### Keamanan
+- Windows installer (NSIS, per user, no administrator rights required).
+- Frameless window with its own title bar: minimise, maximise, close, and a
+  draggable header.
+- 23 item categories: Login, Note, Identity, Password, API key, License,
+  Database, Server, SSH, Wi-Fi, Bank, Card, Crypto, SIM, Medical, Membership,
+  Passport, Gift card, SSN, Contact, Address, Passkey, Product.
+- Password generator, file attachments, 12-word recovery phrase, and backup.
+- Node tags: links between items recomputed by the core, with manual links
+  removable from the detail panel.
+- Monitor: flags passwords that are short, reused, or older than 180 days.
+- Four interface languages: Indonesian, English, Japanese, Chinese — including
+  form labels, example values, and month names.
+- Auto-lock, and a clipboard that clears itself after a few seconds.
 
-- Menu klik-kanan bawaan WebView2 dimatikan. Sebelumnya "Save as..." menulis
-  seluruh isi layar menjadi berkas HTML terbaca — termasuk judul item, surel,
-  catatan, dan kode 2FA yang sedang tampil.
-- Pintasan simpan, cetak, dan lihat sumber (Ctrl+S, Ctrl+Shift+S, Ctrl+P,
-  Ctrl+U) diblokir di sisi halaman.
-- Nilai setelan dibaca ulang setelah disetel dan ditulis ke
-  `%APPDATA%\SIMPUL\menu-klik-kanan.txt` sebagai bukti, bukan asumsi.
-- Penulisan brankas bersifat atomik: gagal di tengah jalan tidak merusak isi
-  lama, dan tidak meninggalkan berkas sementara.
-- Parameter KDF dari berkas yang dibuka diperiksa; berkas dengan nilai di luar
-  batas ditolak, sehingga berkas jahat tidak bisa memaksa perangkat bekerja
-  sampai kehabisan tenaga.
+### Security
 
-### Diubah
+- The built-in WebView2 context menu is disabled, and the save, print, and
+  view-source shortcuts are blocked, so screen contents cannot be written out as
+  a readable file.
+- The setting is read back after being applied and recorded in
+  `%APPDATA%\SIMPUL\menu-klik-kanan.txt`, so it can be verified from outside the
+  application instead of assumed.
+- Vault writes are atomic: a failure halfway through does not damage the previous
+  contents and leaves no temporary file behind.
+- KDF parameters read from an opened file are range-checked; a file with values
+  outside the allowed bounds is rejected, so a hostile file cannot force the
+  device to work itself to exhaustion.
 
-- Nama produk, judul jendela, dan pemasang menjadi SIMPUL Pass.
-- Identifier aplikasi menjadi `com.unzzz.simpul.pass`. Brankas tetap dibaca dari
-  `%APPDATA%\SIMPUL\vault.simpul` supaya data lama tidak seolah hilang.
-- Aturan kata sandi utama: minimal 15 karakter, huruf besar dan kecil, angka dan
-  simbol, tanpa spasi — berlaku juga saat mengganti kata sandi utama.
-- Ikon brankas bawaan: Landmark (sebelumnya gunting). Brankas lama dengan ikon
-  `kriya` atau `bitcoin` dipetakan ke ikon baru.
+### Changed
 
-### Catatan teknis
+- Product name, window title, and installer are now SIMPUL Pass.
+- Application identifier is `com.unzzz.simpul.pass`. The vault is still read from
+  `%APPDATA%\SIMPUL\vault.simpul` so existing data does not appear to vanish.
+- Master key rules: at least 15 characters, upper and lower case, a digit and a
+  symbol, no spaces — enforced both at creation and when changing the key.
+- Default vault icon is Landmark (previously scissors). Vaults stored with the
+  older `kriya` or `bitcoin` icons are mapped to the new one.
+- Documentation, folder names, and installer scripts are in English.
 
-- `.cargo/config.toml` memakai `/DEBUG:NONE`. Sejak 13 Desember 2026 penaut
-  Windows gagal dengan `LNK1318: Unexpected PDB error` pada proyek ini — juga
-  pada kode yang belum disentuh — dan mematikan pembuatan `.pdb` menyelesaikannya.
+### Removed
+
+- Build artifacts (`*.exe`, `*.apk`, `*.idsig`) were removed from the repository
+  history. They belong in Releases, not in Git.
+
+### Notes
+
+- `.cargo/config.toml` sets `/DEBUG:NONE`. From 13 December 2026 the Windows
+  linker fails on this project with `LNK1318: Unexpected PDB error`, including on
+  code that has not been touched; disabling PDB generation resolves it.

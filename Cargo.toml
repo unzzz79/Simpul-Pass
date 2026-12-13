@@ -1,5 +1,5 @@
 [workspace]
-members = ["vault-core", "src-tauri", "jembatan/host", "vault-bridge"]
+members = ["vault-core", "src-tauri", "bridge/host", "vault-bridge"]
 resolver = "2"
 
 [profile.release]

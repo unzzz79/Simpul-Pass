@@ -1,41 +1,197 @@
-# DESIGN.md — SIMPUL
+# DESIGN.md: SIMPUL design rules
 
-> Sumber kebenaran untuk tampilan. Kalau kode dan file ini berbeda, **file ini yang benar** — kode yang salah, bukan dokumennya.
+The single reference for colour, type, spacing, radii, and shadows. For a new screen, follow this file; do not write raw numbers directly in the CSS.
+
+> Source of truth for the interface. If the code and this file differ, **this file is right**: the code is wrong, not the document.
 >
-> Semua keputusan di file ini sudah ditetapkan. Kalau ingin mengubah, ubah **di sini dulu** — kode mengikuti dokumen, bukan sebaliknya.
+> Every decision in this file is settled. To change one, change it **here first**: the code follows the document, not the other way round.
 
 ---
 
-## 1. Prinsip
+## 1. Principles
 
-Tiga kalimat yang menentukan semua keputusan di bawah:
+Three sentences that decide everything below:
 
-1. **Tenang, bukan ramai.** Aplikasi keamanan harus terasa seperti ruang rapi, bukan ruang kendali. Tidak ada yang berkedip, memantul, atau berteriak minta perhatian.
-2. **Hierarki lewat huruf, bukan kotak.** Ukuran dan berat teks yang memisahkan hal penting — bukan bayangan, gradient, atau bingkai.
-3. **Warna hanya untuk arti.** Satu aksen (biru) untuk tindakan. Merah, kuning, hijau khusus status risiko. Tidak ada warna dekoratif.
+1. **Calm, not busy.** A security application should feel like a tidy room, not a control room. Nothing blinks, bounces, or shouts for attention.
+2. **Hierarchy through type, not boxes.** Text size and weight separate what matters, not shadows, gradients, or frames.
+3. **Colour only for meaning.** One accent (blue) for actions. Red, yellow, and green are for risk status only. No decorative colour.
 
 ---
 
-## 2. Token
+## 2. Tokens
 
-### 2.1 Warna
+Colour is only ever used through tokens. Raw colours (`#fff`, `rgba(...)`) are forbidden in `app.css`, except in `tokens.css` and the cases recorded under Deliberate exceptions (2.7).
+
+### 2.1 Colour
+
+**Surfaces**
+
+| token | light | dark |
+|---|---|---|
+| `--latar` | `#f8fafc` | `#0f1219` |
+| `--surface` | `#ffffff` | `#161a23` |
+| `--sidebar` | `#f8f9fb` | `#12161e` |
+| `--surface-2` | `#f1f5f9` | `#1e2430` |
+| `--surface-3` | `#e2e8f0` | `#2a3140` |
+| `--garis` | `#e5e7eb` | `#262d3a` |
+| `--garis-halus` | `#f1f5f9` | `#1e2430` |
+
+**Text**
+
+The order of strength is mandatory: `--teks` > `--teks-2` > `--teks-3`.
+
+| token | light | contrast | dark | contrast |
+|---|---|---|---|---|
+| `--teks` | `#111827` | 17.74:1 | `#f1f3f7` | 16.86:1 |
+| `--teks-2` | `#6b7280` | 4.83:1 | `#b8c1cf` | 10.32:1 |
+| `--teks-3` | `#5d6673` | 5.81:1 | `#9aa4b5` | 7.45:1 |
+
+The order has been fixed: `--teks-2` `#565f6b` (6.47:1) is stronger than `--teks-3` `#6b7280` (4.83:1). It is checked automatically by `npm run periksa-desain`.
+
+**Accent and status**
+
+| token | light | dark |
+|---|---|---|
+| `--aksen-latar` | `#1f4fd8` | `#1f4fd8` |
+| `--aksen-teks` | `#1f4fd8` | `#5b82e8` |
+| `--aksen-tekan` | `#173fb0` | `#4c7be8` |
+| `--aksen-muda` | `#eef2fe` | `#182142` |
+| `--aksen-garis` | `#c3d0f7` | `#2e4585` |
+| `--aman` | `#059669` | `#34d399` |
+| `--bahaya` | `#dc2626` | `#f87171` |
+| `--waspada` | `#d97706` | `#fbbf24` (not yet used) |
+
+A single blue, as specified: `#1F4FD8` (6.63:1 on white).
+
+The accent is split into two roles, because one value cannot serve both:
+
+| role | dark theme | reason |
+|---|---|---|
+| `--aksen-latar` (button background, active item) | `#1F4FD8` | white text on it is 6.63:1 |
+| `--aksen-teks` (links, icons, 2FA code) | `#5B82E8` | 4.81:1 on `#161A23`; `#1F4FD8` is only 2.63:1 |
+
+`#5B82E8` is the same hue (224° against 223°) raised in lightness.
+
+**Graph canvas**
+
+```css
+--grid-titik:    #E2E7F0;
+--node-akun:     #1F4FD8;
+--node-domain:   #8A94A6;
+--node-tag:      #FFFFFF;
+--node-bahaya:   #A33A34;
+
+/* dark theme */
+--grid-titik:    #232A36;
+--node-domain:   #6E7789;
+--node-tag:      #0F1219;
+```
+
+**Contrast minimums**
+
+Primary text on its background ≥ 7:1, secondary text ≥ 4.5:1, text on the accent ≥ 4.5:1.
+
+### 2.2 Typography
+
+UI stack:
+
+```
+-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter',
+'Segoe UI Variable Text', 'Segoe UI', 'Yu Gothic UI', 'Meiryo',
+'Microsoft YaHei', 'PingFang SC', Roboto, sans-serif
+```
+
+Mono stack: `ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', monospace`.
+
+| token | size | used for |
+|---|---|---|
+| `--huruf-mikro` | 11px | captions, counts, shortcuts, badges |
+| `--huruf-dasar` | 13px | UI text, labels, item names, button contents |
+| `--huruf-sedang` | 16px | modal titles, important values, 2FA codes |
+| `--huruf-besar` | 21px | screen titles (13 × 1.618) |
+| `--huruf-judul` | 34px | security score figure (21 × 1.618) |
+
+Weights: 400, 500, 600. No 700, except in one legacy place.
+
+Rule: small steps use ±1.2, large steps use 1.618. Do not use 1.618 for small text; the result jumps too far.
+
+Mono is used for numbers and passwords because `l` and `1`, and `O` and `0`, must not be confused when read quickly.
+
+### 2.3 Spacing
+
+A Fibonacci series, an approximation of 1.618:
+
+| token | value | example |
+|---|---|---|
+| `--jarak-1` | 4px | tight, inside a row |
+| `--jarak-2` | 8px | between elements in one group |
+| `--jarak-3` | 13px | between groups |
+| `--jarak-4` | 21px | between sections |
+| `--jarak-5` | 34px | between large blocks |
+
+Card padding is not mapped yet (still 15/19/22/24). Next step.
+
+### 2.4 Fixed heights and widths
+
+| token | value |
+|---|---|
+| `--tinggi-rapat` | 28px |
+| `--tinggi-kontrol` | 34px (input, button, footer nav) |
+| `--tinggi-kartu` | 55px (vault card; 55 ÷ 34 = 1.618) |
+| `--tinggi-header` | 56px |
+| `--lebar-sidebar` | 272px |
+| `--lebar-daftar` | 368px |
+
+### 2.5 Radii
+
+| token | value | used for |
+|---|---|---|
+| `--sudut-kontrol` | 8px | buttons, inputs, icon boxes, chips |
+| `--sudut-panel` | 13px | list rows, inner panels, small cards |
+| `--sudut-kartu` | 21px | cards, modals |
+| `--sudut-pil` | 999px | pills, badges, round buttons |
+
+`50%` is still used for things that really are circles (checkbox, avatar, 2FA ring). Radius is tiered: the larger the element, the larger the radius, 8 → 13 → 21.
+
+### 2.6 Shadows
+
+| token | light | dark |
+|---|---|---|
+| `--bayang-kartu` | `0 8px 24px -4px rgba(0,0,0,0.06)` | same, with alpha `0.45` |
+| `--bayang-menu` | `0 12px 32px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06)` | dark version |
+
+Five ad-hoc shadows remain in the CSS; not mapped yet.
+
+Shadows are only for elements that genuinely float (popup, menu), never for cards inside a page.
+
+### 2.7 Deliberate exceptions
+
+| item | value | reason |
+|---|---|---|
+| `2FA` badge | 9px | inside a small badge, 11px overflows it |
+| 2FA ring | `50%` | it really is a circle |
+| divider line | 1px | that is a line weight, not a radius |
+
+### 2.8 Earlier token set
+
+The earlier revision of this document defined colour, type, spacing, radii, and shadows as follows. The component definitions in section 3 refer to these names. Where a name also appears in the tables above, the tables above are the current value.
 
 ```css
 :root {
-  /* permukaan */
+  /* surfaces */
   --bg:            #FFFFFF;
   --surface:       #F7F9FC;
   --surface-2:     #EEF2F8;
   --border:        #E2E8F2;
   --border-kuat:   #C9D3E4;
 
-  /* teks */
+  /* text */
   --teks:          #111622;
   --teks-2:        #4A5468;
   --teks-3:        #6B7385;
   --teks-di-aksen: #FFFFFF;
 
-  /* aksen — biru: kejujuran & keamanan */
+  /* accent: blue for honesty and safety */
   --aksen:         #1F4FD8;
   --aksen-hover:   #1A44B8;
   --aksen-tekan:   #16389A;
@@ -48,13 +204,6 @@ Tiga kalimat yang menentukan semua keputusan di bawah:
   --aman-lembut:   #E9F4EF;
   --lemah-lembut:  #FAF1E4;
   --bahaya-lembut: #F8EAE9;
-
-  /* kanvas graf */
-  --grid-titik:    #E2E7F0;
-  --node-akun:     #1F4FD8;
-  --node-domain:   #8A94A6;
-  --node-tag:      #FFFFFF;
-  --node-bahaya:   #A33A34;
 }
 
 [data-tema="gelap"] {
@@ -79,151 +228,145 @@ Tiga kalimat yang menentukan semua keputusan di bawah:
   --aman-lembut:   #14251D;
   --lemah-lembut:  #2A2114;
   --bahaya-lembut: #2A1715;
-
-  --grid-titik:    #232A36;
-  --node-domain:   #6E7789;
-  --node-tag:      #0F1219;
 }
 ```
 
-**Kontras minimum**: teks utama di atas latar ≥ 7:1, teks sekunder ≥ 4,5:1, teks di atas aksen ≥ 4,5:1.
+The graph canvas tokens are listed under 2.1.
 
-### 2.2 Tipografi
-
-| Peran | Font | Ukuran | Berat | Line-height |
+| role | font | size | weight | line-height |
 |---|---|---|---|---|
-| Judul layar | Instrument Sans | 24 px | 600 | 1.25 |
-| Judul bagian | Instrument Sans | 18 px | 600 | 1.3 |
-| Isi | Instrument Sans | 14 px | 400 | 1.55 |
-| Label kecil | Instrument Sans | 12 px | 500 | 1.4 |
-| **Angka & password** | JetBrains Mono | 14 px | 500 | 1.5 |
-| Kode 2FA | JetBrains Mono | 28 px | 600 | 1.2 |
+| Screen title | Instrument Sans | 24 px | 600 | 1.25 |
+| Section title | Instrument Sans | 18 px | 600 | 1.3 |
+| Body | Instrument Sans | 14 px | 400 | 1.55 |
+| Small label | Instrument Sans | 12 px | 500 | 1.4 |
+| **Numbers and passwords** | JetBrains Mono | 14 px | 500 | 1.5 |
+| 2FA code | JetBrains Mono | 28 px | 600 | 1.2 |
 
-Alasan mono untuk angka dan password: `l` dan `1`, `O` dan `0` tidak boleh tertukar saat dibaca cepat.
-
-Skala ukuran: `12 · 14 · 16 · 18 · 24 · 32`. Tidak ada 13, 15, atau 17.
-
-### 2.3 Spasi
-
-Kelipatan 4 px saja.
+Size scale: `12 · 14 · 16 · 18 · 24 · 32`. No 13, 15, or 17.
 
 ```css
 --sp-1: 4px;  --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
 --sp-5: 24px; --sp-6: 32px;  --sp-7: 48px;  --sp-8: 64px;
-```
 
-### 2.4 Radius, border, bayangan
-
-```css
---r-kecil: 6px;    /* input, tombol kecil */
---r-sedang: 10px;  /* kartu, panel */
---r-penuh: 999px;  /* pil, node */
+--r-kecil: 6px;    /* input, small button */
+--r-sedang: 10px;  /* card, panel */
+--r-penuh: 999px;  /* pill, node */
 
 --border-w: 1px;
 --bayang-1: 0 1px 2px rgba(17, 22, 34, 0.06);
 --bayang-2: 0 8px 24px rgba(17, 22, 34, 0.10);
 ```
 
-Bayangan hanya untuk elemen yang benar-benar melayang (popup, menu). Bukan untuk kartu di dalam halaman.
-
 ---
 
-## 3. Komponen
+## 3. Components
 
-Isi kolom "Keputusan" saat Kaka sudah menentukan. Kolom "Bawaan Aca" adalah usulan — boleh ditimpa.
+Fill in the "Decision" column once Kaka has decided. The "Aca default" column is a suggestion, and it may be overridden.
 
-### 3.1 Tombol
+### 3.1 Buttons
 
-| Varian | Latar | Teks | Border | Pemakaian |
+| Variant | Background | Text | Border | Use |
 |---|---|---|---|---|
-| Utama | `--aksen` | `--teks-di-aksen` | – | satu per layar, aksi paling penting |
-| Sekunder | transparan | `--teks` | `--border-kuat` | aksi pendukung |
-| Bahaya | `--bahaya` | putih | – | hapus vault, hapus item permanen |
-| Teks | transparan | `--aksen` | – | aksi ringan di dalam baris |
+| Primary | `--aksen` | `--teks-di-aksen` | none | one per screen, the most important action |
+| Secondary | transparent | `--teks` | `--border-kuat` | supporting actions |
+| Danger | `--bahaya` | white | none | delete vault, delete item permanently |
+| Text | transparent | `--aksen` | none | light actions inside a row |
 
-- Tinggi 36 px (kecil 28 px), padding horizontal 16 px, radius `--r-kecil`
-- Keadaan: normal · hover (gelap 8%) · aktif (gelap 16%) · fokus (cincin 2 px `--aksen` + offset 2 px) · nonaktif (opasitas 40%) · memuat (teks diganti, lebar tetap)
-- **Keputusan:** tombol ikon saja hanya untuk aksi sekunder (salin, mata, menu). Aksi utama selalu bertulisan.
+- Height 36 px (small 28 px), horizontal padding 16 px, radius `--r-kecil`
+- States: normal · hover (8% darker) · active (16% darker) · focus (2 px `--aksen` ring plus a 2 px offset) · disabled (40% opacity) · loading (text replaced, width fixed)
+- **Decision:** an icon-only button is for secondary actions only (copy, eye, menu). The primary action always has a label.
 
-### 3.2 Input
+### 3.2 Inputs
 
-- Tinggi 36 px, radius `--r-kecil`, border `--border`, latar `--bg`
-- Fokus: border `--aksen` + cincin 2 px `--aksen-lembut`
-- Error: border `--bahaya`, pesan 12 px di bawah
-- Field rahasia: teks tampil sebagai `••••••••`, tombol mata di kanan
-- **Keputusan:** field rahasia tersembunyi lagi setelah **30 detik**, atau segera saat fokus pindah.
+- Height 36 px, radius `--r-kecil`, border `--border`, background `--bg`
+- Focus: `--aksen` border plus a 2 px `--aksen-lembut` ring
+- Error: `--bahaya` border, a 12 px message below
+- Secret field: the text shows as `••••••••`, with an eye button on the right
+- **Decision:** a secret field hides again after **30 seconds**, or immediately when focus moves.
 
-### 3.3 Baris item (daftar akun)
+### 3.3 Item row (account list)
 
 ```
-[ikon 20]  Judul akun                     ●
+[icon 20]  Account title                   ●
            email@domain.com
 ```
 
-- Tinggi 56 px (padat: 44 px)
-- Titik status di kanan: hijau aman, oranye lemah, merah dipakai ulang
-- Hover: latar `--surface`, tanpa border
-- **Keputusan:** email dipotong di tengah dengan `…` kalau lebih dari 32 karakter.
+- Height 56 px (compact: 44 px)
+- Status dot on the right: green safe, orange weak, red reused
+- Hover: `--surface` background, no border
+- **Decision:** the email is truncated in the middle with `…` when longer than 32 characters.
 
-### 3.4 Panel detail
+### 3.4 Detail panel
 
-- Judul + ikon domain di atas, aksi (salin, ubah, hapus) di kanan atas
-- Field disusun vertikal, label 12 px `--teks-3` di atas nilai
-- Field rahasia: nilai `••••••••` + tombol mata + tombol salin
-- **Keputusan:** urutan field mengikuti template dan tetap. Field tambahan selalu di bawah.
+- Title and domain icon at the top, actions (copy, edit, delete) at the top right
+- Fields are stacked vertically, a 12 px `--teks-3` label above each value
+- Secret field: the value `••••••••` plus an eye button and a copy button
+- **Decision:** the field order follows the template and stays fixed. Extra fields always go below.
 
-### 3.5 Pemilih kategori (setelah menekan `+`)
+### 3.5 Category picker (after pressing `+`)
 
-- Grid 3 kolom (desktop) / 2 kolom (mobile), 13 kategori
-- Tiap sel: ikon 24 px + nama, tinggi 88 px
-- Kotak pencarian di atas grid
-- **Keputusan:** ikon **Lucide**, stroke 1,5 px, konsisten dan sumber terbuka.
+- 3-column grid (desktop) / 2-column grid (mobile), 13 categories
+- Each cell: a 24 px icon plus the name, 88 px high
+- Search box above the grid
+- **Decision:** **Lucide** icons, 1.5 px stroke, consistent and open source.
 
-### 3.6 Popup node graf
+### 3.6 Graph node popup
 
-- Lebar 260 px, latar `--bg`, `--bayang-2`, radius `--r-sedang`
-- Isi: ikon domain, judul, email, password (masked + mata), kode 2FA kalau ada, daftar domain
-- Tombol: "Buka detail", "Salin password"
-- **Keputusan:** panel kanan tetap. Popup hanya ringkasan saat kursor berhenti 400 ms di node.
+- Width 260 px, `--bg` background, `--bayang-2`, `--r-sedang` radius
+- Contents: domain icon, title, email, password (masked, with an eye), 2FA code when present, domain list
+- Buttons: "Open details", "Copy password"
+- **Decision:** the right panel stays fixed. The popup is only a summary, shown when the cursor rests on a node for 400 ms.
+
+### 3.7 Password strength marker
+
+A shield icon next to the eye icon on the Password row in the detail panel. It is not a button: it is a marker only and cannot be clicked.
+
+| colour | status | condition |
+|---|---|---|
+| red `--bahaya` | Weak password | fewer than 12 characters |
+| yellow `--waspada` | Needs attention | 12-15 characters, used on another item, or older than 180 days |
+| blue `--aksen-teks` | Strong password | 16 characters or more, unique, and still fresh |
+
+The reason is shown as a tooltip, for example "Weak password · 6 characters". The 12-character and 180-day thresholds follow SIMPUL Monitor, so there are not two different definitions.
 
 ---
 
-## 4. Layar
+## 4. Screens
 
-ASCII cukup. Kalau Kaka punya sketsa tangan, foto saja dan taruh di `docs/sketsa/`.
+ASCII is enough. If Kaka has a hand sketch, photograph it and put it in `docs/sketsa/`.
 
-### 4.0 Mode tampilan — Daftar dan Node
+### 4.0 Display modes: List and Node
 
-**Keputusan 28 Nov 2026:** mode Node **hanya di desktop**. Android cukup mode Daftar; node menyusul di pembaruan berikutnya kalau memang terbukti dipakai.
+**Decision, 28 November 2026:** Node mode is **desktop only**. Android is fine with List mode; nodes follow in a later update if they prove useful.
 
-Satu data, dua cara memandang. Bukan dua aplikasi.
+One data set, two ways of looking at it. Not two applications.
 
 ```
 ┌──────────────────────────────────────────────┐
-│  SIMPUL          [ Daftar | Node ]      ⋯    │  ← header bersama
+│  SIMPUL          [ List | Node ]        ⋯    │  ← shared header
 └──────────────────────────────────────────────┘
 ```
 
-- **Pemilih mode** ada di header, bentuk segmented control dua tombol. Bukan menu di dalam menu.
-- **Pilihan disimpan per perangkat** — kalau Kaka terakhir memakai mode Node, aplikasi terbuka di mode Node.
-- **Bawaan: Daftar.** Alasan: tugas harian adalah mencari dan menyalin password, dan daftar lebih cepat untuk itu. Node untuk melihat hubungan, bukan untuk menggali akun.
-- **Pintasan**: `Ctrl+1` Daftar, `Ctrl+2` Node. Di mobile cukup sentuh tombolnya.
+- **The mode selector** sits in the header, a segmented control with two buttons. Not a menu inside a menu.
+- **The choice is stored per device:** if Kaka last used Node mode, the application opens in Node mode.
+- **Default: List.** The daily task is finding and copying a password, and the list is faster for that. Node is for seeing relationships, not for digging through accounts.
+- **Shortcuts:** `Ctrl+1` List, `Ctrl+2` Node. On mobile, tapping the button is enough.
 
-**Yang dibagi kedua mode**
+**Shared by both modes**
 
-| Bagian | Mode Daftar | Mode Node |
+| Part | List mode | Node mode |
 |---|---|---|
-| Header + pencarian | ada | ada |
-| Panel detail | kolom kanan tetap | panel kanan yang bisa ditutup |
-| Tombol `+` tambah | ada | ada |
-| Pilihan item | baris tersorot | node bercahaya |
-| Filter risiko | di kolom kategori | di atas kanvas |
+| Header + search | present | present |
+| Detail panel | fixed right column | right panel that can be closed |
+| `+` add button | present | present |
+| Item selection | highlighted row | glowing node |
+| Risk filter | in the category column | above the canvas |
 
-**Saling mengikuti, bukan terpisah.** Kalau satu akun dipilih di daftar lalu mode diganti ke Node, node akun itu langsung **bercahaya dan terpusat**. Sebaliknya, node yang diklik lalu pindah ke Daftar akan membuka baris akun itu. Tanpa ini, dua mode terasa seperti dua aplikasi berbeda.
+**The two modes follow each other, they are not separate.** If an account is selected in the list and the mode is switched to Node, that account's node immediately **glows and is centred**. Conversely, a node that is clicked and then switched to List opens that account's row. Without this, the two modes feel like two different applications.
 
-**Keputusan:** kamera mengikuti akun terpilih. Kalau tidak ada yang dipilih, tampil penuh.
+**Decision:** the camera follows the selected account. With nothing selected, the view is full.
 
-### 4.1 Buka vault
+### 4.1 Open vault
 
 ```
 ┌────────────────────────────────────────┐
@@ -234,40 +377,40 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 │        ┌──────────────────────┐        │
 │        │ Password             │        │
 │        └──────────────────────┘        │
-│              [ Buka ]                  │
+│              [ Open ]                  │
 │                                        │
-│        Pakai sidik jari  ·  Recovery   │
+│        Use fingerprint  ·  Recovery    │
 └────────────────────────────────────────┘
 ```
 
-**Keputusan:** teks saja + satu ikon simpul kecil. Tanpa ilustrasi.
+**Decision:** text only, plus one small knot icon. No illustration.
 
-### 4.2 Mode Daftar — tiga kolom
+### 4.2 List mode: three columns
 
 ```
 ┌──────────┬─────────────────┬───────────────────────────┐
-│ Kategori │ Cari…      [+]  │  GitHub              ⋯    │
+│ Category │ Search…   [+]   │  GitHub              ⋯    │
 │          │                 │  github.com               │
-│ Semua 41 │ ● GitHub        │                           │
+│ All 41   │ ● GitHub        │                           │
 │ Login 22 │ ● Gmail         │  Email                    │
-│ Bank   4 │ ○ Jago          │  rizky@contoh.id          │
-│ Kartu  2 │ ○ SeaBank       │                           │
-│ WiFi   3 │ ○ WiFi Rumah    │  Password                 │
+│ Bank   4 │ ○ Jago          │  rizky@example.com        │
+│ Card   2 │ ○ SeaBank       │                           │
+│ Wi-Fi  3 │ ○ Home Wi-Fi    │  Password                 │
 │ Crypto 2 │ ● Binance       │  ••••••••  👁  ⧉          │
 │ …        │                 │                           │
 │          │                 │  2FA   123 456            │
-│ Pengatur │                 │                           │
+│ Settings │                 │                           │
 └──────────┴─────────────────┴───────────────────────────┘
 ```
 
-- Di bawah header bersama (lihat 4.0). Kolom 1: 220 px, kolom 2: 360 px, kolom 3: sisa
-- **Keputusan:** kategori di kolom kiri; susunan tiga kolom dipertahankan.
+- Below the shared header (see 4.0). Column 1: 220 px, column 2: 360 px, column 3: the remainder
+- **Decision:** categories in the left column; the three-column layout is kept.
 
-### 4.3 Mode Node — kanvas
+### 4.3 Node mode: canvas
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  ← Akun    Graf                     [semua] [risiko]   │
+│  ← Account    Graph                 [all] [risk]       │
 │  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
 │      ·  ·  ·  ·  ·●·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
 │  ·  ·  ·  ·  ·╱   ╲·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  │
@@ -277,107 +420,127 @@ Satu data, dua cara memandang. Bukan dua aplikasi.
 └────────────────────────────────────────────────────────┘
 ```
 
-- Latar: dot grid 24 px, radius titik 1 px
-- Node akun biru, domain abu, tag putih bergaris, bahaya merah
-- Label hanya saat hover atau zoom > 1.2
-- **Keputusan:** tag tampil sebagai bola kecil bergaris, lebih kecil dari bola akun. Bukan cincin — cincin akan menyamarkan tepi password-reuse yang justru paling penting.
+- Background: a 24 px dot grid, dot radius 1 px
+- Account nodes blue, domains grey, tags white with an outline, danger red
+- Labels only on hover or at zoom > 1.2
+- **Decision:** tags appear as small outlined balls, smaller than account balls. Not rings: a ring would blur the password-reuse edge, which is the most important thing.
 
 ### 4.4 Mobile
 
-Hanya mode Daftar. Tidak ada toggle Daftar/Node, tidak ada kanvas graf.
+List mode only. No List/Node toggle, no graph canvas.
 
 ```
 ┌──────────────────┐
-│  Akun        [+] │
-│  Cari…           │
+│  Accounts    [+] │
+│  Search…         │
 │  ● GitHub        │
 │  ● Gmail         │
 │  ○ Jago          │
 │                  │
 │ ──────────────── │
-│ Akun  Monitor  ⚙ │
+│ Accounts Monitor ⚙│
 └──────────────────┘
 ```
 
-Navigasi bawah tiga tab: **Akun · Monitor · Setelan**. Tab "Password" (generator) dipindah ke dalam layar Akun sebagai tombol, karena generator dipakai *saat* menambah atau mengganti sandi — bukan tujuan tersendiri.
+Bottom navigation has three tabs: **Accounts · Monitor · Settings**. The "Password" (generator) tab moves into the Accounts screen as a button, because the generator is used *while* adding or changing a password, not as a destination of its own.
 
-**Keputusan:** generator jadi tombol di header Akun. Tiga tab tetap.
+**Decision:** the generator becomes a button in the Accounts header. Three tabs stay.
 
 ### 4.5 Splash screen
 
-Muncul **hanya saat aplikasi dibuka dari keadaan mati** (cold start). Kalau aplikasi cuma dipindah ke belakang lalu dibuka lagi, splash dilewati — animasi yang muncul berulang justru jadi gangguan.
+Appears **only when the application is opened from a stopped state** (cold start). If the application was merely moved to the background and opened again, the splash is skipped: an animation that repeats itself is a nuisance.
 
 ```
 ┌──────────────────┐
 │                  │
-│        ◉         │   ikon simpul 48 px, biru
-│      SIMPUL      │   nama, 18 px, 600
+│        ◉         │   knot icon 48 px, blue
+│      SIMPUL      │   name, 18 px, 600
 │                  │
 └──────────────────┘
 ```
 
-**Aturan**
-- Latar `--bg` penuh, tanpa gradient, tanpa ilustrasi, tanpa slogan
-- Isi hanya dua: ikon simpul dan tulisan `SIMPUL`
-- **Durasi 400–600 ms**, atau sampai vault siap dibaca — mana yang lebih lama, maksimal 1.200 ms
-- Tidak ada progress bar dan tidak ada teks "memuat…" — kalau terasa perlu progress bar, berarti ada yang lambat dan harus diperbaiki, bukan ditutupi
-- Tidak ada tombol, tidak ada apa pun yang bisa ditekan
+**Rules**
 
-**Gerak**
-- Masuk: opacity 0 → 1 dan skala 0,96 → 1 dalam **120 ms**, ease-out
-- Keluar: fade 160 ms bersamaan dengan layar buka vault muncul
-- `prefers-reduced-motion` → tanpa skala, hanya fade 0 ms
+- Full `--bg` background, no gradient, no illustration, no slogan
+- Only two things: the knot icon and the word `SIMPUL`
+- **Duration 400-600 ms**, or until the vault is ready to read, whichever is longer, up to 1,200 ms
+- No progress bar and no "loading…" text: if a progress bar feels necessary, something is slow and must be fixed, not covered up
+- No buttons, nothing that can be pressed
 
-**Android**: pakai `windowBackground` bertema sama supaya tidak ada kilatan putih sebelum aplikasi siap. Tanpa itu, pengguna melihat layar putih sebentar — lebih buruk daripada tidak ada splash.
+**Motion**
+
+- Enter: opacity 0 → 1 and scale 0.96 → 1 over **120 ms**, ease-out
+- Exit: fade 160 ms, together with the vault-open screen appearing
+- `prefers-reduced-motion` → no scale, only a 0 ms fade
+
+**Android:** use a `windowBackground` with the same theme, so there is no white flash before the application is ready. Without it, the user sees a white screen for a moment, which is worse than no splash.
 
 ---
 
-## 5. Gerak
+## 5. Motion
 
-| Kejadian | Durasi | Kurva | Catatan |
+| Event | Duration | Curve | Note |
 |---|---|---|---|
-| Buka/tutup panel | 160 ms | ease-out | transform + opacity |
-| Salin berhasil | 120 ms | ease-out | ikon berubah, tanpa toast besar |
-| Hover node | 140 ms | ease-out | radius dan glow |
-| Item masuk daftar | 180 ms | ease-out | geser 4 px + fade |
-| Ganti tema | 200 ms | linear | hanya warna |
+| Open/close panel | 160 ms | ease-out | transform + opacity |
+| Copy succeeded | 120 ms | ease-out | icon changes, no large toast |
+| Node hover | 140 ms | ease-out | radius and glow |
+| Item entering the list | 180 ms | ease-out | 4 px slide + fade |
+| Theme change | 200 ms | linear | colour only |
 
-Dilarang: memantul (bounce), memutar tanpa akhir, animasi lebih dari 300 ms, gerak yang menunda aksi pengguna.
+Forbidden: bounce, endless rotation, animations longer than 300 ms, motion that delays the user's action.
 
-**Keputusan:** ada splash singkat (lihat 4.5), hanya saat aplikasi dibuka dari keadaan mati.
-
----
-
-## 6. Aksesibilitas
-
-- Fokus keyboard selalu terlihat (cincin 2 px, bukan menghapus outline)
-- Semua aksi bisa dicapai tanpa mouse
-- Kontras minimum AA, teks utama AAA
-- Ukuran sentuh minimum 44×44 px di mobile
-- `prefers-reduced-motion` → semua animasi jadi 0 ms
+**Decision:** there is a short splash (see 4.5), only when the application is opened from a stopped state.
 
 ---
 
-## 7. Yang dilarang
+## 6. Accessibility
 
-- Gradien sebagai latar utama
-- Glassmorphism, blur dekoratif
-- Ikon emoji sebagai ikon UI
-- Ilustrasi maskot di keadaan kosong
-- Hero besar dengan tagline
-- Kartu besar berisi 4 item per layar
-- Warna dekoratif selain aksen dan status
+- Keyboard focus is always visible (a 2 px ring, never removing the outline)
+- Every action is reachable without a mouse
+- Minimum contrast AA, primary text AAA
+- Minimum touch size 44×44 px on mobile
+- `prefers-reduced-motion` → all animations become 0 ms
 
 ---
 
-## 8. Cara memakai file ini
+## 7. Prohibitions
 
-**Logo & ikon aplikasi: BELUM DITETAPKAN** (28 Nov 2026). Sampai ada logo final, Aca memakai placeholder: lingkaran biru `--aksen` dengan ikon simpul garis putih.
+- Gradients as a main background
+- Glassmorphism, decorative blur
+- Emoji icons as UI icons
+- Mascot illustrations in empty states
+- A large hero with a tagline
+- Large cards holding 4 items per screen
+- Decorative colour other than the accent and status
 
-Logo wajib ada **sebelum fase 5** (build `.exe` butuh `.ico`, fase 6 butuh ikon `.apk` 512×512 + adaptive icon). Placeholder boleh dipakai untuk build internal, tidak boleh dirilis.
+---
 
-- Setiap warna di kode **wajib** memakai variabel dari bagian 2, bukan nilai hex langsung
-- Komponen baru → tambahkan ke bagian 3 dulu, baru tulis kodenya
-- Kalau ada yang tidak tercakup, tanya — jangan mengarang lalu diam-diam menyimpang
+## 8. How to use this file
 
-Status: **ditetapkan 28 Nov 2026** — token, komponen, dan layar sudah final.
+**Logo and application icon: NOT YET DECIDED** (28 Nov 2026). Until there is a final logo, Aca uses a placeholder: a blue `--aksen` circle with a white line-drawn knot icon.
+
+The logo must exist **before phase 5** (the `.exe` build needs an `.ico`; phase 6 needs an `.apk` icon at 512×512 plus an adaptive icon). The placeholder may be used for internal builds; it must not be released.
+
+- Every colour in the code **must** use a variable from section 2, not a raw hex value
+- New component → add it to section 3 first, then write the code
+- If something is not covered, ask; do not improvise and quietly drift
+
+Status: **settled 28 Nov 2026**: tokens, components, and screens are final.
+
+**Design system status**
+
+Done:
+
+1. ~~`--teks-2` / `--teks-3` order~~ fixed, guarded automatically.
+2. ~~Single accent blue `#1F4FD8`~~ used in both themes.
+3. ~~Focus ring~~ the `--cincin` token per theme, on every `:focus-visible`.
+4. ~~Ad-hoc shadows~~ 6 values mapped to `--bayang-naik`.
+5. ~~Card and modal padding~~ the `--pad-kartu` and `--pad-modal` tokens.
+6. ~~Automatic guard~~ `npm run periksa-desain`.
+
+Not yet:
+
+7. Padding outside cards and modals is still raw numbers.
+8. `--waspada` is not used yet (candidates: weak passwords and old passwords).
+9. Icon buttons of 32-34px are below the 44px touch target for the Android version.
+10. The 368px list column has not been tested against the 440px golden ratio.

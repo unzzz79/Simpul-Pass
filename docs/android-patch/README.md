@@ -1,40 +1,41 @@
-# Tambalan Android — MainActivity.kt
+# Android patch: MainActivity.kt
 
-Berkas ini **bukan** yang dipakai gradle. Yang dipakai ada di:
+This file is **not** the one used by Gradle. The one in use is at:
 
 ```
 src-tauri/gen/android/app/src/main/java/id/simpul/app/MainActivity.kt
 ```
 
-Folder `src-tauri/gen/android` masuk `.gitignore` (dibuat oleh `tauri android init`),
-sehingga tambalan di dalamnya tidak ikut git. Salinan di folder ini adalah
-cadangan supaya tambalannya tidak hilang.
+The `src-tauri/gen/android` folder is in `.gitignore` (created by `tauri android
+init`), so a patch inside it is not tracked by git. The copy in this folder is a
+backup so the patch is not lost.
 
-## Kapan salinan ini dipakai
+## When this copy is used
 
-Setelah `tauri android init` ulang, atau ketika folder `gen/android` dihapus dan
-dibuat lagi. Salin berkas ini ke `gen/android/app/src/main/java/id/simpul/app/`,
-lalu build APK seperti biasa.
+After running `tauri android init` again, or when the `gen/android` folder is
+deleted and recreated. Copy this file to
+`gen/android/app/src/main/java/id/simpul/app/`, then build the APK as usual.
 
-Perintah salin (PowerShell):
+Copy command (PowerShell):
 
 ```powershell
 Copy-Item docs/android-patch/MainActivity.kt `
   src-tauri/gen/android/app/src/main/java/id/simpul/app/MainActivity.kt -Force
 ```
 
-## Yang ditambal dan kenapa
+## What is patched and why
 
-WebView Android punya perilaku bawaan yang tidak pantas untuk aplikasi brankas:
+The Android WebView has default behaviour that is unsuitable for a vault
+application:
 
-| Perilaku bawaan | Akibatnya | Ditambal dengan |
+| Default behaviour | Consequence | Patched with |
 |---|---|---|
-| Tekan lama memunculkan menu | Muncul "Salin / Pilih semua" + gagang seleksi biru | `isLongClickable = false`, `setOnLongClickListener { true }` |
-| Getar saat tahan | Terasa seperti teks bisa dipegang | `isHapticFeedbackEnabled = false` |
-| Pantulan saat digeser | Kilau biru di ujung daftar | `overScrollMode = OVER_SCROLL_NEVER` |
-| Cubit untuk zoom | Tata letak bisa diperbesar tak terkendali | `settings.setSupportZoom(false)` + zoom controls mati |
+| Long press opens a menu | "Copy / Select all" appears + blue selection handles | `isLongClickable = false`, `setOnLongClickListener { true }` |
+| Haptic feedback on hold | Feels as if the text can be grabbed | `isHapticFeedbackEnabled = false` |
+| Bounce when scrolled | Blue glow at the end of the list | `overScrollMode = OVER_SCROLL_NEVER` |
+| Pinch to zoom | The layout can be zoomed without limit | `settings.setSupportZoom(false)` + zoom controls off |
 
-Sisi CSS menangani hal yang sama untuk desktop (`app/src/styles/app.css`):
+The CSS side handles the same thing for the desktop (`app/src/styles/app.css`):
 
 ```css
 html, body {
@@ -46,13 +47,13 @@ html, body {
 input, textarea, [contenteditable='true'] { user-select: text; }
 ```
 
-Keduanya perlu: CSS mengatur isi halaman, `MainActivity` mengatur lapisan
-sistem WebView yang tidak terjangkau CSS.
+Both are needed: the CSS controls the page content, `MainActivity` controls the
+WebView system layer that CSS cannot reach.
 
-## Catatan teknis
+## Technical notes
 
-- Pemindaian pohon tampilan (`rapikan`) dipakai karena WebView dibuat Tauri
-  sesudah `onCreate`, dengan 20 percobaan ulang tiap 150 ms.
-- `input` dan `textarea` tetap bisa disunting — hanya teks tampilan yang mati.
-- Tombol "Salin" di aplikasi tidak terpengaruh; ia memakai
-  `navigator.clipboard`, bukan seleksi teks.
+- The view tree scan (`rapikan`) is used because the WebView is created by Tauri
+  after `onCreate`, with 20 retries every 150 ms.
+- `input` and `textarea` remain editable: only display text is disabled.
+- The "Copy" button in the application is unaffected; it uses
+  `navigator.clipboard`, not a text selection.
