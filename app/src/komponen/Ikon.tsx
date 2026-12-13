@@ -1,5 +1,6 @@
 import {
   Activity,
+  Heart,
   Download,
   ArrowDownUp,
   Check,
@@ -114,6 +115,7 @@ export const IKON = {
   kunciKecil: KeyRound,
   monitor: Activity,
   ponsel: Smartphone,
+  dukung: Heart,
   gerigi: Settings,
   bintang: Star,
   semat: Pin,

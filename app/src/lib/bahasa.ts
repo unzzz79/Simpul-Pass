@@ -93,6 +93,7 @@ const TEKS: Record<string, Empat> = {
   'nav.monitor': ['SIMPUL Monitor', 'SIMPUL Monitor', 'SIMPUL モニター', 'SIMPUL 监控'],
   'nav.kunci': ['Kunci SIMPUL', 'Lock SIMPUL', 'SIMPUL をロック', '锁定 SIMPUL'],
   'nav.seluler': ['Dapatkan aplikasi seluler', 'Get the mobile app', 'モバイルアプリを入手', '获取移动应用'],
+  'nav.dukung': ['Dukung SIMPUL', 'Support SIMPUL', 'SIMPUL を支援', '支持 SIMPUL'],
   'nav.setelan': ['Setelan', 'Settings', '設定', '设置'],
   'nav.terang': ['Mode terang', 'Light mode', 'ライトモード', '浅色模式'],
   'nav.gelap': ['Mode gelap', 'Dark mode', 'ダークモード', '深色模式'],
