@@ -3456,6 +3456,8 @@ dependencies = [
  "tauri",
  "tauri-build",
  "vault-core",
+ "webview2-com",
+ "windows-core",
 ]
 
 [[package]]

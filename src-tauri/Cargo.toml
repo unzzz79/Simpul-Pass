@@ -22,3 +22,11 @@ vault-core = { path = "../vault-core" }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]
+
+# Diperlukan untuk menangani peristiwa ContextMenuRequested: sifat
+# AreDefaultContextMenusEnabled ternyata tidak selalu dihormati, sedangkan
+# peristiwa ini bisa membatalkan menu sebelum digambar.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+# Trait Interface dibutuhkan untuk cast ICoreWebView2 -> ICoreWebView2_11.
+windows-core = "0.62"

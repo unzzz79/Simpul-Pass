@@ -139,14 +139,36 @@ pub fn run_dengan(baru: bool) {
 /// salinan crate dengan fitur berbeda dan tautan gagal.
 #[cfg(windows)]
 pub(crate) fn matikan_menu_bawaan_jendela(jendela: &tauri::WebviewWindow) {
+    use webview2_com::ContextMenuRequestedEventHandler;
+    use windows_core::Interface;
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_11;
+
     let _ = jendela.with_webview(|w| unsafe {
         let Ok(inti) = w.controller().CoreWebView2() else {
             return;
         };
-        let Ok(setelan) = inti.Settings() else {
+
+        if let Ok(setelan) = inti.Settings() {
+            let _ = setelan.SetAreDefaultContextMenusEnabled(false);
+        }
+
+        // Lapis kedua, dan yang benar-benar bekerja di mesin ini: sifat
+        // `AreDefaultContextMenusEnabled` bisa terbaca `false` namun menu
+        // Back/Refresh/Save as/Print tetap muncul. Peristiwa ini datang
+        // sebelum menu digambar, jadi menu dibatalkan di sini.
+        // Peristiwa ini baru ada di antarmuka ICoreWebView2_11, jadi
+        // CoreWebView2 harus di-cast dulu.
+        let Ok(inti11) = inti.cast::<ICoreWebView2_11>() else {
             return;
         };
-        let _ = setelan.SetAreDefaultContextMenusEnabled(false);
+        let mut token = 0i64;
+        let penangan = ContextMenuRequestedEventHandler::create(Box::new(|_, args| {
+            if let Some(args) = args {
+                let _ = args.SetHandled(true);
+            }
+            Ok(())
+        }));
+        let _ = inti11.add_ContextMenuRequested(&penangan, &mut token);
     });
 }
 
