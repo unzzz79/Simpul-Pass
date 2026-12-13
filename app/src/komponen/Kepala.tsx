@@ -25,7 +25,7 @@ export function Kepala({ cari, onCari, onBuat, onNode, kecil }: Props) {
     <header className="header" data-tauri-drag-region="deep">
       <div className="merek">
         <Logo ukuran={22} />
-        SIMPUL
+        SIMPUL Pass
       </div>
 
       {kecil && <div className="merek-kecil">{kecil}</div>}
