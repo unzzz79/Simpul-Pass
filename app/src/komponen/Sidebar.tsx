@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import type { Tema } from '../hook/useTema'
 import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
 import { LogoPadat } from './LogoPadat'
-import { bukaTautan } from '../jembatan'
 import { TAUTAN_DUKUNGAN } from '../lib/dukungan'
+import { Dukungan } from './Dukungan'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { jumlahItem, t } from '../lib/bahasa'
 
@@ -47,6 +48,7 @@ export function Sidebar({
   layar,
 }: Props) {
   const jumlah = (nama: string) => items.filter((i) => i.brankas === nama).length
+  const [bukaDukungan, setBukaDukungan] = useState(false)
 
   return (
     <nav className="sidebar">
@@ -137,7 +139,7 @@ export function Sidebar({
           <button
             className="nav-item"
             title={t('nav.dukung')}
-            onClick={() => void bukaTautan(TAUTAN_DUKUNGAN)}
+            onClick={() => setBukaDukungan(true)}
           >
             <span className="ikon-kat">
               <Ikon ikon={IKON.dukung} size={16} />
@@ -183,6 +185,8 @@ export function Sidebar({
           {t('nav.setelan')}
         </button>
       </div>
+
+      {bukaDukungan && <Dukungan onTutup={() => setBukaDukungan(false)} />}
     </nav>
   )
 }

@@ -7307,3 +7307,47 @@ textarea.galat-medan:focus {
   align-items: center;
   gap: 10px;
 }
+
+/* ---------- kartu dukungan ---------- */
+.kartu-dukungan {
+  width: min(380px, calc(100vw - 48px));
+  background: var(--surface);
+  border: 1px solid var(--garis);
+  border-radius: var(--sudut-kartu);
+  box-shadow: var(--bayang-kartu);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dukungan-lambang {
+  background: color-mix(in srgb, var(--aksen) 12%, transparent);
+  color: var(--aksen-teks);
+}
+
+.dukungan-qr {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border-radius: var(--sudut-kontrol);
+  padding: 12px;
+}
+
+.dukungan-qr img {
+  width: 220px;
+  height: 220px;
+  display: block;
+  border-radius: 10px;
+}
+
+.dukungan-tautan {
+  margin: 0;
+  font-family: var(--huruf-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  color: var(--teks-3);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
