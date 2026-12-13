@@ -1,6 +1,6 @@
 [package]
 name = "simpul-host"
-version = "1.0.0"
+version = "1.0.1"
 description = "Native messaging bridge between the SIMPUL browser extension and the SIMPUL app"
 edition = "2021"
 

@@ -5,6 +5,28 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-12-14
+
+### Fixed
+
+- The built-in WebView2 context menu could still appear on right click, even
+  though the setting that disables it read back as `false`. The menu is now
+  cancelled through the `ContextMenuRequested` event, which fires before the
+  menu is drawn.
+- Attachment preview windows have their own webview and were not covered by the
+  context menu fix. Every window created now gets the same treatment.
+
+### Changed
+
+- The "All items" entry in the sidebar uses the SIMPUL logo as a single colour
+  icon: it follows the accent colour, and turns white when the entry is
+  selected.
+- The pinned marker in the item list is a solid star instead of an outline.
+- Settings, Monitor, and Trash have a back arrow next to the title.
+- The search field stretches the full width between the brand and the action
+  buttons.
+- Documentation, folder names, and installer scripts are in English.
+
 ## [1.0.0] — 2026-12-13
 
 First stable release.
