@@ -67,6 +67,13 @@ pub fn run_dengan(baru: bool) {
             perintah::bersihkan_sisa_sementara(&lokasi);
             app.manage(Kondisi::di(lokasi));
 
+            // Menu klik-kanan bawaan WebView2 memuat "Save as..." yang menulis
+            // seluruh isi layar menjadi HTML terbaca — termasuk judul item,
+            // surel, catatan, dan kode 2FA yang sedang tampil. Di aplikasi
+            // pengelola sandi itu tidak boleh ada.
+            #[cfg(windows)]
+            matikan_menu_bawaan(app.handle());
+
             // jembatan isi otomatis hanya ada di desktop: peramban ekstensi
             // memanggil proses lokal, sedangkan di ponsel tidak ada host-nya.
             #[cfg(desktop)]
@@ -122,4 +129,87 @@ pub fn run_dengan(baru: bool) {
         ])
         .run(tauri::generate_context!())
         .expect("gagal menjalankan SIMPUL");
+}
+
+/// Matikan menu klik-kanan bawaan WebView2.
+///
+/// Yang ditutup hanya menu bawaan (Save as, Print, Reload, Inspect). Menu
+/// buatan aplikasi sendiri tetap jalan karena digambar oleh halaman, bukan
+/// oleh WebView2.
+///
+/// Tipe COM-nya tidak diimpor: `controller()` mengembalikan tipe dari
+/// dependensi Tauri sendiri, dan metodenya bisa dipanggil tanpa menyebut
+/// crate-nya. Menambah `webview2-com` sebagai dependensi langsung membuat dua
+/// salinan crate dengan fitur berbeda dan tautan gagal.
+///
+/// Nilai setelan dibaca ulang setelah disetel, lalu ditulis ke
+/// `%APPDATA%/SIMPUL/menu-klik-kanan.txt` supaya bisa diperiksa dari luar
+/// aplikasi - bukan sekadar "seharusnya sudah dimatikan".
+#[cfg(windows)]
+fn matikan_menu_bawaan(app: &tauri::AppHandle) {
+    use std::sync::{Arc, Mutex};
+
+    // Jendela dari konfigurasi belum tentu siap saat `setup` berjalan, jadi
+    // pekerjaan ini dijalankan di utas terpisah setelah jeda singkat.
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+
+        let catatan: Arc<Mutex<String>> = Arc::new(Mutex::new(String::new()));
+        let isi = Arc::clone(&catatan);
+
+        let ada_jendela = if let Some(jendela) = app.get_webview_window("main") {
+            let _ = jendela.with_webview(move |w| unsafe {
+                let tulis = |teks: String| {
+                    if let Ok(mut c) = isi.lock() {
+                        *c = teks;
+                    }
+                };
+
+                let Ok(inti) = w.controller().CoreWebView2() else {
+                    tulis(String::from("CoreWebView2 tidak tersedia"));
+                    return;
+                };
+                let Ok(setelan) = inti.Settings() else {
+                    tulis(String::from("Settings tidak tersedia"));
+                    return;
+                };
+                let _ = setelan.SetAreDefaultContextMenusEnabled(false);
+
+                let mut nilai = Default::default();
+                match setelan.AreDefaultContextMenusEnabled(&mut nilai) {
+                    Ok(()) => tulis(format!("menu bawaan aktif: {}", nilai.as_bool())),
+                    Err(e) => tulis(format!("gagal dibaca: {e}")),
+                }
+            });
+            true
+        } else {
+            false
+        };
+
+        // `with_webview` menitipkan pekerjaan ke utas utama; hasilnya belum
+        // tentu siap saat baris ini tercapai. Tunggu sampai terisi, jangan
+        // menulis berkas kosong.
+        let mut hasil = String::new();
+        if ada_jendela {
+            for _ in 0..60 {
+                if let Ok(c) = catatan.lock() {
+                    if !c.is_empty() {
+                        hasil = c.clone();
+                        break;
+                    }
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+        } else {
+            hasil = String::from("jendela 'main' tidak ditemukan");
+        }
+
+        if let Ok(dasar) = std::env::var("APPDATA") {
+            let berkas = std::path::PathBuf::from(dasar)
+                .join("SIMPUL")
+                .join("menu-klik-kanan.txt");
+            let _ = std::fs::write(berkas, format!("{hasil}\n"));
+        }
+    });
 }

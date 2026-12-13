@@ -1,0 +1,12 @@
+# Setelan tautan untuk build Windows.
+#
+# Sejak 13 Des 2026, `link.exe` gagal dengan LNK1318 "Unexpected PDB error; OK (0)"
+# pada crate ini — juga pada build yang belum disentuh perubahan apa pun, jadi
+# sebabnya di luar kode (lingkungan Windows: penulisan .pdb). Percobaan yang sudah
+# dilakukan: hapus .pdb, `cargo clean --release`, dan ganti penaut ke `rust-lld`
+# (hasilnya "The CodeView record is corrupted" — sumber masalah yang sama).
+#
+# Mematikan pembuatan .pdb menyelesaikannya. Debug info Rust tidak dipakai di
+# proyek ini; pelacakan masalah dilakukan lewat tes, log, dan pengukuran.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/DEBUG:NONE"]

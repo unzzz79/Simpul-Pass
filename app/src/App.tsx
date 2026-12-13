@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBahasa } from './hook/useBahasa'
 import { usePengaturan } from './hook/usePengaturan'
 import { useGulirLembut } from './hook/useGulirLembut'
+import { useKunciPintasan } from './hook/useKunciPintasan'
 import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
@@ -51,6 +52,7 @@ export default function App() {
   const { pengaturan, ubah } = usePengaturan()
   const { tema, pilihan, setPilihan, balik: balikTema } = useTema()
   useGulirLembut()
+  useKunciPintasan()
   useMunculDaftar()
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
