@@ -14,7 +14,7 @@ type Props = {
 export function Logo({ ukuran = 22, className = '' }: Props) {
   return (
     <span className={'logo ' + className} style={{ width: ukuran, height: ukuran }}>
-      <img src={logoWarna} alt="SIMPUL" className="logo-warna" />
+      <img src={logoWarna} alt="SIMPUL Pass" className="logo-warna" />
       <img src={logoPutih} alt="" aria-hidden="true" className="logo-putih" />
     </span>
   )
