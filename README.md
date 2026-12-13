@@ -34,6 +34,9 @@ data setiap pemakai.
 | `jembatan/` | Isi otomatis dari peramban: host lokal + ekstensi. |
 | `docs/DESIGN.md` | Aturan desain: token warna, tipe, larangan. |
 
+Identifier aplikasi: `com.unzzz.simpul.pass`. Brankas tetap disimpan di
+`%APPDATA%\SIMPUL` supaya alamatnya tidak berubah walau identifier berganti.
+
 ## Cara pakai
 
 ### 1. Pasang

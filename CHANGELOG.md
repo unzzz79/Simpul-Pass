@@ -42,7 +42,7 @@ Rilis stabil pertama, dan sekaligus pergantian nama menjadi **SIMPUL Pass**
 ### Diubah
 
 - Nama produk, judul jendela, dan pemasang menjadi SIMPUL Pass.
-- Identifier aplikasi menjadi `id.simpul.pass`. Brankas tetap dibaca dari
+- Identifier aplikasi menjadi `com.unzzz.simpul.pass`. Brankas tetap dibaca dari
   `%APPDATA%\SIMPUL\vault.simpul` supaya data lama tidak seolah hilang.
 - Aturan kata sandi utama: minimal 15 karakter, huruf besar dan kecil, angka dan
   simbol, tanpa spasi — berlaku juga saat mengganti kata sandi utama.
