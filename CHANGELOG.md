@@ -7,8 +7,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] — 2026-12-13
 
-First stable release, and the rename to **SIMPUL Pass** — the first application
-of the SIMPUL family (Pass, Money, Note, Gallery).
+First stable release.
 
 ### Added
 
