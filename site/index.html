@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMPUL Pass — pengelola kata sandi lokal untuk Windows</title>
+<meta name="description" content="SIMPUL Pass menyimpan kata sandi di perangkat sendiri, terenkripsi Argon2id dan XChaCha20-Poly1305. Tanpa akun, tanpa server, tanpa data yang dikirim. Gratis, sumber terbuka, untuk Windows 10/11.">
+<meta name="keywords" content="pengelola kata sandi, password manager lokal, offline password manager, Windows, Argon2id, XChaCha20, kunci sandi, SIMPUL Pass">
+<meta name="author" content="Unzzz">
+<link rel="canonical" href="https://unzzz79.github.io/Simpul-Pass/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SIMPUL Pass — pengelola kata sandi lokal untuk Windows">
+<meta property="og:description" content="Terikat, bukan terbuka. Kata sandi tersimpan di perangkat sendiri, terenkripsi, tanpa akun dan tanpa server.">
+<meta property="og:image" content="https://unzzz79.github.io/Simpul-Pass/assets/tangkapan-terang.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f4fd8'/%3E%3Cpath d='M11 20v-8m0 0h6a4 4 0 0 1 0 8h-6m10-8v8' stroke='white' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SIMPUL Pass",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "1.0.3",
+  "license": "https://opensource.org/licenses/MIT",
+  "description": "Pengelola kata sandi lokal untuk Windows. Argon2id dan XChaCha20-Poly1305, tanpa akun, tanpa server.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR" },
+  "author": { "@type": "Person", "name": "Unzzz" }
+}
+</script>
+<style>
+  :root {
+    --biru: #1f4fd8;
+    --biru-tua: #163ba4;
+    --teks: #101828;
+    --teks-lembut: #475467;
+    --garis: #e4e7ec;
+    --latar: #ffffff;
+    --latar-lembut: #f8f9fc;
+    --radius: 14px;
+    --lebar: 1080px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --teks: #f2f4f7;
+      --teks-lembut: #98a2b3;
+      --garis: #1f2a3a;
+      --latar: #0b1220;
+      --latar-lembut: #111a2b;
+      --biru: #6d92ff;
+      --biru-tua: #8fadff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--latar);
+    color: var(--teks);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    font-size: 16.5px;
+  }
+  .wadah { width: min(100% - 40px, var(--lebar)); margin-inline: auto; }
+  header.bilah {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--latar) 88%, transparent);
+    border-bottom: 1px solid var(--garis);
+  }
+  .bilah-isi { display: flex; align-items: center; gap: 12px; height: 62px; }
+  .lambang { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; }
+  .lambang svg { display: block; }
+  .bilah-isi nav { margin-left: auto; display: flex; gap: 22px; }
+  .bilah-isi nav a { color: var(--teks-lembut); text-decoration: none; font-size: 14.5px; }
+  .bilah-isi nav a:hover { color: var(--teks); }
+  @media (max-width: 720px) { .bilah-isi nav { display: none; } }
+
+  .hero { padding: 76px 0 56px; }
+  .hero h1 {
+    font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+    line-height: 1.12; letter-spacing: -.026em; margin: 0 0 10px; font-weight: 700;
+  }
+  .slogan {
+    font-size: clamp(1.02rem, 2vw, 1.28rem);
+    color: var(--biru); font-weight: 600; margin: 0 0 18px; letter-spacing: -.01em;
+  }
+  .terang { color: var(--teks-lembut); font-size: 1.06rem; max-width: 62ch; margin: 0 0 12px; }
+  .en { color: var(--teks-lembut); font-size: .95rem; max-width: 62ch; margin: 0 0 30px; font-style: italic; }
+  .tombol { display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 10px;
+            font-weight: 600; text-decoration: none; font-size: 15.5px; border: 1px solid transparent;
+            transition: background .15s ease, transform .15s ease; }
+  .tombol-utama { background: var(--biru); color: #fff; }
+  .tombol-utama:hover { background: var(--biru-tua); }
+  .tombol-kedua { border-color: var(--garis); color: var(--teks); background: transparent; margin-left: 10px; }
+  .tombol-kedua:hover { background: var(--latar-lembut); }
+  .catatan-kecil { font-size: 13.5px; color: var(--teks-lembut); margin-top: 16px; }
+
+  .bingkai {
+    margin: 44px 0 0; border: 1px solid var(--garis); border-radius: var(--radius);
+    overflow: hidden; background: var(--latar-lembut); box-shadow: 0 22px 60px -30px rgba(16, 24, 40, .45);
+  }
+  .bingkai img { display: block; width: 100%; height: auto; }
+  .bingkai figcaption { font-size: 13px; color: var(--teks-lembut); padding: 10px 14px; border-top: 1px solid var(--garis); }
+
+  section { padding: 54px 0; border-top: 1px solid var(--garis); }
+  h2 { font-size: 1.42rem; letter-spacing: -.018em; margin: 0 0 8px; }
+  .kepala-bagian { color: var(--teks-lembut); margin: 0 0 26px; font-size: 1rem; max-width: 60ch; }
+  .kisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 18px; }
+  .kartu { border: 1px solid var(--garis); border-radius: var(--radius); padding: 20px 20px 18px; background: var(--latar-lembut); }
+  .kartu h3 { margin: 0 0 6px; font-size: 1rem; letter-spacing: -.008em; }
+  .kartu p { margin: 0; color: var(--teks-lembut); font-size: 14.6px; }
+  .kode { font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace; font-size: 13.5px; overflow-wrap: anywhere; }
+
+  .unduh { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: start; }
+  .unduh > * { min-width: 0; }
+  @media (max-width: 860px) { .unduh { grid-template-columns: 1fr; } }
+  .sandi { border: 1px solid var(--garis); border-radius: var(--radius); padding: 18px 20px; background: var(--latar-lembut); overflow-x: auto; }
+  .sandi table { width: 100%; border-collapse: collapse; font-size: 14.4px; table-layout: fixed; }
+  .sandi td { padding: 7px 0; vertical-align: top; }
+  .sandi td:first-child { color: var(--teks-lembut); width: 44%; }
+  .sandi .kode { word-break: break-all; overflow-wrap: anywhere; }
+  .salin {
+    margin-left: 6px; border: 1px solid var(--garis); background: transparent; color: var(--teks-lembut);
+    border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; vertical-align: 1px;
+  }
+  .salin:hover { color: var(--teks); background: var(--latar); }
+  pre { background: var(--latar-lembut); border: 1px solid var(--garis); border-radius: 10px;
+        padding: 13px 15px; overflow-x: auto; font-size: 13.2px; margin: 12px 0 0; }
+  .peringatan { border-left: 3px solid var(--biru); padding: 2px 0 2px 14px; color: var(--teks-lembut); font-size: 14.6px; margin: 18px 0 0; }
+
+  footer { border-top: 1px solid var(--garis); padding: 30px 0 44px; color: var(--teks-lembut); font-size: 14px; }
+  footer a { color: var(--teks-lembut); }
+  footer .baris { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+  footer .kanan { margin-left: auto; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="bilah">
+  <div class="wadah bilah-isi">
+    <span class="lambang">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="var(--biru)"/>
+        <path d="M11 20v-8m0 0h6a4 4 0 0 1 0 8h-6m10-8v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      </svg>
+      SIMPUL Pass
+    </span>
+    <nav>
+      <a href="#fitur">Fitur</a>
+      <a href="#unduh">Unduh</a>
+      <a href="https://github.com/unzzz79/Simpul-Pass">Kode sumber</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wadah hero">
+    <p class="slogan">Terikat, bukan terbuka.</p>
+    <h1>Pengelola kata sandi lokal untuk Windows</h1>
+    <p class="terang">
+      Seluruh kredensial tersimpan di perangkat Anda, terenkripsi dengan Argon2id dan
+      XChaCha20-Poly1305. Tidak ada akun, tidak ada server, tidak ada data yang dikirim
+      ke mana pun. Berkas brankas bisa Anda salin, cadangkan, dan buka tanpa jaringan.
+    </p>
+    <p class="en">A local-first password manager for Windows. Every credential stays on your own device.</p>
+    <a class="tombol tombol-utama" href="https://github.com/unzzz79/Simpul-Pass/releases/latest">Unduh untuk Windows</a>
+    <a class="tombol tombol-kedua" href="https://github.com/unzzz79/Simpul-Pass">Lihat kode</a>
+    <p class="catatan-kecil">Windows 10/11 64-bit · pemasangan per pengguna, tanpa hak administrator · gratis, lisensi MIT</p>
+
+    <figure class="bingkai">
+      <img src="assets/tangkapan-terang.png" alt="Tampilan SIMPUL Pass: daftar brankas di kiri, daftar item di tengah, dan detail item di kanan." width="1600" height="1000" loading="eager">
+      <figcaption>Daftar item, detail kredensial, kode 2FA, dan node penghubung akun dalam satu jendela.</figcaption>
+    </figure>
+  </div>
+
+  <section id="fitur">
+    <div class="wadah">
+      <h2>Yang ada di dalamnya</h2>
+      <p class="kepala-bagian">Dibuat untuk dipakai sehari-hari tanpa mengorbankan kendali atas data sendiri.</p>
+      <div class="kisi">
+        <div class="kartu">
+          <h3>Sepenuhnya luring</h3>
+          <p>Satu berkas brankas di perangkat Anda. Tidak ada sinkronisasi wajib, tidak ada panggilan jaringan saat membuka atau menyimpan.</p>
+        </div>
+        <div class="kartu">
+          <h3>Argon2id + XChaCha20-Poly1305</h3>
+          <p>Kunci master diturunkan dengan Argon2id, isi brankas dienkripsi per item dengan XChaCha20-Poly1305.</p>
+        </div>
+        <div class="kartu">
+          <h3>23 kategori item</h3>
+          <p>Login, kartu, rekening, SSH, Wi-Fi, paspor, lisensi, kunci API, sampai passkey, masing-masing dengan kolomnya sendiri.</p>
+        </div>
+        <div class="kartu">
+          <h3>Kode 2FA dihitung sendiri</h3>
+          <p>TOTP RFC 6238 berjalan di perangkat. Tidak perlu aplikasi autentikator tambahan untuk akun yang tersimpan di sini.</p>
+        </div>
+        <div class="kartu">
+          <h3>Monitor sandi lemah</h3>
+          <p>Menandai sandi yang pendek, dipakai ganda, atau tidak diubah lebih dari 180 hari.</p>
+        </div>
+        <div class="kartu">
+          <h3>Empat bahasa</h3>
+          <p>Indonesia, Inggris, Jepang, dan Mandarin, termasuk nama kategori dan format tanggal.</p>
+        </div>
+      </div>
+      <figure class="bingkai">
+        <img src="assets/tangkapan-gelap.png" alt="Tampilan SIMPUL Pass dengan tema gelap dan panel detail item berisi tag node." width="1600" height="1000" loading="lazy">
+        <figcaption>Tema gelap, tag node, dan tautan antar item yang bisa dilepas sendiri.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="unduh">
+    <div class="wadah">
+      <h2>Unduh dan pasang</h2>
+      <p class="kepala-bagian">Pemasang bekerja per pengguna, jadi tidak meminta hak administrator. WebView2 dipasang otomatis bila belum ada.</p>
+      <div class="unduh">
+        <div>
+          <a class="tombol tombol-utama" href="https://github.com/unzzz79/Simpul-Pass/releases/latest">Buka halaman rilis</a>
+          <ol>
+            <li>Unduh <span class="kode">SIMPUL.Pass_1.0.3_x64-setup.exe</span> dari halaman rilis.</li>
+            <li>Jalankan pemasang, lalu buka SIMPUL Pass dari menu Start.</li>
+            <li>Buat brankas dengan kunci master minimal 15 karakter: huruf besar dan kecil, angka atau simbol, tanpa spasi.</li>
+            <li>Simpan frasa pemulihan 12 kata yang ditampilkan sekali di awal. Kunci master tidak bisa dipulihkan tanpa frasa itu.</li>
+          </ol>
+          <p class="peringatan">
+            Rilis ini belum ditandatangani secara digital, jadi Windows SmartScreen menampilkan
+            &ldquo;Windows protected your PC&rdquo; saat pertama dibuka. Itu tanda penerbit belum dikenal,
+            bukan tanda berkas rusak. Sebelum memilih <strong>More info &rarr; Run anyway</strong>,
+            cocokkan sidik berkas dengan nilai di samping.
+          </p>
+          <pre>Get-FileHash "SIMPUL.Pass_1.0.3_x64-setup.exe" -Algorithm SHA256</pre>
+        </div>
+        <div class="sandi">
+          <table>
+            <tr><td>Versi</td><td class="kode">1.0.3</td></tr>
+            <tr><td>Berkas</td><td class="kode">SIMPUL.Pass_1.0.3_x64-setup.exe</td></tr>
+            <tr><td>Ukuran</td><td class="kode">1.546.920 B (1,48 MiB)</td></tr>
+            <tr><td>SHA-256</td><td><span class="kode" id="sidik">2cb000a6de7298c5a7164e1e3c8a7000a1d53e4772f2c41d9b8fbd3533c89cab</span><button class="salin" type="button" data-salin="sidik">Salin</button></td></tr>
+            <tr><td>Brankas disimpan di</td><td class="kode">%APPDATA%\SIMPUL\vault.simpul</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wadah">
+      <h2>Yang belum ada</h2>
+      <p class="kepala-bagian">
+        Supaya tidak ada yang terlewat: aplikasi Android, impor langsung dari peramban lain,
+        dan audit keamanan pihak ketiga belum tersedia. Sinkronisasi antar perangkat juga belum
+        ada, jadi berkas brankas dipindahkan manual bila ingin dipakai di komputer lain.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wadah baris">
+    <span>SIMPUL Pass &middot; MIT &copy; 2026 Unzzz</span>
+    <a href="https://github.com/unzzz79/Simpul-Pass/blob/master/LICENSE">Lisensi</a>
+    <a href="https://github.com/unzzz79/Simpul-Pass/blob/master/CHANGELOG.md">Riwayat versi</a>
+    <a href="https://github.com/unzzz79/Simpul-Pass/issues">Laporkan masalah</a>
+    <span class="kanan">Terikat, bukan terbuka.</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll("[data-salin]").forEach(function (tombol) {
+    tombol.addEventListener("click", async function () {
+      var isi = document.getElementById(tombol.dataset.salin).textContent.trim();
+      try {
+        await navigator.clipboard.writeText(isi);
+        tombol.textContent = "Tersalin";
+      } catch (e) {
+        tombol.textContent = "Gagal";
+      }
+      setTimeout(function () { tombol.textContent = "Salin"; }, 1600);
+    });
+  });
+</script>
+
+</body>
+</html>
