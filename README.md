@@ -6,6 +6,8 @@ A local-first password manager for Windows. Every credential stays on your own
 device, encrypted with Argon2id + XChaCha20-Poly1305. No account, no server, no
 data ever leaves the machine.
 
+Website: <https://unzzz79.github.io/Simpul-Pass/>
+
 ## Usage
 
 ### Install
