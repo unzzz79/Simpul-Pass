@@ -67,7 +67,7 @@ fn hapus_brankas_melepas_gaya_juga() {
     v.hapus_brankas("Game").unwrap();
 
     assert_eq!(v.brankas_list(), vec!["Kerja".to_string()]);
-    assert!(v.gaya_brankas().get("Game").is_none());
+    assert!(!v.gaya_brankas().contains_key("Game"));
 }
 
 #[test]

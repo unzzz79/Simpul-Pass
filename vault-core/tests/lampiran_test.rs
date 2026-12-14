@@ -1,6 +1,6 @@
 //! Uji lampiran terpisah: simpan, baca, hapus, dan migrasi dari data URL.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use vault_core::{lampiran, Vault};
 
@@ -11,7 +11,7 @@ fn tempat(nama: &str) -> PathBuf {
     dasar
 }
 
-fn vault_baru(dasar: &PathBuf) -> (Vault, String) {
+fn vault_baru(_dasar: &Path) -> (Vault, String) {
     let mut v = Vault::create("KudaBiru#2026kuat", None).unwrap();
     let item = vault_core::Item {
         kategori: "login".into(),
