@@ -26,16 +26,8 @@ client_secret*.json
 *.simpul
 *.vault
 
-# daftar kata BIP39 diunduh, tidak perlu masuk repo
-
-# --- proyek Compose Multiplatform ---
-native/.gradle
-native/build
-native/composeApp/build
-native/local.properties
-
-# berkas sementara Kotlin
-.kotlin/
+# --- data pribadi pemilik, dipakai ceklis sebelum commit ---
+.daftar-pribadi.txt
 
 # arsip native lama: tidak masuk repo, simpan di disk saja
 archive/

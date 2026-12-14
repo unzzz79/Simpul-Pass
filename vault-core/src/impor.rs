@@ -442,7 +442,7 @@ mod tests {
 
     #[test]
     fn identitas_dipecah_ke_medannya() {
-        let json = r#"{"fullName":"Nama Contoh","phoneNumber":"0896","city":"Jakarta","note":"catatan identitas"}"#;
+        let json = r#"{"fullName":"Nama Contoh","phoneNumber":"08120000","city":"Jakarta","note":"catatan identitas"}"#;
         let teks = format!(
             "type,name,note,vault\nidentity,{},{},{}\n",
             sel_csv("My Identity"),

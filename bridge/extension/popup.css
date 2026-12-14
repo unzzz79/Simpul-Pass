@@ -314,7 +314,7 @@ body {
  *
  * Keduanya `<span>` (bukan div) supaya bisa dipakai di dalam tombol tanpa
  * HTML tak sah, dan span bersifat inline — tanpa `display: block` keduanya
- * menyambung jadi satu baris panjang: "contoh@example.com".
+ * menyambung jadi satu baris panjang: "contoh.panjang@example.com".
  */
 .akun-teks {
   min-width: 0;
