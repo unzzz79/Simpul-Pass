@@ -308,6 +308,18 @@ input[type='password']::-webkit-textfield-decoration-container {
   margin: 0 -16px 0 0;
 }
 
+/*
+ * Di ponsel (Android lewat WebView) tidak ada bingkai jendela: tombol
+ * minimize/maximize/close tidak punya arti dan hanya menutupi bilah status.
+ * Disembunyikan di bawah ambang cangkang ponsel yang sama dengan susunan
+ * satu kolom (700px).
+ */
+@media (max-width: 700px) {
+  .bilah-jendela {
+    display: none;
+  }
+}
+
 .bj-tombol {
   width: 46px;
   display: grid;
