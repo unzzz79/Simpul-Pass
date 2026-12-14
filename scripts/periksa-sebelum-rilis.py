@@ -34,6 +34,13 @@ PENYEDIA_NYATA = {
     "hotmail.com", "live.com", "proton.me", "protonmail.com", "icloud.com",
 }
 
+# Bagian lokal yang jelas contoh pada domain penyedia nyata: dipakai fixture tes,
+# karena beberapa uji memang perlu domain gmail/proton supaya logikanya teruji.
+LOKAL_CONTOH = {
+    "aku", "uji", "contoh", "test", "tes", "nama", "satu", "dua", "tiga",
+    "kerja", "lain", "akun", "email", "pengguna", "user", "admin", "foo", "bar",
+}
+
 TELEPON = re.compile(r"(?<![\d.])0?8[1-9]\d{6,11}(?![\d.])")
 PATH_PENGGUNA = re.compile(r"[A-Za-z]:\\+Users\\+([A-Za-z0-9._-]+)")
 PATH_AMAN = {"public", "default", "user", "uzuma", "runner", "administrator"}
@@ -111,8 +118,12 @@ def periksa_pribadi(daftar, boleh):
 
             for surel in EMAIL.findall(baris):
                 domain = surel.rsplit("@", 1)[-1].lower()
+                lokal = surel.rsplit("@", 1)[0].lower().split("+")[0]
                 if surel.startswith("git@") or domain in DOMAIN_CONTOH:
                     continue
+                if domain in PENYEDIA_NYATA and lokal in LOKAL_CONTOH:
+                    temuan.append(("PERINGATAN", relatif, no, f"fixture surel di penyedia nyata: {surel}"))
+                    break
                 label = "GAGAL" if domain in PENYEDIA_NYATA else "PERINGATAN"
                 temuan.append((label, relatif, no, f"surel bukan contoh: {surel}"))
                 break

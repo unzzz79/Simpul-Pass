@@ -453,7 +453,7 @@ mod tests {
         let b = &h.baris[0];
         assert_eq!(b.kategori, "identitas");
         assert_eq!(b.tambahan.get("nama_lengkap").unwrap(), "Nama Contoh");
-        assert_eq!(b.tambahan.get("telepon").unwrap(), "0896");
+        assert_eq!(b.tambahan.get("telepon").unwrap(), "08120000");
         assert_eq!(b.tambahan.get("kota").unwrap(), "Jakarta");
         assert_eq!(b.catatan, "catatan identitas");
     }

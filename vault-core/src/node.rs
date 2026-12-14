@@ -1,6 +1,6 @@
 //! Node otomatis: menandai item akun surel dengan situs tempat akun itu dipakai.
 //!
-//! Contoh: item Gmail `contoh@example.com` dipakai di Facebook dan TeraBox.
+//! Contoh: item Gmail `uji@gmail.com` dipakai di Facebook dan TeraBox.
 //! Item Gmail mendapat node "Facebook" dan "TeraBox", sehingga dari akun surel
 //! bisa dilihat ke mana saja ia tersebar.
 //!
@@ -15,7 +15,7 @@
 
 use crate::vault::Item;
 
-/// Ambil domain surel: `aku@contoh.id` → `gmail.com`.
+/// Ambil domain surel: `uji@gmail.com` → `gmail.com`.
 fn domain_surel(surel: &str) -> Option<String> {
     let bersih = surel.trim().to_lowercase();
     let (_, domain) = bersih.split_once('@')?;
@@ -58,7 +58,7 @@ fn surel_kunci(surel: &str) -> String {
 /// terpenuhi pada data nyata**: item Gmail disimpan dengan domain
 /// `accounts.google.com` atau `google.com`, bukan `gmail.com`. Akibatnya tidak
 /// ada satu pun item yang dianggap akun surel, dan node tidak pernah terbentuk
-/// (terukur: 209 item → 0 node, walaupun `contoh@example.com` dipakai di
+/// (terukur: 209 item → 0 node, walaupun `uji@gmail.com` dipakai di
 /// 68 item).
 ///
 /// Tabel ini menyatakan hal yang sudah jelas bagi pemakai: akun Gmail boleh
@@ -221,10 +221,10 @@ mod uji {
 
     #[test]
     fn gmail_mendapat_node_dari_situs_yang_memakainya() {
-        let gmail = item("Gmail", "contoh@example.com", "gmail.com");
+        let gmail = item("Gmail", "uji@gmail.com", "gmail.com");
         let lain = vec![
-            ("Facebook".to_string(), "contoh@example.com".to_string()),
-            ("TeraBox".to_string(), "contoh@example.com".to_string()),
+            ("Facebook".to_string(), "uji@gmail.com".to_string()),
+            ("TeraBox".to_string(), "uji@gmail.com".to_string()),
             ("Kerja".to_string(), "lain@kantor.id".to_string()),
         ];
         assert_eq!(hitung_node(&gmail, &lain), vec!["Facebook", "TeraBox"]);
@@ -232,31 +232,31 @@ mod uji {
 
     #[test]
     fn item_situs_tidak_mendapat_node() {
-        let fb = item("Facebook", "contoh@example.com", "facebook.com");
-        let lain = vec![("Gmail".to_string(), "contoh@example.com".to_string())];
+        let fb = item("Facebook", "uji@gmail.com", "facebook.com");
+        let lain = vec![("Gmail".to_string(), "uji@gmail.com".to_string())];
         assert!(hitung_node(&fb, &lain).is_empty());
     }
 
     #[test]
     fn surel_beda_huruf_dan_spasi_dianggap_sama() {
-        let gmail = item("Gmail", "Contoh@Contoh.id ", "gmail.com");
-        let lain = vec![("TeraBox".to_string(), "contoh @ example.com".to_string())];
+        let gmail = item("Gmail", "Uji@Gmail.com ", "gmail.com");
+        let lain = vec![("TeraBox".to_string(), "uji @ gmail.com".to_string())];
         assert_eq!(hitung_node(&gmail, &lain), vec!["TeraBox"]);
     }
 
     #[test]
     fn www_dan_skema_diabaikan() {
-        let gmail = item("Gmail", "aku@contoh.id", "https://www.gmail.com/inbox");
-        let lain = vec![("TeraBox".to_string(), "aku@contoh.id".to_string())];
+        let gmail = item("Gmail", "uji@gmail.com", "https://www.gmail.com/inbox");
+        let lain = vec![("TeraBox".to_string(), "uji@gmail.com".to_string())];
         assert_eq!(hitung_node(&gmail, &lain), vec!["TeraBox"]);
     }
 
     #[test]
     fn node_ganda_dihapus() {
-        let gmail = item("Gmail", "aku@contoh.id", "gmail.com");
+        let gmail = item("Gmail", "uji@gmail.com", "gmail.com");
         let lain = vec![
-            ("Shopee".to_string(), "aku@contoh.id".to_string()),
-            ("shopee".to_string(), "aku@contoh.id".to_string()),
+            ("Shopee".to_string(), "uji@gmail.com".to_string()),
+            ("shopee".to_string(), "uji@gmail.com".to_string()),
         ];
         assert_eq!(hitung_node(&gmail, &lain), vec!["Shopee"]);
     }
@@ -270,29 +270,29 @@ mod uji {
     #[test]
     fn gmail_dengan_domain_google_dikenali() {
         // data nyata: item Gmail disimpan dengan accounts.google.com
-        let gmail = item("Gmail", "aku@contoh.id", "accounts.google.com");
+        let gmail = item("Gmail", "uji@gmail.com", "accounts.google.com");
         assert!(akun_surel(&gmail));
-        let lain = vec![("Facebook".to_string(), "aku@contoh.id".to_string())];
+        let lain = vec![("Facebook".to_string(), "uji@gmail.com".to_string())];
         assert_eq!(hitung_node(&gmail, &lain), vec!["Facebook"]);
     }
 
     #[test]
     fn proton_dengan_domain_account_proton_dikenali() {
-        let p = item("First Account", "aku@contoh.id", "account.proton.me");
+        let p = item("First Account", "uji@proton.me", "account.proton.me");
         assert!(akun_surel(&p));
     }
 
     #[test]
     fn judul_penyedia_dikenali_walau_domain_kosong() {
         // data nyata: banyak item Gmail tanpa domain sama sekali
-        let gmail = item("Gmail", "aku@contoh.id", "");
+        let gmail = item("Gmail", "uji@gmail.com", "");
         assert!(akun_surel(&gmail));
     }
 
     #[test]
     fn judul_bukan_penyedia_tidak_dianggap_akun_surel() {
         // Facebook memakai surel gmail, tetapi Facebook bukan akun surel
-        let fb = item("Facebook", "aku@contoh.id", "facebook.com");
+        let fb = item("Facebook", "uji@gmail.com", "facebook.com");
         assert!(!akun_surel(&fb));
     }
 
