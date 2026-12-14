@@ -14,10 +14,10 @@
     "default_popup": "popup.html",
     "default_title": "SIMPUL Pass",
     "default_icon": {
-      "16": "iconikon16.png.png",
-      "32": "iconikon32.png.png",
-      "48": "iconikon48.png.png",
-      "128": "iconikon128.png.png"
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
     }
   },
   "host_permissions": [
@@ -40,9 +40,9 @@
     }
   ],
   "icons": {
-    "16": "iconikon16.png.png",
-    "32": "iconikon32.png.png",
-    "48": "iconikon48.png.png",
-    "128": "iconikon128.png.png"
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
   }
 }

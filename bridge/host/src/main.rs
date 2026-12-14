@@ -94,12 +94,19 @@ fn teruskan(permintaan: &serde_json::Value) -> serde_json::Value {
 /// Lokasi aplikasi SIMPUL yang terpasang.
 fn berkas_aplikasi() -> Option<PathBuf> {
     let dasar = std::env::var("LOCALAPPDATA").ok()?;
-    let exe = PathBuf::from(dasar).join("SIMPUL").join("simpul.exe");
-    if exe.exists() {
-        Some(exe)
-    } else {
-        None
+    /*
+     * Nama folder pemasangan mengikuti nama produk, dan produknya berganti
+     * nama dari "SIMPUL" menjadi "SIMPUL Pass" pada 1.0.0. Keduanya dicoba,
+     * yang baru lebih dulu, supaya popup tetap bisa membuka aplikasi pada
+     * pemasangan lama maupun baru.
+     */
+    for folder in ["SIMPUL Pass", "SIMPUL"] {
+        let exe = PathBuf::from(&dasar).join(folder).join("simpul.exe");
+        if exe.exists() {
+            return Some(exe);
+        }
     }
+    None
 }
 
 /// Jalankan aplikasi SIMPUL kalau belum jalan.
