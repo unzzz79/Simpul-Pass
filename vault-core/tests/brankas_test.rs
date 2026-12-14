@@ -33,7 +33,10 @@ fn ganti_nama_memindahkan_gaya() {
     v.set_gaya("Kerja", "dompet", "#16A34A").unwrap();
     v.rename_brankas("Kerja", "Kantor").unwrap();
 
-    assert_eq!(v.brankas_list(), vec!["Kantor".to_string(), "Game".to_string()]);
+    assert_eq!(
+        v.brankas_list(),
+        vec!["Kantor".to_string(), "Game".to_string()]
+    );
     let gaya = v.gaya_brankas();
     assert_eq!(gaya.get("Kerja"), None, "gaya lama masih tertinggal");
     assert_eq!(gaya.get("Kantor").unwrap().ikon, "dompet");
@@ -45,7 +48,10 @@ fn ganti_nama_ke_nama_lain_yang_ada_ditolak() {
     let mut v = vault();
     let hasil = v.rename_brankas("Kerja", "game");
     assert!(hasil.is_err(), "nama kembar seharusnya ditolak");
-    assert_eq!(v.brankas_list(), vec!["Kerja".to_string(), "Game".to_string()]);
+    assert_eq!(
+        v.brankas_list(),
+        vec!["Kerja".to_string(), "Game".to_string()]
+    );
 }
 
 #[test]

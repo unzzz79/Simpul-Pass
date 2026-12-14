@@ -37,10 +37,7 @@ fn lampiran_disimpan_terpisah_dan_terbaca() {
         .unwrap();
 
     assert_eq!(meta.ukuran, isi.len());
-    assert_eq!(
-        v.baca_lampiran(&dasar, &meta.id).unwrap(),
-        isi.to_vec()
-    );
+    assert_eq!(v.baca_lampiran(&dasar, &meta.id).unwrap(), isi.to_vec());
 
     // isi berkas di disk tidak boleh berupa teks biasa
     let jalur = dasar.join("lampiran").join(format!("{}.enc", meta.id));
@@ -63,7 +60,14 @@ fn thumbnail_disimpan_dan_dibaca() {
     let dasar = tempat("kecil");
     let (mut v, id) = vault_baru(&dasar);
     let meta = v
-        .simpan_lampiran(&dasar, &id, "foto.png", "image/png", b"besar", Some(b"kecil"))
+        .simpan_lampiran(
+            &dasar,
+            &id,
+            "foto.png",
+            "image/png",
+            b"besar",
+            Some(b"kecil"),
+        )
         .unwrap();
     assert_eq!(meta.kecil, Some(true));
     assert_eq!(v.baca_kecil(&dasar, &meta.id).unwrap(), b"kecil".to_vec());
@@ -129,7 +133,10 @@ fn migrasi_memindahkan_lampiran_lama() {
     let daftar = lampiran::daftar_dari(&item);
     assert_eq!(daftar.len(), 1);
     assert_eq!(daftar[0].nama, "lama.txt");
-    assert_eq!(v.baca_lampiran(&dasar, &daftar[0].id).unwrap(), b"hallo".to_vec());
+    assert_eq!(
+        v.baca_lampiran(&dasar, &daftar[0].id).unwrap(),
+        b"hallo".to_vec()
+    );
 
     let teks = serde_json::to_string(&item.fields).unwrap();
     assert!(!teks.contains("data:"));

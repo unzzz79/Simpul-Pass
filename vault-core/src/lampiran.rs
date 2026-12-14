@@ -81,7 +81,9 @@ pub fn daftar_dari(item: &crate::vault::Item) -> Vec<LampiranMeta> {
             .iter()
             .filter_map(|v| serde_json::from_value::<LampiranMeta>(v.clone()).ok())
             .collect(),
-        Some(Value::String(teks)) => serde_json::from_str::<Vec<LampiranMeta>>(teks).unwrap_or_default(),
+        Some(Value::String(teks)) => {
+            serde_json::from_str::<Vec<LampiranMeta>>(teks).unwrap_or_default()
+        }
         _ => Vec::new(),
     }
 }
@@ -146,7 +148,10 @@ impl Vault {
     /// Hapus lampiran: metadata di item dan berkasnya di disk.
     pub fn hapus_lampiran(&mut self, dasar: &Path, item_id: &str, id: &str) -> Result<()> {
         let mut item = self.get_item(item_id)?;
-        let daftar: Vec<LampiranMeta> = daftar_dari(&item).into_iter().filter(|l| l.id != id).collect();
+        let daftar: Vec<LampiranMeta> = daftar_dari(&item)
+            .into_iter()
+            .filter(|l| l.id != id)
+            .collect();
         simpan_daftar(&mut item, &daftar)?;
         self.update_item(item_id, &item)?;
 
@@ -175,7 +180,9 @@ impl Vault {
             let mut berubah = false;
             let mut baru: Vec<Value> = Vec::with_capacity(isi.len());
             for entri in isi {
-                let Some(obj) = entri.as_object() else { continue };
+                let Some(obj) = entri.as_object() else {
+                    continue;
+                };
                 let data_url = obj.get("data").and_then(|v| v.as_str());
                 let Some(data_url) = data_url else {
                     baru.push(entri);
@@ -201,14 +208,16 @@ impl Vault {
                     ukuran: isi_bytes.len(),
                     kecil: None,
                 };
-                baru.push(serde_json::to_value(&meta).map_err(|e| {
-                    VaultError::Format(format!("metadata lampiran gagal: {e}"))
-                })?);
+                baru.push(
+                    serde_json::to_value(&meta)
+                        .map_err(|e| VaultError::Format(format!("metadata lampiran gagal: {e}")))?,
+                );
                 berubah = true;
                 dipindah += 1;
             }
             if berubah {
-                item.fields.insert(KUNCI_META.to_string(), Value::Array(baru));
+                item.fields
+                    .insert(KUNCI_META.to_string(), Value::Array(baru));
                 self.update_item(&id, &item)?;
             }
         }

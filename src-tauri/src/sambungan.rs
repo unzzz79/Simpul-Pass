@@ -65,10 +65,18 @@ struct Jawaban {
 
 impl Jawaban {
     fn sukses(data: Value) -> Self {
-        Jawaban { ok: true, data: Some(data), galat: None }
+        Jawaban {
+            ok: true,
+            data: Some(data),
+            galat: None,
+        }
     }
     fn gagal(pesan: impl Into<String>) -> Self {
-        Jawaban { ok: false, data: None, galat: Some(pesan.into()) }
+        Jawaban {
+            ok: false,
+            data: None,
+            galat: Some(pesan.into()),
+        }
     }
 }
 
@@ -204,11 +212,7 @@ fn teks_field(item: &vault_core::Item, kunci: &str) -> Option<String> {
 fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
     match p.aksi.as_str() {
         "status" => {
-            let terbuka = kondisi
-                .vault
-                .lock()
-                .map(|g| g.is_some())
-                .unwrap_or(false);
+            let terbuka = kondisi.vault.lock().map(|g| g.is_some()).unwrap_or(false);
             Jawaban::sukses(json!({ "terbuka": terbuka, "versi": 1 }))
         }
         "cari" => {
@@ -437,7 +441,11 @@ fn tangani(kondisi: &Kondisi, token: &str, aliran: TcpStream) {
         let permintaan: Permintaan = match serde_json::from_str(&baris) {
             Ok(p) => p,
             Err(_) => {
-                let _ = writeln!(penulis, "{}", serde_json::to_string(&Jawaban::gagal("permintaan bukan JSON")).unwrap());
+                let _ = writeln!(
+                    penulis,
+                    "{}",
+                    serde_json::to_string(&Jawaban::gagal("permintaan bukan JSON")).unwrap()
+                );
                 continue;
             }
         };
@@ -525,7 +533,11 @@ impl Drop for PenjagaBerkas {
         let masih_milik_kita = std::fs::read_to_string(&self.jalur)
             .ok()
             .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-            .and_then(|v| v.get("token").and_then(|x| x.as_str()).map(|x| x.to_string()))
+            .and_then(|v| {
+                v.get("token")
+                    .and_then(|x| x.as_str())
+                    .map(|x| x.to_string())
+            })
             .map(|t| t == self.token)
             .unwrap_or(false);
         if masih_milik_kita {
@@ -562,7 +574,10 @@ mod uji {
 
     #[test]
     fn domain_dibersihkan() {
-        assert_eq!(domain_bersih("https://www.Example.com/login?x=1"), "example.com");
+        assert_eq!(
+            domain_bersih("https://www.Example.com/login?x=1"),
+            "example.com"
+        );
         assert_eq!(domain_bersih("http://a.id:8080/x"), "a.id");
         assert_eq!(domain_bersih("  Contoh.ID "), "contoh.id");
     }

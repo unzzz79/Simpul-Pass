@@ -52,9 +52,7 @@ fn teruskan(permintaan: &serde_json::Value) -> serde_json::Value {
     };
     let meta: serde_json::Value = match serde_json::from_str(&isi) {
         Ok(v) => v,
-        Err(_) => {
-            return serde_json::json!({ "ok": false, "galat": "Berkas jembatan rusak." })
-        }
+        Err(_) => return serde_json::json!({ "ok": false, "galat": "Berkas jembatan rusak." }),
     };
     let port = meta.get("port").and_then(|v| v.as_u64()).unwrap_or(0);
     let token = meta.get("token").and_then(|v| v.as_str()).unwrap_or("");
@@ -74,7 +72,10 @@ fn teruskan(permintaan: &serde_json::Value) -> serde_json::Value {
     // token selalu ditimpa oleh host, bukan dipercaya dari ekstensi
     let mut kirim = permintaan.clone();
     if let Some(obj) = kirim.as_object_mut() {
-        obj.insert("token".to_string(), serde_json::Value::String(token.to_string()));
+        obj.insert(
+            "token".to_string(),
+            serde_json::Value::String(token.to_string()),
+        );
     }
     let baris = format!("{kirim}\n");
     if aliran.write_all(baris.as_bytes()).is_err() {
@@ -137,7 +138,10 @@ fn buka_aplikasi(baru: bool) -> serde_json::Value {
 }
 fn main() {
     while let Some(permintaan) = baca_bingkai() {
-        let aksi = permintaan.get("aksi").and_then(|v| v.as_str()).unwrap_or("");
+        let aksi = permintaan
+            .get("aksi")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let jawaban = if aksi == "buka" || aksi == "buat" {
             buka_aplikasi(aksi == "buat")
         } else {

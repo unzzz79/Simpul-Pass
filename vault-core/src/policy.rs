@@ -16,7 +16,11 @@ pub struct Periksa {
 
 impl Periksa {
     pub fn lulus(&self) -> bool {
-        self.panjang_cukup && self.besar_kecil && self.ada_angka && self.ada_simbol && !self.ada_spasi
+        self.panjang_cukup
+            && self.besar_kecil
+            && self.ada_angka
+            && self.ada_simbol
+            && !self.ada_spasi
     }
 
     /// Kalimat yang menyebut syarat pertama yang belum terpenuhi.

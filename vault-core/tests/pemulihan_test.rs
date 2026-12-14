@@ -79,7 +79,10 @@ fn frasa_bisa_diganti() {
     drop(v);
 
     let file = Vault::from_json(&teks).unwrap();
-    assert!(Vault::pulihkan(file.clone(), &lama).is_err(), "frasa lama masih jalan");
+    assert!(
+        Vault::pulihkan(file.clone(), &lama).is_err(),
+        "frasa lama masih jalan"
+    );
     assert!(Vault::pulihkan(file, &baru).is_ok());
 }
 

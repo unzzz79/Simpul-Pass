@@ -407,7 +407,10 @@ mod tests {
     fn domain_banyak_dipisah_koma() {
         let teks = "name,url,password\nA,\"a.id, b.id\",s\n";
         let h = baca(teks).unwrap();
-        assert_eq!(h.baris[0].domain, vec!["a.id".to_string(), "b.id".to_string()]);
+        assert_eq!(
+            h.baris[0].domain,
+            vec!["a.id".to_string(), "b.id".to_string()]
+        );
     }
 
     // --- Proton Pass -------------------------------------------------------
@@ -457,7 +460,8 @@ mod tests {
 
     #[test]
     fn catatan_dan_custom_jadi_kategori_catatan() {
-        let teks = "type,name,note,vault\nnote,\"Ide\",\"beli susu\",\ncustom,\"Test\",\"isi bebas\",\n";
+        let teks =
+            "type,name,note,vault\nnote,\"Ide\",\"beli susu\",\ncustom,\"Test\",\"isi bebas\",\n";
         let h = baca(teks).unwrap();
         assert_eq!(h.baris.len(), 2);
         assert_eq!(h.baris[0].kategori, "catatan");

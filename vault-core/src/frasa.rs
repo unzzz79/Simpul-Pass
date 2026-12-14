@@ -150,14 +150,19 @@ mod tests {
 
     #[test]
     fn kata_asing_ditolak() {
-        let hasil = periksa("abandon ability able about above absent absorb abstract absurd abuse access zzzz");
+        let hasil = periksa(
+            "abandon ability able about above absent absorb abstract absurd abuse access zzzz",
+        );
         assert!(hasil.is_err());
         assert!(hasil.unwrap_err().to_string().contains("zzzz"));
     }
 
     #[test]
     fn rapikan_membuang_tanda_baca() {
-        assert_eq!(rapikan("  Abandon, ABILITY!  able "), "abandon ability able");
+        assert_eq!(
+            rapikan("  Abandon, ABILITY!  able "),
+            "abandon ability able"
+        );
     }
 
     #[test]

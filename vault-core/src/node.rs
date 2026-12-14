@@ -44,7 +44,11 @@ fn domain_item(domain: &str) -> String {
 
 /// Surel dinormalkan penuh: huruf kecil, tanpa spasi.
 fn surel_kunci(surel: &str) -> String {
-    surel.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_lowercase()
+    surel
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .to_lowercase()
 }
 
 /// Penyedia surel: domain surel → daftar domain yang menandakan akun surel
@@ -67,21 +71,41 @@ const PENYEDIA: &[(&str, &[&str])] = &[
         "gmail.com",
         &["google.com", "gmail.com", "youtube.com", "googlemail.com"],
     ),
-    ("googlemail.com", &["google.com", "gmail.com", "googlemail.com"]),
+    (
+        "googlemail.com",
+        &["google.com", "gmail.com", "googlemail.com"],
+    ),
     ("google.com", &["google.com", "gmail.com"]),
     (
         "proton.me",
-        &["proton.me", "protonmail.com", "pass.proton.me", "account.proton.me"],
+        &[
+            "proton.me",
+            "protonmail.com",
+            "pass.proton.me",
+            "account.proton.me",
+        ],
     ),
     (
         "protonmail.com",
         &["proton.me", "protonmail.com", "account.proton.me"],
     ),
-    ("outlook.com", &["outlook.com", "live.com", "microsoft.com", "office.com"]),
-    ("hotmail.com", &["outlook.com", "live.com", "hotmail.com", "microsoft.com"]),
+    (
+        "outlook.com",
+        &["outlook.com", "live.com", "microsoft.com", "office.com"],
+    ),
+    (
+        "hotmail.com",
+        &["outlook.com", "live.com", "hotmail.com", "microsoft.com"],
+    ),
     ("live.com", &["outlook.com", "live.com", "microsoft.com"]),
-    ("yahoo.com", &["yahoo.com", "yahoo.co.id", "login.yahoo.com"]),
-    ("icloud.com", &["icloud.com", "apple.com", "idmsa.apple.com"]),
+    (
+        "yahoo.com",
+        &["yahoo.com", "yahoo.co.id", "login.yahoo.com"],
+    ),
+    (
+        "icloud.com",
+        &["icloud.com", "apple.com", "idmsa.apple.com"],
+    ),
 ];
 
 /// Apakah `domain` (dari item) termasuk keluarga penyedia surel `surel_domain`?
@@ -185,7 +209,11 @@ mod uji {
             judul: judul.into(),
             fields,
             tags: vec![],
-            domains: if domain.is_empty() { vec![] } else { vec![domain.into()] },
+            domains: if domain.is_empty() {
+                vec![]
+            } else {
+                vec![domain.into()]
+            },
             nodes: vec![],
             tautan: vec![],
         }

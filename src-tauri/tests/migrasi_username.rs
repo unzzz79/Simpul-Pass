@@ -6,7 +6,11 @@
 
 use std::collections::BTreeMap;
 
-fn migrasi(kategori: &str, email: Option<&str>, tambahan: &[(&str, &str)]) -> (Option<String>, bool) {
+fn migrasi(
+    kategori: &str,
+    email: Option<&str>,
+    tambahan: &[(&str, &str)],
+) -> (Option<String>, bool) {
     let mut sisa: BTreeMap<String, String> = tambahan
         .iter()
         .map(|(k, v)| (k.to_string(), v.to_string()))
@@ -16,7 +20,10 @@ fn migrasi(kategori: &str, email: Option<&str>, tambahan: &[(&str, &str)]) -> (O
     if kategori == "login" {
         if let Some(pengguna) = sisa.remove("pengguna") {
             let pengguna = pengguna.trim().to_string();
-            let kosong = email_akhir.as_deref().map(|v| v.trim().is_empty()).unwrap_or(true);
+            let kosong = email_akhir
+                .as_deref()
+                .map(|v| v.trim().is_empty())
+                .unwrap_or(true);
             if kosong && !pengguna.is_empty() {
                 email_akhir = Some(pengguna);
             }

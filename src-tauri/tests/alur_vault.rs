@@ -168,10 +168,7 @@ fn brankas_dibuat_dan_dipakai_item() {
     assert!(perintah::tambah_inti(&k, tanpa).is_err());
 
     let daftar = perintah::buat_brankas_inti(&k, "Game").unwrap();
-    assert_eq!(
-        daftar,
-        vec!["Pribadi".to_string(), "Game".to_string()]
-    );
+    assert_eq!(daftar, vec!["Pribadi".to_string(), "Game".to_string()]);
     assert!(
         perintah::buat_brankas_inti(&k, "game").is_err(),
         "nama brankas tidak boleh kembar walau beda huruf"

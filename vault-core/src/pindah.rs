@@ -38,7 +38,10 @@ pub fn rencana(vault: &Vault, baris: &[BarisImpor]) -> Result<RingkasPindah> {
             continue;
         }
         peta.insert(
-            (b.judul.trim().to_lowercase(), b.pengguna.trim().to_lowercase()),
+            (
+                b.judul.trim().to_lowercase(),
+                b.pengguna.trim().to_lowercase(),
+            ),
             b.brankas.trim().to_string(),
         );
     }
@@ -95,7 +98,10 @@ pub fn jalankan(vault: &mut Vault, baris: &[BarisImpor]) -> Result<RingkasPindah
             continue;
         }
         peta.insert(
-            (b.judul.trim().to_lowercase(), b.pengguna.trim().to_lowercase()),
+            (
+                b.judul.trim().to_lowercase(),
+                b.pengguna.trim().to_lowercase(),
+            ),
             b.brankas.trim().to_string(),
         );
     }
@@ -179,7 +185,11 @@ mod tests {
             kategori: "login".into(),
             judul: judul.into(),
             fields,
-            tags: if tag_impor { vec!["impor".into()] } else { vec![] },
+            tags: if tag_impor {
+                vec!["impor".into()]
+            } else {
+                vec![]
+            },
             domains: vec![],
             nodes: vec![],
             tautan: vec![],
@@ -198,8 +208,10 @@ mod tests {
     #[test]
     fn item_lama_dipindah_ke_brankas_asal() {
         let mut v = Vault::create("SandiUji#2026Kuat", None).unwrap();
-        v.add_item(&item("GitHub", "aku@contoh.id", "", true)).unwrap();
-        v.add_item(&item("Netflix", "aku@contoh.id", "", true)).unwrap();
+        v.add_item(&item("GitHub", "aku@contoh.id", "", true))
+            .unwrap();
+        v.add_item(&item("Netflix", "aku@contoh.id", "", true))
+            .unwrap();
 
         let daftar = vec![
             brankas("GitHub", "aku@contoh.id", "Kerja"),
@@ -222,7 +234,12 @@ mod tests {
             .map(|(_, it)| {
                 (
                     it.judul.clone(),
-                    it.fields.get("brankas").unwrap().as_str().unwrap().to_string(),
+                    it.fields
+                        .get("brankas")
+                        .unwrap()
+                        .as_str()
+                        .unwrap()
+                        .to_string(),
                 )
             })
             .collect();
@@ -235,7 +252,8 @@ mod tests {
     #[test]
     fn judul_sama_tidak_tertukar_karena_cek_surel() {
         let mut v = Vault::create("SandiUji#2026Kuat", None).unwrap();
-        v.add_item(&item("Wallet", "satu@contoh.id", "", true)).unwrap();
+        v.add_item(&item("Wallet", "satu@contoh.id", "", true))
+            .unwrap();
 
         let daftar = vec![
             brankas("Wallet", "dua@contoh.id", "Salah"),
@@ -250,7 +268,8 @@ mod tests {
     #[test]
     fn item_tanpa_pasangan_dibiarkan() {
         let mut v = Vault::create("SandiUji#2026Kuat", None).unwrap();
-        v.add_item(&item("Sudah diubah", "aku@contoh.id", "", true)).unwrap();
+        v.add_item(&item("Sudah diubah", "aku@contoh.id", "", true))
+            .unwrap();
 
         let r = jalankan(&mut v, &[brankas("Nama Lama", "aku@contoh.id", "Kerja")]).unwrap();
         assert_eq!(r.total, 1);
@@ -276,7 +295,8 @@ mod tests {
     #[test]
     fn rencana_tidak_mengubah_vault() {
         let mut v = Vault::create("SandiUji#2026Kuat", None).unwrap();
-        v.add_item(&item("GitHub", "aku@contoh.id", "", true)).unwrap();
+        v.add_item(&item("GitHub", "aku@contoh.id", "", true))
+            .unwrap();
 
         let r = rencana(&v, &[brankas("GitHub", "aku@contoh.id", "Kerja")]).unwrap();
         assert_eq!(r.cocok, 1);
@@ -289,7 +309,8 @@ mod tests {
     #[test]
     fn item_tanpa_tag_impor_tidak_dipindah() {
         let mut v = Vault::create("SandiUji#2026Kuat", None).unwrap();
-        v.add_item(&item("GitHub", "aku@contoh.id", "", false)).unwrap();
+        v.add_item(&item("GitHub", "aku@contoh.id", "", false))
+            .unwrap();
 
         let r = jalankan(&mut v, &[brankas("GitHub", "aku@contoh.id", "Kerja")]).unwrap();
         assert_eq!(r.total, 0);

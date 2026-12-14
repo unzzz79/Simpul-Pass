@@ -86,7 +86,11 @@ impl ItemKotak {
             tag: item.tags.clone(),
             node: item.nodes.clone(),
             diubah: teks("diubah"),
-            dibuat: if dibuat.is_empty() { teks("diubah") } else { dibuat },
+            dibuat: if dibuat.is_empty() {
+                teks("diubah")
+            } else {
+                dibuat
+            },
             ubah_kali: item
                 .fields
                 .get("ubah_kali")
@@ -150,7 +154,8 @@ impl ItemKotak {
             );
         }
         if self.semat {
-            item.fields.insert("semat".into(), serde_json::Value::Bool(true));
+            item.fields
+                .insert("semat".into(), serde_json::Value::Bool(true));
         }
         if !self.tambahan.is_empty() {
             let obj: serde_json::Map<String, serde_json::Value> = self

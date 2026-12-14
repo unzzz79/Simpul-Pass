@@ -393,8 +393,8 @@ pub fn pulihkan_inti(kondisi: &Kondisi, frasa: &str) -> Result<Status, String> {
     let teks = std::fs::read_to_string(&kondisi.lokasi)
         .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
     let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
-    let vault = Vault::pulihkan(file, frasa)
-        .map_err(|_| "frasa pemulihan tidak cocok".to_string())?;
+    let vault =
+        Vault::pulihkan(file, frasa).map_err(|_| "frasa pemulihan tidak cocok".to_string())?;
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(status_dari(kondisi))
 }
@@ -403,12 +403,16 @@ pub fn pulihkan_inti(kondisi: &Kondisi, frasa: &str) -> Result<Status, String> {
 ///
 /// Tanpa ini, pengguna yang lupa kunci master hanya bisa melihat isi brankas
 /// sekali, lalu terkunci lagi pada pembukaan berikutnya.
-pub fn pulihkan_ganti_inti(kondisi: &Kondisi, frasa: &str, kunci_baru: &str) -> Result<Status, String> {
+pub fn pulihkan_ganti_inti(
+    kondisi: &Kondisi,
+    frasa: &str,
+    kunci_baru: &str,
+) -> Result<Status, String> {
     let teks = std::fs::read_to_string(&kondisi.lokasi)
         .map_err(|_| "vault belum ada di perangkat ini".to_string())?;
     let file = Vault::from_json(&teks).map_err(|e| e.to_string())?;
-    let mut vault = Vault::pulihkan(file, frasa)
-        .map_err(|_| "frasa pemulihan tidak cocok".to_string())?;
+    let mut vault =
+        Vault::pulihkan(file, frasa).map_err(|_| "frasa pemulihan tidak cocok".to_string())?;
     vault
         .set_password_setelah_pulihkan(kunci_baru)
         .map_err(|e| e.to_string())?;
@@ -427,7 +431,9 @@ pub fn ganti_frasa_inti(kondisi: &Kondisi, frasa: &str) -> Result<(), String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
     let hari = hari_ini();
-    vault.set_pemulihan(frasa, &hari).map_err(|e| e.to_string())?;
+    vault
+        .set_pemulihan(frasa, &hari)
+        .map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
 }
 
@@ -857,10 +863,17 @@ pub fn gaya_brankas_inti(
 }
 
 /// Ganti rupa brankas yang sudah ada.
-pub fn ubah_gaya_inti(kondisi: &Kondisi, nama: &str, ikon: &str, warna: &str) -> Result<(), String> {
+pub fn ubah_gaya_inti(
+    kondisi: &Kondisi,
+    nama: &str,
+    ikon: &str,
+    warna: &str,
+) -> Result<(), String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
-    vault.set_gaya(nama, ikon, warna).map_err(|e| e.to_string())?;
+    vault
+        .set_gaya(nama, ikon, warna)
+        .map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
 }
 
@@ -960,7 +973,6 @@ pub fn cadangkan_vault(kondisi: tauri::State<Kondisi>) -> Result<String, String>
 pub fn hapus_vault(kondisi: tauri::State<Kondisi>) -> Result<(), String> {
     hapus_vault_inti(&kondisi)
 }
-
 
 /* ---------- impor dari peramban ---------- */
 
@@ -1074,11 +1086,12 @@ pub fn jalankan_impor_inti(
         // Brankas asal (kolom vault): buat bila belum ada. Nama kembar tanpa
         // beda huruf besar/kecil diabaikan — item tetap masuk ke brankas yang
         // sudah ada.
-        if !b.brankas.trim().is_empty() && !vault
-            .meta
-            .brankas
-            .iter()
-            .any(|x| x.eq_ignore_ascii_case(b.brankas.trim()))
+        if !b.brankas.trim().is_empty()
+            && !vault
+                .meta
+                .brankas
+                .iter()
+                .any(|x| x.eq_ignore_ascii_case(b.brankas.trim()))
         {
             let _ = vault.add_brankas(b.brankas.trim());
         }
@@ -1091,14 +1104,30 @@ pub fn jalankan_impor_inti(
                 b.kategori.clone()
             },
             judul: b.judul.clone(),
-            email: if b.pengguna.is_empty() { None } else { Some(b.pengguna.clone()) },
-            sandi: if b.sandi.is_empty() { None } else { Some(b.sandi.clone()) },
+            email: if b.pengguna.is_empty() {
+                None
+            } else {
+                Some(b.pengguna.clone())
+            },
+            sandi: if b.sandi.is_empty() {
+                None
+            } else {
+                Some(b.sandi.clone())
+            },
             domain: b.domain.clone(),
-            catatan: if b.catatan.is_empty() { None } else { Some(b.catatan.clone()) },
+            catatan: if b.catatan.is_empty() {
+                None
+            } else {
+                Some(b.catatan.clone())
+            },
             tags: vec!["impor".to_string()],
             nodes: None,
             tautan: None,
-            totp: if b.totp.is_empty() { None } else { Some(b.totp.clone()) },
+            totp: if b.totp.is_empty() {
+                None
+            } else {
+                Some(b.totp.clone())
+            },
             diubah: hari.clone(),
             dibuat: hari.clone(),
             ubah_kali: 0,
@@ -1115,7 +1144,6 @@ pub fn jalankan_impor_inti(
     simpan(kondisi, vault)?;
     Ok(HasilImpor { masuk, dilewati })
 }
-
 
 /* ---------- rapikan brankas item impor lama ---------- */
 
@@ -1238,7 +1266,10 @@ pub fn pulihkan_cadangan(
 }
 
 #[tauri::command]
-pub fn pratinjau_impor(kondisi: tauri::State<Kondisi>, teks: String) -> Result<PratinjauImpor, String> {
+pub fn pratinjau_impor(
+    kondisi: tauri::State<Kondisi>,
+    teks: String,
+) -> Result<PratinjauImpor, String> {
     pratinjau_impor_inti(&kondisi, &teks)
 }
 
@@ -1323,7 +1354,11 @@ pub fn tambah_lampiran_inti(
 ) -> Result<vault_core::LampiranMeta, String> {
     let (tipe, isi) = vault_core::lampiran::urai_data_url(data_url).map_err(|e| e.to_string())?;
     let kecil = match kecil_url {
-        Some(u) => Some(vault_core::lampiran::urai_data_url(u).map_err(|e| e.to_string())?.1),
+        Some(u) => Some(
+            vault_core::lampiran::urai_data_url(u)
+                .map_err(|e| e.to_string())?
+                .1,
+        ),
         None => None,
     };
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
@@ -1369,7 +1404,6 @@ pub fn hapus_lampiran_inti(kondisi: &Kondisi, item_id: &str, id: &str) -> Result
         .map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
 }
-
 
 #[tauri::command]
 pub fn tambah_lampiran(
@@ -1436,7 +1470,8 @@ pub fn simpan_lampiran(nama: String, isi_b64: String) -> Result<String, String> 
         .map(std::path::PathBuf::from)
         .map_err(|_| "folder pengguna tidak diketahui".to_string())?
         .join("Downloads");
-    std::fs::create_dir_all(&unduhan).map_err(|e| format!("folder Unduhan tidak bisa dibuat: {e}"))?;
+    std::fs::create_dir_all(&unduhan)
+        .map_err(|e| format!("folder Unduhan tidak bisa dibuat: {e}"))?;
 
     // hindari menimpa: "berkas.txt" -> "berkas (1).txt"
     let jalur = {
@@ -1573,8 +1608,6 @@ pub fn info_pratinjau(jendela: tauri::WebviewWindow) -> Option<InfoPratinjau> {
         tipe: tipe.clone(),
     })
 }
-
-
 
 #[cfg(test)]
 mod tes_tulis_aman {

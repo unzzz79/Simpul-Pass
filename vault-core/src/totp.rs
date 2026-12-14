@@ -67,9 +67,7 @@ pub fn seed_dari(teks: &str) -> String {
         return t.to_string();
     };
     let sesudah = &t[pos + "secret=".len()..];
-    let akhir = sesudah
-        .find(['&', '#'])
-        .unwrap_or(sesudah.len());
+    let akhir = sesudah.find(['&', '#']).unwrap_or(sesudah.len());
     let seed = sesudah[..akhir].trim();
     if seed.is_empty() {
         t.to_string()

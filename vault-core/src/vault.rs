@@ -211,10 +211,10 @@ impl Vault {
         master_bersih.zeroize();
 
         /* Brankas baru tidak dibiarkan kosong: satu brankas awal "Pribadi"
-           supaya pemakai bisa langsung menambah item tanpa harus membuat
-           brankas lebih dulu. Ditaruh di inti, bukan di UI, agar berlaku juga
-           untuk jalur pulih-frasa dan brankas yang dibuat ulang setelah
-           hapus permanen. */
+        supaya pemakai bisa langsung menambah item tanpa harus membuat
+        brankas lebih dulu. Ditaruh di inti, bukan di UI, agar berlaku juga
+        untuk jalur pulih-frasa dan brankas yang dibuat ulang setelah
+        hapus permanen. */
         let mut gaya = std::collections::BTreeMap::new();
         gaya.insert(
             BRANKAS_AWAL.to_string(),

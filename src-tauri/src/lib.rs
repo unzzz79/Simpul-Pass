@@ -140,8 +140,8 @@ pub fn run_dengan(baru: bool) {
 #[cfg(windows)]
 pub(crate) fn matikan_menu_bawaan_jendela(jendela: &tauri::WebviewWindow) {
     use webview2_com::ContextMenuRequestedEventHandler;
-    use windows_core::Interface;
     use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_11;
+    use windows_core::Interface;
 
     let _ = jendela.with_webview(|w| unsafe {
         let Ok(inti) = w.controller().CoreWebView2() else {
