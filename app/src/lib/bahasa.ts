@@ -100,7 +100,12 @@ const TEKS: Record<string, Empat> = {
     'SIMPUL Pass は無料です。広告もアカウントもありません。お役に立てているなら、下のコードをスマートフォンで読み取ってください。',
     'SIMPUL Pass 免费，无广告，无需账号。如果它对您有帮助，请用手机扫描下方二维码。',
   ],
-  'dukung.qr.alt': ['Kode QR dukungan', 'Support QR code', '支援用 QR コード', '支持二维码'],
+  'dukung.qr.alt': [
+    'Kode QR dukungan untuk {nama}',
+    'Support QR code for {nama}',
+    '{nama} への支援用 QR コード',
+    '支持 {nama} 的二维码',
+  ],
   'dukung.salin': ['Salin tautan', 'Copy link', 'リンクをコピー', '复制链接'],
   'dukung.tersalin': ['Tautan tersalin', 'Link copied', 'コピーしました', '链接已复制'],
   'dukung.buka': ['Buka di peramban', 'Open in browser', 'ブラウザで開く', '在浏览器中打开'],

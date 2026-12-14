@@ -3,16 +3,15 @@ import { createPortal } from 'react-dom'
 import { t } from '../lib/bahasa'
 import { salin } from '../lib/klip'
 import { bukaTautan } from '../jembatan'
-import { TAUTAN_DUKUNGAN } from '../lib/dukungan'
+import { DUKUNGAN } from '../lib/dukungan'
 import { Ikon, IKON } from './Ikon'
-import qrDukungan from '../assets/dukungan-qr.svg'
 
 type Props = {
   onTutup: () => void
 }
 
 /**
- * Kartu dukungan: QR untuk dipindai dari ponsel, dan tautan yang bisa disalin.
+ * Kartu dukungan: dua QR berdampingan, masing-masing dengan tautannya.
  *
  * QR dipakai lebih dulu karena pemakainya sedang di desktop: memindai dari
  * ponsel jauh lebih cepat daripada mengetik alamat. Tautan tetap disediakan
@@ -20,7 +19,8 @@ type Props = {
  */
 export function Dukungan({ onTutup }: Props) {
   const [keluar, setKeluar] = useState(false)
-  const [tersalin, setTersalin] = useState(false)
+  /** nama layanan yang tautannya baru disalin, untuk umpan balik singkat */
+  const [tersalin, setTersalin] = useState('')
 
   const tutup = () => {
     setKeluar(true)
@@ -36,10 +36,10 @@ export function Dukungan({ onTutup }: Props) {
     return () => window.removeEventListener('keydown', tekan)
   })
 
-  const salinTautan = async () => {
-    await salin(TAUTAN_DUKUNGAN)
-    setTersalin(true)
-    window.setTimeout(() => setTersalin(false), 2000)
+  const salinTautan = async (nama: string, tautan: string) => {
+    await salin(tautan)
+    setTersalin(nama)
+    window.setTimeout(() => setTersalin(''), 2000)
   }
 
   /* Portal ke body: `.halaman` memakai animasi yang menyisakan transform, dan
@@ -65,23 +65,39 @@ export function Dukungan({ onTutup }: Props) {
           </div>
         </div>
 
-        <div className="dukungan-qr">
-          <img src={qrDukungan} alt={t('dukung.qr.alt')} />
+        <div className="dukungan-baris">
+          {DUKUNGAN.map((d) => (
+            <div className="dukungan-kotak" key={d.nama}>
+              <img src={d.qr} alt={t('dukung.qr.alt', { nama: d.nama })} />
+              <div className="dukungan-nama">{d.nama}</div>
+              <div className="dukungan-tautan" title={d.tautan}>
+                {d.tautan}
+              </div>
+              <div className="dukungan-aksi">
+                <button
+                  className="btn btn-sekunder btn-kecil"
+                  type="button"
+                  title={t('dukung.buka')}
+                  onClick={() => void bukaTautan(d.tautan)}
+                >
+                  <Ikon ikon={IKON.bagikan} size={13} />
+                </button>
+                <button
+                  className="btn btn-sekunder btn-kecil"
+                  type="button"
+                  onClick={() => void salinTautan(d.nama, d.tautan)}
+                >
+                  <Ikon ikon={IKON.salin} size={13} />
+                  {tersalin === d.nama ? t('dukung.tersalin') : t('umum.salin')}
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
 
-        <p className="dukungan-tautan" title={TAUTAN_DUKUNGAN}>
-          {TAUTAN_DUKUNGAN}
-        </p>
-
         <div className="kb-kaki">
-          <button className="btn btn-sekunder" type="button" onClick={tutup}>
+          <button className="btn btn-utama" type="button" onClick={tutup}>
             {t('umum.tutup')}
-          </button>
-          <button className="btn btn-sekunder" type="button" onClick={() => void bukaTautan(TAUTAN_DUKUNGAN)}>
-            <Ikon ikon={IKON.bagikan} size={14} /> {t('dukung.buka')}
-          </button>
-          <button className="btn btn-utama" type="button" onClick={() => void salinTautan()}>
-            <Ikon ikon={IKON.salin} size={14} /> {tersalin ? t('dukung.tersalin') : t('dukung.salin')}
           </button>
         </div>
       </div>

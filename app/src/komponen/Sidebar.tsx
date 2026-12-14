@@ -3,7 +3,7 @@ import type { Tema } from '../hook/useTema'
 import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
 import { LogoPadat } from './LogoPadat'
-import { TAUTAN_DUKUNGAN } from '../lib/dukungan'
+import { DUKUNGAN } from '../lib/dukungan'
 import { Dukungan } from './Dukungan'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { jumlahItem, t } from '../lib/bahasa'
@@ -135,7 +135,7 @@ export function Sidebar({
           <span className="jumlah">{jumlahSampah || ''}</span>
         </button>
 
-        {TAUTAN_DUKUNGAN && (
+        {DUKUNGAN.length > 0 && (
           <button
             className="nav-item"
             title={t('nav.dukung')}

@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] — 2026-12-14
+
+### Added
+
+- A support card behind the "Support SIMPUL" entry in the sidebar: two QR codes
+  side by side (Saweria and Buy Me a Coffee), each with its own link, copy
+  button, and open-in-browser button. The entry only appears when at least one
+  destination is configured.
+
 ## [1.0.1] — 2026-12-14
 
 ### Fixed

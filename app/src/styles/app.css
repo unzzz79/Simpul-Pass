@@ -7310,7 +7310,7 @@ textarea.galat-medan:focus {
 
 /* ---------- kartu dukungan ---------- */
 .kartu-dukungan {
-  width: min(380px, calc(100vw - 48px));
+  width: min(560px, calc(100vw - 48px));
   background: var(--surface);
   border: 1px solid var(--garis);
   border-radius: var(--sudut-kartu);
@@ -7326,28 +7326,51 @@ textarea.galat-medan:focus {
   color: var(--aksen-teks);
 }
 
-.dukungan-qr {
-  display: grid;
-  place-items: center;
+.dukungan-baris {
+  display: flex;
+  gap: 12px;
+}
+
+.dukungan-kotak {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   background: var(--surface-2);
   border-radius: var(--sudut-kontrol);
   padding: 12px;
 }
 
-.dukungan-qr img {
-  width: 220px;
-  height: 220px;
+.dukungan-kotak img {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
   display: block;
   border-radius: 10px;
+  background: #ffffff;
+}
+
+.dukungan-nama {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .dukungan-tautan {
-  margin: 0;
+  max-width: 100%;
   font-family: var(--huruf-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12px;
+  font-size: 11px;
   color: var(--teks-3);
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.dukungan-aksi {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
