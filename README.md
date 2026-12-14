@@ -10,7 +10,7 @@ data ever leaves the machine.
 
 ### Install
 
-Download `SIMPUL Pass_1.0.3_x64-setup.exe` from
+Download `SIMPUL.Pass_1.0.3_x64-setup.exe` from
 [Releases](https://github.com/unzzz79/Simpul-Pass/releases), run it, and follow
 the steps. The installer works per user, so no administrator rights are needed.
 Windows 10/11 64-bit; WebView2 is installed automatically when missing.
@@ -25,7 +25,7 @@ Before choosing **More info → Run anyway**, check that the file is the one tha
 was published. Every release page lists its SHA-256. In PowerShell:
 
 ```powershell
-Get-FileHash "SIMPUL Pass_1.0.3_x64-setup.exe" -Algorithm SHA256
+Get-FileHash "SIMPUL.Pass_1.0.3_x64-setup.exe" -Algorithm SHA256
 ```
 
 If the hash matches the release page, the file has not been altered. A
