@@ -31,7 +31,7 @@ export const MEDAN: Record<string, Medan[]> = {
   // Medan ini tetap terdaftar di sini supaya panel detail menampilkannya dan
   // nilai wajibnya ikut diperiksa; formulir melewatinya di loop umum.
   login: [
-    { kunci: 'pengguna', label: 'Nama pengguna', placeholder: 'rizky.unzzz' },
+    { kunci: 'pengguna', label: 'Nama pengguna', placeholder: 'nama.contoh' },
   ],
 
   // generator sandi: kolom sandi inti + catatan; tanpa isian tambahan
