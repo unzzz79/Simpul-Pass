@@ -189,8 +189,8 @@ pub fn baca(teks: &str) -> Result<HasilBaca> {
     let kepala = &mentah[0];
     let peta: Vec<Option<&'static str>> = kepala.iter().map(|k| kenal(k)).collect();
 
-    let punya_sandi = peta.iter().any(|p| *p == Some("sandi"));
-    let punya_tipe = peta.iter().any(|p| *p == Some("tipe"));
+    let punya_sandi = peta.contains(&Some("sandi"));
+    let punya_tipe = peta.contains(&Some("tipe"));
     if !punya_sandi && !punya_tipe {
         return Err(VaultError::Format(
             "kolom sandi/password tidak ditemukan — ini bukan ekspor sandi".into(),
