@@ -5,6 +5,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] — 2026-12-14
+
+### Changed
+
+- Installer metadata: publisher and copyright are now filled in, and the
+  description is in English. Previously the copyright field was empty and the
+  publisher appeared in lower case.
+- README explains the Windows SmartScreen warning and how to verify the
+  download with its SHA-256.
+
 ## [1.0.2] — 2026-12-14
 
 ### Added

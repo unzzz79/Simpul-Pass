@@ -3448,7 +3448,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "simpul"
-version = "1.0.1"
+version = "1.0.3"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -3462,7 +3462,7 @@ dependencies = [
 
 [[package]]
 name = "simpul-host"
-version = "1.0.1"
+version = "1.0.3"
 dependencies = [
  "serde_json",
 ]
@@ -4545,7 +4545,7 @@ dependencies = [
 
 [[package]]
 name = "vault-bridge"
-version = "1.0.1"
+version = "1.0.3"
 dependencies = [
  "serde_json",
  "thiserror 1.0.69",
@@ -4555,7 +4555,7 @@ dependencies = [
 
 [[package]]
 name = "vault-core"
-version = "1.0.1"
+version = "1.0.3"
 dependencies = [
  "argon2",
  "base64 0.22.1",

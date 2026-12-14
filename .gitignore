@@ -36,3 +36,6 @@ native/local.properties
 
 # berkas sementara Kotlin
 .kotlin/
+
+# arsip native lama: tidak masuk repo, simpan di disk saja
+archive/

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "SIMPUL Pass",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "identifier": "com.unzzz.simpul.pass",
   "build": {
     "beforeDevCommand": "npm --prefix ../app run dev",
@@ -35,8 +35,11 @@
     "icon": [
       "icons/icon.ico"
     ],
-    "shortDescription": "Pengelola sandi lokal - bagian dari SIMPUL",
-    "longDescription": "SIMPUL Pass menyimpan kredensial terenkripsi di perangkat sendiri. Tidak ada akun, tidak ada server, tidak ada data yang dikirim. Satu kunci untuk seluruh SIMPUL.",
+    "publisher": "Unzzz",
+    "copyright": "© 2026 Unzzz",
+    "category": "Utility",
+    "shortDescription": "Local-first password manager for Windows",
+    "longDescription": "SIMPUL Pass keeps every credential on your own device, encrypted with Argon2id and XChaCha20-Poly1305. No account, no server, no data leaves the machine.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

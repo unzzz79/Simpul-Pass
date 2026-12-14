@@ -1,5 +1,7 @@
 # SIMPUL Pass
 
+**Terikat, bukan terbuka.**
+
 A local-first password manager for Windows. Every credential stays on your own
 device, encrypted with Argon2id + XChaCha20-Poly1305. No account, no server, no
 data ever leaves the machine.
@@ -8,10 +10,27 @@ data ever leaves the machine.
 
 ### Install
 
-Download `SIMPUL Pass_1.0.0_x64-setup.exe` from
+Download `SIMPUL Pass_1.0.3_x64-setup.exe` from
 [Releases](https://github.com/unzzz79/Simpul-Pass/releases), run it, and follow
 the steps. The installer works per user, so no administrator rights are needed.
 Windows 10/11 64-bit; WebView2 is installed automatically when missing.
+
+### Windows will warn you the first time
+
+This release is not code-signed, so Windows SmartScreen shows "Windows protected
+your PC" when you run the installer. That warning means Windows does not
+recognise the publisher yet; it is not a sign that the file is damaged.
+
+Before choosing **More info → Run anyway**, check that the file is the one that
+was published. Every release page lists its SHA-256. In PowerShell:
+
+```powershell
+Get-FileHash "SIMPUL Pass_1.0.3_x64-setup.exe" -Algorithm SHA256
+```
+
+If the hash matches the release page, the file has not been altered. A
+code-signing certificate costs money and is not in place yet; until it is, the
+checksum is how you verify the download.
 
 ### First run
 

@@ -1,6 +1,6 @@
 [package]
 name = "vault-core"
-version = "1.0.2"
+version = "1.0.3"
 license = "MIT"
 edition = "2021"
 description = "Inti kriptografi SIMPUL - tanpa UI, tanpa jaringan"
