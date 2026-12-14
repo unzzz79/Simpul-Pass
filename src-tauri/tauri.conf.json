@@ -36,7 +36,7 @@
       "icons/icon.ico"
     ],
     "publisher": "Unzzz",
-    "copyright": "© 2026 Unzzz",
+    "copyright": "(c) 2026 Unzzz",
     "category": "Utility",
     "shortDescription": "Local-first password manager for Windows",
     "longDescription": "SIMPUL Pass keeps every credential on your own device, encrypted with Argon2id and XChaCha20-Poly1305. No account, no server, no data leaves the machine.",
