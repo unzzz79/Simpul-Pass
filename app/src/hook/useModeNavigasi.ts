@@ -10,6 +10,11 @@ import { useEffect } from 'react'
  * CSS tidak punya cara membedakan keduanya, jadi diukur: inset aman bawah pada
  * mode gesture sekitar 24px, sedangkan 3 tombol sekitar 48px. Diukur sekali
  * saat dipasang dan setiap kali ukuran layar berubah (rotasi, lipat).
+ *
+ * PENTING: sebagian WebView Android melaporkan inset 0 walau `viewport-fit=cover`
+ * sudah dipasang (terbukti di perangkat Kaka: bilah tab tetap menempel ke bawah).
+ * Karena itu keadaan "tanpa" TIDAK dianggap desktop - ia diperlakukan sama
+ * seperti gesture, dengan jarak yang cukup untuk batang gestur.
  */
 export function useModeNavigasi() {
   useEffect(() => {
@@ -26,6 +31,9 @@ export function useModeNavigasi() {
       if (inset >= 36) akar.dataset.nav = 'tombol'
       else if (inset > 0) akar.dataset.nav = 'gesture'
       else akar.dataset.nav = 'tanpa'
+
+      /* Disimpan untuk memeriksa dari jauh kalau tampilan masih meleset. */
+      akar.dataset.insetBawah = String(Math.round(inset))
     }
 
     ukur()
