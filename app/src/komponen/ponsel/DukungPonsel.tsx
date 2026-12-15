@@ -18,7 +18,12 @@ type Props = {
 export function DukungPonsel({ onTutup }: Props) {
   return (
     <div className="pon-lembar-penuh" role="dialog" aria-modal="true" aria-label={t('dukung.judul')}>
-      <header className="pon-lembar-kepala">
+      {/*
+        Kepala ini disembunyikan di ponsel: kepala aplikasi sudah menampilkan
+        "Dukung SIMPUL". Kalau dibiarkan, judulnya dobel dan panah kembali
+        bersaing dengan bilah tab yang sudah jadi jalan keluar.
+      */}
+      <header className="pon-lembar-kepala ganda">
         <button className="pon-ikon-tombol" onClick={onTutup} aria-label={t('umum.kembali')} type="button">
           <Ikon ikon={IKON.kiri} size={19} />
         </button>

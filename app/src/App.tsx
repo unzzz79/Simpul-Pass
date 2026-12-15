@@ -76,6 +76,25 @@ export default function App() {
    * Tab ponsel bukan keadaan terpisah: diturunkan dari `layar` supaya
    * keduanya tidak pernah berbeda (mis. desktop di Monitor, ponsel di Beranda).
    */
+  /*
+   * Judul halaman untuk kepala ponsel.
+   *
+   * `null` = halaman daftar item, kepala menampilkan identitas brankas +
+   * pencarian. Selain daftar, kepala menampilkan judul halaman ini dan
+   * pencarian disembunyikan (permintaan Kaka: "All item dan search hanya
+   * muncul di halaman daftar item").
+   */
+  const judulHalaman: string | null =
+    layar === 'monitor'
+      ? t('monitor.judul')
+      : layar === 'setelan'
+        ? t('setelan.judul')
+        : layar === 'dukungan'
+          ? t('dukung.judul')
+          : layar === 'sampah'
+            ? t('sampah.judul')
+            : null
+
   const tabPonsel: TabPonsel =
     layar === 'monitor'
       ? 'monitor'
@@ -463,6 +482,7 @@ export default function App() {
       <KepalaPonsel
         jumlah={vault.items.length}
         judul={brankasAktif ?? t('nav.semua')}
+        judulHalaman={judulHalaman}
         onBrankas={() => setLembarBrankas(true)}
         onKunci={() => void vault.kunci()}
         cari={cari}

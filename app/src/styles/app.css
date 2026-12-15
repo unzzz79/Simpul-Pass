@@ -5732,6 +5732,84 @@ textarea.galat-medan:focus {
   }
 
   /* pencarian selebar baris, di bawah identitas */
+  /*
+   * Dua blok teks (identitas brankas / judul halaman) menempati SEL KISI yang
+   * sama. Dengan begitu berganti judul tidak menggeser tata letak: keduanya
+   * sudah memesan tinggi yang sama sejak awal, tinggal opasitasnya bertukar.
+   */
+  .pon-kepala-teks {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    align-items: center;
+  }
+
+  .pon-kepala-teks > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+      opacity 190ms ease,
+      transform 190ms cubic-bezier(0.4, 0, 0.22, 1);
+  }
+
+  .pon-halaman-judul {
+    display: flex;
+    align-items: center;
+    font-size: 16.5px;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    color: var(--teks);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(7px);
+    pointer-events: none;
+  }
+
+  .pon-kepala.modus-halaman .pon-identitas {
+    opacity: 0;
+    transform: translateY(-7px);
+    pointer-events: none;
+  }
+
+  .pon-kepala.modus-halaman .pon-halaman-judul {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  /*
+   * Wadah pencarian: tinggi dianimasikan lewat `grid-template-rows: 1fr -> 0fr`.
+   * Ini satu-satunya cara menyusutkan tinggi elemen tanpa memakai `display`
+   * (yang tidak bisa dianimasikan) atau `height` tetap (yang harus ditebak).
+   */
+  .pon-cari-wadah {
+    flex-basis: 100%;
+    order: 10;
+    display: grid;
+    grid-template-rows: 1fr;
+    overflow: hidden;
+    transition:
+      grid-template-rows 230ms cubic-bezier(0.4, 0, 0.22, 1),
+      opacity 170ms ease;
+  }
+
+  .pon-cari-wadah.tutup {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  /*
+   * Sel kisi pembungkus: TANPA tinggi tetap dan dengan `overflow: hidden`,
+   * sehingga tinggi min-content-nya nol dan baris `0fr` benar-benar bisa
+   * menutup. `.pon-cari` di dalamnya tetap 34px dan terpotong saat menutup.
+   */
+  .pon-cari-wadah > .pon-cari-isi {
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .pon-cari {
     flex-basis: 100%;
     order: 10;
@@ -5747,9 +5825,6 @@ textarea.galat-medan:focus {
   }
 
   /* layar selain daftar (Monitor, Buat, Setelan) tidak perlu kolom cari */
-  .jendela:has(.kolom-penuh) .pon-cari {
-    display: none;
-  }
 
   .pon-cari-input {
     flex: 1;
@@ -7547,6 +7622,25 @@ textarea.galat-medan:focus {
     flex-direction: column;
     background: var(--latar);
   }
+  /*
+   * Judul di dalam halaman disembunyikan: kepala ponsel sudah memuatnya.
+   * Kalau dibiarkan, judulnya dobel dan panah kembali bersaing dengan bilah tab
+   * yang sudah menyediakan jalan keluar.
+   */
+  .halaman-judul {
+    display: none;
+  }
+
+  /* kepala lembar Dukung: judulnya sudah pindah ke kepala aplikasi */
+  .pon-lembar-kepala.ganda {
+    display: none;
+  }
+
+  /* tanpa kepala, isi lembar perlu sedikit napas di atas */
+  .pon-lembar-kepala.ganda + .pon-lembar-isi {
+    padding-top: 10px;
+  }
+
   .pon-lembar-kepala {
     display: flex;
     align-items: center;

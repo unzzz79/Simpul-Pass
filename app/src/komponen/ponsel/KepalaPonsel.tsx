@@ -5,12 +5,21 @@ import { t } from '../../lib/bahasa'
  * Kepala khusus ponsel.
  *
  * Di desktop identitas aplikasi ada di bilah atas + sidebar. Di ponsel
- * keduanya tidak muat, jadi satu kepala memuat: lambang, nama brankas, satu
- * baris ringkas status keamanan, lalu lonceng dan avatar.
+ * keduanya tidak muat, jadi satu kepala dipakai untuk dua keadaan:
+ *
+ *   daftar   lambang + nama brankas + jumlah item + pencarian
+ *   halaman  lambang + JUDUL HALAMAN (tanpa pencarian, tanpa panah kembali)
+ *
+ * Perpindahannya dianimasikan: identitas memudar naik, judul memudar turun,
+ * dan baris pencarian MENYUSUT tingginya. Semua lewat `transition` pada nilai
+ * yang bisa dianimasikan (opacity, transform, grid-template-rows) - bukan
+ * `display: none`, karena `display` tidak bisa dianimasikan dan hasilnya
+ * akan melompat.
  */
 export function KepalaPonsel({
   jumlah,
   judul,
+  judulHalaman,
   onBrankas,
   onKunci,
   cari,
@@ -21,6 +30,11 @@ export function KepalaPonsel({
 }: {
   jumlah: number
   judul: string
+  /**
+   * Kalau diisi, kepala berpindah ke modus halaman: judul ini menggantikan
+   * identitas brankas dan pencarian disembunyikan. `null` = modus daftar.
+   */
+  judulHalaman: string | null
   onBrankas: () => void
   onKunci: () => void
   cari: string
@@ -29,17 +43,35 @@ export function KepalaPonsel({
   onTema: () => void
   adaNotifikasi: boolean
 }) {
+  const halaman = judulHalaman !== null
+
   return (
-    <header className="pon-kepala">
+    <header className={'pon-kepala' + (halaman ? ' modus-halaman' : '')}>
       <div className="pon-lambang">
         <Ikon ikon={IKON.simpul} size={19} />
       </div>
 
-      {/* menekan nama brankas membuka daftar brankas: pengganti sidebar */}
-      <button className="pon-identitas" onClick={onBrankas}>
-        <span className="pon-nama">{judul}</span>
-        <span className="pon-sub">{t('pon.ringkas.item', { n: jumlah })}</span>
-      </button>
+      {/*
+        Kedua blok teks menempati SEL YANG SAMA pada kisi, sehingga tingginya
+        tidak saling mendorong saat berganti - itu yang membuat peralihannya
+        mulus, bukan melompat.
+      */}
+      <div className="pon-kepala-teks">
+        {/* menekan nama brankas membuka daftar brankas: pengganti sidebar */}
+        <button
+          className="pon-identitas"
+          onClick={onBrankas}
+          aria-hidden={halaman}
+          tabIndex={halaman ? -1 : 0}
+        >
+          <span className="pon-nama">{judul}</span>
+          <span className="pon-sub">{t('pon.ringkas.item', { n: jumlah })}</span>
+        </button>
+
+        <span className="pon-halaman-judul" aria-hidden={!halaman}>
+          {judulHalaman}
+        </span>
+      </div>
 
       {/* kunci brankas: satu-satunya aksi keamanan yang perlu ada di mana saja */}
       <button className="pon-ikon" onClick={onKunci} title={t('nav.kunci')}>
@@ -51,23 +83,38 @@ export function KepalaPonsel({
         <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={17} />
       </button>
 
-      {/* pencarian pindah ke sini: bilah atas desktop disembunyikan di ponsel */}
-      <div className="pon-cari">
-        <Ikon ikon={IKON.cari} size={15} />
-        <input
-          className="pon-cari-input"
-          type="text"
-          value={cari}
-          onChange={(e) => onCari(e.target.value)}
-          placeholder={t('kepala.cari')}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        {cari && (
-          <button className="pon-cari-hapus" onClick={() => onCari('')} aria-label={t('umum.hapus')}>
-            <Ikon ikon={IKON.silang} size={14} />
-          </button>
-        )}
+      {/*
+        Pencarian hanya milik halaman daftar. Yang menyusut adalah WADAHNYA,
+        bukan `display: none` - supaya tinggi kepala ikut turun dengan halus.
+      */}
+      <div className={'pon-cari-wadah' + (halaman ? ' tutup' : '')} aria-hidden={halaman}>
+        {/*
+          Lapis tambahan ini wajib. `.pon-cari` punya `height: 34px`, dan
+          tinggi tetap membuat tinggi min-content sel tidak bisa nol - baris
+          `0fr` akan berhenti di 34px, bukan menutup. Pembungkus tanpa tinggi
+          tetap + `overflow: hidden` membuat selnya benar-benar bisa menyusut
+          ke 0, sementara isinya terpotong.
+        */}
+        <div className="pon-cari-isi">
+          <div className="pon-cari">
+            <Ikon ikon={IKON.cari} size={15} />
+            <input
+              className="pon-cari-input"
+              type="text"
+              value={cari}
+              onChange={(e) => onCari(e.target.value)}
+              placeholder={t('kepala.cari')}
+              autoComplete="off"
+              spellCheck={false}
+              tabIndex={halaman ? -1 : 0}
+            />
+            {cari && (
+              <button className="pon-cari-hapus" onClick={() => onCari('')} aria-label={t('umum.hapus')}>
+                <Ikon ikon={IKON.silang} size={14} />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </header>
   )
