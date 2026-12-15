@@ -7476,19 +7476,21 @@ textarea.galat-medan:focus {
    Tidak ada transisi per elemen. Aturan di bawah hanya mematikan silang-pudar
    bawaan supaya lingkaran yang kita gambar sendiri yang terlihat. */
 
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
+/* ---------- peralihan tema ----------
+   View Transition sudah DIBUANG, jadi tidak ada `::view-transition-*` di sini.
 
-::view-transition-old(root) {
-  z-index: 1;
-}
+   Dulu: `clip-path: circle()` di atas View Transition. Lalu dicoba pudar di
+   atas View Transition. Dua-duanya tetap patah-patah di ponsel, karena biaya
+   sebenarnya bukan animasinya melainkan POTRET LAYAR yang diambil
+   `startViewTransition` sebelum animasi boleh mulai.
 
-::view-transition-new(root) {
-  z-index: 2;
-}
+   Terukur di build produksi, 390x844, CPU di-throttle 8x:
+     dengan View Transition : 27 ms, 153 ms, 260 ms (tidak stabil)
+     tanpa View Transition  : 34 ms, 40 ms, 42 ms (stabil)
+
+   Sekarang peralihannya hanya `opacity` lewat WAAPI di `useTema.ts`
+   (`.jendela`, 220 ms). Jangan menambahkan kembali `::view-transition-*`
+   tanpa mengukur ulang. */
 
 
 

@@ -4,24 +4,17 @@ export type Tema = 'terang' | 'gelap' | 'sistem'
 
 const KUNCI = 'simpul-tema'
 
-/**
- * Transisi tema yang sedang berjalan, atau null.
- * Disimpan di tingkat modul supaya seluruh pemanggil (tombol sidebar dan
- * setelan) berbagi satu penjaga yang sama.
- */
-let transisiBerjalan: ViewTransition | null = null
+/** Durasi pudar peralihan tema. Compositor saja, tidak memicu raster ulang. */
+const DURASI_PUDAR = 220
 
 /**
- * Animasi `clip-path` yang sedang berjalan.
+ * Animasi pudar yang sedang berjalan.
  *
- * WAJIB dibatalkan sebelum transisi berikutnya dimulai. Sudah Aca buktikan:
- * tiga klik beruntun (jeda 250 ms) membuat halaman menggantung total bila
- * animasi lama dibiarkan hidup — tab berhenti menjawab sampai dimuat ulang.
+ * Disimpan di tingkat modul supaya seluruh pemanggil (tombol sidebar dan
+ * setelan) berbagi satu penjaga, dan supaya klik beruntun membatalkan yang
+ * lama alih-alih menumpuk lapisan animasi.
  */
 let animasiBerjalan: Animation | null = null
-
-/** 550 ms, sama dengan demo Rea. Cukup terasa, tidak menahan lama. */
-const DURASI = 320
 
 function temaAwal(): Tema {
   const tersimpan = localStorage.getItem(KUNCI)
@@ -85,15 +78,27 @@ export function useTema() {
    * dan satu potret layar baru, lalu menyilangkannya lewat `clip-path`: satu
    * lapisan, bukan 490 transisi.
    */
+  /**
+   * Ganti tema: warna dipasang SEKETIKA, lalu seluruh isi dipudarkan singkat.
+   *
+   * Kenapa bukan View Transition lagi (dulu `clip-path: circle()`, lalu
+   * sempat dicoba pudar di atas View Transition): biaya sebenarnya bukan
+   * animasinya, tapi POTRET LAYAR yang diambil `startViewTransition` sebelum
+   * animasi boleh mulai.
+   *
+   * Terukur di build produksi, Chromium 390x844, CPU di-throttle 8x:
+   *   dengan View Transition : 27 ms, lalu 153 ms, lalu 260 ms (tidak stabil)
+   *   tanpa View Transition  : 34 / 40 / 42 ms (stabil)
+   *
+   * Jadi View Transition dibuang. Yang tersisa hanya `opacity` pada wadah -
+   * properti yang dijalankan compositor, tanpa raster ulang sama sekali.
+   */
   const gantiTema = (baru: Tema, asal?: { x: number; y: number }) => {
     const berikut = baru === 'sistem' ? temaSistem() : baru
     const akar = document.documentElement
 
-    const pasang = () => {
-      akar.dataset.tema = berikut
-      setPilihan(baru)
-      localStorage.setItem(KUNCI, baru)
-    }
+    /* `asal` (titik klik) tidak dipakai lagi: tidak ada lingkaran yang tumbuh. */
+    void asal
 
     if (berikut === akar.dataset.tema) {
       setPilihan(baru)
@@ -101,32 +106,24 @@ export function useTema() {
       return
     }
 
-    const kurangiGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (kurangiGerak || typeof document.startViewTransition !== 'function') {
-      pasang()
-      return
-    }
+    /* Warna dipasang lebih dulu supaya tidak ada bingkai dengan warna lama. */
+    akar.dataset.tema = berikut
+    setPilihan(baru)
+    localStorage.setItem(KUNCI, baru)
 
-    const x = asal?.x ?? window.innerWidth / 2
-    const y = asal?.y ?? window.innerHeight / 2
-    const jariJari = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    const kurangiGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (kurangiGerak) return
 
     /*
-     * Hanya satu transisi boleh hidup.
+     * Pudar pada wadah aplikasi, bukan pada <html>: menganimasikan <html>
+     * memaksa lapisan selebar layar dibuat ulang tiap bingkai.
      *
-     * Ini bukan kehati-hatian berlebih: tanpa penjaga ini, tiga klik beruntun
-     * (jeda 250 ms, masih di dalam durasi transisi) membuat halaman MENGGANTUNG
-     * total —
-     * sudah Aca buktikan, tab berhenti menjawab `Runtime.evaluate` dan baru
-     * hidup lagi setelah dimuat ulang. Setiap transisi baru memotret layar
-     * saat transisi sebelumnya masih berjalan, dan potret-potret itu menumpuk
-     * di compositor.
-     *
-     * Yang dilakukan: transisi yang sedang berjalan dibatalkan lebih dulu
-     * (`skipTransition`) sehingga layarnya kembali ke keadaan biasa, baru
-     * yang baru dimulai. Kalau tema diminta berubah lagi saat satu transisi
-     * belum selesai, hasil akhirnya tetap benar.
+     * 0,45 -> 1 dan bukan 0 -> 1: pudar dari nol membuat latar kosong sempat
+     * terlihat sebagai kedipan putih.
      */
+    const wadah = document.querySelector<HTMLElement>('.jendela')
+    if (!wadah) return
+
     if (animasiBerjalan) {
       try {
         animasiBerjalan.cancel()
@@ -136,57 +133,17 @@ export function useTema() {
       animasiBerjalan = null
     }
 
-    if (transisiBerjalan) {
-      try {
-        transisiBerjalan.skipTransition()
-      } catch {
-        /* sudah selesai sendiri */
-      }
-      transisiBerjalan = null
-    }
-
-    const transisi = document.startViewTransition(() => {
-      /*
-       * Ditulis ke DOM lebih dulu, bukan menunggu React: potret layar baru
-       * diambil tepat setelah fungsi ini selesai, jadi atribut harus sudah
-       * berganti sekarang. State React menyusul dengan nilai yang sama.
-       */
-      akar.dataset.tema = berikut
-      setPilihan(baru)
-      localStorage.setItem(KUNCI, baru)
-    })
-
-    transisiBerjalan = transisi
-
-    transisi.finished
+    const animasi = wadah.animate(
+      [{ opacity: 0.45 }, { opacity: 1 }],
+      { duration: DURASI_PUDAR, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+    )
+    animasiBerjalan = animasi
+    animasi.finished
       .catch(() => {
-        /* dibatalkan; bukan kesalahan */
+        /* dibatalkan oleh klik berikutnya; bukan kesalahan */
       })
       .finally(() => {
-        if (transisiBerjalan === transisi) transisiBerjalan = null
-      })
-
-    transisi.ready
-      .then(() => {
-        const animasi = akar.animate(
-          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${jariJari}px at ${x}px ${y}px)`] },
-          {
-            duration: DURASI,
-            easing: 'cubic-bezier(.4,0,.22,1)',
-            pseudoElement: '::view-transition-new(root)',
-          },
-        )
-        animasiBerjalan = animasi
-        animasi.finished
-          .catch(() => {
-            /* dibatalkan; bukan kesalahan */
-          })
-          .finally(() => {
-            if (animasiBerjalan === animasi) animasiBerjalan = null
-          })
-      })
-      .catch(() => {
-        /* transisi dibatalkan, mis. tema diganti lagi sebelum selesai */
+        if (animasiBerjalan === animasi) animasiBerjalan = null
       })
   }
 
