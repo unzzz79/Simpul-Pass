@@ -5780,34 +5780,30 @@ textarea.galat-medan:focus {
   }
 
   /*
-   * Wadah pencarian: tinggi dianimasikan lewat `grid-template-rows: 1fr -> 0fr`.
-   * Ini satu-satunya cara menyusutkan tinggi elemen tanpa memakai `display`
-   * (yang tidak bisa dianimasikan) atau `height` tetap (yang harus ditebak).
+   * Tinggi baris pencarian dianimasikan lewat `max-height`, BUKAN
+   * `grid-template-rows: 1fr -> 0fr`.
+   *
+   * `grid-template-rows` sudah dicoba dan gagal di WebView Android: menutup
+   * melompat (36 -> 0 tanpa nilai tengah), membuka hanya separuh jalan. Di
+   * Chrome desktop teknik itu mulus, jadi jangan tertipu hasil desktop saja -
+   * ini persis jenis bug yang hanya muncul di perangkat asli.
+   *
+   * `max-height` + `overflow: hidden` berperilaku sama di keduanya. Angkanya
+   * harus menutup tinggi isi (34px) ditambah `margin-top` 2px = 36px.
    */
   .pon-cari-wadah {
     flex-basis: 100%;
     order: 10;
-    display: grid;
-    grid-template-rows: 1fr;
+    max-height: 36px;
     overflow: hidden;
     transition:
-      grid-template-rows 230ms cubic-bezier(0.4, 0, 0.22, 1),
+      max-height 230ms cubic-bezier(0.4, 0, 0.22, 1),
       opacity 170ms ease;
   }
 
   .pon-cari-wadah.tutup {
-    grid-template-rows: 0fr;
+    max-height: 0;
     opacity: 0;
-  }
-
-  /*
-   * Sel kisi pembungkus: TANPA tinggi tetap dan dengan `overflow: hidden`,
-   * sehingga tinggi min-content-nya nol dan baris `0fr` benar-benar bisa
-   * menutup. `.pon-cari` di dalamnya tetap 34px dan terpotong saat menutup.
-   */
-  .pon-cari-wadah > .pon-cari-isi {
-    min-height: 0;
-    overflow: hidden;
   }
 
   .pon-cari {
