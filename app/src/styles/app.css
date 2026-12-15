@@ -7750,6 +7750,20 @@ textarea.galat-medan:focus {
   }
 
   /* PanelDetail semula berbagi kisi dengan daftar; di sini ia isi penuh. */
+  /*
+   * `.detail` TIDAK boleh jadi wadah gulir di sini.
+   *
+   * Sebelumnya ia `overflow-y: auto` (aturan bersama `.detail-isi-gulir`) dan
+   * aturan lain memberinya `overscroll-behavior: contain`. Isinya pas, jadi ia
+   * tidak bisa menggulir - TETAPI `contain` melarang gulirannya diteruskan ke
+   * wadah di atasnya. Akibatnya jari yang digeser di atasnya tidak menggerakkan
+   * apa pun: halaman detail tidak bisa digulir, padahal lapisan gulirnya ada.
+   * Sudah diukur: geser 350px -> scrollTop tetap 0; setelah ini -> bergulir.
+   *
+   * `scrollbar-gutter: stable` juga dimatikan: ia menyisakan ~10px di kanan,
+   * itulah padding kanan-kiri yang terlihat tidak simetris (kiri 24px,
+   * kanan 34px).
+   */
   .pon-detail-layar .detail {
     grid-area: auto;
     height: auto;
@@ -7757,6 +7771,10 @@ textarea.galat-medan:focus {
     border-radius: 0;
     box-shadow: none;
     background: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    scrollbar-gutter: auto;
+    padding-right: 12px;
   }
   /*
    * Judul di dalam halaman disembunyikan: kepala ponsel sudah memuatnya.
