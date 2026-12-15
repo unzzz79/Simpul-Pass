@@ -5853,12 +5853,8 @@ textarea.galat-medan:focus {
   }
 
   /*
-   * Bilah tab ala Telegram: pil mengambang, bukan bilah penuh bergaris atas.
-   * Latar isi yang lewat di belakangnya, jadi tepi bawah diberi ruang gestur
-   * di dalam pil supaya label tidak tertutup bar gestur Android.
-   */
-  /*
-   * Bilah tab mengikuti Telegram: satu kartu putih MELAYANG di atas isi.
+   * Bilah tab mengikuti Telegram: satu kartu MELAYANG di atas isi, bergaya
+   * "liquid glass" (kaca buram) seperti iOS.
    *
    * `position: fixed` - bukan ikut alur - jadi isi jendela memakai seluruh
    * tinggi layar dan baris daftar yang digulir akan LEWAT DI BELAKANG bilah.
@@ -5888,53 +5884,100 @@ textarea.galat-medan:focus {
     align-items: stretch;
     width: min(340px, calc(100vw - 32px));
     padding: 6px;
-    border-radius: 26px;
-    background: var(--kartu-latar);
-    border: 1px solid var(--garis-halus);
-    box-shadow: var(--bayang-menu);
+    /*
+     * Kapsul SEMPURNA: 999px, bukan 26px. Sudut yang lebih kecil dari separuh
+     * tinggi membuat lengkung ujung terlihat "cacat" saat dipotong sisi bilah -
+     * inilah "bulatan sisinya tidak sempurna" yang Kaka lihat.
+     */
+    border-radius: 999px;
+    /*
+     * Liquid glass: latar tembus pandang + `backdrop-filter`. Warna ditulis
+     * dengan `color-mix` supaya tetap benar di tema terang maupun gelap
+     * (memakai `--surface` yang sudah berubah per tema).
+     *
+     * `saturate(1.8)` penting: tanpa itu kaca buram cenderung kelabu dan
+     * kotor, sedangkan Telegram memakai saturasi tinggi supaya warna di
+     * belakangnya justru lebih hidup.
+     */
+    background: color-mix(in srgb, var(--surface) 62%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    /*
+     * Tanpa `border`: garis 1px padat di tepi kapsul membuat lengkungnya
+     * terlihat bergerigi. Pemisah dari isi cukup bayangan + sorotan dalam.
+     */
+    border: none;
+    box-shadow:
+      var(--bayang-menu),
+      inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
     z-index: 45;
   }
 
   /*
-   * Pil penanda tab aktif. Elemen ini HANYA memindahkan posisi dan lebar
-   * (`transform` + `width`) - warnanya urusan anaknya. Dua lapis dipakai
-   * supaya geser dan sembul bisa punya waktu serta lengkung terpisah.
+   * Pil penanda tab aktif - versi DIAM, seperti Telegram.
    *
-   * Tidak berlatar: di Telegram, pil biru muda itu memang ada DI DALAM kartu
-   * putih, bukan pengganti kartunya.
+   * Ini mengubah perilaku lama. Dulu satu pil dipindah-pindahkan dengan
+   * `translateX`, jadi terlihat "lari ke kanan-kiri" (keluhan Kaka). Yang
+   * benar: tiap tombol punya pilnya SENDIRI, dan hanya pil pada tombol aktif
+   * yang tampak - isinya menyembul dari kecil ke ukuran penuh, di tempat.
+   *
+   * Tidak ada `transition` posisi sama sekali; yang beranimasi hanya `opacity`
+   * dan skala isinya.
    */
   .pon-nav-pil {
     position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 0;
-    border-radius: 21px;
+    inset: 0;
+    border-radius: 999px;
     background: none;
     pointer-events: none;
-    will-change: transform, width;
-    transition:
-      transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
-      width 340ms cubic-bezier(0.32, 0.72, 0, 1);
+    opacity: 0;
+    /*
+     * `visibility: hidden` penting untuk pil yang tidak aktif: tanpa itu
+     * bayangannya masih terlihat samar di tema gelap.
+     */
+    visibility: hidden;
+    transition: opacity 160ms ease, visibility 0s linear 160ms;
+  }
+
+  .pon-nav-pil.aktif {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 90ms ease, visibility 0s;
   }
 
   /*
-   * Isi pil: tumbuh dari 40% ke ukuran penuh, agak berpegas di ujungnya.
+   * Isi pil: menyembul di tempat, dari kecil ke ukuran penuh.
+   *
    * Dipasang ulang tiap ganti tab (lewat `key` di React) supaya animasinya
-   * selalu diulang dari kecil, persis seperti bilah Telegram.
+   * selalu diulang - kalau tidak, CSS hanya menganimasikan perubahan dan
+   * efeknya hilang pada pergantian kedua.
+   *
+   * Skalanya lebih kecil dari aa sebelumnya (0,2 vs 0,4) supaya terasa
+   * benar-benar "menyembul dari titik", bukan sekadar membesar sedikit.
    */
   .pon-nav-pil-isi {
     display: block;
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    /* biru muda pekat: harus terbaca sebagai pil di atas kartu putih */
-    background: color-mix(in srgb, var(--aksen) 16%, transparent);
+    /*
+     * Gradien sangat halus, bukan warna rata: Telegram memakai gradien tipis
+     * pada pilnya sehingga terlihat seperti kaca yang memantulkan cahaya.
+     * Di tema gelap gradiennya dibalik supaya tetap terbaca.
+     */
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--aksen) 20%, transparent),
+      color-mix(in srgb, var(--aksen) 12%, transparent)
+    );
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 42%, transparent);
     animation: pon-pil-sembul 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
   @keyframes pon-pil-sembul {
-    from { transform: scale(0.4, 0.55); }
-    to   { transform: scale(1); }
+    from { transform: scale(0.2, 0.35); opacity: 0; }
+    60%  { opacity: 1; }
+    to   { transform: scale(1); opacity: 1; }
   }
 
   .pon-nav-tombol {
@@ -5958,7 +6001,7 @@ textarea.galat-medan:focus {
     transition: color 170ms ease;
   }
 
-  /* warna latar tidak lagi di sini: pil yang mengurusnya */
+  /* warna latar tidak di sini: tiap tombol punya pilnya sendiri */
   .pon-nav-tombol.aktif {
     color: var(--aksen-teks);
     font-weight: 650;
