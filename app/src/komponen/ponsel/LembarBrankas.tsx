@@ -16,6 +16,7 @@ export function LembarBrankas({
   onPilih,
   onSemua,
   onBrankasBaru,
+  onUbah,
 }: {
   terbuka: boolean
   daftar: string[]
@@ -25,6 +26,8 @@ export function LembarBrankas({
   onPilih: (nama: string) => void
   onSemua: () => void
   onBrankasBaru: () => void
+  /** Membuka dialog ubah nama/rupa brankas. */
+  onUbah: (nama: string) => void
 }) {
   if (!terbuka) return null
 
@@ -55,7 +58,6 @@ export function LembarBrankas({
               {t('pon.brankas.jumlah', { n: total })}
             </span>
           </span>
-          {aktif === null && <Ikon ikon={IKON.centang} size={15} />}
         </button>
 
         {daftar.map((b) => (
@@ -76,7 +78,33 @@ export function LembarBrankas({
                 {t('pon.brankas.jumlah', { n: jumlah(b) })}
               </span>
             </span>
-            {aktif === b && <Ikon ikon={IKON.centang} size={15} />}
+            {/*
+              Dulu di sini ada centang yang tidak bisa ditekan dan tidak
+              melakukan apa pun. Sekarang pensil: membuka dialog ubah brankas.
+
+              `stopPropagation` wajib - tanpa itu menekan pensil ikut memilih
+              brankas dan menutup popup, sehingga dialognya tidak sempat muncul.
+            */}
+            <span
+              className="pon-brankas-ubah"
+              role="button"
+              tabIndex={0}
+              title={t('nav.brankas.ubah')}
+              aria-label={`${t('nav.brankas.ubah')} ${b}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                onUbah(b)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onUbah(b)
+                }
+              }}
+            >
+              <Ikon ikon={IKON.pensil} size={15} />
+            </span>
           </button>
         ))}
 

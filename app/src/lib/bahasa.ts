@@ -115,6 +115,7 @@ const TEKS: Record<string, Empat> = {
   'nav.terang': ['Mode terang', 'Light mode', 'ライトモード', '浅色模式'],
   'nav.gelap': ['Mode gelap', 'Dark mode', 'ダークモード', '深色模式'],
   'nav.brankas.baru': ['Brankas baru', 'New vault', '新しい保管庫', '新建保险库'],
+  'nav.brankas.ubah': ['Ubah brankas', 'Edit vault', '保管庫を編集', '编辑保险库'],
 
   /* ---------- kepala ---------- */
   'kepala.cari': ['Cari di semua item…', 'Search all items…', 'すべての項目を検索…', '搜索全部项目…'],

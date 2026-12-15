@@ -47,25 +47,26 @@ export function KepalaPonsel({
 
   return (
     <header className={'pon-kepala' + (halaman ? ' modus-halaman' : '')}>
-      <div className="pon-lambang">
-        <Ikon ikon={IKON.simpul} size={19} />
-      </div>
-
       {/*
-        Kedua blok teks menempati SEL YANG SAMA pada kisi, sehingga tingginya
-        tidak saling mendorong saat berganti - itu yang membuat peralihannya
-        mulus, bukan melompat.
+        Lambang + nama brankas jadi SATU tombol. Sebelumnya lambang adalah
+        elemen terpisah di luar tombol, jadi menekannya tidak membuka apa pun -
+        terasa seperti ikon mati di samping tombol. Sekarang seluruh bagian kiri
+        kepala adalah satu bidang tekan yang membuka popup brankas.
       */}
       <div className="pon-kepala-teks">
-        {/* menekan nama brankas membuka daftar brankas: pengganti sidebar */}
         <button
           className="pon-identitas"
           onClick={onBrankas}
           aria-hidden={halaman}
           tabIndex={halaman ? -1 : 0}
         >
-          <span className="pon-nama">{judul}</span>
-          <span className="pon-sub">{t('pon.ringkas.item', { n: jumlah })}</span>
+          <span className="pon-lambang">
+            <Ikon ikon={IKON.simpul} size={19} />
+          </span>
+          <span className="pon-identitas-teks">
+            <span className="pon-nama">{judul}</span>
+            <span className="pon-sub">{t('pon.ringkas.item', { n: jumlah })}</span>
+          </span>
         </button>
 
         <span className="pon-halaman-judul" aria-hidden={!halaman}>

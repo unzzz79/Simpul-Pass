@@ -927,6 +927,11 @@ export default function App() {
           setBrankasAktif(null)
         }}
         onBrankasBaru={() => setModalBrankas({ mode: 'baru', asal: 'samping' })}
+        onUbah={(nama) => {
+          /* tutup popup dulu, kalau tidak dialognya tertutup lapisan popup */
+          setLembarBrankas(false)
+          setModalBrankas({ mode: 'ubah', nama })
+        }}
       />
 
       {/* tombol + mengambang: hanya di ponsel, di atas bilah tab */}
