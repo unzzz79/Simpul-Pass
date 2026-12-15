@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { t } from '../../lib/bahasa'
-import { Ikon, IKON } from '../Ikon'
+import { useRiwayatLapis } from '../../hook/useRiwayatLapis'
 
 /**
- * Detail item sebagai HALAMAN PENUH di ponsel, bukan kartu yang naik dari bawah.
+ * Detail item sebagai HALAMAN PENUH di ponsel.
  *
- * Kenapa diubah: Kaka menilai detail berbentuk kartu (bottom sheet) tidak
- * cocok - isinya panjang, jadi separuh layar selalu sesak dan harus ditarik
- * dulu untuk dibaca. Sekarang detail menempati seluruh layar.
+ * Kenapa bukan kartu lagi: Kaka menilai kartu yang naik dari bawah (bottom
+ * sheet) tidak cocok - isinya panjang, jadi separuh layar selalu sesak.
  *
- * Kenapa lewat PORTAL, bukan dirender di tempat: halaman ini memakai
- * `position: fixed`, dan leluhurnya (`.isi`) ternyata membentuk containing
- * block (transform identitas dari animasi), sehingga layarnya hanya setinggi
- * 744px dari 844px dan bergeser ke bawah. Portal ke `document.body` melepasnya
- * dari leluhur itu. Sudah diukur: 744px -> 844px setelah portal.
+ * Kenapa lewat PORTAL: halaman ini memakai `position: fixed`, sedangkan
+ * leluhurnya (`.isi`) membentuk containing block (transform identitas dari
+ * animasi) sehingga layarnya hanya 744px dari 844px. Portal ke
+ * `document.body` melepasnya - terukur 744 -> 844.
  *
- * Di desktop tidak berubah: komponen ini hanya pembungkus `display: contents`,
- * jadi panel detail tetap anak kisi di samping daftar.
+ * TIDAK ada tombol panah di sini: Kaka memintanya dihapus. Jalan keluarnya
+ * tombol BACK Android, yang disambungkan lewat `useRiwayatLapis` supaya
+ * menutup halaman ini alih-alih keluar dari aplikasi.
+ *
+ * Di desktop tidak ada lapisan penuh: komponen ini hanya pembungkus
+ * `display: contents`, panel detail tetap anak kisi di samping daftar.
  */
 function usePonsel() {
   const [ponsel, setPonsel] = useState(
@@ -46,6 +47,7 @@ export function LembarDetail({
 }) {
   const ponsel = usePonsel()
 
+  /* Kembali: Escape di desktop, tombol BACK Android di ponsel. */
   useEffect(() => {
     if (!ponsel || !terbuka) return
     const esc = (e: KeyboardEvent) => {
@@ -54,6 +56,8 @@ export function LembarDetail({
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [ponsel, terbuka, onTutup])
+
+  useRiwayatLapis({ buka: ponsel && terbuka, onTutup })
 
   if (!ponsel) {
     /* Desktop: tetap anak kisi, tidak ada lapisan penuh. */
@@ -68,18 +72,11 @@ export function LembarDetail({
 
   return createPortal(
     <div className="pon-lembar-penuh pon-detail-layar" role="dialog" aria-modal="true">
-      <div className="pon-detail-bilah">
-        <button
-          type="button"
-          className="btn-ikon"
-          onClick={onTutup}
-          aria-label={t('pon.detail.tarik')}
-          title={t('pon.detail.tarik')}
-        >
-          <Ikon ikon={IKON.kiri} size={17} />
-        </button>
-      </div>
-
+      {/*
+        Pembungkus gulir. WAJIB ada: halaman ini `position: fixed` dan
+        `overflow: hidden`, jadi tanpa lapisan ini isinya tidak bisa digulir -
+        persis keluhan "halaman detail tidak bisa di gulir".
+      */}
       <div className="pon-detail-isi">{children}</div>
     </div>,
     document.body,

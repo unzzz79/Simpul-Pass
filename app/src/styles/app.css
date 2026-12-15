@@ -7721,22 +7721,32 @@ textarea.galat-medan:focus {
      halaman sendiri: bilah kembali tipis di atas, isi mengisi sisanya. */
   .pon-detail-layar {
     animation: halaman-masuk 200ms ease both;
+    overflow: hidden;
   }
 
-  .pon-detail-bilah {
-    flex: none;
-    display: flex;
-    align-items: center;
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
-  }
-
+  /*
+   * Gulirnya di lapisan ini, dan lapisannya `absolute` di dalam halaman tetap:
+   * pasangan `fixed` + anak `absolute` adalah cara paling pasti untuk membuat
+   * area gulir di WebView Android.
+   *
+   * Scrollbar disembunyikan atas permintaan Kaka - di ponsel batang gulir
+   * memang jarang dipakai dan hanya memakan lebar.
+   */
   .pon-detail-isi {
-    flex: 1;
-    min-height: 0;
+    position: absolute;
+    inset: 0;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 0 0 calc(var(--inset-bawah, 0px) + 18px);
+    overscroll-behavior: contain;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(var(--inset-bawah, 0px) + 20px);
+    scrollbar-width: none;
+  }
+
+  .pon-detail-isi::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   /* PanelDetail semula berbagi kisi dengan daftar; di sini ia isi penuh. */
