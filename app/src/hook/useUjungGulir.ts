@@ -98,6 +98,20 @@ export function useUjungGulir() {
       el.style.setProperty('--tarik-ujung', '0px')
       /* kelas dilepas setelah animasi kembali selesai */
       window.setTimeout(() => el.classList.remove('gulir-ujung'), 180)
+
+      /*
+       * Bilah tab yang tersingkir kembali sendiri setelah beberapa saat, sesuai
+       * permintaan Kaka: "menunya langsung ngangkat lalu balik lagi". Jadi
+       * bilah tidak pernah tertinggal hilang.
+       */
+      const nav = document.querySelector('.pon-nav')
+      const fab = document.querySelector('.pon-fab')
+      if (nav?.classList.contains('tersingkir')) {
+        window.setTimeout(() => {
+          nav.classList.remove('tersingkir')
+          fab?.classList.remove('tersingkir')
+        }, 520)
+      }
     }
 
     document.addEventListener('touchstart', saatMulai, { passive: true })
