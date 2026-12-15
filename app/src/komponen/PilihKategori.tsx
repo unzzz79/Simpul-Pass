@@ -45,50 +45,52 @@ type Props = {
 
 const URUTAN = ['Umum', 'Teknologi', 'Keuangan', 'Pribadi']
 
-/** Isi panel kategori saja — dipakai kartu dua langkah. */
+/**
+ * Daftar kategori: SATU kolom, satu kategori per baris.
+ *
+ * Dulu dikelompokkan dengan judul kelompok di atas grid. Kaka minta tiap baris
+ * membawa sendiri nama kelompoknya - "Umum (Login)", "Keuangan (Kartu)" - jadi
+ * kelompok ikut ditulis di barisnya dan judul kelompok tidak perlu lagi.
+ *
+ * Urutan mengikuti URUTAN, bukan urutan array, supaya kelompok tetap berdekatan.
+ */
 export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }) {
+  const datar = URUTAN.flatMap((grup) => KATEGORI_BARU.filter((k) => k.kelompok === grup))
+
   return (
     <div className="daftar-kategori">
-      {URUTAN.map((grup) => {
-        const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
-        if (!isi.length) return null
-        return (
-          <section key={grup} className="kelompok-kategori">
-            <h4 className="judul-kelompok">{namaKelompok(grup)}</h4>
-            <div className="grid-kategori">
-              {isi.map((k) => (
-                <button
-                  key={k.id}
-                  type="button"
-                  className="kartu-kategori-pilih"
-                  onClick={() => onPilih(k.id)}
-                >
-                  <span
-                    className="ikon-kategori"
-                    /*
-                     * Warna diserahkan ke CSS lewat variabel, bukan dipasang
-                     * langsung. Latar pastel (#EFF6FF) hampir putih, jadi di
-                     * mode gelap ia menyilaukan; CSS mencampurnya ke permukaan
-                     * gelap memakai warna kategori itu sendiri.
-                     */
-                    style={
-                      {
-                        '--warna-kat': k.warna,
-                        '--latar-kat': k.latar,
-                      } as CSSProperties
-                    }
-                  >
-                    <k.ikon size={17} strokeWidth={1.9} />
-                  </span>
-                  <span className="teks-kategori">
-                    <NamaKategori teks={namaKategori(k.id, k.nama)} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )
-      })}
+      <div className="grid-kategori">
+        {datar.map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            className="kartu-kategori-pilih"
+            onClick={() => onPilih(k.id)}
+          >
+            <span
+              className="ikon-kategori"
+              /*
+               * Warna diserahkan ke CSS lewat variabel, bukan dipasang
+               * langsung. Latar pastel (#EFF6FF) hampir putih, jadi di
+               * mode gelap ia menyilaukan; CSS mencampurnya ke permukaan
+               * gelap memakai warna kategori itu sendiri.
+               */
+              style={
+                {
+                  '--warna-kat': k.warna,
+                  '--latar-kat': k.latar,
+                } as CSSProperties
+              }
+            >
+              <k.ikon size={17} strokeWidth={1.9} />
+            </span>
+            <span className="teks-kategori">
+              <NamaKategori teks={namaKategori(k.id, k.nama)} />
+              <span className="kategori-kelompok">({namaKelompok(k.kelompok)})</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

@@ -4278,6 +4278,18 @@ textarea:focus-visible,
   transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
 }
 
+/*
+ * Baris kategori: nama di depan, kelompok dalam tanda kurung di belakang.
+ * Satu baris per kategori, satu kolom ke bawah.
+ */
+.kategori-kelompok {
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--teks-3);
+  white-space: nowrap;
+}
+
 .kartu-kategori-pilih:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--aksen) 45%, var(--garis));
@@ -5770,7 +5782,6 @@ textarea.galat-medan:focus {
   @keyframes judul-masuk {
     from {
       opacity: 0;
-      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -5789,13 +5800,11 @@ textarea.galat-medan:focus {
     overflow: hidden;
     text-overflow: ellipsis;
     opacity: 0;
-    transform: translateY(7px);
     pointer-events: none;
   }
 
   .pon-kepala.modus-halaman .pon-identitas {
     opacity: 0;
-    transform: translateY(-7px);
     pointer-events: none;
   }
 
@@ -7705,6 +7714,40 @@ textarea.galat-medan:focus {
     flex-direction: column;
     background: var(--latar);
   }
+
+  /* ---------- detail sebagai halaman penuh ----------
+     Dulu detail adalah kartu yang naik dari bawah (`.sarung-detail` +
+     `.detail-lembar`) dan harus ditarik untuk dibaca penuh. Sekarang ia
+     halaman sendiri: bilah kembali tipis di atas, isi mengisi sisanya. */
+  .pon-detail-layar {
+    animation: halaman-masuk 200ms ease both;
+  }
+
+  .pon-detail-bilah {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+  }
+
+  .pon-detail-isi {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0 calc(var(--inset-bawah, 0px) + 18px);
+  }
+
+  /* PanelDetail semula berbagi kisi dengan daftar; di sini ia isi penuh. */
+  .pon-detail-layar .detail {
+    grid-area: auto;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
   /*
    * Judul di dalam halaman disembunyikan: kepala ponsel sudah memuatnya.
    * Kalau dibiarkan, judulnya dobel dan panah kembali bersaing dengan bilah tab
@@ -7939,9 +7982,13 @@ textarea.galat-medan:focus {
 }
 
 /* Ganti halaman: fade masuk. Hanya di layar sentuh supaya desktop tak berubah. */
+/*
+ * Fade MURNI, tanpa `translateY`. Di Android gerak naik-turun memaksa repaint
+ * tiap bingkai dan terasa berat; `opacity` saja dijalankan compositor.
+ */
 @keyframes halaman-masuk {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @media (hover: none), (pointer: coarse) {
