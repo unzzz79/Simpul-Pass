@@ -5681,9 +5681,25 @@ textarea.galat-medan:focus {
     display: none;
   }
 
+  /*
+   * Isi memakai SELURUH tinggi yang tersisa. Bilah tab kini `fixed` (keluar
+   * dari alur), jadi tidak ada yang memesan ruang di bawah - dan daftar yang
+   * digulir memang akan lewat di belakang bilah, seperti Telegram.
+   *
+   * `padding-bottom` pada wadah gulir (bukan margin) yang menyelamatkan baris
+   * terakhir: dengan `margin`, area gulir ikut mengecil dan isi berhenti
+   * sebelum bilah; dengan `padding`, isi tetap boleh melewati bilah.
+   */
   .jendela > .isi {
     flex: 1;
     min-height: 0;
+  }
+
+  .daftar-isi,
+  .daftar-nav,
+  .kolom-penuh,
+  .pon-lembar-isi {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
   /*
@@ -5842,49 +5858,58 @@ textarea.galat-medan:focus {
    * di dalam pil supaya label tidak tertutup bar gestur Android.
    */
   /*
-   * Bilah tab ala Telegram: pil mengambang, bukan bilah penuh bergaris atas.
-   * Lebarnya dipendekkan (max 340 px) supaya lebih ringkas di tengah layar,
-   * dengan ruang gestur Android di bawahnya, bukan di dalamnya.
-   */
-  /*
-   * Bilah TIDAK punya latar, garis, atau bayangan sendiri.
+   * Bilah tab mengikuti Telegram: satu kartu putih MELAYANG di atas isi.
    *
-   * Sebelumnya bilah memakai `--kartu-latar` (#fff) sedangkan latar halaman
-   * #f8fafc - beda tipis yang justru terlihat sebagai kotak kaku di belakang
-   * penanda tab. Sekarang hanya pil penanda yang tampak; sisa bilah tembus
-   * pandang sehingga daftar di belakangnya tidak terpotong kotak.
+   * `position: fixed` - bukan ikut alur - jadi isi jendela memakai seluruh
+   * tinggi layar dan baris daftar yang digulir akan LEWAT DI BELAKANG bilah.
+   * Sebelumnya bilah ikut alur, sehingga daftar berhenti tepat di atasnya dan
+   * terlihat seperti ada batas kotak yang memotong isi.
+   *
+   * Tidak ada garis atas: pemisahnya cukup bayangan lembut di tepi kartu.
+   * Ruang gestur Android ditambahkan pada `bottom`.
    */
   .pon-nav {
-    position: relative;
+    position: fixed;
+    /*
+     * Dipusatkan dengan `left`/`right` + `margin: auto`, BUKAN
+     * `transform: translateX(-50%)`. Alasannya: efek tersingkir memakai
+     * `transform: translateY(...)`, dan satu properti transform tidak bisa
+     * memuat dua fungsi dari dua aturan berbeda - bilah akan meloncat ke
+     * kanan setiap kali disembunyikan.
+     */
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 2px;
     align-items: stretch;
-    max-width: 340px;
-    width: calc(100% - 56px);
-    margin: 0 auto max(6px, env(safe-area-inset-bottom, 0px));
+    width: min(340px, calc(100vw - 32px));
     padding: 6px;
-    background: none;
-    border: none;
-    box-shadow: none;
-    flex: none;
+    border-radius: 26px;
+    background: var(--kartu-latar);
+    border: 1px solid var(--garis-halus);
+    box-shadow: var(--bayang-menu);
+    z-index: 45;
   }
 
   /*
    * Pil penanda tab aktif. Elemen ini HANYA memindahkan posisi dan lebar
-   * (`transform` + `width`), bukan warnanya - itu tugas anaknya. Dua lapis
-   * dipakai supaya geser dan sembul bisa punya waktu serta lengkung terpisah.
+   * (`transform` + `width`) - warnanya urusan anaknya. Dua lapis dipakai
+   * supaya geser dan sembul bisa punya waktu serta lengkung terpisah.
+   *
+   * Tidak berlatar: di Telegram, pil biru muda itu memang ada DI DALAM kartu
+   * putih, bukan pengganti kartunya.
    */
   .pon-nav-pil {
     position: absolute;
     top: 6px;
     bottom: 6px;
     left: 0;
-    border-radius: 24px;
-    /* permukaan pil: inilah satu-satunya yang berlatar dan berbayang */
-    background: var(--kartu-latar);
-    border: 1px solid var(--garis-halus);
-    box-shadow: var(--bayang-menu);
+    border-radius: 21px;
+    background: none;
     pointer-events: none;
     will-change: transform, width;
     transition:
@@ -5902,7 +5927,8 @@ textarea.galat-medan:focus {
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    background: var(--aksen-muda);
+    /* biru muda pekat: harus terbaca sebagai pil di atas kartu putih */
+    background: color-mix(in srgb, var(--aksen) 16%, transparent);
     animation: pon-pil-sembul 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
@@ -6463,10 +6489,16 @@ textarea.galat-medan:focus {
     flex: 1;
   }
 
-  /* ruang bawah daftar supaya tombol + tidak menutupi item terakhir */
-  .daftar {
-    padding-bottom: 74px;
-  }
+  /*
+   * Tidak ada ruang bawah di sini. Dulu `.daftar` diberi `padding-bottom: 74px`
+   * supaya tombol + tidak menutupi item terakhir, tetapi itu membuat area gulir
+   * berhenti SEBELUM bilah tab - persis keluhan Kaka: "ada batas kotak jadi
+   * konten hilang dan tidak melewati belakang tab".
+   *
+   * Ruang itu sekarang dipasang sebagai `padding-bottom` pada wadah gulirnya
+   * (`.daftar-isi`), sehingga isi tetap boleh lewat di belakang bilah dan baru
+   * berhenti setelah baris terakhir.
+   */
 }
 
 /* ---------- popup brankas melayang (ponsel) ---------- */

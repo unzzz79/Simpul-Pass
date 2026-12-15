@@ -67,6 +67,13 @@ export function useUjungGulir() {
        * tab supaya daftar dapat ruang penuh; tarik melewati ujung BAWAH (jari
        * ke atas) memunculkannya lagi. Ini yang diminta Kaka: "menunya langsung
        * ngangkat lalu balik lagi".
+       *
+       * Catatan penting: bilah tab kini `position: fixed`, jadi sentuhan yang
+       * mendarat di atasnya TIDAK PERNAH sampai ke daftar dan tidak bisa
+       * memicu tarikan. Karena itu penyembunyian juga diikat ke POSISI GULIR
+       * (lihat pendengar `scroll` di bawah) - menggeser daftar ke atas melewati
+       * titik tertentu sudah cukup untuk menyingkirkan bilah, tanpa bergantung
+       * pada sentuhan yang kebetulan jatuh di area yang benar.
        */
       const nav = document.querySelector('.pon-nav')
       const fab = document.querySelector('.pon-fab')
@@ -114,16 +121,75 @@ export function useUjungGulir() {
       }
     }
 
+    /* ---------- bilah tab mengikuti posisi gulir ---------- */
+
+    /** ambang: setelah melewati ini, bilah dinilai pantas disingkirkan */
+    const AMBANG_SEMBUNYI = 24
+
+    let pengatur: number | null = null
+
+    /** wadah gulir yang sedang jadi acuan (yang paling terlihat) */
+    const wadahAktif = (): HTMLElement | null => {
+      const kandidat = [...document.querySelectorAll<HTMLElement>(SELEKTOR)]
+      return kandidat.find((el) => el.offsetHeight > 0 && bisaGulir(el)) ?? null
+    }
+
+    const perbaruiBilah = (el: HTMLElement | null) => {
+      const nav = document.querySelector('.pon-nav')
+      const fab = document.querySelector('.pon-fab')
+      if (!nav || !el) return
+      /* baru berguna kalau memang ada isi yang bisa digulir */
+      if (!bisaGulir(el)) {
+        nav.classList.remove('tersingkir')
+        fab?.classList.remove('tersingkir')
+        return
+      }
+      if (el.scrollTop > AMBANG_SEMBUNYI) {
+        nav.classList.add('tersingkir')
+        fab?.classList.add('tersingkir')
+      } else {
+        nav.classList.remove('tersingkir')
+        fab?.classList.remove('tersingkir')
+      }
+    }
+
+    /*
+     * `scroll` tidak menggelembung, jadi dipasang dalam fase tangkap (`true`)
+     * pada dokumen — dengan begitu satu pendengar menangkap semua wadah gulir
+     * tanpa harus memasangnya satu per satu.
+     *
+     * Pekerjaan berat ditunda ke bingkai berikutnya: `scroll` bisa menyala
+     * puluhan kali per detik, sedangkan yang berubah hanya satu kelas.
+     */
+    const saatGulir = (e: Event) => {
+      const el = e.target as HTMLElement | null
+      if (!el || !el.matches?.(SELEKTOR)) return
+      if (pengatur !== null) return
+      pengatur = window.requestAnimationFrame(() => {
+        pengatur = null
+        perbaruiBilah(el)
+      })
+    }
+
+    document.addEventListener('scroll', saatGulir, { capture: true, passive: true })
     document.addEventListener('touchstart', saatMulai, { passive: true })
     document.addEventListener('touchmove', saatGeser, { passive: true })
     document.addEventListener('touchend', lepas, { passive: true })
     document.addEventListener('touchcancel', lepas, { passive: true })
 
+    /* keadaan awal (mis. berpindah layar dengan posisi gulir yang sudah dalam) */
+    pengatur = window.requestAnimationFrame(() => {
+      pengatur = null
+      perbaruiBilah(wadahAktif())
+    })
+
     return () => {
+      document.removeEventListener('scroll', saatGulir, { capture: true })
       document.removeEventListener('touchstart', saatMulai)
       document.removeEventListener('touchmove', saatGeser)
       document.removeEventListener('touchend', lepas)
       document.removeEventListener('touchcancel', lepas)
+      if (pengatur !== null) window.cancelAnimationFrame(pengatur)
     }
   }, [])
 }
