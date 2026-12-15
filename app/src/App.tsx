@@ -5,6 +5,7 @@ import { useGulirLembut } from './hook/useGulirLembut'
 import { useKunciPintasan } from './hook/useKunciPintasan'
 import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useUjungGulir } from './hook/useUjungGulir'
+import { useRiwayatLapis } from './hook/useRiwayatLapis'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -118,6 +119,29 @@ export default function App() {
   const [lembarBuat, setLembarBuat] = useState(false)
   /* panel daftar brankas, dibuka dari nama brankas di kepala */
   const [lembarBrankas, setLembarBrankas] = useState(false)
+
+  /*
+   * Tombol BACK Android harus menutup HALAMAN BERLAPIS, bukan keluar aplikasi.
+   *
+   * Dulu menekan back di halaman "buat brankas" langsung menutup aplikasi,
+   * karena WebView tidak punya riwayat sama sekali - pergantian halaman di sini
+   * hanya state React, bukan alamat baru. Sekarang tiap halaman berlapis
+   * mendorong satu entri riwayat, dan back menutupnya.
+   *
+   * Halaman TAB (Brankas/Monitor/Pengaturan/Dukung) TIDAK didaftarkan: itu
+   * tujuan sejajar, bukan tumpukan - back tidak seharusnya mundur antar tab.
+   */
+  useRiwayatLapis({
+    buka: lembarBuat || lembarBrankas,
+    onTutup: () => {
+      if (lembarBuat) {
+        setLembarBuat(false)
+        return
+      }
+      if (lembarBrankas) setLembarBrankas(false)
+    },
+  })
+
 
   useEffect(() => {
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)

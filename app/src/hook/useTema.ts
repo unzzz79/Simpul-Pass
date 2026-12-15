@@ -21,7 +21,7 @@ let transisiBerjalan: ViewTransition | null = null
 let animasiBerjalan: Animation | null = null
 
 /** 550 ms, sama dengan demo Rea. Cukup terasa, tidak menahan lama. */
-const DURASI = 550
+const DURASI = 320
 
 function temaAwal(): Tema {
   const tersimpan = localStorage.getItem(KUNCI)
@@ -58,8 +58,21 @@ export function useTema() {
    * klik, jadi tidak ada lingkaran yang bisa digambar.
    */
   useEffect(() => {
-    document.documentElement.dataset.tema = tema
-    localStorage.setItem(KUNCI, pilihan)
+    /*
+     * Hanya menulis kalau nilainya MEMANG berbeda.
+     *
+     * `gantiTema` sudah menulis atribut ini sendiri (harus begitu - potret
+     * layar baru diambil sinkron). Kalau efek ini menulis lagi, gaya seluruh
+     * pohon dihitung dua kali untuk perubahan yang sama, dan ganti tema
+     * terasa tersendat. Penjagaan ini juga membuat pergantian tema dari
+     * sistem tidak memicu penulisan yang tidak perlu.
+     */
+    if (document.documentElement.dataset.tema !== tema) {
+      document.documentElement.dataset.tema = tema
+    }
+    if (localStorage.getItem(KUNCI) !== pilihan) {
+      localStorage.setItem(KUNCI, pilihan)
+    }
   }, [tema, pilihan])
 
   /**
@@ -102,7 +115,8 @@ export function useTema() {
      * Hanya satu transisi boleh hidup.
      *
      * Ini bukan kehati-hatian berlebih: tanpa penjaga ini, tiga klik beruntun
-     * (jeda 250 ms, masih di dalam 550 ms) membuat halaman MENGGANTUNG total —
+     * (jeda 250 ms, masih di dalam durasi transisi) membuat halaman MENGGANTUNG
+     * total —
      * sudah Aca buktikan, tab berhenti menjawab `Runtime.evaluate` dan baru
      * hidup lagi setelah dimuat ulang. Setiap transisi baru memotret layar
      * saat transisi sebelumnya masih berjalan, dan potret-potret itu menumpuk
@@ -158,7 +172,7 @@ export function useTema() {
           { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${jariJari}px at ${x}px ${y}px)`] },
           {
             duration: DURASI,
-            easing: 'cubic-bezier(.25,.46,.45,.94)',
+            easing: 'cubic-bezier(.4,0,.22,1)',
             pseudoElement: '::view-transition-new(root)',
           },
         )

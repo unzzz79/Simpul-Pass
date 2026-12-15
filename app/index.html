@@ -2,7 +2,22 @@
 <html lang="id" data-tema="terang">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Zoom dimatikan.
+
+      Kaka melaporkan bisa mencubit dan menggeser tampilan - WebView Android
+      memang membolehkannya kalau viewport tidak melarang. Untuk aplikasi sandi
+      ini merugikan: tata letak bergeser dari posisinya, dan layar yang sudah
+      di-zoom sulit dikembalikan ke skala normal.
+
+      `user-scalable=no` + `maximum-scale=1` mematikan cubit-zoom.
+      `viewport-fit=cover` tetap dipasang supaya `env(safe-area-inset-*)`
+      yang dipakai bilah tab dan kepala ponsel tetap bernilai benar.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>SIMPUL Pass</title>
   </head>
   <body>

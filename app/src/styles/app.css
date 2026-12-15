@@ -7745,26 +7745,20 @@ textarea.galat-medan:focus {
    */
 }
 
-/* Tarikan di ujung gulir + bilah tab yang tersingkir.
-   Kelas `gulir-ujung` dan `tersingkir` HANYA dipasang oleh kejadian sentuh,
-   jadi aman dipasang tanpa gerbang media (dan jadi bisa diuji di peramban). */
+/*
+ * Tarikan di ujung gulir.
+ *
+ * TIDAK ada `transition` di sini: selama jari menempel, elemen harus mengikuti
+ * jari PERSIS. Dengan transition, gerakannya tertinggal di belakang jari dan
+ * terasa seperti karet kaku. Ayunan setelah jari lepas ditangani `gulir-jeli`.
+ *
+ * Bilah tab juga tidak punya aturan apa pun di sini: ia tidak lagi
+ * disembunyikan saat menggulir (permintaan Kaka), jadi tetap di tempatnya.
+ */
 .daftar-isi.gulir-ujung,
 .kolom-penuh.gulir-ujung,
 .pon-lembar-isi.gulir-ujung {
   transform: translateY(var(--tarik-ujung, 0px));
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.pon-nav,
-.pon-fab {
-  transform: translateY(var(--sembunyi-nav, 0px));
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.pon-nav.tersingkir {
-  --sembunyi-nav: 130%;
-}
-.pon-fab.tersingkir {
-  --sembunyi-nav: 130%;
 }
 
 /* Ganti halaman: fade masuk. Hanya di layar sentuh supaya desktop tak berubah. */
@@ -7781,4 +7775,67 @@ textarea.galat-medan:focus {
   .pon-lembar-isi > * {
     animation: halaman-masuk 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+}
+
+/* ---------- overscroll "jeli" (ponsel) ---------- */
+
+/*
+ * Tarikan di ujung gulir. Selagi jari menarik, elemen digeser mengikuti
+ * `--tarik-ujung`. Setelah jari lepas, kelas `gulir-jeli` dipasang dan elemen
+ * BERAYUN seperti agar-agar: melewati titik nol, balik lagi, amplitudo
+ * mengecil, lalu diam.
+ *
+ * Ayunan ditulis sebagai keyframes (jalan di kompositor), bukan rangkaian
+ * `setTimeout` yang memaksa utas utama menghitung tiap langkah.
+ *
+ * Arah dibaca dari `--arah-jeli` (+1 ujung atas, -1 ujung bawah) supaya satu
+ * blok keyframes cukup untuk kedua ujung.
+ */
+@keyframes gulir-jeli {
+  0% {
+    transform: translateY(calc(var(--tarik-ujung, 0px) * var(--arah-jeli, 1)));
+  }
+  22% {
+    transform: translateY(calc(var(--tarik-ujung, 0px) * var(--arah-jeli, 1) * -0.42));
+  }
+  42% {
+    transform: translateY(calc(var(--tarik-ujung, 0px) * var(--arah-jeli, 1) * 0.24));
+  }
+  62% {
+    transform: translateY(calc(var(--tarik-ujung, 0px) * var(--arah-jeli, 1) * -0.13));
+  }
+  80% {
+    transform: translateY(calc(var(--tarik-ujung, 0px) * var(--arah-jeli, 1) * 0.06));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.daftar-isi.gulir-jeli,
+.kolom-penuh.gulir-jeli,
+.pon-lembar-isi.gulir-jeli {
+  animation: gulir-jeli 620ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/* ---------- kunci zoom sentuh ---------- */
+
+/*
+ * `user-scalable=no` pada viewport menutup cubit-zoom di peramban, tetapi
+ * WebView Android masih membolehkan DUA hal lain:
+ *
+ *   1. ketukan dua kali (double-tap) yang memperbesar area
+ *   2. `touch-action` bawaan yang meneruskan cubitan ke lapisan tampilan
+ *
+ * `touch-action: pan-x pan-y` menyatakan bahwa elemen hanya boleh digeser,
+ * tidak boleh di-zoom. Efek samping yang perlu dijaga: seretan mendatar di
+ * dalam daftar tetap berjalan (pan-x), dan papan ketik/kolom isian tidak
+ * terpengaruh karena `touch-action` hanya mengatur gerakan sentuh.
+ *
+ * Ditaruh pada `html` supaya seluruh pohon ikut, bukan per komponen.
+ */
+html {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
