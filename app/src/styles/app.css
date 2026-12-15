@@ -7386,3 +7386,184 @@ textarea.galat-medan:focus {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+/* ---------- ponsel: lembar penuh & halaman dukungan ---------- */
+@media (max-width: 700px) {
+  .pon-lembar-penuh {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background: var(--latar);
+  }
+  .pon-lembar-kepala {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    border-bottom: 1px solid var(--garis);
+    background: var(--surface);
+  }
+  .pon-lembar-kepala h2 {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+  .pon-lembar-isi {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  }
+  .pon-ikon-tombol {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--garis);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--teks);
+  }
+  .pon-dukung-pesan {
+    margin: 0 0 14px;
+    color: var(--teks-2);
+    font-size: 0.92rem;
+  }
+  .pon-dukung-kartu {
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    background: var(--surface);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .pon-dukung-kepala {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+  .pon-dukung-nama {
+    font-weight: 650;
+  }
+  .pon-dukung-tautan {
+    font-size: 0.82rem;
+    color: var(--teks-3);
+    word-break: break-all;
+  }
+  .pon-dukung-aksi {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pon-dukung-aksi .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .pon-dukung-qr {
+    display: block;
+    width: 132px;
+    height: 132px;
+    margin: 0 auto;
+    border-radius: 10px;
+    background: #fff;
+  }
+}
+
+@media (max-width: 700px) {
+  .pon-lembar-kaki {
+    padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    border-top: 1px solid var(--garis);
+    background: var(--surface);
+  }
+  .pon-lembar-kaki .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .pon-medan {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .pon-medan .input {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .pon-galat {
+    color: var(--bahaya);
+    font-size: 0.86rem;
+    margin: 0 0 10px;
+  }
+  .pon-bagian {
+    margin: 16px 0 8px;
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: var(--teks-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  /* 60 ikon: 8 kolom, 3 baris terlihat, sisanya digulir */
+  .pon-pilih-ikon {
+    display: grid !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    gap: 6px;
+    /* 3 baris penuh: kotak 39px + gap 6px; tidak ada baris keempat yang menggantung */
+    max-height: 141px;
+    overflow-y: auto;
+    padding: 2px;
+    border: 1px solid var(--garis);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .pon-sel-ikon {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--teks-2);
+  }
+  .pon-sel-ikon.aktif {
+    border-color: var(--aksen);
+    background: var(--aksen-muda);
+    color: var(--aksen);
+  }
+  /* 15 warna: 8 di baris atas, 7 di baris bawah */
+  .pon-pilih-warna {
+    display: grid !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    gap: 6px;
+  }
+  .pon-sel-warna {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 2px solid transparent;
+    border-radius: 50%;
+  }
+  .pon-sel-warna.aktif {
+    border-color: var(--teks);
+  }
+  .pon-tombol-hapus {
+    margin-top: 18px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--bahaya);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--bahaya);
+    font: inherit;
+  }
+  .pon-hapus-tanya {
+    margin-top: 18px;
+  }
+  .pon-hapus-aksi {
+    display: flex;
+    gap: 8px;
+  }
+  .pon-hapus-aksi .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

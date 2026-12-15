@@ -40,12 +40,14 @@ import { Pembuat } from './komponen/ponsel/Pembuat'
 import { LembarBuat } from './komponen/ponsel/LembarBuat'
 import { LembarDetail } from './komponen/ponsel/LembarDetail'
 import { LembarBrankas } from './komponen/ponsel/LembarBrankas'
+import { DukungPonsel } from './komponen/ponsel/DukungPonsel'
+import { LembarBrankasBaru } from './komponen/ponsel/LembarBrankasBaru'
 import { Splash } from './komponen/Splash'
 
 const LAMA_SPLASH = 600
 const LAMA_MEMUDAR = 160
 
-type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah' | 'buat'
+type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah' | 'buat' | 'dukungan'
 
 export default function App() {
   const vault = useVault()
@@ -67,13 +69,13 @@ export default function App() {
       ? 'monitor'
       : layar === 'setelan'
         ? 'setelan'
-        : layar === 'buat'
-          ? 'buat'
+        : layar === 'dukungan'
+          ? 'dukung'
           : 'brankas'
   const pilihTab = (tab: TabPonsel) => {
     if (tab === 'monitor') setLayar('monitor')
     else if (tab === 'setelan') setLayar('setelan')
-    else if (tab === 'buat') setLayar('buat')
+    else if (tab === 'dukung') setLayar('dukungan')
     else {
       setLayar('brankas')
       setDipilih(null)
@@ -546,7 +548,7 @@ export default function App() {
           brankas={vault.brankas}
           aktif={layar === 'brankas' ? brankasAktif : null}
           tema={tema}
-          layar={layar === 'buat' ? 'brankas' : layar}
+          layar={layar === 'buat' || layar === 'dukungan' ? 'brankas' : layar}
           onPilih={(b) => {
             setLayar('brankas')
             setBrankasAktif(b)
@@ -646,6 +648,8 @@ export default function App() {
             />
           </div>
         )}
+
+        {layar === 'dukungan' && <DukungPonsel onTutup={() => setLayar('brankas')} />}
 
         {layar === 'buat' && (
           <div className="kolom-penuh">
@@ -809,7 +813,7 @@ export default function App() {
       )}
 
       {modalBrankas && (
-        <ModalBrankas
+        <LembarBrankasBaru
           mode={modalBrankas.mode}
           ada={
             modalBrankas.mode === 'ubah'

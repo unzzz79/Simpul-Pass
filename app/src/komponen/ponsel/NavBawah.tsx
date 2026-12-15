@@ -1,11 +1,11 @@
 import { Ikon, IKON } from '../Ikon'
 import { t } from '../../lib/bahasa'
 
-export type TabPonsel = 'brankas' | 'buat' | 'monitor' | 'setelan'
+export type TabPonsel = 'brankas' | 'dukung' | 'monitor' | 'setelan'
 
 const TAB: { id: TabPonsel; ikon: keyof typeof IKON; label: string }[] = [
   { id: 'brankas', ikon: 'simpul', label: 'pon.tab.brankas' },
-  { id: 'buat', ikon: 'tambah', label: 'pon.tab.buat' },
+  { id: 'dukung', ikon: 'dukung', label: 'pon.tab.dukung' },
   { id: 'monitor', ikon: 'monitor', label: 'pon.tab.monitor' },
   { id: 'setelan', ikon: 'gerigi', label: 'pon.tab.setelan' },
 ]

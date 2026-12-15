@@ -50,6 +50,7 @@ const TEKS: Record<string, Empat> = {
   'pon.ringkas.item': ['{n} item', '{n} items', '{n} 件', '{n} 项'],
   'pon.tab.brankas': ['Brankas', 'Vault', '保管庫', '保险库'],
   'pon.tab.buat': ['Buat', 'Create', '作成', '创建'],
+  'pon.tab.dukung': ['Dukung', 'Support', '支援', '支持'],
   'pon.tab.monitor': ['Monitor', 'Monitor', 'モニター', '监控'],
   'pon.tab.setelan': ['Pengaturan', 'Settings', '設定', '设置'],
   'pon.tab.pembuat': ['Pembuat sandi', 'Password generator', 'パスワード生成', '密码生成器'],
