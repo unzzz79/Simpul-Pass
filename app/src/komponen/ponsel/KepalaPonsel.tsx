@@ -70,7 +70,10 @@ export function KepalaPonsel({
         </button>
 
         <span className="pon-halaman-judul" aria-hidden={!halaman}>
-          {judulHalaman}
+          {/* key = nama halaman: berpindah halaman memutar ulang animasinya */}
+          <span key={judulHalaman} className="pon-halaman-teks">
+            {judulHalaman}
+          </span>
         </span>
       </div>
 
