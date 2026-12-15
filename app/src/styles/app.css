@@ -6006,7 +6006,16 @@ textarea.galat-medan:focus {
     right: 0;
     margin-left: auto;
     margin-right: auto;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    /*
+     * Jarak bawah berbeda per mode navigasi Android.
+     *
+     * Mode gesture: batang gesturnya tipis, jadi 8px terlihat terlalu mepet.
+     * Diangkat ke 20px. Mode 3 tombol: inset-nya sudah besar, 8px pas.
+     * Penandanya dipasang `useModeNavigasi` di <html data-nav="...">, karena
+     * CSS sendiri tidak bisa membedakan dua mode itu.
+     */
+    --jarak-nav-bawah: 8px;
+    bottom: calc(var(--jarak-nav-bawah, 8px) + env(safe-area-inset-bottom, 0px));
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 2px;
@@ -6028,20 +6037,9 @@ textarea.galat-medan:focus {
      * kotor, sedangkan Telegram memakai saturasi tinggi supaya warna di
      * belakangnya justru lebih hidup.
      */
-    /*
-     * Latar kapsul dibuat LEBIH TEMBUS (dari 62% ke 44%) dan `backdrop-filter`
-     * dipindah ke `::before` yang bertopeng gradien. Alasannya: Kaka minta
-     * efek ala Telegram - buram kuat di bawah, tipis dan memudar ke atas.
-     * Satu lapisan blur rata tidak bisa menghasilkan itu.
-     */
-    background: color-mix(in srgb, var(--surface) 44%, transparent);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    /*
-     * `overflow: hidden` wajib: tanpa itu `::before` yang lebih tinggi dari
-     * kapsul akan tumpah ke atas dan blur-nya terlihat sebagai kotak.
-     */
-    overflow: hidden;
+    background: color-mix(in srgb, var(--surface) 62%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
     /*
      * Tanpa `border`: garis 1px padat di tepi kapsul membuat lengkungnya
      * terlihat bergerigi. Pemisah dari isi cukup bayangan + sorotan dalam.
@@ -6051,41 +6049,6 @@ textarea.galat-medan:focus {
       var(--bayang-menu),
       inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
     z-index: 45;
-  }
-
-  /*
-   * Lapisan buram bertopeng: KUAT di bawah, MEMUDAR ke atas.
-   *
-   * `mask-image` membuat blur-nya berangsur hilang di bagian atas, jadi isi
-   * daftar yang lewat di belakang bilah terlihat jelas di tepi atas lalu
-   * perlahan larut - itu efek yang dimaksud "blur dikit di bawah, tipis di
-   * atas kaya fade".
-   *
-   * `::before` bukan `::after` supaya lukisannya di bawah tombol (tombol
-   * sudah `z-index: 1`).
-   */
-  .pon-nav::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(30px) saturate(1.9);
-    backdrop-filter: blur(30px) saturate(1.9);
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(0, 0, 0, 0.28) 34%,
-      rgba(0, 0, 0, 0.72) 62%,
-      #000 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(0, 0, 0, 0.28) 34%,
-      rgba(0, 0, 0, 0.72) 62%,
-      #000 100%
-    );
   }
 
   /*
@@ -6153,6 +6116,11 @@ textarea.galat-medan:focus {
     from { transform: scale(0.2, 0.35); opacity: 0; }
     60%  { opacity: 1; }
     to   { transform: scale(1); opacity: 1; }
+  }
+
+  /* Mode navigasi Android: gesture diangkat, 3 tombol tetap. */
+  :root[data-nav='gesture'] .pon-nav {
+    --jarak-nav-bawah: 20px;
   }
 
   .pon-nav-tombol {

@@ -38,6 +38,26 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+
+    /*
+     * Area bilah navigasi sistem (strip di paling bawah, tempat tombol
+     * back/home) dibuat BENAR-BENAR tembus.
+     *
+     * `enableEdgeToEdge()` sudah meminta itu, tetapi pada mode navigasi
+     * 3 tombol Android tetap menggambar selubung abu-abu di belakangnya
+     * ("contrast enforcement") supaya tombolnya terbaca. Itu sebabnya Kaka
+     * melihat strip terang yang bukan bagian dari bilah tab.
+     *
+     * Selama ikonnya sudah kita atur sendiri lewat `JembatanBilah`,
+     * selubung itu tidak perlu - dan tanpa selubung, latar aplikasi terlihat
+     * sampai ke tepi bawah.
+     */
+    window.navigationBarColor = android.graphics.Color.TRANSPARENT
+    window.statusBarColor = android.graphics.Color.TRANSPARENT
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+      window.isNavigationBarContrastEnforced = false
+      window.isStatusBarContrastEnforced = false
+    }
   }
 
   /**

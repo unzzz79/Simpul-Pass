@@ -5,6 +5,7 @@ import { useGulirLembut } from './hook/useGulirLembut'
 import { useKunciPintasan } from './hook/useKunciPintasan'
 import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useUjungGulir } from './hook/useUjungGulir'
+import { useModeNavigasi } from './hook/useModeNavigasi'
 import { useRiwayatLapis } from './hook/useRiwayatLapis'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
@@ -59,6 +60,7 @@ export default function App() {
   useKunciPintasan()
   useMunculDaftar()
   useUjungGulir()
+  useModeNavigasi()
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
