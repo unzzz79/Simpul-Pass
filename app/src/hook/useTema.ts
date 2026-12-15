@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { aturBilahSistem } from '../lib/bilah'
 
 export type Tema = 'terang' | 'gelap' | 'sistem'
 
@@ -63,6 +64,13 @@ export function useTema() {
     if (document.documentElement.dataset.tema !== tema) {
       document.documentElement.dataset.tema = tema
     }
+
+    /*
+     * Ikon bilah status/navigasi Android ikut tema. Diletakkan di efek ini
+     * (bukan di `gantiTema`) supaya keadaan awal saat aplikasi dibuka dan
+     * perubahan dari setelan sistem juga ikut tertangani.
+     */
+    aturBilahSistem(tema === 'gelap')
     if (localStorage.getItem(KUNCI) !== pilihan) {
       localStorage.setItem(KUNCI, pilihan)
     }
