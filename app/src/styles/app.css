@@ -8185,3 +8185,41 @@ html {
 :root[data-nav='tanpa'] {
   --inset-bawah: max(env(safe-area-inset-bottom, 0px), 24px);
 }
+
+/* ---------- menu titik tiga ponsel ---------- */
+
+/*
+ * Pembungkus menu ponsel. `position: relative` WAJIB: `.menu` (kelas lama)
+ * diposisikan `absolute` terhadap leluhur terdekat yang berposisi. Tanpa
+ * pembungkus berposisi, menu menempel pada `.tombol-baris` dan bergeser ke
+ * kiri saat lebar tombol Sunting berubah - mis. pada item berkategori panjang
+ * yang membuat teks "Sunting" sama sekali tidak berubah tetapi lebih sempit.
+ */
+.menu-titik3 {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 700px) {
+  /*
+   * Baris "Sematkan" HANYA ikon bintang - Kaka meminta tulisannya dihapus.
+   * Karena tidak ada teks, tombolnya dipusatkan dan tingginya dinaikkan
+   * sedikit supaya sasaran ketuk tetap nyaman (bukan 34px sempit yang
+   * membuat jari mudah meleset).
+   */
+  .menu-ponsel .menu-ikon-saja {
+    justify-content: center;
+    gap: 0;
+    height: 40px;
+  }
+
+  /*
+   * Menu ponsel sedikit lebih lebar dari versi desktop: tanpa teks pada satu
+   * baris, menu 246px terasa kosong. 220px cukup untuk label terpanjang
+   * ("Kecualikan dari pemantauan" tidak dipakai di sini).
+   */
+  .menu-ponsel {
+    min-width: 220px;
+  }
+}

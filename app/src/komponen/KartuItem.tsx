@@ -8,6 +8,8 @@ import { IsiForm } from './FormIsi'
 import { Ikon, IKON } from './Ikon'
 import { Konfirmasi } from './Konfirmasi'
 import { useTutupHalus } from '../hook/useTutupHalus'
+import { useRiwayatLapis } from '../hook/useRiwayatLapis'
+import { useSempit } from '../hook/useSempit'
 
 type Props = {
   /** item awal; null = belum ada, mulai dari langkah kategori */
@@ -44,6 +46,7 @@ export function KartuItem({
   const isiRef = useRef<HTMLDivElement>(null)
   const sudahUkur = useRef(false)
   const { kelas, tutup: tutupHalus } = useTutupHalus(onTutup)
+  const sempit = useSempit()
 
   /* tinggi kartu mengikuti isi; ResizeObserver membuat galat ikut beranimasi.
      Tinggi baru dipasang setelah satu frame supaya tinggi lama sempat tergambar
@@ -108,6 +111,19 @@ export function KartuItem({
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [tutup, tanya])
+
+  /*
+   * Tombol BACK Android di ponsel: tutup kartu ini, jangan keluar aplikasi.
+   *
+   * Sebelumnya kartu item TIDAK mendaftarkan diri sebagai lapisan riwayat, jadi
+   * back di halaman kategori/formulir langsung menutup aplikasi. Diukur:
+   * `history.back()` saat kategori terbuka tidak mengubah apa pun.
+   *
+   * Di desktop tidak didaftarkan (`sempit` = false): di sana tidak ada tombol
+   * back perangkat, dan menambah entri riwayat hanya akan mengotori riwayat
+   * peramban.
+   */
+  useRiwayatLapis({ buka: sempit, onTutup: kembali })
 
   const judul =
     langkah === 'kategori'

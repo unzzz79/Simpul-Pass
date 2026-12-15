@@ -10,18 +10,88 @@ import { useEffect, useRef } from 'react'
  * bawaan Tauri (WryActivity.kt) memanggil `onBackPressed()` yang menutup
  * aplikasi. Kaka mengalaminya saat berada di halaman brankas baru.
  *
- * Cara kerja: setiap kali satu lapisan terbuka, satu entri riwayat didorong.
- * Menekan back memicu `popstate`, dan di situ lapisan ditutup - aplikasi tetap
+ * Cara kerja: satu entri riwayat penanda dipasang selama ADA lapisan terbuka.
+ * Menekan back memicu `popstate`, dan lapisan TERATAS ditutup - aplikasi tetap
  * hidup. Kalau tidak ada lapisan terbuka, tidak ada entri tambahan, sehingga
  * back tetap keluar dari aplikasi seperti seharusnya.
  *
- * PENTING: hanya satu entri didorong per lapisan. Entri berlebih akan membuat
- * pemakai harus menekan back berkali-kali untuk keluar - bug yang lebih buruk
- * daripada yang diperbaiki.
+ * Kenapa memakai satu tumpukan bersama, bukan satu entri per lapisan:
+ *
+ * - Satu entri per lapisan membuat pengguna harus menekan back berkali-kali
+ *   untuk melewati tumpukan yang sama.
+ * - Versi per-lapisan memasang pendengar `popstate` sendiri-sendiri, sehingga
+ *   satu tekanan back menutup SEMUA lapisan sekaligus.
+ * - Versi per-lapisan meninggalkan entri basi ketika lapisan ditutup lewat UI.
+ *   Terukur: setelah lembar Buat ditutup dengan tombol, `history.length` tetap
+ *   bertambah satu; `history.back()` di halaman kategori kemudian hanya memakan
+ *   entri basi itu - layar tidak berubah - dan back berikutnya keluar dari
+ *   aplikasi. Gejalanya persis "back tidak berfungsi".
+ *
+ * Penyelarasan ditunda satu putaran tugas (`setTimeout 0`) supaya perpindahan
+ * yang terjadi dalam satu commit React - mis. tutup detail lalu buka formulir
+ * sunting - hanya menghasilkan satu keadaan akhir, bukan dua perubahan riwayat
+ * yang saling mendahului.
  */
 
-/** Penanda di `history.state` supaya entri ini bisa dikenali saat popstate. */
+/** Penanda di `history.state`. */
 const KUNCI = '__simpulLapis'
+
+type Lapis = {
+  /** dipanggil saat back ditekan selagi lapisan ini yang teratas */
+  tutup: () => void
+}
+
+/** Lapisan yang sedang terbuka, urut dari bawah ke atas. */
+const tumpukan: Lapis[] = []
+
+/** Penunda penyelarasan; dibatalkan bila keadaan berubah lagi. */
+let penunda: number | undefined
+
+/** Apakah entri penanda kita sedang terpasang di riwayat. */
+function adaEntri() {
+  const st = history.state as Record<string, unknown> | null
+  return !!(st && st[KUNCI])
+}
+
+/**
+ * Samakan riwayat dengan keadaan tumpukan: ada lapisan → ada entri; tidak ada
+ * lapisan → entri dibuang.
+ */
+function selaraskan() {
+  window.clearTimeout(penunda)
+  penunda = window.setTimeout(() => {
+    if (tumpukan.length > 0) {
+      if (!adaEntri()) history.pushState({ [KUNCI]: true }, '')
+    } else if (adaEntri()) {
+      /*
+       * Lapisan ditutup dari UI (panah, Simpan, Esc) - BUKAN lewat tombol back.
+       * Entri penandanya harus ikut dibuang, kalau tidak entri basi menumpuk
+       * dan back berikutnya tidak menutup apa pun.
+       */
+      history.back()
+    }
+  }, 0)
+}
+
+/** Pendengar dipasang sekali saja untuk seluruh aplikasi. */
+let terpasang = false
+function pasangSekali() {
+  if (terpasang) return
+  terpasang = true
+  window.addEventListener('popstate', () => {
+    const atas = tumpukan[tumpukan.length - 1]
+    if (!atas) return
+    atas.tutup()
+
+    /*
+     * Bila lapisan TETAP terbuka setelah back (mis. muncul konfirmasi "buang
+     * perubahan?"), entri penandanya sudah habis dan back berikutnya akan
+     * keluar dari aplikasi. `selaraskan` memasangnya kembali - tetapi hanya
+     * kalau lapisan itu memang masih terdaftar.
+     */
+    selaraskan()
+  })
+}
 
 export type LapisRiwayat = {
   /**
@@ -45,22 +115,18 @@ export function useRiwayatLapis({ buka, onTutup }: LapisRiwayat) {
   useEffect(() => {
     if (!buka) return
 
-    /* dorong satu entri penanda; state dibedakan agar bisa dikenali */
-    history.pushState({ [KUNCI]: true }, '')
+    pasangSekali()
 
-    /*
-     * `popstate` menyala saat pengguna menekan back DAN saat kita sendiri
-     * memanggil `history.back()`. Penanda di `event.state` dipakai untuk
-     * membedakan: kalau state setelah mundur tidak punya penanda kita, berarti
-     * lapisan sudah ditutup - jangan tutup dua kali.
-     */
-    const saatPop = () => {
-      tutupRef.current()
+    const lapis: Lapis = {
+      tutup: () => tutupRef.current(),
     }
+    tumpukan.push(lapis)
+    selaraskan()
 
-    window.addEventListener('popstate', saatPop)
     return () => {
-      window.removeEventListener('popstate', saatPop)
+      const i = tumpukan.indexOf(lapis)
+      if (i >= 0) tumpukan.splice(i, 1)
+      selaraskan()
     }
   }, [buka])
 }

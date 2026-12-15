@@ -652,7 +652,7 @@ export default function App() {
               cari={cari}
             />
 
-            <LembarDetail terbuka={!!dipilih} onTutup={() => setDipilih(null)}>
+            <LembarDetail terbuka={!!dipilih} sembunyi={!!kartu} onTutup={() => setDipilih(null)}>
             <PanelDetail
               key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}
@@ -662,21 +662,21 @@ export default function App() {
               onSunting={() => {
                 if (!itemAktif) return
                 /*
-                 * Di ponsel, detail dan formulir sunting sama-sama HALAMAN
-                 * PENUH. Membuka formulir tanpa menutup detail membuat dua
-                 * lapisan penuh hidup bersamaan, dan gestur jari tersedot ke
-                 * lapisan detail - formulirnya tidak bisa digulir.
+                 * Alur yang diminta Kaka: daftar item > detail item > sunting,
+                 * dan setelah selesai TETAP di detail item - bukan kembali ke
+                 * daftar.
                  *
-                 * Sudah dibuktikan dengan perekam `scroll` saat menggeser jari
-                 * di atas formulir: yang bergerak `.pon-detail-isi`, bukan
-                 * `.isi-kartu-item`.
+                 * Karena itu `dipilih` sengaja TIDAK dikosongkan di sini.
+                 * Halaman detail hanya DISEMBUNYIKAN (`sembunyi={!!kartu}`),
+                 * jadi setelah formulir ditutup - lewat Simpan, panah, atau
+                 * BACK - pengguna mendarat kembali di detail item yang sama.
                  *
-                 * Di desktop keduanya hidup berdampingan (panel + modal), jadi
-                 * detailnya sengaja tidak ditutup.
+                 * Sebelumnya di sini ada `setDipilih(null)` untuk mencegah dua
+                 * halaman penuh hidup bersamaan. Masalah gestur yang dulu
+                 * ditakutkan tetap tertangani, tetapi dengan cara yang tidak
+                 * membuang posisi: halaman detail dilepas dari layar selama
+                 * formulir terbuka.
                  */
-                if (window.matchMedia?.('(hover: none), (pointer: coarse)').matches) {
-                  setDipilih(null)
-                }
                 setKartu({ awal: itemAktif, mulai: 'form' })
               }}
               onHapus={() => itemAktif && void buang(itemAktif)}
@@ -979,7 +979,20 @@ export default function App() {
         }}
       />
 
-      <NavBawah aktif={tabPonsel} onPilih={pilihTab} />
+      {/*
+        Bilah tab DISEMBUNYIKAN di halaman kategori, formulir baru, dan formulir
+        sunting - ketiganya keadaan `kartu` terisi.
+
+        Sebelumnya bilah tetap dirender dan z-index-nya (45) LEBIH TINGGI dari
+        tirai kartu item (40), sehingga bilah benar-benar menumpuk di atas
+        formulir. Dibuktikan dengan `elementFromPoint` di tengah bilah:
+        hasilnya `pon-nav`, bukan isi formulir.
+
+        Menyembunyikan (bukan menurunkan z-index) juga menghapus satu jalan
+        keluar yang menyesatkan: pengguna bisa menekan tab lain dari tengah
+        formulir dan meninggalkan isian yang belum disimpan.
+      */}
+      {!kartu && <NavBawah aktif={tabPonsel} onPilih={pilihTab} />}
 
     </div>
   )

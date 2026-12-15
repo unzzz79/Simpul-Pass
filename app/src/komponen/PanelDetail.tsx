@@ -10,6 +10,8 @@ import { MedanSeed } from './MedanSeed'
 import { TombolMata } from './TombolMata'
 import { LampiranDaftar, bacaLampiran } from './Lampiran'
 import { bacaKustom } from '../lib/kustom'
+import { useSempit } from '../hook/useSempit'
+import { MenuTitik3 } from './ponsel/MenuTitik3'
 import { nilaiSandi } from '../lib/sandi'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { medanUmum } from '../data/jenis'
@@ -54,6 +56,7 @@ export function PanelDetail({
   onLepasNode,
 }: Props) {
   const [menu, setMenu] = useState(false)
+  const sempit = useSempit()
   const [tampilSandi, setTampilSandi] = useState(false)
   /* kolom kustom bertanda sensor yang sedang dibuka; disimpan per label
      supaya membuka satu kolom tidak ikut membuka yang lain */
@@ -157,6 +160,22 @@ export function PanelDetail({
           <button className="btn btn-sekunder" onClick={onSunting}>
             <Ikon ikon={IKON.pensil} size={14} /> {t('umum.sunting')}
           </button>
+
+          {/*
+            PONSEL: menu titik tiga memakai komponennya sendiri.
+            Desktop tetap memakai blok di bawah ini, tanpa perubahan apa pun -
+            seluruh isinya hanya dijalankan saat `sempit` bernilai false.
+          */}
+          {sempit ? (
+            <MenuTitik3
+              semat={!!item.semat}
+              onPindah={onPindah}
+              onGandakan={onGandakan}
+              onSemat={onSemat}
+              onHapus={onHapus}
+            />
+          ) : (
+            <>
           <button className="btn-ikon" onClick={() => setMenu((v) => !v)} aria-label={t('detail.menu.lain')}>
             <Ikon ikon={IKON.titik3} size={16} tebal={2.5} />
           </button>
@@ -204,6 +223,8 @@ export function PanelDetail({
                 <Ikon ikon={IKON.mata} size={15} /> {t('detail.kecualikan')}
               </button>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>
