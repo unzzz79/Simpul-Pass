@@ -5024,7 +5024,6 @@ a.lampiran-nama:hover {
 @keyframes langkah-masuk {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -7706,6 +7705,64 @@ textarea.galat-medan:focus {
 
 /* ---------- ponsel: lembar penuh & halaman dukungan ---------- */
 @media (max-width: 700px) {
+  /*
+   * Kartu item (buat & SUNTING) jadi HALAMAN PENUH di ponsel.
+   *
+   * Permintaan Kaka: "sunting item juga jadi fullscreen". Kartu ini dipakai
+   * untuk dua hal sekaligus - memilih kategori lalu mengisi formulir - jadi
+   * satu aturan di sini mengubah keduanya, termasuk langkah kategori.
+   *
+   * `height: auto !important` perlu karena tingginya dipasang inline oleh
+   * `KartuItem` (dianimasikan mengikuti isi langkah). Di layar penuh tinggi
+   * itu tidak dipakai lagi; yang menggulir adalah lapisan ini.
+   */
+  .tirai:has(.modal-item) {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .modal.modal-item {
+    position: fixed;
+    inset: 0;
+    max-width: none;
+    max-height: none;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--latar);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: halaman-masuk 200ms ease both;
+  }
+
+  .modal.modal-item .modal-kepala {
+    flex: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+  }
+
+  .modal.modal-item .isi-kartu-item {
+    flex: 1;
+    min-height: 0;
+    height: auto !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 12px calc(var(--inset-bawah, 0px) + 20px);
+    scrollbar-width: none;
+  }
+
+  .modal.modal-item .isi-kartu-item::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+
   .pon-lembar-penuh {
     position: fixed;
     inset: 0;
