@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRiwayatLapis } from '../../hook/useRiwayatLapis'
 
@@ -38,26 +38,10 @@ function usePonsel() {
 
 export function LembarDetail({
   terbuka,
-  sembunyi,
   onTutup,
   children,
 }: {
   terbuka: boolean
-  /**
-   * Sembunyikan halaman ini TANPA menutupnya.
-   *
-   * Dipakai saat formulir sunting dibuka: di ponsel keduanya sama-sama halaman
-   * penuh, dan dua lapisan penuh yang hidup bersamaan membuat gestur jari
-   * tersedot ke lapisan bawah (formulirnya tidak bisa digulir - sudah dibuktikan
-   * dengan perekam `scroll`).
-   *
-   * Bedanya dengan `terbuka: false`: item yang sedang dibuka TIDAK dilepas,
-   * sehingga menutup formulir - baik lewat Simpan, panah, maupun BACK - langsung
-   * mengembalikan pengguna ke detail item yang sama, bukan ke daftar.
-   *
-   * Di desktop tidak berlaku: panel detail tetap di tempatnya.
-   */
-  sembunyi?: boolean
   onTutup: () => void
   children: React.ReactNode
 }) {
@@ -73,7 +57,7 @@ export function LembarDetail({
     return () => window.removeEventListener('keydown', esc)
   }, [ponsel, terbuka, onTutup])
 
-  useRiwayatLapis({ buka: ponsel && terbuka && !sembunyi, onTutup })
+  useRiwayatLapis({ buka: ponsel && terbuka, onTutup })
 
   if (!ponsel) {
     /* Desktop: tetap anak kisi, tidak ada lapisan penuh. */
@@ -85,12 +69,6 @@ export function LembarDetail({
   }
 
   if (!terbuka) return null
-
-  /*
-   * Disembunyikan, bukan ditutup: entri riwayat dilepas di atas (`!sembunyi`),
-   * jadi BACK saat formulir terbuka menutup formulir - bukan halaman ini.
-   */
-  if (sembunyi) return null
 
   return createPortal(
     <div className="pon-lembar-penuh pon-detail-layar" role="dialog" aria-modal="true">

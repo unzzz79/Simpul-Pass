@@ -6,7 +6,7 @@ import { useKunciPintasan } from './hook/useKunciPintasan'
 import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useUjungGulir } from './hook/useUjungGulir'
 import { useModeNavigasi } from './hook/useModeNavigasi'
-import { useRiwayatLapis } from './hook/useRiwayatLapis'
+import { useRiwayatLapis, usePenjagaKeluar } from './hook/useRiwayatLapis'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -162,6 +162,23 @@ export default function App() {
       if (lembarBrankas) setLembarBrankas(false)
     },
   })
+
+  /*
+   * Halaman TAB (Dukung/Monitor/Pengaturan/Sampah) bukan lapisan bertumpuk,
+   * jadi sebelumnya tidak terdaftar - dan back di sana langsung menutup
+   * aplikasi. Kaka memintanya kembali ke daftar item.
+   *
+   * Karena `tabPonsel` diturunkan dari `layar`, penanda tab ikut berpindah
+   * sendiri begitu `setLayar('brankas')` dijalankan: tidak ada state tab
+   * kedua yang bisa melenceng.
+   */
+  useRiwayatLapis({
+    buka: layar !== 'brankas',
+    onTutup: () => setLayar('brankas'),
+  })
+
+  /* Penjaga keluar: di Android back di daftar harus ditekan dua kali. */
+  usePenjagaKeluar()
 
 
   useEffect(() => {
@@ -652,7 +669,7 @@ export default function App() {
               cari={cari}
             />
 
-            <LembarDetail terbuka={!!dipilih} sembunyi={!!kartu} onTutup={() => setDipilih(null)}>
+            <LembarDetail terbuka={!!dipilih} onTutup={() => setDipilih(null)}>
             <PanelDetail
               key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}

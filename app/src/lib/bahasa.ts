@@ -79,6 +79,12 @@ const TEKS: Record<string, Empat> = {
   'pembuat.kosong': ['Pilih minimal satu jenis karakter', 'Pick at least one character type', '文字種を1つ以上選んでください', '至少选择一种字符类型'],
 
   'umum.tersalin': ['Tersalin', 'Copied', 'コピーしました', '已复制'],
+  'kabar.keluar': [
+    'Tekan kembali sekali lagi untuk keluar dari aplikasi',
+    'Press back again to exit the app',
+    'もう一度戻るを押すとアプリを終了します',
+    '再按一次返回键退出应用',
+  ],
 
   /* ---------- sidebar ---------- */
   'semat.judul': ['Disematkan', 'Pinned', 'ピン留め', '已固定'],

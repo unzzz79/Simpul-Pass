@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { kabar } from '../lib/kabar'
+import { t } from '../lib/bahasa'
 
 /**
  * Membuat tombol BACK Android menutup LAPISAN yang sedang terbuka, bukan
@@ -36,6 +38,9 @@ import { useEffect, useRef } from 'react'
 /** Penanda di `history.state`. */
 const KUNCI = '__simpulLapis'
 
+/** Jeda maksimum antara dua tekanan back untuk benar-benar keluar. */
+const JEDA_KELUAR = 2000
+
 type Lapis = {
   /** dipanggil saat back ditekan selagi lapisan ini yang teratas */
   tutup: () => void
@@ -53,14 +58,40 @@ function adaEntri() {
   return !!(st && st[KUNCI])
 }
 
+/** Waktu tekanan back terakhir di dasar layar (untuk keluar dua kali). */
+let backTerakhir = 0
+
 /**
- * Samakan riwayat dengan keadaan tumpukan: ada lapisan → ada entri; tidak ada
- * lapisan → entri dibuang.
+ * Apakah perangkat ini Android/WebView.
+ *
+ * Hanya di sini penjaga keluar dipasang. Di desktop tidak ada tombol back
+ * perangkat, dan menaruh entri riwayat tambahan hanya mengotori riwayat
+ * peramban.
+ */
+function diAndroid() {
+  return /Android/i.test(navigator.userAgent)
+}
+
+/** Minta aplikasi benar-benar ditutup lewat jembatan native. */
+function keluarAplikasi() {
+  const jembatan = (window as unknown as { SimpulKeluar?: { keluar: () => void } }).SimpulKeluar
+  jembatan?.keluar()
+}
+
+/**
+ * Samakan riwayat dengan keadaan tumpukan.
+ *
+ * Android: SELALU ada tepat satu entri penanda - baik saat ada lapisan maupun
+ * tidak. Entri itulah yang menahan back agar tidak menutup aplikasi.
+ *
+ * Desktop: entri hanya ada selama ada lapisan. Tanpa lapisan, entri dibuang
+ * supaya riwayat peramban tetap bersih.
  */
 function selaraskan() {
   window.clearTimeout(penunda)
   penunda = window.setTimeout(() => {
-    if (tumpukan.length > 0) {
+    const perlu = tumpukan.length > 0 || diAndroid()
+    if (perlu) {
       if (!adaEntri()) history.pushState({ [KUNCI]: true }, '')
     } else if (adaEntri()) {
       /*
@@ -80,15 +111,36 @@ function pasangSekali() {
   terpasang = true
   window.addEventListener('popstate', () => {
     const atas = tumpukan[tumpukan.length - 1]
-    if (!atas) return
-    atas.tutup()
+
+    if (atas) {
+      atas.tutup()
+      /*
+       * Bila lapisan TETAP terbuka setelah back (mis. muncul konfirmasi "buang
+       * perubahan?"), entri penandanya sudah habis. `selaraskan` memasangnya
+       * kembali - tetapi hanya kalau lapisan itu memang masih terdaftar.
+       */
+      selaraskan()
+      return
+    }
 
     /*
-     * Bila lapisan TETAP terbuka setelah back (mis. muncul konfirmasi "buang
-     * perubahan?"), entri penandanya sudah habis dan back berikutnya akan
-     * keluar dari aplikasi. `selaraskan` memasangnya kembali - tetapi hanya
-     * kalau lapisan itu memang masih terdaftar.
+     * TIDAK ada lapisan: back di dasar aplikasi.
+     *
+     * Di Android back di sini TIDAK boleh langsung menutup aplikasi. Tekanan
+     * pertama hanya memberi tahu; tekanan kedua dalam 2 detik yang benar-benar
+     * keluar. Penanda dipasang lagi supaya tekanan berikutnya tetap
+     * tertangkap, bukan jatuh ke penanganan bawaan Tauri.
      */
+    if (!diAndroid()) return
+
+    const sekarang = Date.now()
+    if (sekarang - backTerakhir < JEDA_KELUAR) {
+      keluarAplikasi()
+      return
+    }
+
+    backTerakhir = sekarang
+    kabar(t('kabar.keluar'), 'biasa')
     selaraskan()
   })
 }
@@ -129,4 +181,18 @@ export function useRiwayatLapis({ buka, onTutup }: LapisRiwayat) {
       selaraskan()
     }
   }, [buka])
+}
+
+/**
+ * Pasang pendengar + penjaga keluar tanpa membuka lapisan apa pun.
+ *
+ * Dipanggil App sekali di awal: di Android, back di halaman daftar harus
+ * memunculkan "tekan kembali sekali lagi", bukan menutup aplikasi.
+ */
+export function usePenjagaKeluar() {
+  useEffect(() => {
+    if (!diAndroid()) return
+    pasangSekali()
+    selaraskan()
+  }, [])
 }

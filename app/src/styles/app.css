@@ -8223,3 +8223,44 @@ html {
     min-width: 220px;
   }
 }
+
+@media (max-width: 700px) {
+  /*
+   * Formulir item HARUS di atas halaman detail.
+   *
+   * Sebelumnya tirai formulir ber-z-index 40 sedangkan halaman detail 60,
+   * sehingga halaman detail yang menang pada uji sentuh: menggeser jari di
+   * atas formulir justru menggulir `.pon-detail-isi`. Terbukti dengan perekam
+   * `scroll`.
+   *
+   * Kenapa dinaikkan, bukan halaman detailnya yang ditutup: dengan keduanya
+   * tetap terpasang, formulir memudar MASUK di atas detail dan memudar KELUAR
+   * menampakkan detail lagi - persis seperti peralihan kategori > formulir
+   * yang dinilai Kaka sudah serasi. Kalau detailnya dilepas, yang terlihat di
+   * belakang formulir adalah DAFTAR ITEM, dan itulah kilatan "sempat ke
+   * halaman utama lalu terbuka halaman detail".
+   */
+  .tirai:has(.modal-item) {
+    z-index: 61;
+  }
+}
+
+@media (max-width: 700px) {
+  /*
+   * Kabar di ponsel HARUS di atas bilah tab.
+   *
+   * Terukur sebelum diperbaiki: kabar 787-826 px, bilah tab 752-812 px -
+   * keduanya bertumpuk, sehingga tulisan "Tersalin" menimpa tombol tab.
+   * Angka 84 = tinggi bilah (~60) + jarak bawah bilah (8) + renggang 16.
+   */
+  .kabar-tumpuk {
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--inset-bawah, 0px) + 84px);
+    justify-items: center;
+  }
+
+  .kabar {
+    max-width: calc(100vw - 24px);
+  }
+}
