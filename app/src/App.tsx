@@ -659,7 +659,26 @@ export default function App() {
               items={vault.items}
               gaya={vault.gayaBrankas}
               idBrankas={vault.idBrankas}
-              onSunting={() => itemAktif && setKartu({ awal: itemAktif, mulai: 'form' })}
+              onSunting={() => {
+                if (!itemAktif) return
+                /*
+                 * Di ponsel, detail dan formulir sunting sama-sama HALAMAN
+                 * PENUH. Membuka formulir tanpa menutup detail membuat dua
+                 * lapisan penuh hidup bersamaan, dan gestur jari tersedot ke
+                 * lapisan detail - formulirnya tidak bisa digulir.
+                 *
+                 * Sudah dibuktikan dengan perekam `scroll` saat menggeser jari
+                 * di atas formulir: yang bergerak `.pon-detail-isi`, bukan
+                 * `.isi-kartu-item`.
+                 *
+                 * Di desktop keduanya hidup berdampingan (panel + modal), jadi
+                 * detailnya sengaja tidak ditutup.
+                 */
+                if (window.matchMedia?.('(hover: none), (pointer: coarse)').matches) {
+                  setDipilih(null)
+                }
+                setKartu({ awal: itemAktif, mulai: 'form' })
+              }}
               onHapus={() => itemAktif && void buang(itemAktif)}
               onSemat={() => itemAktif && void sematkan(itemAktif)}
               onGandakan={() => itemAktif && void gandakan(itemAktif)}
