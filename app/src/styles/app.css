@@ -4235,11 +4235,19 @@ textarea:focus-visible,
 }
 
 /* empat kolom kelompok berdampingan: Umum · Teknologi · Kesehatan · Keuangan */
+/*
+ * SATU kolom, bukan empat.
+ *
+ * Dulu empat kolom karena isinya dikelompokkan: tiap kelompok jadi satu kolom.
+ * Setelah daftarnya jadi satu baris per kategori (permintaan Kaka), empat kolom
+ * itu membuat tiap baris hanya selebar seperempat layar - terukur 79px, dan
+ * nama kategorinya terpotong ("Logi", "Cata", "Identi"). Sekarang satu kolom.
+ */
 .daftar-kategori {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 6px 16px;
+  gap: 6px;
   overflow-y: auto;
   margin-top: 4px;
   padding-right: 4px;
@@ -7751,6 +7759,16 @@ textarea.galat-medan:focus {
     flex: 1;
     min-height: 0;
     height: auto !important;
+    /*
+     * WAJIB: batalkan margin negatif -24px.
+     *
+     * Di mode kartu, `.isi-kartu-item` diberi `margin: 0 calc(-1 * 24px)` untuk
+     * melawan padding kartu supaya isinya bisa selebar kartu. Di mode halaman
+     * penuh padding kartunya sudah nol, jadi margin negatif itu mendorong isi
+     * KELUAR layar 24px ke kiri - itulah padding kanan-kiri yang tidak
+     * simetris (terukur kiri -24px, kanan +24px).
+     */
+    margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
