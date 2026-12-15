@@ -4,6 +4,7 @@ import { usePengaturan } from './hook/usePengaturan'
 import { useGulirLembut } from './hook/useGulirLembut'
 import { useKunciPintasan } from './hook/useKunciPintasan'
 import { useMunculDaftar } from './hook/useMunculDaftar'
+import { useUjungGulir } from './hook/useUjungGulir'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -56,10 +57,20 @@ export default function App() {
   useGulirLembut()
   useKunciPintasan()
   useMunculDaftar()
+  useUjungGulir()
 
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /* fade singkat setiap ganti halaman; kelas dilepas setelah animasi selesai */
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const wadah = document.querySelector('.isi')
+    if (!wadah) return
+    wadah.classList.add('ganti')
+    const t = window.setTimeout(() => wadah.classList.remove('ganti'), 240)
+    return () => window.clearTimeout(t)
+  }, [layar])
   /*
    * Tab ponsel bukan keadaan terpisah: diturunkan dari `layar` supaya
    * keduanya tidak pernah berbeda (mis. desktop di Monitor, ponsel di Beranda).

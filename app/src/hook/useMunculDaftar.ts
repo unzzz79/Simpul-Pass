@@ -46,7 +46,6 @@ export function useMunculDaftar() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     if (typeof IntersectionObserver !== 'function') return
-
     const akar = document.documentElement
 
     /**

@@ -68,6 +68,13 @@ function langkah(el: HTMLElement, w: Wadah) {
 export function useGulirLembut() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    /*
+     * Jangan dipasang di layar sentuh. Android dan iOS sudah punya inersia
+     * gulir sendiri; menambahkan lerp di atasnya membuat gulir terasa patah
+     * dan tertinggal dari jari (dilaporkan Kaka 15 Des 2026: "mandreg-mandreg").
+     * Hook ini khusus untuk roda tetikus di desktop.
+     */
+    if (window.matchMedia?.('(hover: none), (pointer: coarse)').matches) return
 
     const saatRoda = (e: WheelEvent) => {
       /* Ctrl/Meta+roda = perbesar, Shift+roda = geser mendatar: bukan urusan kita */
