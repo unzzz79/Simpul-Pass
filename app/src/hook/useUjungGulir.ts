@@ -128,16 +128,38 @@ export function useUjungGulir() {
 
     let pengatur: number | null = null
 
-    /** wadah gulir yang sedang jadi acuan (yang paling terlihat) */
+    /**
+     * Wadah gulir yang benar-benar terlihat pemakai.
+     *
+     * `querySelectorAll` mengembalikan SEMUA wadah yang cocok, termasuk yang
+     * sedang tersembunyi di layar lain (mis. `.kolom-penuh` Monitor yang masih
+     * `scrollTop > 0` dari kunjungan sebelumnya). Memilih yang pertama membuat
+     * bilah tersingkir begitu aplikasi dibuka, padahal daftar ada di puncak.
+     *
+     * Jadi pilih yang benar-benar ada di dalam layar dan menempati ruang.
+     */
     const wadahAktif = (): HTMLElement | null => {
-      const kandidat = [...document.querySelectorAll<HTMLElement>(SELEKTOR)]
-      return kandidat.find((el) => el.offsetHeight > 0 && bisaGulir(el)) ?? null
+      return (
+        [...document.querySelectorAll<HTMLElement>(SELEKTOR)].find((el) => {
+          if (el.offsetHeight < 40) return false
+          const k = el.getBoundingClientRect()
+          /* harus beririsan dengan layar yang sedang dilihat */
+          return k.bottom > 0 && k.top < window.innerHeight
+        }) ?? null
+      )
     }
 
     const perbaruiBilah = (el: HTMLElement | null) => {
       const nav = document.querySelector('.pon-nav')
       const fab = document.querySelector('.pon-fab')
-      if (!nav || !el) return
+      if (!nav) return
+      /*
+       * Kalau kejadian datang dari wadah yang tidak terlihat (layar lain),
+       * jangan dituruti - nilai `scrollTop`-nya sisa kunjungan lama dan akan
+       * menyingkirkan bilah tanpa alasan. Pakai wadah yang benar-benar tampak.
+       */
+      if (!el || el.offsetHeight < 40) el = wadahAktif()
+      if (!el) return
       /* baru berguna kalau memang ada isi yang bisa digulir */
       if (!bisaGulir(el)) {
         nav.classList.remove('tersingkir')
