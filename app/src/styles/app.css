@@ -8295,3 +8295,68 @@ html {
 .buka .tombol-sidik svg {
   flex: none;
 }
+
+/*
+ * Ukuran sentuh dan tangga teks untuk ponsel (ronde A + B).
+ *
+ * Dasar pemikirannya: pedoman Android meminta bidang sentuh minimal 48dp;
+ * yang di bawah itu (chip 26px, tombol kepala 34px, kolom cari 34px) gampang
+ * meleset saat dipencet ibu jari. Dan judul dengan subjudul yang sama-sama 14px
+ * membuat daftar panjang terasa satu blok abu-abu.
+ *
+ * SELURUH aturan di bawah hanya berlaku di lebar ponsel. Desktop tidak
+ * tersentuh: chip tetap 26px, baris tetap 62px, judul tetap 14px.
+ */
+@media (max-width: 700px) {
+  /* ---- A. bidang sentuh ---- */
+  .chip {
+    height: 40px;
+    padding: 0 14px;
+    font-size: var(--huruf-kecil);
+  }
+
+  .pon-ikon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pon-cari {
+    height: 44px;
+  }
+
+  /*
+   * Wadah cari memakai `max-height` untuk animasi buka-tutup. Kalau tidak
+   * dinaikkan, kolom 44px akan terpotong di 36px.
+   */
+  .pon-cari-wadah {
+    max-height: 44px;
+  }
+
+  .pon-cari-input {
+    font-size: 14px;
+  }
+
+  .pon-cari-hapus {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* ---- B. tangga teks ---- */
+  .baris {
+    height: 68px;
+  }
+
+  .baris .nama {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .baris .meta {
+    font-size: 13px;
+  }
+
+  .pon-nav-tombol {
+    padding: 8px 2px;
+    font-size: 11.5px;
+  }
+}
