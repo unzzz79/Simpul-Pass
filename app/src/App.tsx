@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBahasa } from './hook/useBahasa'
 import { usePengaturan } from './hook/usePengaturan'
 import { useGulirLembut } from './hook/useGulirLembut'
@@ -134,6 +134,17 @@ export default function App() {
   >(null)
   const [brankasAktif, setBrankasAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
+  /*
+   * `dipilih` = item yang SEDANG dibuka (boleh null).
+   * `terakhirDibuka` = item yang TERAKHIR dibuka (tidak pernah dikosongkan oleh
+   * tombol kembali).
+   *
+   * Dipisah karena penanda di daftar dulu membaca `itemAktif`, dan itemAktif
+   * punya cadangan `?? vault.items[0]`: begitu `dipilih` dikosongkan saat detail
+   * ditutup, penanda melompat ke item PERTAMA - bukan item yang barusan dibuka.
+   * Gejala yang dilaporkan Kaka: buka item A lalu item B, penanda tetap di A.
+   */
+  const [terakhirDibuka, setTerakhirDibuka] = useState<string | null>(null)
   const [cari, setCari] = useState('')
   const [urutNaik, setUrutNaik] = useState(true)
   const [kartu, setKartu] = useState<{ awal: Item | null; mulai: 'kategori' | 'form' } | null>(null)
@@ -216,6 +227,19 @@ export default function App() {
   }, [vault.gerbang, vault.brankas.length])
 
   const itemAktif = vault.items.find((i) => i.id === dipilih) ?? vault.items[0] ?? null
+
+  /*
+   * Satu-satunya jalan membuka detail sebuah item. Dipakai semua pemanggil
+   * supaya penanda "terakhir dibuka" tidak pernah tertinggal.
+   */
+  const bukaItem = useCallback((id: string) => {
+    setDipilih(id)
+    setTerakhirDibuka(id)
+  }, [])
+
+  /* penanda daftar: item terakhir yang dibuka, dengan cadangan item pertama */
+  const idPenanda =
+    vault.items.find((i) => i.id === terakhirDibuka)?.id ?? vault.items[0]?.id ?? null
 
   /* ---------- kunci otomatis ---------- */
 
@@ -426,7 +450,7 @@ export default function App() {
     const tujuan = vault.items.find(
       (i) => i.judul.trim().toLowerCase() === judul.trim().toLowerCase(),
     )
-    if (tujuan) setDipilih(tujuan.id)
+    if (tujuan) bukaItem(tujuan.id)
   }
 
   const pindahkan = async (item: Item, brankas: string) => {
@@ -435,7 +459,7 @@ export default function App() {
   }
 
   const bukaDariMonitor = (id: string) => {
-    setDipilih(id)
+    bukaItem(id)
     setLayar('brankas')
   }
 
@@ -653,12 +677,12 @@ export default function App() {
 
         {layar === 'brankas' && (
           <>
-            <Semat items={sematan} aktifId={itemAktif?.id ?? null} onPilih={setDipilih} />
+            <Semat items={sematan} aktifId={idPenanda} onPilih={bukaItem} />
 
             <DaftarItem
               daftar={daftar}
               totalItem={vault.items.length}
-              aktifId={itemAktif?.id ?? null}
+              aktifId={idPenanda}
               urutNaik={urutNaik}
               saring={saring}
               pilihMode={pilihMode}
@@ -675,7 +699,7 @@ export default function App() {
               onPindahTerpilih={() => setPindahMassal(true)}
               onPilih={(id) => {
                 if (pilihMode) return
-                setDipilih(id)
+                bukaItem(id)
               }}
               onBuat={tombolBuat}
               onImpor={bukaImporCadangan}

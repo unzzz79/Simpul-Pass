@@ -7815,7 +7815,16 @@ textarea.galat-medan:focus {
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(var(--inset-bawah, 0px) + 20px);
+    /*
+     * Jarak kiri-kanan halaman detail = 14px (Kaka: "rubah semua padding di
+     * sisi kanan dan kiri itu 14px").
+     *
+     * WAJIB 0 di `.detail` (aturannya di bawah): jarak ke tepi layar dulu
+     * datang dari DUA tempat sekaligus - 12px di sini + 12px di `.detail` =
+     * 24px, itu sebabnya tepi kartu terukur 24px. Sekarang hanya SATU tempat
+     * yang mengaturnya, supaya angkanya tidak diam-diam berlipat lagi.
+     */
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px calc(var(--inset-bawah, 0px) + 20px);
     scrollbar-width: none;
   }
 
@@ -7840,6 +7849,8 @@ textarea.galat-medan:focus {
    * itulah padding kanan-kiri yang terlihat tidak simetris (kiri 24px,
    * kanan 34px).
    */
+
+
   .pon-detail-layar .detail {
     grid-area: auto;
     height: auto;
@@ -7850,7 +7861,9 @@ textarea.galat-medan:focus {
     overflow: visible;
     overscroll-behavior: auto;
     scrollbar-gutter: auto;
-    padding-right: 12px;
+    /* jarak ke tepi sudah diatur `.pon-detail-isi` - jangan ditambah lagi */
+    padding-left: 0;
+    padding-right: 0;
   }
   /*
    * Judul di dalam halaman disembunyikan: kepala ponsel sudah memuatnya.
@@ -8297,66 +8310,150 @@ html {
 }
 
 /*
- * Ukuran sentuh dan tangga teks untuk ponsel (ronde A + B).
+ * UKURAN PONSEL - daftar final dari Kaka.
  *
- * Dasar pemikirannya: pedoman Android meminta bidang sentuh minimal 48dp;
- * yang di bawah itu (chip 26px, tombol kepala 34px, kolom cari 34px) gampang
- * meleset saat dipencet ibu jari. Dan judul dengan subjudul yang sama-sama 14px
- * membuat daftar panjang terasa satu blok abu-abu.
+ * Seluruh blok ini hanya berlaku di lebar ponsel. Desktop tidak tersentuh:
+ * chip 26px, baris 62px, judul 14px, tombol kepala 34px semuanya tetap.
  *
- * SELURUH aturan di bawah hanya berlaku di lebar ponsel. Desktop tidak
- * tersentuh: chip tetap 26px, baris tetap 62px, judul tetap 14px.
+ * Catatan satuan: seluruh angka di sini px CSS = dp, jadi bukan "px fisik".
+ * Satu px CSS digambar sebagai 2,6 piksel pada layar 1080p, tetapi DIRASAKAN
+ * sebagai 1 dp. Karena itu angka dari Kaka berlaku apa adanya.
  */
 @media (max-width: 700px) {
-  /* ---- A. bidang sentuh ---- */
-  .chip {
+  /* ---- kepala: lambang brankas, nama, jumlah item ---- */
+  .pon-lambang {
+    width: 40px;
     height: 40px;
-    padding: 0 14px;
-    font-size: var(--huruf-kecil);
   }
 
+  .pon-nama {
+    font-size: 16px;
+  }
+
+  .pon-sub {
+    font-size: 12px;
+  }
+
+  /* ---- tombol kunci & tema ---- */
   .pon-ikon {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
   }
 
+  /* ---- kolom cari ---- */
   .pon-cari {
-    height: 44px;
+    height: 40px;
   }
 
-  /*
-   * Wadah cari memakai `max-height` untuk animasi buka-tutup. Kalau tidak
-   * dinaikkan, kolom 44px akan terpotong di 36px.
-   */
+  /* wadah memakai max-height untuk animasi buka-tutup; kalau tidak disamakan,
+     kolom 40px akan terpotong di 44px */
   .pon-cari-wadah {
-    max-height: 44px;
+    max-height: 40px;
+  }
+
+  /* ikon kaca pembesar + isi kolom; `line-height` dijaga supaya 16px tidak
+     terpotong di kolom yang hanya 40px tinggi */
+  .pon-cari {
+    line-height: 1.25;
   }
 
   .pon-cari-input {
-    font-size: 14px;
+    font-size: 16px;
   }
 
+  /* kotak tombolnya tetap besar supaya gampang diketuk; hanya ikon silangnya
+     16px (Kaka: "Ikon silang nya") */
   .pon-cari-hapus {
     width: 28px;
     height: 28px;
   }
 
-  /* ---- B. tangga teks ---- */
+  /* ---- chip sematan: label "DISEMATKAN (n)" dibuang, tinggal chip ---- */
+  .semat-judul {
+    display: none;
+  }
+
+  .chip {
+    height: 28px;
+    padding: 0 10px 0 6px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .chip-nama {
+    font-size: 12px;
+  }
+
+  /* tile di dalam chip: 16px. Aturan dasar memaksa 18px dengan !important
+     untuk img (12px) dan svg (11px) - ketiganya harus ikut naik, kalau tidak
+     ikonnya tetap kecil di dalam kotak besar. */
+  .chip .tile {
+    width: 16px;
+    height: 16px;
+  }
+
+  .chip .tile img {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .chip .tile svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ---- baris daftar: thumbnail 50px, judul 14px, bawah 12px ---- */
   .baris {
     height: 68px;
   }
 
+  .baris .tile {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+  }
+
+  /* ikon di dalam kotak 50px: ukuran aslinya 16px, terlalu kecil kalau dibiarkan
+     relatif - dinaikkan supaya sepadan dengan kotaknya */
+  .baris .tile svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* favicon/gambar unggahan di dalam tile 50px */
+  .baris .tile img {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
   .baris .nama {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
   }
 
   .baris .meta {
-    font-size: 13px;
+    font-size: 12px;
   }
 
+  /* ---- bilah tab bawah ---- */
   .pon-nav-tombol {
     padding: 8px 2px;
     font-size: 11.5px;
+  }
+
+
+  /*
+   * Hover di ponsel: DIBATALKAN.
+   *
+   * WebView Android tidak pernah mengirim sinyal "jari keluar", jadi baris
+   * terakhir yang disentuh tetap dianggap sedang di-hover dan latarnya menempel
+   * permanen - itulah "biru kedua" yang dilaporkan Kaka. Terbukti: setelah
+   * mengetuk satu baris lalu kembali, `b.matches(':hover')` masih true.
+   *
+   * Aturan dasarnya sengaja TIDAK dihapus: desktop masih butuh umpan balik
+   * tetikus. Di sini hanya dibatalkan, dan hanya di lebar ponsel.
+   */
+  .baris:hover {
+    background: transparent;
   }
 }

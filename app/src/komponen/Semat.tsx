@@ -99,6 +99,11 @@ export function Semat({ items, aktifId, onPilih }: Props) {
 
   return (
     <div className="semat-panel">
+      {/*
+        Label "DISEMATKAN (n)" disembunyikan DI PONSEL lewat CSS
+        (`.semat-judul { display: none }`). Elemennya tetap ada supaya desktop
+        tidak kehilangan judul panelnya - panel ini dipakai bersama.
+      */}
       <span className="semat-judul">
         <Ikon ikon={IKON.semat} size={13} /> {t('semat.judul')} ({items.length})
       </span>

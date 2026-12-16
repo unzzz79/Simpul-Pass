@@ -61,7 +61,7 @@ export function KepalaPonsel({
           tabIndex={halaman ? -1 : 0}
         >
           <span className="pon-lambang">
-            <Ikon ikon={IKON.simpul} size={19} />
+            <Ikon ikon={IKON.simpul} size={22} />
           </span>
           <span className="pon-identitas-teks">
             <span className="pon-nama">{judul}</span>
@@ -79,12 +79,12 @@ export function KepalaPonsel({
 
       {/* kunci brankas: satu-satunya aksi keamanan yang perlu ada di mana saja */}
       <button className="pon-ikon" onClick={onKunci} title={t('nav.kunci')}>
-        <Ikon ikon={IKON.kunci} size={17} />
+        <Ikon ikon={IKON.kunci} size={20} />
         {adaNotifikasi && <span className="pon-titik" />}
       </button>
 
       <button className="pon-ikon" onClick={onTema} title={t(tema === 'gelap' ? 'nav.terang' : 'nav.gelap')}>
-        <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={17} />
+        <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={20} />
       </button>
 
       {/*
@@ -101,7 +101,7 @@ export function KepalaPonsel({
         */}
         <div className="pon-cari-isi">
           <div className="pon-cari">
-            <Ikon ikon={IKON.cari} size={15} />
+            <Ikon ikon={IKON.cari} size={16} />
             <input
               className="pon-cari-input"
               type="text"
@@ -114,7 +114,7 @@ export function KepalaPonsel({
             />
             {cari && (
               <button className="pon-cari-hapus" onClick={() => onCari('')} aria-label={t('umum.hapus')}>
-                <Ikon ikon={IKON.silang} size={14} />
+                <Ikon ikon={IKON.silang} size={16} />
               </button>
             )}
           </div>
