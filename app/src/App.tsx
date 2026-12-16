@@ -7,6 +7,7 @@ import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useUjungGulir } from './hook/useUjungGulir'
 import { useModeNavigasi } from './hook/useModeNavigasi'
 import { useRiwayatLapis, usePenjagaKeluar } from './hook/useRiwayatLapis'
+import { sidikPasang, sidikSiap, sidikTersedia } from './lib/sidik'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -65,6 +66,12 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  const [sidikNyala, setSidikNyala] = useState(false)
+
+  /* status tombol sidik jari mengikuti penyimpanan native, disegarkan tiap gerbang berubah */
+  useEffect(() => {
+    setSidikNyala(sidikSiap())
+  }, [vault.gerbang])
   /* fade singkat setiap ganti halaman; kelas dilepas setelah animasi selesai */
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
@@ -465,6 +472,12 @@ export default function App() {
 
   const gantiSandiUtama = async (lama: string, baru: string) => {
     if (jb.DI_TAURI) await jb.gantiSandi(lama, baru)
+    /*
+     * Sandi tersimpan untuk sidik jari ikut basi saat kata sandi diganti.
+     * Kalau dibiarkan, sidik jari akan membuka dengan sandi LAMA dan gagal.
+     * Karena di titik ini sandi baru masih di tangan, langsung simpan ulang.
+     */
+    if (sidikSiap()) await sidikPasang(baru)
   }
 
   /* ---------- tampilan ---------- */
@@ -771,6 +784,23 @@ export default function App() {
               onCadangkan={cadangkan}
               onHapus={hapusBrankas}
               onGantiSandi={gantiSandiUtama}
+              sidikTersedia={sidikTersedia()}
+              sidikAktif={sidikNyala}
+              onSidikUbah={async (aktif) => {
+                if (aktif) {
+                  const hasil = await vault.aktifkanSidik()
+                  if (hasil === 'ok') {
+                    kabar(t('sidik.aktif'), 'aman')
+                    setSidikNyala(true)
+                  } else if (hasil !== 'batal') {
+                    kabar(t('sidik.gagal'), 'bahaya')
+                  }
+                } else {
+                  vault.matikanSidik()
+                  setSidikNyala(false)
+                  kabar(t('sidik.mati'), 'biasa')
+                }
+              }}
               bahasa={bahasa}
               setBahasa={gantiBahasa}
               onImporSelesai={vault.muat}

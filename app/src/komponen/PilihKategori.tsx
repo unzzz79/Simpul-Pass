@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { KATEGORI_BARU } from '../data/kategori'
 import { namaKategori, namaKelompok, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
+import { useSempit } from '../hook/useSempit'
 
 /**
  * Nama kategori satu baris. Bila tidak muat, teks bergeser sendiri sampai ujung
@@ -46,49 +47,98 @@ type Props = {
 const URUTAN = ['Umum', 'Teknologi', 'Keuangan', 'Pribadi']
 
 /**
- * Daftar kategori: SATU kolom, satu kategori per baris.
+ * Satu tombol kategori - dipakai dua susunan (desktop & ponsel) supaya isinya
+ * tidak pernah bercabang.
  *
- * Dulu dikelompokkan dengan judul kelompok di atas grid. Kaka minta tiap baris
- * membawa sendiri nama kelompoknya - "Umum (Login)", "Keuangan (Kartu)" - jadi
- * kelompok ikut ditulis di barisnya dan judul kelompok tidak perlu lagi.
- *
- * Urutan mengikuti URUTAN, bukan urutan array, supaya kelompok tetap berdekatan.
+ * `pakaiKelompok` menambahkan "(Umum)" di belakang nama. Di ponsel itu perlu
+ * karena judul kelompok tidak ditampilkan; di desktop judul kelompok sudah ada
+ * di atas tiap kolom, jadi tidak diulang.
  */
+function TombolKategori({
+  k,
+  onPilih,
+  pakaiKelompok,
+}: {
+  k: (typeof KATEGORI_BARU)[number]
+  onPilih: (kategori: string) => void
+  pakaiKelompok: boolean
+}) {
+  return (
+    <button
+      type="button"
+      className="kartu-kategori-pilih"
+      onClick={() => onPilih(k.id)}
+    >
+      <span
+        className="ikon-kategori"
+        /*
+         * Warna diserahkan ke CSS lewat variabel, bukan dipasang langsung.
+         * Latar pastel (#EFF6FF) hampir putih, jadi di mode gelap ia
+         * menyilaukan; CSS mencampurnya ke permukaan gelap memakai warna
+         * kategori itu sendiri.
+         */
+        style={
+          {
+            '--warna-kat': k.warna,
+            '--latar-kat': k.latar,
+          } as CSSProperties
+        }
+      >
+        <k.ikon size={17} strokeWidth={1.9} />
+      </span>
+      <span className="teks-kategori">
+        <NamaKategori teks={namaKategori(k.id, k.nama)} />
+        {pakaiKelompok && (
+          <span className="kategori-kelompok">({namaKelompok(k.kelompok)})</span>
+        )}
+      </span>
+    </button>
+  )
+}
+
 export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }) {
+  const sempit = useSempit()
+
+  /*
+   * DESKTOP: EMPAT KOLOM KELOMPOK - bentuk sebelum 16 Des, dikembalikan atas
+   * permintaan Kaka ("khusus desktop katagori 4"). Satu kolom = satu kelompok,
+   * dengan judulnya di atas.
+   *
+   * PONSEL: satu kolom datar, nama kelompok menempel di tiap baris. Alasannya
+   * ada di komentar lama: di layar sempit, dua belas kartu dalam empat kolom
+   * hanya selebar seperempat layar dan namanya terpotong.
+   *
+   * Yang membedakan keduanya hanya susunan - tombolnya fungsi yang sama, jadi
+   * ikon, warna, dan perilaku klik tidak mungkin melenceng.
+   */
+  if (!sempit) {
+    return (
+      <div className="daftar-kategori">
+        {URUTAN.map((grup) => {
+          const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
+          if (!isi.length) return null
+          return (
+            <section key={grup} className="kelompok-kategori">
+              <h4 className="judul-kelompok">{namaKelompok(grup)}</h4>
+              <div className="grid-kategori">
+                {isi.map((k) => (
+                  <TombolKategori key={k.id} k={k} onPilih={onPilih} pakaiKelompok={false} />
+                ))}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    )
+  }
+
   const datar = URUTAN.flatMap((grup) => KATEGORI_BARU.filter((k) => k.kelompok === grup))
 
   return (
     <div className="daftar-kategori">
       <div className="grid-kategori">
         {datar.map((k) => (
-          <button
-            key={k.id}
-            type="button"
-            className="kartu-kategori-pilih"
-            onClick={() => onPilih(k.id)}
-          >
-            <span
-              className="ikon-kategori"
-              /*
-               * Warna diserahkan ke CSS lewat variabel, bukan dipasang
-               * langsung. Latar pastel (#EFF6FF) hampir putih, jadi di
-               * mode gelap ia menyilaukan; CSS mencampurnya ke permukaan
-               * gelap memakai warna kategori itu sendiri.
-               */
-              style={
-                {
-                  '--warna-kat': k.warna,
-                  '--latar-kat': k.latar,
-                } as CSSProperties
-              }
-            >
-              <k.ikon size={17} strokeWidth={1.9} />
-            </span>
-            <span className="teks-kategori">
-              <NamaKategori teks={namaKategori(k.id, k.nama)} />
-              <span className="kategori-kelompok">({namaKelompok(k.kelompok)})</span>
-            </span>
-          </button>
+          <TombolKategori key={k.id} k={k} onPilih={onPilih} pakaiKelompok />
         ))}
       </div>
     </div>

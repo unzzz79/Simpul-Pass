@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as jb from '../jembatan'
+import { sidikBuka, sidikSiap } from '../lib/sidik'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { Logo } from './Logo'
@@ -162,6 +163,32 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
               {sibuk ? t('gerbang.memproses') : mode === 'buat' ? t('gerbang.buat.tombol') : t('gerbang.lanjutkan')}
             </button>
           </form>
+        )}
+
+        {/*
+          Tombol sidik jari - hanya di layar BUKA, dan hanya bila sandi sudah
+          tersimpan lewat Pengaturan. Hasilnya sandi master asli, jadi tetap
+          lewat `onKirim` yang sama dengan jalur kata sandi: satu pintu masuk.
+        */}
+        {mode === 'buka' && !pulih && sidikSiap() && (
+          <button
+            className="btn btn-sekunder pil tombol-sidik"
+            type="button"
+            disabled={sibuk}
+            onClick={async () => {
+              if (sibuk) return
+              onBersih?.()
+              const hasil = await sidikBuka()
+              if (hasil === 'batal' || hasil === 'gagal' || hasil === 'tidak-ada') {
+                if (hasil !== 'batal') setPesanLokal(t('sidik.gagal'))
+                return
+              }
+              onKirim(hasil, jumlahKata)
+            }}
+          >
+            <Ikon ikon={IKON.sidik} size={17} />
+            {t('gerbang.sidik')}
+          </button>
         )}
 
         {mode === 'buka' && !pulih && (

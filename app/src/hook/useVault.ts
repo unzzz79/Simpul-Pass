@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ITEM_DEMO } from '../data/contoh'
 import * as jb from '../jembatan'
 import { kabar } from '../lib/kabar'
+import { sidikHapus, sidikPasang } from '../lib/sidik'
 
 export type Gerbang = 'buat' | 'buka' | null
 export type Item = jb.Item
@@ -17,6 +18,15 @@ const ID_BRANKAS_DEMO = 'demo-brankas-0000'
  */
 export function useVault() {
   const [gerbang, setGerbang] = useState<Gerbang>('buka')
+
+  /*
+   * Kata sandi master yang baru saja dipakai membuka.
+   *
+   * Disimpan HANYA di memori (bukan state React, bukan penyimpanan) dan
+   * dikosongkan saat brankas dikunci. Gunanya satu: mengaktifkan buka-dengan-
+   * sidik jari dari Pengaturan tanpa meminta pengguna mengetik ulang sandi.
+   */
+  const sandiIngat = useRef('')
   const [items, setItems] = useState<Item[]>([])
   const [sampah, setSampah] = useState<jb.ItemSampah[]>([])
   const [daftarBrankas, setDaftarBrankas] = useState<string[]>([])
@@ -81,6 +91,7 @@ export function useVault() {
         }
         await jb.bukaVault(sandi)
       }
+      sandiIngat.current = sandi
       setGerbang(null)
     } catch (e) {
       setGalat(jb.pesanError(e))
@@ -105,6 +116,7 @@ export function useVault() {
     setGalat('')
     try {
       if (jb.DI_TAURI) await jb.pulihkanGantiKunci(frasa, kunciBaru)
+      sandiIngat.current = kunciBaru
       setGerbang(null)
       await muat()
     } catch (e) {
@@ -150,9 +162,21 @@ export function useVault() {
 
   const kunci = async () => {
     if (jb.DI_TAURI) await jb.kunciVault()
+    sandiIngat.current = ''
     setItems([])
     setDaftarBrankas([])
     setGerbang('buka')
+  }
+
+  /** Simpan sandi master untuk buka-biometrik (Android). */
+  const aktifkanSidik = async (): Promise<string> => {
+    if (!sandiIngat.current) return 'gagal'
+    return sidikPasang(sandiIngat.current)
+  }
+
+  /** Matikan buka-biometrik dan hapus sandi tersimpan. */
+  const matikanSidik = () => {
+    sidikHapus()
   }
 
   const buatBrankas = async (
@@ -324,6 +348,8 @@ export function useVault() {
     bersihkanGalat,
     pulihDenganKunciBaru,
     kunci,
+    aktifkanSidik,
+    matikanSidik,
     buatBrankas,
     ubahBrankas,
     hapusBrankas,

@@ -4236,18 +4236,19 @@ textarea:focus-visible,
 
 /* empat kolom kelompok berdampingan: Umum · Teknologi · Kesehatan · Keuangan */
 /*
- * SATU kolom, bukan empat.
+ * DESKTOP: empat kolom kelompok - satu kolom = satu kelompok, judulnya di atas.
  *
- * Dulu empat kolom karena isinya dikelompokkan: tiap kelompok jadi satu kolom.
- * Setelah daftarnya jadi satu baris per kategori (permintaan Kaka), empat kolom
- * itu membuat tiap baris hanya selebar seperempat layar - terukur 79px, dan
- * nama kategorinya terpotong ("Logi", "Cata", "Identi"). Sekarang satu kolom.
+ * Bentuk ini sempat dijadikan satu kolom untuk semua lebar saat daftar ponsel
+ * diratakan; Kaka menegur karena desktop ikut berubah ("khusus desktop
+ * katagori 4 ca balikin kaya yg kemaren"). Aturan satu kolom untuk ponsel ada
+ * di blok @media (max-width: 700px) di bawah, jadi desktop kembali seperti
+ * semula tanpa mengorbankan tampilan ponsel.
  */
 .daftar-kategori {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: 6px;
+  gap: 6px 16px;
   overflow-y: auto;
   margin-top: 4px;
   padding-right: 4px;
@@ -8263,4 +8264,34 @@ html {
   .kabar {
     max-width: calc(100vw - 24px);
   }
+}
+
+@media (max-width: 700px) {
+  /*
+   * PONSEL: satu kolom, satu kategori per baris. Di layar sempit, empat kolom
+   * hanya menghasilkan kartu selebar seperempat layar (terukur 79px) dan nama
+   * kategorinya terpotong ("Logi", "Cata", "Identi").
+   */
+  .daftar-kategori {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+/*
+ * Tombol sidik jari di layar buka.
+ *
+ * Lebarnya disamakan dengan formulir (340px) supaya sejajar dengan tombol
+ * "Lanjutkan" di atasnya. Aturan ini hanya terpakai saat sidik jari aktif -
+ * tombolnya sendiri hanya dirender di Android yang sandinya sudah tersimpan,
+ * jadi tidak pernah muncul di desktop.
+ */
+.buka .tombol-sidik {
+  width: 340px;
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+.buka .tombol-sidik svg {
+  flex: none;
 }

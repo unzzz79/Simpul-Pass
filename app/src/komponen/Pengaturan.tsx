@@ -33,6 +33,12 @@ type Props = {
   onKembali: () => void
   /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
   frasaDibuat?: string
+  /** sidik jari (Android): sensor ada & sidik terdaftar */
+  sidikTersedia?: boolean
+  /** sidik jari sedang aktif (sandi tersimpan) */
+  sidikAktif?: boolean
+  /** nyalakan/matikan buka-dengan-sidik-jari */
+  onSidikUbah?: (aktif: boolean) => Promise<void>
 }
 
 /** Tanggal hari ini dalam bentuk ISO lokal (YYYY-MM-DD). */
@@ -78,6 +84,9 @@ export function Pengaturan({
   setBahasa,
   onImporSelesai,
   onKembali,
+  sidikTersedia,
+  sidikAktif,
+  onSidikUbah,
 }: Props) {
   const [lama, setLama] = useState('')
   const [baru, setBaru] = useState('')
@@ -97,6 +106,17 @@ export function Pengaturan({
   const [frasaCatat, setFrasaCatat] = useState('')
   const [sibukFrasa, setSibukFrasa] = useState(false)
   const [bukaImpor, setBukaImpor] = useState(false)
+  const [sibukSidik, setSibukSidik] = useState(false)
+
+  const ubahSidik = async (aktif: boolean) => {
+    if (!onSidikUbah) return
+    setSibukSidik(true)
+    try {
+      await onSidikUbah(aktif)
+    } finally {
+      setSibukSidik(false)
+    }
+  }
   const [bukaPulih, setBukaPulih] = useState(false)
   const [frasaPesan, setFrasaPesan] = useState('')
 
@@ -198,6 +218,28 @@ export function Pengaturan({
             onPilih={(v) => ubah({ autoKunci: v })}
           />
         </div>
+
+        {/*
+          Buka dengan sidik jari - hanya muncul di Android yang sensornya ada.
+          Di desktop `sidikTersedia` selalu false, jadi blok ini tidak pernah
+          dirender dan tampilan desktop tidak berubah.
+        */}
+        {sidikTersedia && (
+          <div className="set-baris">
+            <div>
+              <div className="set-label">{t('setelan.sidik')}</div>
+              <div className="label">{t('setelan.sidik.ket')}</div>
+            </div>
+            <button
+              type="button"
+              className={'btn ' + (sidikAktif ? 'btn-sekunder' : 'btn-utama')}
+              disabled={sibukSidik}
+              onClick={() => void ubahSidik(!sidikAktif)}
+            >
+              {sidikAktif ? t('sidik.matikan') : t('sidik.aktifkan')}
+            </button>
+          </div>
+        )}
 
         <div className="set-baris">
           <div>
