@@ -18,14 +18,15 @@ type Props = {
  * tidak pernah ikut berubah (lihat references/ponsel-android-ui.md). Logika
  * aksinya tetap satu - komponen ini hanya menggambar, pemanggilnya `App`.
  *
- * Dua hal yang berbeda dari versi desktop, keduanya permintaan Kaka:
+ * Satu hal yang berbeda dari versi desktop:
  *
- * 1. Baris "Sematkan" HANYA ikon bintang, tanpa tulisan. Statusnya dibaca dari
- *    ikon terisi/kosong; teks tetap ada di `aria-label` + `title` supaya
- *    pembaca layar dan ketuk-lama tetap menjelaskannya.
- * 2. Menu menutup diri saat disentuh di luar. Versi desktop hanya menutup bila
- *    salah satu tombolnya ditekan, sehingga popup bisa tertinggal terbuka di
- *    atas halaman - keluhan "popup sematkan hilang jika klik di luar".
+ * Menu menutup diri saat disentuh di luar. Versi desktop hanya menutup bila
+ * salah satu tombolnya ditekan, sehingga popup bisa tertinggal terbuka di atas
+ * halaman - keluhan "popup sematkan hilang jika klik di luar".
+ *
+ * Baris "Sematkan" di sini SENGAJA sama dengan desktop (ikon + tulisan). Sempat
+ * dibuat ikon-saja karena salah tafsir: yang Kaka minta dihilangkan adalah label
+ * "DISEMATKAN (n)" di halaman DAFTAR, bukan baris menu ini.
  *
  * Pendengar ditumpangkan ke `document` fase tangkap dan memakai `pointerdown`:
  * sentuhan Android mengirim `pointerdown`, bukan `mousedown`, dan fase tangkap
@@ -92,22 +93,22 @@ export function MenuTitik3({ semat, onPindah, onGandakan, onSemat, onHapus }: Pr
           </button>
 
           {/*
-            Hanya ikon, tanpa tulisan - permintaan Kaka.
-            `aria-label` wajib: tanpa itu pembaca layar hanya membacakan
-            "tombol" dan fungsinya hilang.
+            Tulisannya HARUS ada - sama seperti versi desktop.
+            Dulu sempat ikon-saja karena salah tafsir permintaan Kaka: yang ia
+            minta dihilangkan adalah label "DISEMATKAN (n)" di HALAMAN DAFTAR,
+            bukan baris menu di halaman detail. Tanpa tulisan, barisnya jadi
+            satu-satunya menu tanpa keterangan dan sulit ditebak.
           */}
           <button
             type="button"
             role="menuitem"
-            className="menu-ikon-saja"
-            aria-label={semat ? t('detail.lepas.semat') : t('detail.semat')}
-            title={semat ? t('detail.lepas.semat') : t('detail.semat')}
             onClick={() => {
               setBuka(false)
               onSemat()
             }}
           >
-            <Ikon ikon={IKON.bintang} size={16} isi={semat} />
+            <Ikon ikon={IKON.bintang} size={15} isi={semat} />{' '}
+            {semat ? t('detail.lepas.semat') : t('detail.semat')}
           </button>
 
           <hr />

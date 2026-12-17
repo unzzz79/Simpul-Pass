@@ -8217,21 +8217,12 @@ html {
 
 @media (max-width: 700px) {
   /*
-   * Baris "Sematkan" HANYA ikon bintang - Kaka meminta tulisannya dihapus.
-   * Karena tidak ada teks, tombolnya dipusatkan dan tingginya dinaikkan
-   * sedikit supaya sasaran ketuk tetap nyaman (bukan 34px sempit yang
-   * membuat jari mudah meleset).
-   */
-  .menu-ponsel .menu-ikon-saja {
-    justify-content: center;
-    gap: 0;
-    height: 40px;
-  }
-
-  /*
-   * Menu ponsel sedikit lebih lebar dari versi desktop: tanpa teks pada satu
-   * baris, menu 246px terasa kosong. 220px cukup untuk label terpanjang
-   * ("Kecualikan dari pemantauan" tidak dipakai di sini).
+   * Menu ponsel sedikit lebih lebar dari versi desktop supaya label panjang
+   * tidak terpotong. 220px cukup untuk semua label yang dipakai di sini.
+   *
+   * Catatan: dulu ada `.menu-ikon-saja` (baris Sematkan tanpa tulisan). Sudah
+   * dicabut - Kaka menjelaskan yang ia minta hilang adalah label
+   * "DISEMATKAN (n)" di HALAMAN DAFTAR, bukan baris menu di halaman detail.
    */
   .menu-ponsel {
     min-width: 220px;
