@@ -50,9 +50,9 @@ const URUTAN = ['Umum', 'Teknologi', 'Keuangan', 'Pribadi']
  * Satu tombol kategori - dipakai dua susunan (desktop & ponsel) supaya isinya
  * tidak pernah bercabang.
  *
- * `pakaiKelompok` menambahkan "(Umum)" di belakang nama. Di ponsel itu perlu
- * karena judul kelompok tidak ditampilkan; di desktop judul kelompok sudah ada
- * di atas tiap kolom, jadi tidak diulang.
+ * `pakaiKelompok` menambahkan "(Umum)" di belakang nama. Sejak 17 Des 2026
+ * ponsel juga memakai judul kelompok sendiri, jadi keduanya `false`; prop ini
+ * dipertahankan supaya tidak perlu mengubah pemanggil lain.
  */
 function TombolKategori({
   k,
@@ -104,9 +104,8 @@ export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }
    * permintaan Kaka ("khusus desktop katagori 4"). Satu kolom = satu kelompok,
    * dengan judulnya di atas.
    *
-   * PONSEL: satu kolom datar, nama kelompok menempel di tiap baris. Alasannya
-   * ada di komentar lama: di layar sempit, dua belas kartu dalam empat kolom
-   * hanya selebar seperempat layar dan namanya terpotong.
+   * PONSEL: satu kolom, empat kelompok bertumpuk (judul 24px), keterangan
+   * kelompok di tiap baris dibuang. Sebelumnya satu daftar datar tanpa judul.
    *
    * Yang membedakan keduanya hanya susunan - tombolnya fungsi yang sama, jadi
    * ikon, warna, dan perilaku klik tidak mungkin melenceng.
@@ -132,15 +131,29 @@ export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }
     )
   }
 
-  const datar = URUTAN.flatMap((grup) => KATEGORI_BARU.filter((k) => k.kelompok === grup))
-
+  /*
+   * PONSEL: empat kelompok bertumpuk dengan judul 24px (permintaan Kaka,
+   * 17 Des 2026). Sebelumnya satu daftar datar tanpa judul kelompok, dengan
+   * keterangan "(Umum)" menempel di tiap baris. Sekarang keterangan itu
+   * dibuang dan kelompoknya diberi judul sendiri - sama seperti desktop,
+   * hanya saja satu kolom.
+   */
   return (
     <div className="daftar-kategori">
-      <div className="grid-kategori">
-        {datar.map((k) => (
-          <TombolKategori key={k.id} k={k} onPilih={onPilih} pakaiKelompok />
-        ))}
-      </div>
+      {URUTAN.map((grup) => {
+        const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
+        if (!isi.length) return null
+        return (
+          <section key={grup} className="kelompok-kategori">
+            <h4 className="judul-kelompok">{namaKelompok(grup)}</h4>
+            <div className="grid-kategori">
+              {isi.map((k) => (
+                <TombolKategori key={k.id} k={k} onPilih={onPilih} pakaiKelompok={false} />
+              ))}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }

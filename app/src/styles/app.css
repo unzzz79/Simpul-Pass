@@ -5674,6 +5674,9 @@ textarea.galat-medan:focus {
 
   .halaman {
     padding-inline: 12px;
+    /* jarak atas kartu = jarak sisi samping (permintaan Kaka 17 Des:
+       sebelumnya atas 24px, samping 12px, terasa tidak sejajar) */
+    padding-top: 12px;
   }
 }
 
@@ -8450,12 +8453,28 @@ html {
   }
 
   .baris .nama {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
   }
 
   .baris .meta {
-    font-size: 12px;
+    font-size: 14px;
+  }
+
+  /*
+   * Ponsel: kartu seleksi biru DIHAPUS, tinggal titik birunya.
+   * Sebelumnya baris aktif berlatar --aksen-muda + garis --aksen-garis.
+   * Kaka: "Hilangkan selection card biru, sisakan titik biru nya saja."
+   * Desktop tetap memakai latar + garis seperti semula.
+   */
+  .baris.aktif {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  /* efek ketuk: latar meredup selama jari menekan, hilang saat diangkat */
+  .baris:active {
+    background: var(--surface-2);
   }
 
   /* ---- bilah tab bawah ---- */
@@ -8517,10 +8536,16 @@ html {
     bottom: var(--papan-tinggi, 0px);
   }
 
+  /*
+   * align-content: center (bukan start): sebelumnya "start" membuat isi
+   * lompat menempel ke atas layar saat papan muncul (Kaka: "kejauhan, terlalu
+   * ngatas bgt"). Dengan center, isi cuma naik sekitar setengah tinggi papan
+   * dan tombol Lanjutkan tetap terlihat penuh.
+   */
   html[data-papan='buka'] .buka {
     padding-top: 14px;
     padding-bottom: 14px;
-    align-content: start;
+    align-content: center;
   }
 
   /* kepala & padding berlebih disembunyikan supaya isi tetap muat */
@@ -8572,5 +8597,123 @@ html {
   /* dua tombol bawah dibuang di ponsel */
   .modal.modal-item .kaki-form {
     display: none;
+  }
+}
+
+/* ---------- ponsel: kategori formulir (permintaan Kaka 17 Des) ----------
+   Ikon 40 sama dengan daftar item, label 16, judul kelompok 24.
+   Keterangan kelompok "(Umum)" sudah dibuang dari JSX - kelompoknya kini
+   punya judul sendiri. */
+@media (max-width: 700px) {
+  .daftar-kategori {
+    gap: 18px;
+  }
+
+  .judul-kelompok {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--teks);
+  }
+
+  .kartu-kategori-pilih {
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .ikon-kategori {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .ikon-kategori svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .nama-kategori {
+    font-size: 16px;
+  }
+
+  /* efek ketuk: latar meredup sesaat, kembali sendiri saat jari diangkat */
+  .kartu-kategori-pilih:active {
+    background: var(--surface-2);
+    transform: scale(0.99);
+  }
+}
+
+/* ---------- ponsel: lembar brankas baru (permintaan Kaka 17 Des) ----------
+   Semua bagian dibungkus kartu (nama, ikon, warna), ikon 40, tombol Simpan
+   naik ke pojok kanan kepala. Desktop tidak berubah: aturan ini hanya di
+   dalam media ponsel. */
+.pon-lembar-simpan {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .pon-lembar-brankas .pon-lembar-isi {
+    padding: 12px 10px calc(var(--inset-bawah, 0px) + 20px);
+  }
+
+  .pon-lembar-brankas .pon-lembar-simpan {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    height: 34px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--aksen-latar);
+    color: var(--di-aksen);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pon-lembar-brankas .pon-lembar-simpan:disabled {
+    opacity: 0.45;
+  }
+
+  .pon-lembar-brankas .pon-lembar-kaki {
+    display: none;
+  }
+
+  .pon-kartu {
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px solid var(--garis);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .pon-kartu .pon-bagian {
+    margin: 0 0 8px;
+  }
+
+  .pon-kartu .pon-medan {
+    margin-bottom: 0;
+  }
+
+  /* 8 kolom x 40px: (348 - 7*4) / 8 = 40 */
+  .pon-lembar-brankas .pon-pilih-ikon {
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    gap: 4px;
+    max-height: 128px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .pon-lembar-brankas .pon-sel-ikon {
+    border-radius: 10px;
+  }
+
+  .pon-lembar-brankas .pon-pilih-warna {
+    gap: 4px;
   }
 }

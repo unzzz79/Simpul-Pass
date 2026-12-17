@@ -74,61 +74,81 @@ export function LembarBrankasBaru({
   }
 
   return (
-    <div className="pon-lembar-penuh" role="dialog" aria-modal="true">
+    <div className="pon-lembar-penuh pon-lembar-brankas" role="dialog" aria-modal="true">
       <header className="pon-lembar-kepala">
         <button className="pon-ikon-tombol" onClick={onTutup} aria-label={t('umum.kembali')} type="button">
           <Ikon ikon={IKON.kiri} size={19} />
         </button>
         <h2>{mode === 'baru' ? t('nav.brankas.baru') : awal?.nama}</h2>
+        {/* Simpan di pojok kanan kepala (ponsel). Di desktop tombol kaki tetap. */}
+        <button
+          className="pon-lembar-simpan"
+          type="button"
+          disabled={!bisa}
+          onClick={() => void simpan()}
+        >
+          {sibuk ? t('umum.menyimpan') : t('umum.simpan')}
+        </button>
       </header>
 
       <div className="pon-lembar-isi">
-        <label className="pon-medan">
-          <span className="label">{t('brankas.nama')}</span>
-          <input
-            ref={isian}
-            className="input"
-            value={nama}
-            onChange={(e) => setNama(e.target.value)}
-            placeholder={t('brankas.contoh')}
-            onKeyDown={(e) => e.key === 'Enter' && void simpan()}
-          />
-        </label>
-        {kembar && <p className="pon-galat">{t('brankas.kembar')}</p>}
-
-        <div className="pon-bagian">{t('brankas.ikon')}</div>
-        <div className="pon-pilih-ikon" role="listbox" aria-label={t('brankas.ikon')}>
-          {IKON_BRANKAS.map((satu) => (
-            <button
-              key={satu.id}
-              type="button"
-              role="option"
-              aria-selected={ikon === satu.id}
-              className={'pon-sel-ikon' + (ikon === satu.id ? ' aktif' : '')}
-              onClick={() => setIkon(satu.id)}
-              title={satu.nama}
-            >
-              <satu.ikon size={17} />
-            </button>
-          ))}
+        <div className="pon-kartu">
+          <label className="pon-medan">
+            <span className="label">{t('brankas.nama')}</span>
+            <input
+              ref={isian}
+              className="input"
+              value={nama}
+              onChange={(e) => setNama(e.target.value)}
+              placeholder={t('brankas.contoh')}
+              onKeyDown={(e) => e.key === 'Enter' && void simpan()}
+            />
+          </label>
+          {kembar && <p className="pon-galat">{t('brankas.kembar')}</p>}
         </div>
 
-        <div className="pon-bagian">{t('brankas.warna')}</div>
-        <div className="pon-pilih-warna" role="listbox" aria-label={t('brankas.warna')}>
-          {WARNA_BRANKAS.map((satu) => (
-            <button
-              key={satu.id}
-              type="button"
-              role="option"
-              aria-selected={warna === satu.nilai}
-              className={'pon-sel-warna' + (warna === satu.nilai ? ' aktif' : '')}
-              style={{ background: satu.nilai, color: warnaTeks(satu.nilai) }}
-              onClick={() => setWarna(satu.nilai)}
-              title={satu.nama}
-            >
-              {warna === satu.nilai ? <Ikon ikon={IKON.centang} size={14} /> : null}
-            </button>
-          ))}
+        <div className="pon-kartu">
+          <div className="pon-bagian">{t('brankas.ikon')}</div>
+          <div className="pon-pilih-ikon" role="listbox" aria-label={t('brankas.ikon')}>
+            {IKON_BRANKAS.map((satu) => (
+              <button
+                key={satu.id}
+                type="button"
+                role="option"
+                aria-selected={ikon === satu.id}
+                className={'pon-sel-ikon' + (ikon === satu.id ? ' aktif' : '')}
+                style={
+                  ikon === satu.id
+                    ? { borderColor: warna, background: warna + '1A', color: warna }
+                    : undefined
+                }
+                onClick={() => setIkon(satu.id)}
+                title={satu.nama}
+              >
+                <satu.ikon size={20} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pon-kartu">
+          <div className="pon-bagian">{t('brankas.warna')}</div>
+          <div className="pon-pilih-warna" role="listbox" aria-label={t('brankas.warna')}>
+            {WARNA_BRANKAS.map((satu) => (
+              <button
+                key={satu.id}
+                type="button"
+                role="option"
+                aria-selected={warna === satu.nilai}
+                className={'pon-sel-warna' + (warna === satu.nilai ? ' aktif' : '')}
+                style={{ background: satu.nilai, color: warnaTeks(satu.nilai) }}
+                onClick={() => setWarna(satu.nilai)}
+                title={satu.nama}
+              >
+                {warna === satu.nilai ? <Ikon ikon={IKON.centang} size={14} /> : null}
+              </button>
+            ))}
+          </div>
         </div>
 
         {mode === 'ubah' && onHapus ? (

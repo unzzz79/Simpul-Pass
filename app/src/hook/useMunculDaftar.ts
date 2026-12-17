@@ -40,6 +40,8 @@ const SELEKTOR = [
   '.menu-kecil-isi .nav-item',
   '.monitor-baris',
   '.set-baris',
+  /* kartu pilih kategori: stagger + fade-up sama dengan daftar item */
+  '.daftar-kategori .kartu-kategori-pilih',
 ].join(', ')
 
 export function useMunculDaftar() {
