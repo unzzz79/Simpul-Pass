@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { IKON_BRANKAS, WARNA_BRANKAS, warnaTeks } from '../../lib/brankas-ikon'
 import { t } from '../../lib/bahasa'
 import { Ikon, IKON } from '../Ikon'
+import { useRiwayatLapis } from '../../hook/useRiwayatLapis'
+import { useSempit } from '../../hook/useSempit'
 
 type Props = {
   mode: 'baru' | 'ubah'
@@ -40,6 +42,16 @@ export function LembarBrankasBaru({
   useEffect(() => {
     isian.current?.focus()
   }, [])
+
+  /*
+   * Tombol BACK Android harus menutup lembar ini, bukan keluar aplikasi.
+   *
+   * Komponen ini sebelumnya tidak terdaftar di tumpukan riwayat. Terukur:
+   * setelah "Brankas baru" dibuka, `history.back()` tidak menutup apa pun dan
+   * hanya memunculkan kabar "tekan kembali sekali lagi".
+   */
+  const sempit = useSempit()
+  useRiwayatLapis({ buka: sempit, onTutup })
 
   const bersih = nama.trim()
   const kembar = ada.some((b) => b.toLowerCase() === bersih.toLowerCase() && b !== awal?.nama)

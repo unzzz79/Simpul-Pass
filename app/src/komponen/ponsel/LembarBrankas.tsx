@@ -1,4 +1,6 @@
 import { Ikon, IKON } from '../Ikon'
+import { ikonBrankas, warnaBrankas } from '../../lib/brankas-ikon'
+import { LogoPadat } from '../LogoPadat'
 import { t } from '../../lib/bahasa'
 
 /**
@@ -10,6 +12,7 @@ import { t } from '../../lib/bahasa'
 export function LembarBrankas({
   terbuka,
   daftar,
+  gaya,
   aktif,
   jumlah,
   onTutup,
@@ -20,6 +23,8 @@ export function LembarBrankas({
 }: {
   terbuka: boolean
   daftar: string[]
+  /** rupa brankas: nama -> ikon + warna (sama dengan Sidebar desktop) */
+  gaya: Record<string, { ikon: string; warna: string }>
   aktif: string | null
   jumlah: (nama: string) => number
   onTutup: () => void
@@ -49,8 +54,8 @@ export function LembarBrankas({
             onTutup()
           }}
         >
-          <span className="pon-brankas-ikon">
-            <Ikon ikon={IKON.simpul} size={15} />
+          <span className="pon-brankas-ikon pon-brankas-ikon-semua">
+            <LogoPadat size={15} />
           </span>
           <span className="pon-brankas-teks">
             <span className="pon-brankas-nama">{t('nav.semua')}</span>
@@ -60,7 +65,10 @@ export function LembarBrankas({
           </span>
         </button>
 
-        {daftar.map((b) => (
+        {daftar.map((b) => {
+          const Simbol = ikonBrankas(gaya[b]?.ikon)
+          const w = warnaBrankas(gaya[b]?.warna)
+          return (
           <button
             key={b}
             className={'pon-brankas-baris' + (aktif === b ? ' aktif' : '')}
@@ -69,8 +77,11 @@ export function LembarBrankas({
               onTutup()
             }}
           >
-            <span className="pon-brankas-ikon">
-              <Ikon ikon={IKON.perisai} size={15} />
+            <span
+              className="pon-brankas-ikon"
+              style={{ background: w + '1A', color: w }}
+            >
+              <Simbol size={15} strokeWidth={1.9} />
             </span>
             <span className="pon-brankas-teks">
               <span className="pon-brankas-nama">{b}</span>
@@ -106,7 +117,8 @@ export function LembarBrankas({
               <Ikon ikon={IKON.pensil} size={15} />
             </span>
           </button>
-        ))}
+          )
+        })}
 
         <button
           className="pon-pop-baru"

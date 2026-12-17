@@ -17,7 +17,7 @@ type Props = {
  */
 export function DukungPonsel({ onTutup }: Props) {
   return (
-    <div className="pon-lembar-penuh" role="dialog" aria-modal="true" aria-label={t('dukung.judul')}>
+    <div className="pon-dukung-halaman" role="region" aria-label={t('dukung.judul')}>
       {/*
         Kepala ini disembunyikan di ponsel: kepala aplikasi sudah menampilkan
         "Dukung SIMPUL". Kalau dibiarkan, judulnya dobel dan panah kembali

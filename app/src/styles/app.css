@@ -8505,3 +8505,41 @@ html {
     font-size: 24px;
   }
 }
+
+/* ---------- papan ketik menutupi tombol (layar kunci) ----------
+   Gerbang menulis `--papan-tinggi` dari selisih tinggi jendela dan
+   `visualViewport` saat papan muncul, lalu menandai `data-papan="buka"`.
+   Di sini wadah layar kunci dipendekkan sebesar papan, sehingga isinya
+   (termasuk tombol "Lanjutkan") ikut naik dan bisa langsung ditekan tanpa
+   menggeser layar. Hanya berlaku di ponsel. */
+@media (max-width: 700px) {
+  html[data-papan='buka'] .layar-kunci {
+    bottom: var(--papan-tinggi, 0px);
+  }
+
+  html[data-papan='buka'] .buka {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    align-content: start;
+  }
+
+  /* kepala & padding berlebih disembunyikan supaya isi tetap muat */
+  html[data-papan='buka'] .buka h1 {
+    margin-top: 0;
+  }
+
+  /* halaman Dukungan: ikut alur .kolom-penuh, bukan lembar penuh */
+  .pon-dukung-halaman {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .pon-dukung-halaman .pon-lembar-isi {
+    flex: 1;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* ---------- AutofillService (Android) ----------
+   Tidak ada aturan CSS - pendaftaran ada di Kotlin & AndroidManifest. */

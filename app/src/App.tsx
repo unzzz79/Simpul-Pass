@@ -779,7 +779,15 @@ export default function App() {
           </div>
         )}
 
-        {layar === 'dukungan' && <DukungPonsel onTutup={() => setLayar('brankas')} />}
+        {layar === 'dukungan' && (
+          <div className="kolom-penuh">
+            {/* Sebelumnya lembar ini position:fixed inset:0, jadi menutupi
+                kepala ponsel - judul halaman, tombol kunci, dan tema hilang.
+                Sekarang ia halaman biasa di dalam .isi, sama seperti Monitor
+                dan Sampah, sehingga kepala tetap terlihat. */}
+            <DukungPonsel onTutup={() => setLayar('brankas')} />
+          </div>
+        )}
 
         {layar === 'buat' && (
           <div className="kolom-penuh">
@@ -1007,6 +1015,7 @@ export default function App() {
       <LembarBrankas
         terbuka={lembarBrankas}
         daftar={vault.brankas}
+        gaya={vault.gayaBrankas}
         aktif={brankasAktif}
         jumlah={(nama) => vault.items.filter((i) => i.brankas === nama).length}
         onTutup={() => setLembarBrankas(false)}

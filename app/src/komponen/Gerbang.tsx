@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useRiwayatLapis } from '../hook/useRiwayatLapis'
+import { useSempit } from '../hook/useSempit'
 import * as jb from '../jembatan'
 import { sidikBuka, sidikSiap } from '../lib/sidik'
 import { t } from '../lib/bahasa'
@@ -89,6 +91,59 @@ export function Gerbang({ mode, onKirim, onPulih, onPulihBaru, onBersih, galat, 
       setPulihTutup(false)
     }, 180)
   }
+
+  const sempit = useSempit()
+
+  /*
+   * Tombol BACK Android di panel pemulihan: mundur satu langkah, bukan
+   * membeku. Sebelumnya panel ini tidak terdaftar di tumpukan riwayat, jadi
+   * back tidak melakukan apa pun dan pengguna terpaksa menekan tautan
+   * "Kembali ke halaman login" dengan jari.
+   *
+   * Langkah kunci (setelah frasa cocok) dianggap satu lapis tersendiri:
+   * back pertama kembali ke isian frasa, back berikutnya menutup panel.
+   */
+  useRiwayatLapis({
+    buka: sempit && pulih,
+    onTutup: () => {
+      if (langkahPulih === 'kunci') {
+        setLangkahPulih('frasa')
+        return
+      }
+      tutupPulih()
+    },
+  })
+
+  /*
+   * Papan ketik Android menutupi tombol "Lanjutkan".
+   *
+   * WebView tidak selalu mengecilkan tinggi tata letak saat papan muncul.
+   * `visualViewport` memberi tinggi yang benar-benar terlihat, jadi selisihnya
+   * (tinggi jendela - tinggi terlihat) adalah tinggi papan. Angka itu dipasang
+   * sebagai `--papan-tinggi`; CSS memakainya untuk menambah padding bawah
+   * layar buka sehingga isinya terdorong naik secukupnya dan tombol bisa
+   * langsung ditekan tanpa menggeser layar dulu.
+   */
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const atur = () => {
+      const buka = window.innerHeight - vv.height - vv.offsetTop
+      const tinggi = Math.max(0, Math.round(buka))
+      document.documentElement.style.setProperty('--papan-tinggi', tinggi + 'px')
+      if (tinggi > 80) document.documentElement.dataset.papan = 'buka'
+      else delete document.documentElement.dataset.papan
+    }
+    vv.addEventListener('resize', atur)
+    vv.addEventListener('scroll', atur)
+    atur()
+    return () => {
+      vv.removeEventListener('resize', atur)
+      vv.removeEventListener('scroll', atur)
+      document.documentElement.style.removeProperty('--papan-tinggi')
+      delete document.documentElement.dataset.papan
+    }
+  }, [])
 
   return (
     <div className="buka">
