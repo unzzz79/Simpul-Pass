@@ -8543,3 +8543,34 @@ html {
 
 /* ---------- AutofillService (Android) ----------
    Tidak ada aturan CSS - pendaftaran ada di Kotlin & AndroidManifest. */
+
+/* ---------- sunting item: tombol Simpan di kepala (ponsel) ----------
+   Permintaan Kaka: footing "Batal" + "Simpan" dihapus, Simpan pindah ke
+   pojok kanan kepala. Hanya berlaku di ponsel; desktop tetap memakai kaki
+   formulir seperti semula. */
+.simpan-kepala {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .modal.modal-item .modal-kepala .simpan-kepala {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    height: 34px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--aksen-latar);
+    color: var(--di-aksen);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* dua tombol bawah dibuang di ponsel */
+  .modal.modal-item .kaki-form {
+    display: none;
+  }
+}

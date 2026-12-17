@@ -124,30 +124,12 @@ export function KartuItem({
    * peramban.
    */
   /*
-   * Tombol BACK perangkat: niat keluar yang TEGAS.
-   *
-   * Sengaja TIDAK memakai `kembali()` yang menampilkan konfirmasi. Kalau back
-   * juga menanyakan "buang perubahan?", pemakaian berikut terjadi:
-   *
-   *   back -> popup muncul | back -> popup tertutup | back -> popup muncul lagi
-   *
-   * berulang tanpa ujung, dan kartu tidak pernah bisa ditinggalkan. Dengan
-   * membuang langsung, urutannya lurus: back menutup kartu, back menutup
-   * detail, back memberi kabar di daftar. Tombol Batal dan panah di layar tetap
-   * menanyakan konfirmasi seperti biasa - di situ pengguna memang sedang
-   * menyentuh formulirnya.
+   * Tombol BACK perangkat menempuh jalan yang SAMA dengan panah/Batal:
+   * kalau ada isian berubah, popup "Buang perubahan?" muncul lebih dulu.
+   * Sebelumnya back membuang langsung tanpa bertanya - Kaka menganggap itu
+   * tidak konsisten: tombol Batal bertanya, tombol navigasi tidak.
    */
-  const keluarBack = useCallback(() => {
-    if (langkah === 'form' && !awal?.id) {
-      setKotor(false)
-      setLangkah('kategori')
-      return
-    }
-    setKotor(false)
-    tutupHalus()
-  }, [langkah, awal, tutupHalus])
-
-  useRiwayatLapis({ buka: sempit, onTutup: keluarBack })
+  useRiwayatLapis({ buka: sempit, onTutup: kembali })
 
   const judul =
     langkah === 'kategori'
@@ -176,6 +158,25 @@ export function KartuItem({
             <Ikon ikon={IKON.kiri} size={17} />
           </button>
           <h3>{judul}</h3>
+
+          {/*
+            Tombol Simpan pindah ke pojok kanan kepala (permintaan Kaka,
+            ponsel saja). Di desktop tombol ini disembunyikan dan kaki
+            formulir di bawah tetap seperti semula.
+            `form` menghubungkan tombol ini ke <form> di IsiForm tanpa
+            perlu mengoper ref.
+          */}
+          {langkah === 'form' && (
+            <button
+              className="simpan-kepala"
+              type="submit"
+              form="form-item"
+              aria-label={t('umum.simpan')}
+              title={t('umum.simpan')}
+            >
+              {t('umum.simpan')}
+            </button>
+          )}
         </div>
 
         <div

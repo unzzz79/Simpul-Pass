@@ -185,6 +185,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
 
   return (
     <form
+      id="form-item"
       className="form-grid"
       aria-hidden={nonaktif ? true : undefined}
       onSubmit={async (e) => {

@@ -108,53 +108,84 @@ function selaraskan() {
   }, 0)
 }
 
+/**
+ * Satu-satunya pintu penanganan tombol BACK.
+ *
+ * Dipanggil dari dua tempat:
+ *  - `popstate` (desktop / jalur riwayat biasa)
+ *  - jembatan native `__simpulBack` (Android: MainActivity memanggil
+ *    `evaluateJavascript` saat tombol back ditekan, TIDAK memakai riwayat).
+ *
+ * Mengembalikan `true` bila back sudah ditangani di sini (lapisan ditutup atau
+ * kabar "tekan kembali sekali lagi" muncul), `false` bila back harus
+ * diteruskan ke penanganan bawaan (desktop tanpa lapisan).
+ */
+function menekanBack(): boolean {
+  const atas = tumpukan[tumpukan.length - 1]
+
+  if (atas) {
+    /*
+     * Setiap back yang menutup lapisan MENETRALKAN hitungan keluar. Tanpa ini,
+     * back yang menutup lapisan ikut terhitung sebagai tekanan pertama
+     * "tekan kembali sekali lagi", sehingga tekanan berikutnya di dasar
+     * aplikasi langsung menutup aplikasi - padahal pengguna baru menutup satu
+     * lapisan.
+     */
+    backTerakhir = 0
+    atas.tutup()
+    /*
+     * Bila lapisan TETAP terbuka setelah back (mis. muncul konfirmasi "buang
+     * perubahan?"), entri penandanya sudah habis. `selaraskan` memasangnya
+     * kembali - tetapi hanya kalau lapisan itu memang masih terdaftar.
+     */
+    selaraskan()
+    return true
+  }
+
+  /*
+   * TIDAK ada lapisan: back di dasar aplikasi.
+   *
+   * Di Android back di sini TIDAK boleh langsung menutup aplikasi. Tekanan
+   * pertama hanya memberi tahu; tekanan kedua dalam 2 detik yang benar-benar
+   * keluar.
+   */
+  if (!diAndroid()) return false
+
+  const sekarang = Date.now()
+  if (sekarang - backTerakhir < JEDA_KELUAR) {
+    keluarAplikasi()
+    return true
+  }
+
+  backTerakhir = sekarang
+  kabar(t('kabar.keluar'), 'biasa')
+  selaraskan()
+  return true
+}
+
 /** Pendengar dipasang sekali saja untuk seluruh aplikasi. */
 let terpasang = false
 function pasangSekali() {
   if (terpasang) return
   terpasang = true
   window.addEventListener('popstate', () => {
-    const atas = tumpukan[tumpukan.length - 1]
-
-    if (atas) {
-      /*
-       * Setiap back yang menutup lapisan MENETRALKAN hitungan keluar. Tanpa ini,
-       * back yang menutup lapisan ikut terhitung sebagai tekanan pertama
-       * "tekan kembali sekali lagi", sehingga tekanan berikutnya di dasar
-       * aplikasi langsung menutup aplikasi - padahal pengguna baru menutup satu
-       * lapisan.
-       */
-      backTerakhir = 0
-      atas.tutup()
-      /*
-       * Bila lapisan TETAP terbuka setelah back (mis. muncul konfirmasi "buang
-       * perubahan?"), entri penandanya sudah habis. `selaraskan` memasangnya
-       * kembali - tetapi hanya kalau lapisan itu memang masih terdaftar.
-       */
-      selaraskan()
-      return
-    }
-
-    /*
-     * TIDAK ada lapisan: back di dasar aplikasi.
-     *
-     * Di Android back di sini TIDAK boleh langsung menutup aplikasi. Tekanan
-     * pertama hanya memberi tahu; tekanan kedua dalam 2 detik yang benar-benar
-     * keluar. Penanda dipasang lagi supaya tekanan berikutnya tetap
-     * tertangkap, bukan jatuh ke penanganan bawaan Tauri.
-     */
-    if (!diAndroid()) return
-
-    const sekarang = Date.now()
-    if (sekarang - backTerakhir < JEDA_KELUAR) {
-      keluarAplikasi()
-      return
-    }
-
-    backTerakhir = sekarang
-    kabar(t('kabar.keluar'), 'biasa')
-    selaraskan()
+    menekanBack()
   })
+
+  /*
+   * Jembatan untuk tombol BACK Android.
+   *
+   * TauriActivity menyetel `handleBackNavigation = false`; AppPlugin bawaan
+   * Tauri lalu memanggil `webView.goBack()` hanya SELAMA ada entri riwayat,
+   * dan begitu entri habis ia menyerahkan back ke Activity -> finish() ->
+   * aplikasi tertutup. Itu yang dilaporkan Kaka setelah keluar dari sunting:
+   * layar detail masih terbuka, tetapi back menutup aplikasi.
+   *
+   * MainActivity sekarang mencegat back lebih dulu dan memanggil fungsi ini.
+   * Dengan begitu penutupan lapisan tidak bergantung pada hitungan riwayat
+   * sama sekali.
+   */
+  ;(window as unknown as { __simpulBack?: () => boolean }).__simpulBack = menekanBack
 }
 
 export type LapisRiwayat = {
