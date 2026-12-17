@@ -7465,8 +7465,22 @@ textarea.galat-medan:focus {
 
 /* ---------- peralihan kembali ke daftar ----------
    Kanvas punya animasi masuk; tanpa pasangan, kembali ke daftar terasa
-   melompat. Keduanya sama-sama 260 ms dan kurvanya sama. */
+   melompat. Keduanya sama-sama 260 ms dan kurvanya sama.
 
+   PENTING: `transform` sengaja TIDAK dipakai di sini, hanya opacity.
+   `fill: both` membuat keadaan akhir keyframes menempel selamanya, dan
+   `.jendela > .isi` membungkus SELURUH isi termasuk daftar item. Transform
+   apa pun di sana - termasuk `scale(0.995)` di awal - mempromosikan elemen
+   ini jadi LAPISAN KOMPOSIT yang isinya di-cache.
+
+   Akibatnya nyata dan sudah dilaporkan Kaka: setelah membuka item lalu
+   kembali, baris yang jadi `.aktif` hanya menampilkan garis tepi dan titik
+   biru - LATAR BIRUNYA belum terlukis sampai daftar digulir. Perubahan gaya
+   anak di dalam lapisan ber-cache memang baru dipaksa lukis ulang saat ada
+   gulir. Terukur: `.isi` menyisakan `transform: matrix(1,0,0,1,0,0)`.
+
+   Dengan opacity murni, tidak ada lapisan yang dibentuk dan tidak ada cache
+   yang perlu dibatalkan. */
 .jendela > .isi,
 .jendela > .header {
   animation: balik-daftar 220ms cubic-bezier(.2,.8,.3,1) both;
@@ -7475,11 +7489,9 @@ textarea.galat-medan:focus {
 @keyframes balik-daftar {
   from {
     opacity: 0;
-    transform: scale(0.995);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
@@ -8400,22 +8412,22 @@ html {
   }
 
   .baris .tile {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
   }
 
-  /* ikon di dalam kotak 50px: ukuran aslinya 16px, terlalu kecil kalau dibiarkan
-     relatif - dinaikkan supaya sepadan dengan kotaknya */
+  /* Ikon di dalam kotak 40px. Ukuran aslinya 16px terlalu kecil kalau
+     dibiarkan, jadi dinaikkan sepadan (rasio sama seperti waktu kotaknya 50). */
   .baris .tile svg {
-    width: 26px;
-    height: 26px;
+    width: 21px;
+    height: 21px;
   }
 
-  /* favicon/gambar unggahan di dalam tile 50px */
+  /* favicon/gambar unggahan di dalam tile 40px */
   .baris .tile img {
-    width: 38px !important;
-    height: 38px !important;
+    width: 30px !important;
+    height: 30px !important;
   }
 
   .baris .nama {
