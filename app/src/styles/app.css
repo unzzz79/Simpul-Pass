@@ -5800,7 +5800,8 @@ textarea.galat-medan:focus {
   .pon-halaman-judul {
     display: flex;
     align-items: center;
-    font-size: 20px;
+    /* 24px: permintaan Kaka untuk SEMUA judul halaman ponsel */
+    font-size: 24px;
     font-weight: 720;
     letter-spacing: -0.02em;
     color: var(--teks);
@@ -8446,5 +8447,30 @@ html {
    */
   .baris:hover {
     background: transparent;
+  }
+
+  /* ---------------------------------------------------------------
+   * JUDUL HALAMAN - 24px. Permintaan Kaka: "Untuk judul halaman seperti
+   * settings, monitor, donate, brankas baru, Sunting item gunakan 24".
+   *
+   * Ada DUA jenis elemen berbeda yang jadi judul halaman di ponsel:
+   *
+   *   a. `.pon-halaman-judul` - kepala ponsel saat modus halaman.
+   *      Dipakai Monitor, Setelan, Dukung (tab bawah). Nilainya diatur di
+   *      aturan aslinya (lihat di atas blok ini).
+   *   b. `.pon-lembar-kepala h2` - kepala LEMBAR penuh: Brankas baru,
+   *      Dukung. Lembar ini tidak memakai kepala ponsel.
+   *   c. `.modal.modal-item .modal-kepala h3` - kepala kartu item
+   *      (pilih kategori, item baru, Sunting item).
+   *
+   * Ketiganya disamakan supaya judul halaman terasa satu keluarga. Semua di
+   * dalam media ponsel, jadi desktop tetap 20/22/17.
+   */
+  .pon-lembar-kepala h2 {
+    font-size: 24px;
+  }
+
+  .modal.modal-item .modal-kepala h3 {
+    font-size: 24px;
   }
 }
