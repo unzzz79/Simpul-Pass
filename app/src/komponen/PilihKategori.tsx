@@ -139,7 +139,7 @@ export function IsiKategori({ onPilih }: { onPilih: (kategori: string) => void }
    * hanya saja satu kolom.
    */
   return (
-    <div className="daftar-kategori">
+    <div className="daftar-kategori daftar-kategori-ponsel">
       {URUTAN.map((grup) => {
         const isi = KATEGORI_BARU.filter((k) => k.kelompok === grup)
         if (!isi.length) return null

@@ -40,8 +40,9 @@ const SELEKTOR = [
   '.menu-kecil-isi .nav-item',
   '.monitor-baris',
   '.set-baris',
-  /* kartu pilih kategori: stagger + fade-up sama dengan daftar item */
-  '.daftar-kategori .kartu-kategori-pilih',
+  /* kartu pilih kategori PONSEL: stagger + fade-up sama dengan daftar item;
+     kelas -ponsel hanya dipasang di cabang sempit supaya desktop tetap diam */
+  '.daftar-kategori-ponsel .kartu-kategori-pilih',
 ].join(', ')
 
 export function useMunculDaftar() {
