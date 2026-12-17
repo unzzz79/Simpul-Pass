@@ -123,7 +123,31 @@ export function KartuItem({
    * back perangkat, dan menambah entri riwayat hanya akan mengotori riwayat
    * peramban.
    */
-  useRiwayatLapis({ buka: sempit, onTutup: kembali })
+  /*
+   * Tombol BACK perangkat: niat keluar yang TEGAS.
+   *
+   * Sengaja TIDAK memakai `kembali()` yang menampilkan konfirmasi. Kalau back
+   * juga menanyakan "buang perubahan?", pemakaian berikut terjadi:
+   *
+   *   back -> popup muncul | back -> popup tertutup | back -> popup muncul lagi
+   *
+   * berulang tanpa ujung, dan kartu tidak pernah bisa ditinggalkan. Dengan
+   * membuang langsung, urutannya lurus: back menutup kartu, back menutup
+   * detail, back memberi kabar di daftar. Tombol Batal dan panah di layar tetap
+   * menanyakan konfirmasi seperti biasa - di situ pengguna memang sedang
+   * menyentuh formulirnya.
+   */
+  const keluarBack = useCallback(() => {
+    if (langkah === 'form' && !awal?.id) {
+      setKotor(false)
+      setLangkah('kategori')
+      return
+    }
+    setKotor(false)
+    tutupHalus()
+  }, [langkah, awal, tutupHalus])
+
+  useRiwayatLapis({ buka: sempit, onTutup: keluarBack })
 
   const judul =
     langkah === 'kategori'
@@ -172,7 +196,19 @@ export function KartuItem({
                   awal ?? jb.itemKosong(kategori || 'login', brankasAwal ?? brankasList[0] ?? '')
                 }
                 brankasList={brankasList}
-                onTutup={tutup}
+                /*
+                 * Batal di formulir memakai `kembali`, BUKAN `tutup`.
+                 *
+                 * `tutup` selalu menutup seluruh kartu. Untuk item baru, itu
+                 * melewati langkah kategori: konfirmasi "buang isian" lalu
+                 * langsung kembali ke daftar. Alur yang diminta Kaka:
+                 *
+                 *   buat item > batal > popup > KATEGORI > daftar
+                 *
+                 * `kembali` sudah tahu bedanya: item baru mundur ke kategori,
+                 * item lama langsung keluar kartu.
+                 */
+                onTutup={kembali}
                 onSimpan={onSimpan}
                 onKotor={setKotor}
               />
@@ -194,8 +230,13 @@ export function KartuItem({
               setTanya(null)
               setLangkah('kategori')
             } else {
+              /*
+               * Tutup beranimasi, bukan `onTutup` langsung: kartu memudar keluar
+               * 160 ms seperti jalur Batal biasa, jadi tiga jalan keluar
+               * (panah, Batal, konfirmasi) terasa sama.
+               */
               setTanya(null)
-              onTutup()
+              tutupHalus()
             }
           }}
           onTutup={() => setTanya(null)}

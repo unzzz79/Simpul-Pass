@@ -64,12 +64,16 @@ let backTerakhir = 0
 /**
  * Apakah perangkat ini Android/WebView.
  *
- * Hanya di sini penjaga keluar dipasang. Di desktop tidak ada tombol back
- * perangkat, dan menaruh entri riwayat tambahan hanya mengotori riwayat
- * peramban.
+ * Jembatan native (`SimpulKeluar`, dipasang `MainActivity.kt` lewat
+ * `addJavascriptInterface`) adalah bukti POSITIF bahwa kita berjalan di dalam
+ * aplikasi Android. Ini dipakai lebih dulu, karena menebak lewat
+ * `navigator.userAgent` rapuh: WebView bisa dikonfigurasi memakai UA lain, dan
+ * kalau tebakannya salah, penjaga back mati - lalu WebView menyerahkan back ke
+ * `WryActivity`, yang menutup aplikasi begitu `canGoBack()` bernilai false.
  */
 function diAndroid() {
-  return /Android/i.test(navigator.userAgent)
+  const jembatan = (window as unknown as { SimpulKeluar?: unknown }).SimpulKeluar
+  return !!jembatan || /Android/i.test(navigator.userAgent)
 }
 
 /** Minta aplikasi benar-benar ditutup lewat jembatan native. */
@@ -113,6 +117,14 @@ function pasangSekali() {
     const atas = tumpukan[tumpukan.length - 1]
 
     if (atas) {
+      /*
+       * Setiap back yang menutup lapisan MENETRALKAN hitungan keluar. Tanpa ini,
+       * back yang menutup lapisan ikut terhitung sebagai tekanan pertama
+       * "tekan kembali sekali lagi", sehingga tekanan berikutnya di dasar
+       * aplikasi langsung menutup aplikasi - padahal pengguna baru menutup satu
+       * lapisan.
+       */
+      backTerakhir = 0
       atas.tutup()
       /*
        * Bila lapisan TETAP terbuka setelah back (mis. muncul konfirmasi "buang

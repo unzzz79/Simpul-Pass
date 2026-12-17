@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../lib/bahasa'
+import { useRiwayatLapis } from '../hook/useRiwayatLapis'
+import { useSempit } from '../hook/useSempit'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -24,11 +26,23 @@ export function Konfirmasi({ judul, pesan, teksYa, bahaya, onYa, onTutup }: Prop
   }
 
   const lanjut = async () => {
-    setSibuk(true)
-    await onYa()
-    setSibuk(false)
-    tutup()
-  }
+      setSibuk(true)
+      await onYa()
+      setSibuk(false)
+      tutup()
+    }
+
+    /*
+     * Konfirmasi adalah LAPISAN RIWAYAT tersendiri.
+     *
+     * Tanpa pendaftaran ini, tombol BACK Android saat popup konfirmasi terbuka
+     * menutup lapisan DI BAWAHNYA (kartu sunting), bukan popup-nya. Gejalanya
+     * membingungkan: back seperti tidak berfungsi, atau justru membuang semua
+     * yang sedang dikerjakan. Dengan mendaftar di sini, satu tekanan back
+     * menutup popup saja - sama seperti tombol Batal di dalamnya.
+     */
+    const sempit = useSempit()
+  useRiwayatLapis({ buka: sempit, onTutup: tutup })
 
   /* Portal ke body: .halaman memakai animasi yang menyisakan transform,
      dan transform apa pun membuat position:fixed mengikuti elemen itu —

@@ -3463,7 +3463,13 @@ svg.lucide {
 
 .kartu-konfirmasi {
   width: 420px;
-  max-width: 100%;
+  /* `max-width: 100%` TIDAK bekerja di sini: induknya grid dengan
+     `place-items: center`, dan track grid-nya selebar max-content, sehingga
+     100% ikut menjadi 420px dan tidak membatasi apa pun. Terukur: kartu 420px
+     di layar 390px - sisi kanannya keluar layar dan tombol "Lanjutkan"
+     terpotong. `min()` dengan 100vw membuat batasnya benar-benar mengacu ke
+     lebar layar. */
+  max-width: min(420px, calc(100vw - 48px));
   display: grid;
   gap: var(--jarak-3);
   padding: 20px;
@@ -8260,6 +8266,19 @@ html {
    */
   .tirai:has(.modal-item) {
     z-index: 61;
+  }
+
+  /*
+   * Tirai konfirmasi WAJIB di atas kartu sunting.
+   *
+   * `.tirai-brankas` z-index 60, sedangkan kartu formulir item 61 (lihat blok
+   * tepat di atas). Akibatnya popup "Buang perubahan?" MUNCUL tapi tertutup
+   * rapat oleh kartu sunting - di layar tidak terjadi apa pun saat tombol
+   * Batal atau panah kembali ditekan. Terukur: elemen yang menang di titik
+   * tengah layar waktu itu tetap isi kartu, bukan tombol konfirmasi.
+   */
+  .tirai-brankas {
+    z-index: 70;
   }
 }
 
