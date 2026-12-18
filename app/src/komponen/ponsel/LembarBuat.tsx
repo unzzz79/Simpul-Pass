@@ -34,7 +34,8 @@ export function LembarBuat({
 
         <button className="pon-lembar-aksi" onClick={onItem}>
           <span className="pon-lembar-ikon">
-            <Ikon ikon={IKON.dokumen} size={17} />
+            {/* 21px supaya sepadan dengan ikon daftar item (kotak 40px) */}
+            <Ikon ikon={IKON.dokumen} size={21} />
           </span>
           <span className="pon-lembar-teks">
             <span className="pon-lembar-judul">{t('pon.buat.item')}</span>
@@ -45,7 +46,7 @@ export function LembarBuat({
 
         <button className="pon-lembar-aksi" onClick={onBrankas}>
           <span className="pon-lembar-ikon">
-            <Ikon ikon={IKON.perisai} size={17} />
+            <Ikon ikon={IKON.perisai} size={21} />
           </span>
           <span className="pon-lembar-teks">
             <span className="pon-lembar-judul">{t('pon.buat.brankas')}</span>
