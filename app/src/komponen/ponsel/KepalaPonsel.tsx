@@ -92,9 +92,9 @@ export function KepalaPonsel({
             }
           >
             {ikonVault ? (
-              <Ikon ikon={ikonBrankas(ikonVault)} size={22} />
+              <Ikon ikon={ikonBrankas(ikonVault)} size={21} />
             ) : (
-              <LogoPadat size={22} />
+              <LogoPadat size={21} />
             )}
           </span>
           <span className="pon-identitas-teks">

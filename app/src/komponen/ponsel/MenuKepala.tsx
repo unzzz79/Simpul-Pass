@@ -123,26 +123,29 @@ export function MenuKepala(props: Props) {
                 {props.saring && <span className="menu-tanda" />}
                 <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
               </button>
-              {bukaSaring && (
-                <div className="sub-menu" role="group">
-                  {SUB_SARING.map((p) => (
-                    <button
-                      key={p.nilai}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={props.saring === p.nilai}
-                      className={props.saring === p.nilai ? 'dipilih' : ''}
-                      onClick={() => {
-                        props.onSaring(props.saring === p.nilai ? null : p.nilai)
-                        tutup()
-                      }}
-                    >
-                      {t(p.judul)}
-                      {props.saring === p.nilai && <Ikon ikon={IKON.centang} size={15} />}
-                    </button>
-                  ))}
+              <div className={'sub-wadah' + (bukaSaring ? ' buka' : '')} aria-hidden={!bukaSaring}>
+                <div className="sub-luar">
+                  <div className="sub-menu" role="group">
+                    {SUB_SARING.map((p) => (
+                      <button
+                        key={p.nilai}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={props.saring === p.nilai}
+                        tabIndex={bukaSaring ? 0 : -1}
+                        className={props.saring === p.nilai ? 'dipilih' : ''}
+                        onClick={() => {
+                          props.onSaring(props.saring === p.nilai ? null : p.nilai)
+                          tutup()
+                        }}
+                      >
+                        {t(p.judul)}
+                        {props.saring === p.nilai && <Ikon ikon={IKON.centang} size={15} />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
 
               <button
                 type="button"
@@ -158,29 +161,32 @@ export function MenuKepala(props: Props) {
                 {t('menu.urut')}
                 <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
               </button>
-              {bukaUrut && (
-                <div className="sub-menu" role="group">
-                  {([
-                    { naik: true, label: 'A-Z' },
-                    { naik: false, label: 'Z-A' },
-                  ] as const).map((o) => (
-                    <button
-                      key={o.label}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={props.urutNaik === o.naik}
-                      className={props.urutNaik === o.naik ? 'dipilih' : ''}
-                      onClick={() => {
-                        if (props.urutNaik !== o.naik) props.onBalikUrut()
-                        tutup()
-                      }}
-                    >
-                      {o.label}
-                      {props.urutNaik === o.naik && <Ikon ikon={IKON.centang} size={15} />}
-                    </button>
-                  ))}
+              <div className={'sub-wadah' + (bukaUrut ? ' buka' : '')} aria-hidden={!bukaUrut}>
+                <div className="sub-luar">
+                  <div className="sub-menu" role="group">
+                    {([
+                      { naik: true, label: 'A-Z' },
+                      { naik: false, label: 'Z-A' },
+                    ] as const).map((o) => (
+                      <button
+                        key={o.label}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={props.urutNaik === o.naik}
+                        tabIndex={bukaUrut ? 0 : -1}
+                        className={props.urutNaik === o.naik ? 'dipilih' : ''}
+                        onClick={() => {
+                          if (props.urutNaik !== o.naik) props.onBalikUrut()
+                          tutup()
+                        }}
+                      >
+                        {o.label}
+                        {props.urutNaik === o.naik && <Ikon ikon={IKON.centang} size={15} />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
 
               {!props.pilihMode && (
                 <button
