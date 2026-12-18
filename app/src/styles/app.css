@@ -6656,6 +6656,8 @@ textarea.galat-medan:focus {
     background: var(--aksen-muda);
     color: var(--aksen-teks);
     flex: none;
+    /* garis tepi dalam seperti `.tile` di daftar item (Kaka, 18 Des 2026) */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
   }
 
   .pon-brankas-teks {
@@ -6807,7 +6809,13 @@ textarea.galat-medan:focus {
     margin-top: 4px;
     height: 38px;
     border: none;
-    border-radius: var(--sudut-kontrol);
+    /*
+     * Sudut konsentris: kartu brankas bersudut 21px (--sudut-kartu) dengan
+     * padding 8px, jadi sudut dalam = 21 - 8 = 13px (--sudut-panel). Dulu 8px
+     * (--sudut-kontrol) sehingga lengkungnya tidak sejajar dengan kartu.
+     * (Kaka, 18 Des 2026)
+     */
+    border-radius: var(--sudut-panel);
     background: var(--surface-2);
     color: var(--teks-2);
     font: inherit;
@@ -8937,16 +8945,16 @@ html {
   .menu-kepala .sub-menu {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     margin: 2px 0 4px;
-    padding: 4px;
+    padding: 6px;
     border-radius: 12px;
     background: var(--surface-2);
     /* isi ikut memudar & naik sedikit saat terbuka, tanpa bikin tinggi lompat */
     transform: translateY(-4px);
     transition: transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
-    /* 4 baris terlihat (4 x 40 + 3 x 2 + padding 8 = 174); sisanya digulir */
-    max-height: 174px;
+    /* 4 baris terlihat (4 x 40 + 3 x 4 + padding 12 = 184); sisanya digulir */
+    max-height: 184px;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -8964,9 +8972,28 @@ html {
 
   .menu-kepala .sub-menu button {
     height: 40px;
-    padding: 0 12px;
+    padding: 0 10px;
+    gap: 10px;
     font-size: 14px;
     color: var(--teks-2);
+  }
+
+  /* ikon kategori berwarna sesuai kategorinya; ikon filter status memakai
+     warna teks supaya seragam */
+  .menu-kepala .sub-menu button svg:first-child {
+    flex: none;
+    color: var(--teks-3);
+  }
+
+  .menu-kepala .sub-menu .sub-kat-ikon {
+    display: inline-flex;
+    flex: none;
+    /* warna ikon kategori ikut kategorinya; di tema gelap dicerahkan supaya
+       tidak tenggelam di atas --surface-2 */
+  }
+
+  :root[data-tema='gelap'] .menu-kepala .sub-menu .sub-kat-ikon {
+    filter: brightness(1.28);
   }
 
   .menu-kepala .sub-menu button.dipilih {
@@ -8978,16 +9005,13 @@ html {
     margin-left: auto;
   }
 
-  /* judul pemisah di dalam sub filter: "Kategori" */
-  .menu-kepala .sub-judul {
-    margin: 6px 8px 2px;
-    padding-top: 6px;
+  /* pemisah antara filter status dan daftar kategori (judul "Kategori"
+     dihapus atas permintaan Kaka, 18 Des 2026) */
+  .menu-kepala .sub-garis {
+    width: 100%;
+    margin: 4px 0;
+    border: none;
     border-top: 1px solid var(--garis);
-    font-size: 11.5px;
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--teks-3);
   }
 }
 

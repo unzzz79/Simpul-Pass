@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Ikon, IKON } from '../Ikon'
 import { namaKategori, t } from '../../lib/bahasa'
-import { KATEGORI_BARU, cariKategori } from '../../data/kategori'
+import { KATEGORI_BARU } from '../../data/kategori'
 import type { Saring } from '../DaftarItem'
 
 type Props = {
@@ -20,11 +20,15 @@ type Props = {
 }
 
 /** Urutan sub-filter sesuai permintaan Kaka (18 Des 2026). */
-const SUB_SARING: { nilai: Exclude<Saring, null>; judul: string }[] = [
-  { nilai: '2fa', judul: 'saring.2fa' },
-  { nilai: 'baruBaru', judul: 'saring.baru' },
-  { nilai: 'baru3', judul: 'saring.diubah' },
-  { nilai: 'passkey', judul: 'saring.passkey' },
+const SUB_SARING: {
+  nilai: Exclude<Saring, null>
+  judul: string
+  ikon: keyof typeof IKON
+}[] = [
+  { nilai: '2fa', judul: 'saring.2fa', ikon: 'perisai' },
+  { nilai: 'baruBaru', judul: 'saring.baru', ikon: 'tambah' },
+  { nilai: 'baru3', judul: 'saring.diubah', ikon: 'pensil' },
+  { nilai: 'passkey', judul: 'saring.passkey', ikon: 'kunciKecil' },
 ]
 
 /**
@@ -144,11 +148,12 @@ export function MenuKepala(props: Props) {
                           tutup()
                         }}
                       >
+                        <Ikon ikon={IKON[p.ikon]} size={16} />
                         {t(p.judul)}
                         {props.saring === p.nilai && <Ikon ikon={IKON.centang} size={15} />}
                       </button>
                     ))}
-                    <div className="sub-judul">{t('menu.kategori')}</div>
+                    <hr className="sub-garis" />
                     {KATEGORI_BARU.map((k) => {
                       const nilai = `kat:${k.id}` as const
                       return (
@@ -164,6 +169,9 @@ export function MenuKepala(props: Props) {
                             tutup()
                           }}
                         >
+                          <span className="sub-kat-ikon" style={{ color: k.warna }}>
+                            <k.ikon size={16} strokeWidth={1.9} />
+                          </span>
                           {namaKategori(k.id, k.nama)}
                           {props.saring === nilai && <Ikon ikon={IKON.centang} size={15} />}
                         </button>
