@@ -6793,9 +6793,10 @@ textarea.galat-medan:focus {
     left: 10px;
     width: min(280px, calc(100% - 20px));
     max-height: 58vh;
-    overflow-y: auto;
-    display: grid;
-    gap: 2px;
+    /* kartu tidak lagi menggulir sendiri; wadah dalam yang menggulir */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     padding: 8px;
     border: 1px solid var(--garis);
     border-radius: var(--sudut-kartu);
@@ -6803,6 +6804,28 @@ textarea.galat-medan:focus {
     box-shadow: 0 14px 32px color-mix(in srgb, #0b1220 26%, transparent);
     transform-origin: top left;
     animation: pon-pop-muncul 150ms cubic-bezier(0.22, 0.75, 0.3, 1);
+  }
+
+  /*
+   * Wadah gulir: baris brankas + New Vault. Padding bawah 10px memberi
+   * "napas" supaya baris terakhir tidak langsung menempel ke tepi kartu atau
+   * ke tombol saat bergulir (Kaka, 18 Des 2026). Padding atas 2px menjaga
+   * baris pertama tidak mepet garis tepi kartu.
+   */
+  .pon-pop-gulir {
+    display: grid;
+    gap: 2px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 10px;
+    scrollbar-width: none;
+  }
+
+  .pon-pop-gulir::-webkit-scrollbar {
+    display: none;
+    width: 0;
   }
 
   .pon-pop-baru {
@@ -6816,12 +6839,14 @@ textarea.galat-medan:focus {
      * (Kaka, 18 Des 2026)
      */
     border-radius: var(--sudut-panel);
-    background: var(--surface-2);
-    color: var(--teks-2);
+    /* 18 Des 2026: tombol New Vault jadi aksi utama - biru aksen, teks putih */
+    background: var(--aksen-latar);
+    color: var(--di-aksen);
     font: inherit;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
+    flex: none;
   }
 
   @keyframes pon-pop-muncul {

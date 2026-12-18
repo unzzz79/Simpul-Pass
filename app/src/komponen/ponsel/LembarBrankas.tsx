@@ -94,6 +94,14 @@ export function LembarBrankas({
         aria-label={t('nav.brankas')}
         onClick={(e) => e.stopPropagation()}
       >
+        {/*
+          Isi kartu (baris brankas + tombol New Vault) digulir BERSAMA dalam
+          satu wadah. Sebelumnya tombol New Vault di luar area gulir, jadi ia
+          "tertempel" di dasar kartu sementara daftar bergulir di belakangnya
+          (Kaka, 18 Des 2026). Kartu kini mengatur tinggi, wadah ini yang
+          menggulir.
+        */}
+        <div className="pon-pop-gulir">
         <button
           className={'pon-brankas-baris' + (aktif === null ? ' aktif' : '')}
           onClick={() => {
@@ -193,6 +201,7 @@ export function LembarBrankas({
         >
           {t('nav.brankas.baru')}
         </button>
+        </div>
       </div>
     </div>
   )
