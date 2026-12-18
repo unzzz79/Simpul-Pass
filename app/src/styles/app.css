@@ -9008,10 +9008,19 @@ html {
   }
 
   /*
-   * HANYA centang yang didorong ke kanan. Sebelumnya selektor `svg` tanpa
-   * kelas mengenai IKON KIRI juga, sehingga ikon terlempar ke kanan dan teks
-   * ikut bergeser - itulah "tidak rata kiri" (Kaka, 18 Des 2026).
+   * HANYA centang yang didorong ke kanan. Aturan `svg` di bawah mengenai
+   * IKON KIRI juga, sehingga ikon terlempar ke kanan dan teks ikut bergeser -
+   * itulah "tidak rata kiri" (Kaka, 18 Des 2026). Aturan lama dipertahankan
+   * lalu dibatalkan khusus ikon kiri lewat `:not(.cek)`.
    */
+  .menu-kepala .sub-menu button svg {
+    margin-left: auto;
+  }
+
+  .menu-kepala .sub-menu button svg:not(.cek) {
+    margin-left: 0;
+  }
+
   .menu-kepala .sub-menu button .cek {
     margin-left: auto;
   }
