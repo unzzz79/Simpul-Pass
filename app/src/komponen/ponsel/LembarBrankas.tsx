@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Ikon, IKON } from '../Ikon'
 import { ikonBrankas, warnaBrankas } from '../../lib/brankas-ikon'
 import { LogoPadat } from '../LogoPadat'
@@ -9,6 +10,14 @@ import { t } from '../../lib/bahasa'
  * Dibuka dari tombol identitas di kepala (nama brankas yang sedang dipakai),
  * karena di ponsel tidak ada sidebar tempat memilih brankas.
  */
+/**
+ * Lama tekan untuk memunculkan pensil (ms). 600 ms - Kaka setuju setelah
+ * menimbang 2 detik terasa lambat.
+ */
+const LAMA_TEKAN = 600
+/** Pensil bertahan selama ini setelah muncul (ms). */
+const LAMA_PENSIL = 3000
+
 export function LembarBrankas({
   terbuka,
   daftar,
@@ -34,9 +43,47 @@ export function LembarBrankas({
   /** Membuka dialog ubah nama/rupa brankas. */
   onUbah: (nama: string) => void
 }) {
+  /* nama brankas yang pensilnya sedang tampil; null = tidak ada */
+  const [pensil, setPensil] = useState<string | null>(null)
+  const tekan = useRef<number | null>(null)
+  const hilang = useRef<number | null>(null)
+  const baruTekanLama = useRef(false)
+
+  useEffect(() => {
+    if (!terbuka) {
+      setPensil(null)
+      if (tekan.current) window.clearTimeout(tekan.current)
+      if (hilang.current) window.clearTimeout(hilang.current)
+    }
+  }, [terbuka])
+
+  useEffect(
+    () => () => {
+      if (tekan.current) window.clearTimeout(tekan.current)
+      if (hilang.current) window.clearTimeout(hilang.current)
+    },
+    [],
+  )
+
   if (!terbuka) return null
 
   const total = daftar.reduce((n, b) => n + jumlah(b), 0)
+
+  const mulaiTekan = (nama: string) => {
+    baruTekanLama.current = false
+    if (tekan.current) window.clearTimeout(tekan.current)
+    if (hilang.current) window.clearTimeout(hilang.current)
+    tekan.current = window.setTimeout(() => {
+      baruTekanLama.current = true
+      setPensil(nama)
+      hilang.current = window.setTimeout(() => setPensil(null), LAMA_PENSIL)
+    }, LAMA_TEKAN)
+  }
+
+  const batalTekan = () => {
+    if (tekan.current) window.clearTimeout(tekan.current)
+    tekan.current = null
+  }
 
   return (
     <div className="pon-pop-latar" onClick={onTutup} role="presentation">
@@ -55,7 +102,7 @@ export function LembarBrankas({
           }}
         >
           <span className="pon-brankas-ikon pon-brankas-ikon-semua">
-            <LogoPadat size={15} />
+            <LogoPadat size={21} />
           </span>
           <span className="pon-brankas-teks">
             <span className="pon-brankas-nama">{t('nav.semua')}</span>
@@ -72,7 +119,20 @@ export function LembarBrankas({
           <button
             key={b}
             className={'pon-brankas-baris' + (aktif === b ? ' aktif' : '')}
-            onClick={() => {
+            onPointerDown={() => mulaiTekan(b)}
+            onPointerUp={batalTekan}
+            onPointerLeave={batalTekan}
+            onPointerCancel={batalTekan}
+            onClick={(e) => {
+              /*
+               * Tekan lama sudah memunculkan pensil: klik yang menyusul
+               * (jari diangkat) jangan sampai ikut memilih brankas.
+               */
+              if (baruTekanLama.current) {
+                baruTekanLama.current = false
+                e.preventDefault()
+                return
+              }
               onPilih(b)
               onTutup()
             }}
@@ -81,7 +141,7 @@ export function LembarBrankas({
               className="pon-brankas-ikon"
               style={{ background: w + '1A', color: w }}
             >
-              <Simbol size={15} strokeWidth={1.9} />
+              <Simbol size={21} strokeWidth={1.9} />
             </span>
             <span className="pon-brankas-teks">
               <span className="pon-brankas-nama">{b}</span>
@@ -90,32 +150,36 @@ export function LembarBrankas({
               </span>
             </span>
             {/*
-              Dulu di sini ada centang yang tidak bisa ditekan dan tidak
-              melakukan apa pun. Sekarang pensil: membuka dialog ubah brankas.
-
-              `stopPropagation` wajib - tanpa itu menekan pensil ikut memilih
-              brankas dan menutup popup, sehingga dialognya tidak sempat muncul.
+              Pensil TIDAK lagi menempel di tiap baris (Kaka: terlalu ramai).
+              Tekan lama 600 ms memunculkannya (menyembul), bertahan 3 detik,
+              lalu hilang sendiri; menekan pensil membuka dialog ubah brankas.
+              `stopPropagation` wajib supaya tidak ikut memilih brankas.
             */}
-            <span
-              className="pon-brankas-ubah"
-              role="button"
-              tabIndex={0}
-              title={t('nav.brankas.ubah')}
-              aria-label={`${t('nav.brankas.ubah')} ${b}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                onUbah(b)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
+            {pensil === b && (
+              <span
+                className="pon-brankas-ubah menyembul"
+                role="button"
+                tabIndex={0}
+                title={t('nav.brankas.ubah')}
+                aria-label={`${t('nav.brankas.ubah')} ${b}`}
+                onClick={(e) => {
                   e.stopPropagation()
+                  batalTekan()
+                  if (hilang.current) window.clearTimeout(hilang.current)
+                  setPensil(null)
                   onUbah(b)
-                }
-              }}
-            >
-              <Ikon ikon={IKON.pensil} size={15} />
-            </span>
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onUbah(b)
+                  }
+                }}
+              >
+                <Ikon ikon={IKON.pensil} size={17} />
+              </span>
+            )}
           </button>
           )
         })}

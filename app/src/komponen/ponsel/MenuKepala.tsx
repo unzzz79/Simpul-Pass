@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Ikon, IKON } from '../Ikon'
-import { t } from '../../lib/bahasa'
+import { namaKategori, t } from '../../lib/bahasa'
+import { KATEGORI_BARU, cariKategori } from '../../data/kategori'
 import type { Saring } from '../DaftarItem'
 
 type Props = {
@@ -120,8 +121,12 @@ export function MenuKepala(props: Props) {
               >
                 <Ikon ikon={IKON.saring} size={18} />
                 {t('menu.filter')}
-                {props.saring && <span className="menu-tanda" />}
-                <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
+                {/* titik penanda + panah dalam satu kelompok di kanan, supaya
+                    titiknya menempel di samping panah (Kaka, 18 Des 2026) */}
+                <span className="menu-ujung">
+                  {props.saring && <span className="menu-tanda" />}
+                  <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
+                </span>
               </button>
               <div className={'sub-wadah' + (bukaSaring ? ' terbuka' : '')} aria-hidden={!bukaSaring}>
                 <div className="sub-luar">
@@ -143,6 +148,27 @@ export function MenuKepala(props: Props) {
                         {props.saring === p.nilai && <Ikon ikon={IKON.centang} size={15} />}
                       </button>
                     ))}
+                    <div className="sub-judul">{t('menu.kategori')}</div>
+                    {KATEGORI_BARU.map((k) => {
+                      const nilai = `kat:${k.id}` as const
+                      return (
+                        <button
+                          key={k.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={props.saring === nilai}
+                          tabIndex={bukaSaring ? 0 : -1}
+                          className={props.saring === nilai ? 'dipilih' : ''}
+                          onClick={() => {
+                            props.onSaring(props.saring === nilai ? null : nilai)
+                            tutup()
+                          }}
+                        >
+                          {namaKategori(k.id, k.nama)}
+                          {props.saring === nilai && <Ikon ikon={IKON.centang} size={15} />}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
@@ -159,7 +185,9 @@ export function MenuKepala(props: Props) {
               >
                 <Ikon ikon={IKON.urut} size={18} />
                 {t('menu.urut')}
-                <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
+                <span className="menu-ujung">
+                  <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
+                </span>
               </button>
               <div className={'sub-wadah' + (bukaUrut ? ' terbuka' : '')} aria-hidden={!bukaUrut}>
                 <div className="sub-luar">

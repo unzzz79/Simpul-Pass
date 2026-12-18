@@ -6,7 +6,7 @@ import { Ikon, IKON } from './Ikon'
 import { IkonKosong } from './IkonKosong'
 import { Tile } from './Tile'
 
-export type Saring = null | '2fa' | 'baru3' | 'baruBaru' | 'passkey'
+export type Saring = null | '2fa' | 'baru3' | 'baruBaru' | 'passkey' | `kat:${string}`
 
 type Props = {
   daftar: Item[]
@@ -90,8 +90,12 @@ export function DaftarItem(props: Props) {
             onClick={() => setBukaSaring((v) => !v)}
             title={t('daftar.saring')}
           >
-            <Ikon ikon={saring ? IKON[PILIHAN_SARING.find((p) => p.nilai === saring)!.ikon] : IKON.kotakEmpat} size={14} />
-            {saring ? t(LABEL_SARING[saring]) : t('saring.semua')}
+            <Ikon ikon={saring && !saring.startsWith('kat:') ? IKON[PILIHAN_SARING.find((p) => p.nilai === saring)!.ikon] : IKON.kotakEmpat} size={14} />
+            {saring
+              ? saring.startsWith('kat:')
+                ? namaKategori(saring.slice(4), cariKategori(saring.slice(4))?.nama ?? '')
+                : t(LABEL_SARING[saring])
+              : t('saring.semua')}
             <Ikon ikon={IKON.panahBawah} size={12} />
           </button>
 
@@ -216,14 +220,22 @@ export function DaftarItem(props: Props) {
                 <Ikon ikon={IKON.dokumen} size={14} /> {t('daftar.kosong.impor')}
               </button>
             </div>
-          ) : (
-            <div className="kosong-daftar">
-              {saring
-                ? t('daftar.kosong.saring')
-                : props.cari.trim()
-                  ? t('daftar.kosong.cari')
-                  : t('daftar.kosong.brankas')}
+          ) : saring || props.cari.trim() ? (
+            /* tersaring / tidak ketemu: rata tengah + ikon, sama seperti
+               keadaan brankas kosong (permintaan Kaka 18 Des 2026) */
+            <div className="kosong-awal kosong-cari">
+              <span className="kosong-ikon">
+                <IkonKosong size={32} />
+              </span>
+              <h3 className="kosong-judul">
+                {saring ? t('daftar.kosong.saring') : t('daftar.kosong.cari')}
+              </h3>
+              <p className="kosong-ket">
+                {saring ? t('daftar.kosong.saring.ket') : t('daftar.kosong.cari.ket')}
+              </p>
             </div>
+          ) : (
+            <div className="kosong-daftar">{t('daftar.kosong.brankas')}</div>
           ))}
 
       </div>

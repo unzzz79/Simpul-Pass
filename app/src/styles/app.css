@@ -6647,8 +6647,9 @@ textarea.galat-medan:focus {
    * tombol + di kanan. Tinggi 44px supaya keduanya sejajar secara visual.
    */
   .pon-brankas-ikon {
-    width: 26px;
-    height: 26px;
+    /* 26 -> 40px (Kaka, 18 Des 2026); sudut tetap --sudut-kontrol */
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
     border-radius: var(--sudut-kontrol);
@@ -6664,7 +6665,8 @@ textarea.galat-medan:focus {
   }
 
   .pon-brankas-nama {
-    font-size: 12.5px;
+    /* 12.5 -> 16px (Kaka, 18 Des 2026) */
+    font-size: 16px;
     font-weight: 600;
     max-width: 190px;
     overflow: hidden;
@@ -6673,7 +6675,8 @@ textarea.galat-medan:focus {
   }
 
   .pon-brankas-jumlah {
-    font-size: 10.5px;
+    /* 10.5 -> 12px (Kaka, 18 Des 2026) */
+    font-size: 12px;
     color: var(--teks-lemah);
   }
 
@@ -6696,13 +6699,36 @@ textarea.galat-medan:focus {
   .pon-brankas-ubah {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     flex: none;
     border-radius: 9px;
     color: var(--teks-lemah);
     cursor: pointer;
     transition: background 140ms ease, color 140ms ease;
+  }
+
+  /*
+   * Pensil timbul dari dalam baris saat tekan lama (600 ms): membesar dari
+   * 0,4 ke 1 dengan sedikit pantulan, lalu diam durante 3 detik sebelum
+   * dilepas React. `animation` (bukan transition) supaya tidak perlu state
+   * "masuk" tambahan.
+   */
+  .pon-brankas-ubah.menyembul {
+    animation: pensil-sembul 240ms cubic-bezier(0.2, 0.9, 0.3, 1.18) both;
+    background: var(--surface-2);
+    color: var(--teks);
+  }
+
+  @keyframes pensil-sembul {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   .pon-brankas-ubah:hover,
@@ -8861,8 +8887,15 @@ html {
   }
 
   .menu-kepala .baris-menu .chev {
-    margin-left: auto;
     transition: transform 160ms ease;
+  }
+
+  /* titik + panah satu kelompok di kanan baris */
+  .menu-kepala .baris-menu .menu-ujung {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
   }
 
   .menu-kepala .baris-menu.terbuka .chev {
@@ -8872,9 +8905,9 @@ html {
   .menu-kepala .menu-tanda {
     width: 6px;
     height: 6px;
-    margin-left: auto;
     border-radius: 50%;
     background: var(--aksen);
+    flex: none;
   }
 
   /*
@@ -8912,6 +8945,17 @@ html {
     /* isi ikut memudar & naik sedikit saat terbuka, tanpa bikin tinggi lompat */
     transform: translateY(-4px);
     transition: transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    /* 4 baris terlihat (4 x 40 + 3 x 2 + padding 8 = 174); sisanya digulir */
+    max-height: 174px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .menu-kepala .sub-menu::-webkit-scrollbar {
+    display: none;
+    width: 0;
   }
 
   .menu-kepala .sub-wadah.terbuka .sub-menu {
@@ -8932,6 +8976,18 @@ html {
 
   .menu-kepala .sub-menu button svg {
     margin-left: auto;
+  }
+
+  /* judul pemisah di dalam sub filter: "Kategori" */
+  .menu-kepala .sub-judul {
+    margin: 6px 8px 2px;
+    padding-top: 6px;
+    border-top: 1px solid var(--garis);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--teks-3);
   }
 }
 

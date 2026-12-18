@@ -278,6 +278,7 @@ export default function App() {
       if (saring === 'baru3' && hariSejak(i.diubah) > 3) return false
       if (saring === 'baruBaru' && hariSejak(i.dibuat) > 3) return false
       if (saring === 'passkey' && i.kategori !== 'passkey') return false
+      if (saring?.startsWith('kat:') && i.kategori !== saring.slice(4)) return false
       if (!q) return true
       return (
         i.judul.toLowerCase().includes(q) ||
