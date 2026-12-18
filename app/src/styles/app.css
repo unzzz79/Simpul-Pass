@@ -9032,6 +9032,23 @@ html {
     font-weight: 600;
   }
 
+  /* ikon baris filter yang aktif ikut biru aksen - berlaku untuk semua
+     (filter status maupun kategori); `!important` perlu karena ikon kategori
+     membawa warna inline dari kategorinya */
+  .menu-kepala .sub-menu button.dipilih svg:first-child {
+    color: var(--aksen);
+  }
+
+  :root[data-tema='gelap'] .menu-kepala .sub-menu button.dipilih svg:first-child {
+    color: var(--aksen);
+    filter: none;
+  }
+
+  .menu-kepala .sub-menu button.dipilih .sub-kat-ikon {
+    color: var(--aksen) !important;
+    filter: none !important;
+  }
+
   /*
    * HANYA centang yang didorong ke kanan. Aturan `svg` di bawah mengenai
    * IKON KIRI juga, sehingga ikon terlempar ke kanan dan teks ikut bergeser -
