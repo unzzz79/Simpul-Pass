@@ -20,6 +20,13 @@ import { useEffect } from 'react'
  *
  * 4. Kelas `siap-muncul` dilepas setelah animasi selesai. Selama menempel, ia
  *    membawa `transition` penting yang menimpa transisi hover baris.
+ *
+ * Kartu pilih kategori SENGAJA tidak lagi di sini (18 Des 2026). Pengamat
+ * memasang `transition` + `transform` pada SEMUA kartu, dan 19 kartu di
+ * dalam satu wadah gulir itu cukup untuk membuat gulirnya tersendat di
+ * WebView Android. Animasinya kini murni CSS `animation` (lihat
+ * `.daftar-kategori-ponsel .kartu-kategori-pilih` di app.css) dengan
+ * `fill-mode: backwards` - selesai animasi, tidak ada transform yang menempel.
  */
 
 /** Jeda antar baris dalam satu kelompok (detik). */
@@ -40,9 +47,6 @@ const SELEKTOR = [
   '.menu-kecil-isi .nav-item',
   '.monitor-baris',
   '.set-baris',
-  /* kartu pilih kategori PONSEL: stagger + fade-up sama dengan daftar item;
-     kelas -ponsel hanya dipasang di cabang sempit supaya desktop tetap diam */
-  '.daftar-kategori-ponsel .kartu-kategori-pilih',
 ].join(', ')
 
 export function useMunculDaftar() {

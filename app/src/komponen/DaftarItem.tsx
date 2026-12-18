@@ -153,6 +153,9 @@ export function DaftarItem(props: Props) {
 
       {pilihMode && (
         <div className="pilih-bar">
+          {/* Di ponsel baris kontrol disembunyikan (18 Des) - jumlah terpilih
+              dipindah ke sini supaya tetap terlihat saat memilih. */}
+          <span className="pilih-jumlah">{t('daftar.terpilih', { n: terpilih.length })}</span>
           <button onClick={props.onPindahTerpilih} disabled={terpilih.length === 0}>
             <Ikon ikon={IKON.pindah} size={14} /> {t('umum.pindahkan')}
           </button>

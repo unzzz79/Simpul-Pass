@@ -2337,6 +2337,11 @@ select.input {
   background: var(--surface-2);
 }
 
+.pilih-jumlah {
+  /* hanya tampil di ponsel, di dalam baris pilih */
+  display: none;
+}
+
 .pilih-bar button {
   height: 26px;
   padding: 0 9px;
@@ -8614,6 +8619,12 @@ html {
     color: var(--teks);
   }
 
+  /* jarak antar kartu 10px (dulu 5): dengan bayangan, 5px membuat bayangan
+     kartu atas menumpuk ke kartu bawah (Kaka, 18 Des 2026) */
+  .grid-kategori {
+    gap: 10px;
+  }
+
   .kartu-kategori-pilih {
     gap: 12px;
     padding: 10px 12px;
@@ -8622,8 +8633,39 @@ html {
        diketuk dimatikan (Kaka: "hilangkan selection nya yg berwarna biru") */
     border: 0;
     background: var(--surface);
-    box-shadow: var(--bayang-kartu);
+    /* bayangan lebih rapat & tipis supaya tidak saling menumpuk */
+    box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.18);
     -webkit-tap-highlight-color: transparent;
+
+    /* Animasi sendiri, BUKAN lewat useMunculDaftar: `backwards` berarti
+       selama jeda kartu memakai keadaan awal, dan setelah selesai tidak ada
+       transform yang menempel - gulir tetap ringan. */
+    animation: kategori-masuk 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+
+  :root[data-tema='gelap'] .kartu-kategori-pilih {
+    box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.6);
+  }
+
+  /* stagger: maksimal 8 kartu per kelompok, sama seperti daftar item */
+  .grid-kategori > .kartu-kategori-pilih:nth-child(1) { animation-delay: 0ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(2) { animation-delay: 50ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(3) { animation-delay: 100ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(4) { animation-delay: 150ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(5) { animation-delay: 200ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(6) { animation-delay: 250ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(7) { animation-delay: 300ms; }
+  .grid-kategori > .kartu-kategori-pilih:nth-child(n + 8) { animation-delay: 350ms; }
+
+  @keyframes kategori-masuk {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   /* hover lengket di layar sentuh bikin satu kartu tampak tersorot & bergeser;
@@ -8848,5 +8890,24 @@ html {
 
   .menu-kepala .sub-menu button svg {
     margin-left: auto;
+  }
+}
+
+/* ---------- ponsel: baris kontrol daftar dihapus (18 Des 2026) ----------
+   Filter, urut, dan pilih item sudah pindah ke menu kepala; baris kontrol
+   ini tidak dipakai lagi di ponsel. Desktop tidak berubah. */
+@media (max-width: 700px) {
+  .kontrol {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  /* jumlah terpilih di baris pilih (baris kontrol lama sudah dihapus) */
+  .pilih-bar .pilih-jumlah {
+    display: inline;
+    margin-right: auto;
+    font-size: var(--huruf-mikro);
+    color: var(--teks-2);
   }
 }
