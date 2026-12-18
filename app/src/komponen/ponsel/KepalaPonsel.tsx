@@ -1,5 +1,9 @@
 import { Ikon, IKON } from '../Ikon'
 import { t } from '../../lib/bahasa'
+import { ikonBrankas } from '../../lib/brankas-ikon'
+import { LogoPadat } from '../LogoPadat'
+import { MenuKepala } from './MenuKepala'
+import type { Saring } from '../DaftarItem'
 
 /**
  * Kepala khusus ponsel.
@@ -27,6 +31,14 @@ export function KepalaPonsel({
   tema,
   onTema,
   adaNotifikasi,
+  ikonVault,
+  warnaVault,
+  saring,
+  onSaring,
+  urutNaik,
+  onBalikUrut,
+  pilihMode,
+  onMasukPilih,
 }: {
   jumlah: number
   judul: string
@@ -42,6 +54,15 @@ export function KepalaPonsel({
   tema: 'terang' | 'gelap'
   onTema: () => void
   adaNotifikasi: boolean
+  /** ikon brankas aktif; null = Semua item (logo SIMPUL) */
+  ikonVault: string | null
+  warnaVault: string
+  saring: Saring
+  onSaring: (s: Saring) => void
+  urutNaik: boolean
+  onBalikUrut: () => void
+  pilihMode: boolean
+  onMasukPilih: () => void
 }) {
   const halaman = judulHalaman !== null
 
@@ -60,8 +81,21 @@ export function KepalaPonsel({
           aria-hidden={halaman}
           tabIndex={halaman ? -1 : 0}
         >
-          <span className="pon-lambang">
-            <Ikon ikon={IKON.simpul} size={22} />
+          <span
+            className="pon-lambang"
+            /* ikon + warna lambang mengikuti brankas aktif (permintaan Kaka
+               18 Des 2026); "Semua item" memakai logo SIMPUL seperti desktop */
+            style={
+              ikonVault
+                ? { background: warnaVault + '1A', color: warnaVault }
+                : undefined
+            }
+          >
+            {ikonVault ? (
+              <Ikon ikon={ikonBrankas(ikonVault)} size={22} />
+            ) : (
+              <LogoPadat size={22} />
+            )}
           </span>
           <span className="pon-identitas-teks">
             <span className="pon-nama">{judul}</span>
@@ -77,15 +111,20 @@ export function KepalaPonsel({
         </span>
       </div>
 
-      {/* kunci brankas: satu-satunya aksi keamanan yang perlu ada di mana saja */}
-      <button className="pon-ikon" onClick={onKunci} title={t('nav.kunci')}>
-        <Ikon ikon={IKON.kunci} size={20} />
-        {adaNotifikasi && <span className="pon-titik" />}
-      </button>
-
-      <button className="pon-ikon" onClick={onTema} title={t(tema === 'gelap' ? 'nav.terang' : 'nav.gelap')}>
-        <Ikon ikon={tema === 'gelap' ? IKON.matahari : IKON.bulan} size={20} />
-      </button>
+      {/* satu tombol menu menggantikan tombol tema + gembok (18 Des 2026) */}
+      <MenuKepala
+        tema={tema}
+        onTema={onTema}
+        onKunci={onKunci}
+        adaNotifikasi={adaNotifikasi}
+        daftar={!halaman}
+        pilihMode={pilihMode}
+        saring={saring}
+        onSaring={onSaring}
+        urutNaik={urutNaik}
+        onBalikUrut={onBalikUrut}
+        onMasukPilih={onMasukPilih}
+      />
 
       {/*
         Pencarian hanya milik halaman daftar. Yang menyusut adalah WADAHNYA,

@@ -354,6 +354,75 @@ export default function App() {
     setKartu(null)
   }
 
+  /*
+   * Autofill Android (18 Des 2026): selama brankas terbuka, kirim daftar
+   * ringkas kredensial ke layanan autofill native lewat jembatan SimpulAutofill.
+   * Saat dikunci, kirim daftar kosong supaya layanan tidak memegang apa pun.
+   */
+  useEffect(() => {
+    const j = (window as unknown as {
+      SimpulAutofill?: { atur: (s: string) => void; ambilSimpanan: () => string }
+    }).SimpulAutofill
+    if (!j) return
+    if (vault.gerbang !== 'buka') {
+      j.atur('[]')
+      return
+    }
+    j.atur(
+      JSON.stringify(
+        vault.items
+          .filter((i) => !!i.sandi)
+          .map((i) => ({
+            judul: i.judul,
+            pengguna: i.email ?? i.tambahan?.pengguna ?? '',
+            sandi: i.sandi ?? '',
+            domain: i.domain[0] ?? '',
+          })),
+      ),
+    )
+  }, [vault.gerbang, vault.items])
+
+  /* Jemput permintaan "simpan sandi" dari sistem lalu tanyakan ke pemakai. */
+  const sibukAutofill = useRef(false)
+  useEffect(() => {
+    const j = (window as unknown as { SimpulAutofill?: { ambilSimpanan: () => string } }).SimpulAutofill
+    if (!j || vault.gerbang !== 'buka') return
+    const periksa = () => {
+      if (sibukAutofill.current) return
+      try {
+        const teks = j.ambilSimpanan()
+        if (!teks || teks === '[]') return
+        const arr = JSON.parse(teks) as { pengguna?: string; sandi?: string; asal?: string }[]
+        const satu = arr.find((x) => x.sandi)
+        if (!satu) return
+        sibukAutofill.current = true
+        window.setTimeout(() => (sibukAutofill.current = false), 4000)
+        const asal = satu.asal || t('umum.aplikasi')
+        const item: Item = {
+          ...jb.itemKosong('login', brankasAktif ?? ''),
+          judul: asal,
+          email: satu.pengguna ?? '',
+          sandi: satu.sandi ?? '',
+          domain: satu.asal ? [satu.asal] : [],
+        }
+        setKonfirmasi({
+          judul: t('autofill.simpan.judul'),
+          pesan: t('autofill.simpan.pesan', { s: asal }),
+          teksYa: t('autofill.simpan.ya'),
+          aksi: async () => {
+            await simpanItem(item)
+          },
+        })
+      } catch {
+        /* jembatan belum siap */
+      }
+    }
+    const jam = window.setInterval(periksa, 2500)
+    periksa()
+    return () => window.clearInterval(jam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vault.gerbang, brankasAktif])
+
   const buang = (item: Item) => {
     setKonfirmasi({
       judul: t('sampah.buang.judul'),
@@ -533,10 +602,20 @@ export default function App() {
       </div>
     )
 
+  /*
+   * Jumlah item di kepala mengikuti brankas yang sedang dipilih (18 Des 2026).
+   * Sebelumnya selalu total seluruh brankas - Kaka melihat "270 item" padahal
+   * brankas yang dibuka kosong.
+   */
+  const gayaAktif = brankasAktif ? vault.gayaBrankas[brankasAktif] : undefined
+  const jumlahAktif = brankasAktif
+    ? vault.items.filter((i) => i.brankas === brankasAktif).length
+    : vault.items.length
+
   return (
     <div className={'jendela' + (pengaturan.tampilan === 'node' ? ' jendela-node' : '')}>
       <KepalaPonsel
-        jumlah={vault.items.length}
+        jumlah={jumlahAktif}
         judul={brankasAktif ?? t('nav.semua')}
         judulHalaman={judulHalaman}
         onBrankas={() => setLembarBrankas(true)}
@@ -546,6 +625,17 @@ export default function App() {
         tema={tema}
         onTema={balikTema}
         adaNotifikasi={vault.items.some((i) => !i.totp)}
+        ikonVault={brankasAktif ? (gayaAktif?.ikon ?? 'kerja') : null}
+        warnaVault={gayaAktif?.warna ?? '#1f4fd8'}
+        saring={saring}
+        onSaring={setSaring}
+        urutNaik={urutNaik}
+        onBalikUrut={() => setUrutNaik((v) => !v)}
+        pilihMode={pilihMode}
+        onMasukPilih={() => {
+          setPilihMode(true)
+          setTerpilih([])
+        }}
       />
       <Kepala
         cari={cari}
@@ -681,7 +771,7 @@ export default function App() {
 
             <DaftarItem
               daftar={daftar}
-              totalItem={vault.items.length}
+              totalItem={jumlahAktif}
               aktifId={idPenanda}
               urutNaik={urutNaik}
               saring={saring}

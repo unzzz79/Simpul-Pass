@@ -23,14 +23,17 @@ import { useEffect } from 'react'
  *   2. Tidak pernah aktif saat animasi dimatikan (prefers-reduced-motion).
  */
 
-/** Tarikan maksimum (px). Dinaikkan sedikit karena sekarang berayun. */
-const TARIK = 34
+/**
+ * Tarikan maksimum (px). Diturunkan dari 34 -> 20 (18 Des 2026): Kaka menilai
+ * efek pegasnya terlalu kasar dan memaksa.
+ */
+const TARIK = 20
 
 /**
  * Lama ayunan jeli (ms). WAJIB sama dengan durasi di `app.css`
  * (`.gulir-jeli`), kalau tidak kelasnya dilepas sebelum animasi selesai.
  */
-const LAMA_JELI = 620
+const LAMA_JELI = 420
 
 /** Wadah yang ikut efek ini, sama dengan daftar di CSS. */
 const SELEKTOR = ['.daftar-isi', '.kolom-penuh', '.pon-lembar-isi'].join(', ')
@@ -47,6 +50,8 @@ export function useUjungGulir() {
 
     /** titik sentuh pertama, null kalau bukan seretan di ujung */
     let awal: { y: number; el: HTMLElement; atas: boolean } | null = null
+    /** besar tarikan yang tampak sekarang (px, bertanda) */
+    let tarikKini = 0
 
     const bisaGulir = (el: HTMLElement) => el.scrollHeight - el.clientHeight > 1
 
@@ -92,12 +97,27 @@ export function useUjungGulir() {
       if (arah <= 0) {
         el.style.setProperty('--tarik-ujung', '0px')
         el.classList.remove('gulir-ujung')
+        tarikKini = 0
         return
       }
       /* makin jauh tarikan, makin kecil tambahannya — biar terasa berat */
       const ujung = TARIK * (1 - Math.exp(-arah / 90))
+      /*
+       * Kembali ke titik semula SEBELUM jari diangkat = tarikan batal.
+       * Dulu keluar tetap terpasang karena hanya dicek `arah <= 0`, sehingga
+       * pegas tetap berayun padahal elemen sudah di posisi awal (Kaka:
+       * "membalikkan ke posisi semula tanpa melepas sentuhan, pegas tetap
+       * muncul"). Ambang 1px membuang sisa pembulatan.
+       */
+      if (ujung < 1) {
+        el.style.setProperty('--tarik-ujung', '0px')
+        el.classList.remove('gulir-ujung')
+        tarikKini = 0
+        return
+      }
       el.classList.add('gulir-ujung')
-      el.style.setProperty('--tarik-ujung', `${arah > 0 && atas ? ujung : -ujung}px`)
+      tarikKini = atas ? ujung : -ujung
+      el.style.setProperty('--tarik-ujung', `${tarikKini}px`)
     }
 
     const lepas = () => {
@@ -105,10 +125,12 @@ export function useUjungGulir() {
       const { el, atas } = awal
       awal = null
 
-      const sudahTertarik = el.classList.contains('gulir-ujung')
+      /* hanya berayun kalau saat dilepas memang masih tertarik berarti */
+      const sudahTertarik = Math.abs(tarikKini) >= 1 && el.classList.contains('gulir-ujung')
       el.classList.remove('gulir-ujung')
       if (!sudahTertarik) {
         el.style.setProperty('--tarik-ujung', '0px')
+        tarikKini = 0
         return
       }
 
@@ -129,8 +151,45 @@ export function useUjungGulir() {
       window.setTimeout(() => {
         el.classList.remove('gulir-jeli')
         el.style.setProperty('--tarik-ujung', '0px')
+        tarikKini = 0
       }, LAMA_JELI)
     }
+
+    /*
+     * Getar sesaat saat gulir mentok di ujung.
+     *
+     * Satu letupan per ujung: penanda disimpan per wadah, dan dikosongkan
+     * begitu wadah bergerak menjauh dari ujung, jadi menyeret bolak-balik
+     * tidak menggetar terus-menerus.
+     */
+    const ujungTanda = new WeakMap<HTMLElement, 'atas' | 'bawah' | null>()
+    const getar = () => {
+      try {
+        const g = (window as unknown as { SimpulGuncang?: { getar: (ms: number) => void } }).SimpulGuncang
+        if (g?.getar) { g.getar(8); return }
+        navigator.vibrate?.(8)
+      } catch {
+        /* perangkat tanpa penggetar: diam saja */
+      }
+    }
+    const saatGulir = (e: Event) => {
+      const el = e.target as HTMLElement | null
+      if (!el || !el.matches?.(SELEKTOR)) return
+      if (el.scrollHeight - el.clientHeight <= 1) return
+      const diAtas = el.scrollTop <= 0
+      const diBawah = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+      if (!diAtas && !diBawah) {
+        if (ujungTanda.get(el)) ujungTanda.set(el, null)
+        return
+      }
+      const kini: 'atas' | 'bawah' = diAtas ? 'atas' : 'bawah'
+      const lalu = ujungTanda.get(el) ?? null
+      if (lalu !== kini) {
+        ujungTanda.set(el, kini)
+        getar()
+      }
+    }
+    document.addEventListener('scroll', saatGulir, { passive: true, capture: true })
 
     document.addEventListener('touchstart', saatMulai, { passive: true })
     document.addEventListener('touchmove', saatGeser, { passive: true })
@@ -142,6 +201,7 @@ export function useUjungGulir() {
       document.removeEventListener('touchmove', saatGeser)
       document.removeEventListener('touchend', lepas)
       document.removeEventListener('touchcancel', lepas)
+      document.removeEventListener('scroll', saatGulir, { capture: true })
     }
   }, [])
 }
