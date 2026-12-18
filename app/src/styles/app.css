@@ -8945,16 +8945,16 @@ html {
   .menu-kepala .sub-menu {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin: 2px 0 4px;
-    padding: 6px;
+    gap: 6px;
+    margin: 2px 0 6px;
+    padding: 8px;
     border-radius: 12px;
     background: var(--surface-2);
     /* isi ikut memudar & naik sedikit saat terbuka, tanpa bikin tinggi lompat */
     transform: translateY(-4px);
     transition: transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
-    /* 4 baris terlihat (4 x 40 + 3 x 4 + padding 12 = 184); sisanya digulir */
-    max-height: 184px;
+    /* 4 baris terlihat (4 x 44 + 3 x 6 + padding 16 = 210); sisanya digulir */
+    max-height: 210px;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -8971,9 +8971,15 @@ html {
   }
 
   .menu-kepala .sub-menu button {
-    height: 40px;
+    /* 44px tinggi = sama dengan tombol menu utama, dan lebih longgar
+       (Kaka: "terlalu mepet, buat berjarak") */
+    height: 44px;
+    /* WAJIB flex: none. Kolom flex dengan max-height membuat anak MENYUSUT
+       (flex-shrink: 1) sampai 17px ketika isinya lebih tinggi dari kotak -
+       itulah kenapa barisnya terlihat rapat walau height 44px. */
+    flex: none;
     padding: 0 10px;
-    gap: 10px;
+    gap: 12px;
     font-size: 14px;
     color: var(--teks-2);
   }
@@ -9001,7 +9007,12 @@ html {
     font-weight: 600;
   }
 
-  .menu-kepala .sub-menu button svg {
+  /*
+   * HANYA centang yang didorong ke kanan. Sebelumnya selektor `svg` tanpa
+   * kelas mengenai IKON KIRI juga, sehingga ikon terlempar ke kanan dan teks
+   * ikut bergeser - itulah "tidak rata kiri" (Kaka, 18 Des 2026).
+   */
+  .menu-kepala .sub-menu button .cek {
     margin-left: auto;
   }
 

@@ -150,7 +150,7 @@ export function MenuKepala(props: Props) {
                       >
                         <Ikon ikon={IKON[p.ikon]} size={16} />
                         {t(p.judul)}
-                        {props.saring === p.nilai && <Ikon ikon={IKON.centang} size={15} />}
+                        {props.saring === p.nilai && <Ikon ikon={IKON.centang} size={15} className="cek" />}
                       </button>
                     ))}
                     <hr className="sub-garis" />
@@ -173,7 +173,7 @@ export function MenuKepala(props: Props) {
                             <k.ikon size={16} strokeWidth={1.9} />
                           </span>
                           {namaKategori(k.id, k.nama)}
-                          {props.saring === nilai && <Ikon ikon={IKON.centang} size={15} />}
+                          {props.saring === nilai && <Ikon ikon={IKON.centang} size={15} className="cek" />}
                         </button>
                       )
                     })}
@@ -217,7 +217,7 @@ export function MenuKepala(props: Props) {
                         }}
                       >
                         {o.label}
-                        {props.urutNaik === o.naik && <Ikon ikon={IKON.centang} size={15} />}
+                        {props.urutNaik === o.naik && <Ikon ikon={IKON.centang} size={15} className="cek" />}
                       </button>
                     ))}
                   </div>
