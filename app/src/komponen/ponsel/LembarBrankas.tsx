@@ -192,6 +192,13 @@ export function LembarBrankas({
           )
         })}
 
+        </div>
+
+        {/*
+          Tombol New Vault di LUAR wadah gulir: wadah hanya sampai di atas
+          tombol, jadi tidak ada baris brankas yang lewat di belakangnya dan
+          tombol tidak tampak mengambang (Kaka, 18 Des 2026).
+        */}
         <button
           className="pon-pop-baru"
           onClick={() => {
@@ -201,7 +208,6 @@ export function LembarBrankas({
         >
           {t('nav.brankas.baru')}
         </button>
-        </div>
       </div>
     </div>
   )

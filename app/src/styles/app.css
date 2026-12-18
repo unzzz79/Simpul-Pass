@@ -6821,6 +6821,12 @@ textarea.galat-medan:focus {
     -webkit-overflow-scrolling: touch;
     padding: 2px 2px 10px;
     scrollbar-width: none;
+    /*
+     * Sudut dalam konsentris: kartu 21px (--sudut-kartu) dengan padding 8px,
+     * jadi 21 - 8 = 13px (--sudut-panel). Tanpa ini, baris yang digulir
+     * terpotong siku di sudut kartu - "sudut clipping kasar" (Kaka, 18 Des).
+     */
+    border-radius: var(--sudut-panel);
   }
 
   .pon-pop-gulir::-webkit-scrollbar {
@@ -6829,7 +6835,8 @@ textarea.galat-medan:focus {
   }
 
   .pon-pop-baru {
-    margin-top: 4px;
+    /* tombol di bawah wadah gulir; jaraknya memberi pemisah dari daftar */
+    margin-top: 6px;
     height: 38px;
     border: none;
     /*
