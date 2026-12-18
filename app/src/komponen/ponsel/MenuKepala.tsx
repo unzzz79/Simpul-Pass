@@ -123,7 +123,7 @@ export function MenuKepala(props: Props) {
                 {props.saring && <span className="menu-tanda" />}
                 <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
               </button>
-              <div className={'sub-wadah' + (bukaSaring ? ' buka' : '')} aria-hidden={!bukaSaring}>
+              <div className={'sub-wadah' + (bukaSaring ? ' terbuka' : '')} aria-hidden={!bukaSaring}>
                 <div className="sub-luar">
                   <div className="sub-menu" role="group">
                     {SUB_SARING.map((p) => (
@@ -161,7 +161,7 @@ export function MenuKepala(props: Props) {
                 {t('menu.urut')}
                 <Ikon ikon={IKON.panahBawah} size={15} className="chev" />
               </button>
-              <div className={'sub-wadah' + (bukaUrut ? ' buka' : '')} aria-hidden={!bukaUrut}>
+              <div className={'sub-wadah' + (bukaUrut ? ' terbuka' : '')} aria-hidden={!bukaUrut}>
                 <div className="sub-luar">
                   <div className="sub-menu" role="group">
                     {([
