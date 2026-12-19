@@ -150,6 +150,7 @@ const TEKS: Record<string, Empat> = {
     'お役に立てたなら、下のコードをスマートフォンでスキャンしてください。',
     '如果对您有帮助，请用手机扫描下方二维码。',
   ],
+  'dukung.donasi': ['Donasi sekarang', 'Donate now', '今すぐ寄付', '立即捐赠'],
   'dukung.salin': ['Salin tautan', 'Copy link', 'リンクをコピー', '复制链接'],
   'dukung.tersalin': ['Tautan tersalin', 'Link copied', 'コピーしました', '链接已复制'],
   'dukung.buka': ['Buka di peramban', 'Open in browser', 'ブラウザで開く', '在浏览器中打开'],
@@ -648,6 +649,12 @@ const TEKS: Record<string, Empat> = {
     'The repeated password does not match.',
     '確認用パスワードが一致しません。',
     '两次输入的密码不一致。',
+  ],
+  'setelan.galat.sidik': [
+    'Verifikasi sidik jari gagal. Kata sandi tidak diubah.',
+    'Fingerprint verification failed. The password was not changed.',
+    '指紋認証に失敗しました。パスワードは変更されていません。',
+    '指纹验证失败，密码未更改。',
   ],
   'setelan.galat.sandi.lama': [
     'Kata sandi saat ini salah.',

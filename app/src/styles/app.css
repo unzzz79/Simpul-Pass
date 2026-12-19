@@ -8083,42 +8083,61 @@ textarea.galat-medan:focus {
     font-size: 0.92rem;
   }
   .pon-dukung-kartu {
-    border: 1px solid var(--garis);
-    border-radius: 14px;
+    /* kartu putih seperti kartu Setelan: sudut 21px, bayangan, tanpa garis tepi */
+    border: none;
+    border-radius: var(--sudut-kartu);
     background: var(--surface);
+    box-shadow: var(--bayang-kartu);
     padding: 14px;
     margin-bottom: 12px;
+  }
+  /* kartu besar kedua: pembungkus QR + nama/link, latar surface-2 */
+  .pon-dukung-isi {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: var(--surface-2);
   }
   .pon-dukung-kepala {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin-bottom: 10px;
+    flex: 1;
+    min-width: 0;
   }
   .pon-dukung-nama {
     font-weight: 650;
+    font-size: 14px;
   }
   .pon-dukung-tautan {
-    font-size: 0.82rem;
+    font-size: 12px;
     color: var(--teks-3);
     word-break: break-all;
+  }
+  .pon-dukung-qr-bungkus {
+    flex: none;
+    padding: 8px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+  }
+  .pon-dukung-qr {
+    display: block;
+    width: 96px;
+    height: 96px;
+    border-radius: 4px;
+    background: #fff;
   }
   .pon-dukung-aksi {
     display: flex;
     gap: 8px;
-    margin-bottom: 12px;
   }
   .pon-dukung-aksi .btn {
     flex: 1;
     justify-content: center;
-  }
-  .pon-dukung-qr {
-    display: block;
-    width: 132px;
-    height: 132px;
-    margin: 0 auto;
-    border-radius: 10px;
-    background: #fff;
   }
 }
 
@@ -9867,7 +9886,9 @@ html {
     align-items: center;
     gap: 12px;
     padding: 16px 18px 16px 16px;
-    border-radius: 18px;
+    /* sudut & bayangan disamakan dengan kartu Setelan (Kaka, 20 Des 2026) */
+    border-radius: var(--sudut-kartu);
+    box-shadow: var(--bayang-kartu);
     margin-bottom: 14px;
     background: linear-gradient(135deg, #f4f9ff 0%, #e6f0ff 55%, #d5e5ff 100%);
   }

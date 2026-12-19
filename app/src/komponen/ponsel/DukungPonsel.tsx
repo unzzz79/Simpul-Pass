@@ -53,21 +53,31 @@ export function DukungPonsel({ onTutup }: Props) {
           </span>
         </div>
 
+        {/*
+          Kartu platform (Kaka, 20 Des 2026): kartu putih bersudut seperti
+          kartu Setelan (tanpa garis tepi, berbayang), isi kartu surface-2
+          dengan nama + link di kiri dan QR dalam kotak putih di kanan, lalu
+          tombol Donasi sekarang (kiri) dan Salin tautan (kanan).
+        */}
         {DUKUNGAN.map((d) => (
           <div className="pon-dukung-kartu" key={d.nama}>
-            <div className="pon-dukung-kepala">
-              <span className="pon-dukung-nama">{d.nama}</span>
-              <span className="pon-dukung-tautan">{d.tautan.replace(/^https?:\/\//, '')}</span>
+            <div className="pon-dukung-isi">
+              <div className="pon-dukung-kepala">
+                <span className="pon-dukung-nama">{d.nama}</span>
+                <span className="pon-dukung-tautan">{d.tautan.replace(/^https?:\/\//, '')}</span>
+              </div>
+              <div className="pon-dukung-qr-bungkus">
+                <img className="pon-dukung-qr" src={d.qr} alt={t('dukung.qr.alt', { nama: d.nama })} />
+              </div>
             </div>
             <div className="pon-dukung-aksi">
               <button className="btn btn-utama pil" type="button" onClick={() => bukaTautan(d.tautan)}>
-                Buka
+                <Ikon ikon={IKON.dukung} size={16} /> {t('dukung.donasi')}
               </button>
               <button className="btn btn-halus pil" type="button" onClick={() => salin(d.tautan)}>
-                {t('dukung.salin')}
+                <Ikon ikon={IKON.salin} size={16} /> {t('dukung.salin')}
               </button>
             </div>
-            <img className="pon-dukung-qr" src={d.qr} alt={t('dukung.qr.alt', { nama: d.nama })} />
           </div>
         ))}
       </div>

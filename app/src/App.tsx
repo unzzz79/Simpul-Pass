@@ -7,7 +7,7 @@ import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useUjungGulir } from './hook/useUjungGulir'
 import { useModeNavigasi } from './hook/useModeNavigasi'
 import { useRiwayatLapis, usePenjagaKeluar } from './hook/useRiwayatLapis'
-import { adaJembatanSidik, sidikKonfirmasi, sidikPasang, sidikSiap, sidikTersedia } from './lib/sidik'
+import { adaJembatanSidik, sidikBatalkanGanti, sidikKonfirmasi, sidikKonfirmasiGanti, sidikHapus, sidikPerbarui, sidikSiap, sidikTersedia } from './lib/sidik'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -567,13 +567,34 @@ export default function App() {
   }
 
   const gantiSandiUtama = async (lama: string, baru: string) => {
-    if (jb.DI_TAURI) await jb.gantiSandi(lama, baru)
     /*
-     * Sandi tersimpan untuk sidik jari ikut basi saat kata sandi diganti.
-     * Kalau dibiarkan, sidik jari akan membuka dengan sandi LAMA dan gagal.
-     * Karena di titik ini sandi baru masih di tangan, langsung simpan ulang.
+     * Kalau sidik jari aktif, ganti sandi WAJIB lewat konfirmasi sidik jari
+     * dulu. Tanpa itu sandi tidak diganti sama sekali (Kaka, 20 Des 2026).
+     * Satu sentuhan: prompt membawa cipher yang lalu dipakai menyimpan sandi
+     * baru, jadi tidak ada prompt kedua.
      */
-    if (sidikSiap()) await sidikPasang(baru)
+    const pakaiSidik = sidikSiap()
+    if (pakaiSidik) {
+      const izin = await sidikKonfirmasiGanti()
+      if (izin !== 'ok') {
+        sidikBatalkanGanti()
+        throw new Error('sidik-batal')
+      }
+    }
+    try {
+      if (jb.DI_TAURI) await jb.gantiSandi(lama, baru)
+    } catch (e) {
+      if (pakaiSidik) sidikBatalkanGanti()
+      throw e
+    }
+    if (pakaiSidik) {
+      const hasil = await sidikPerbarui(baru)
+      if (hasil !== 'ok') {
+        /* sandi tersimpan tak bisa diperbarui - lebih aman matikan sidik jari */
+        sidikHapus()
+        setSidikNyala(false)
+      }
+    }
   }
 
   /* ---------- tampilan ---------- */

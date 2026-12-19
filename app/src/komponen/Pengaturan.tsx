@@ -207,7 +207,8 @@ export function Pengaturan({
       setUlang('')
     } catch (err) {
       const mentah = typeof err === 'string' ? err : err instanceof Error ? err.message : String(err)
-      if (mentah.includes('password salah atau vault rusak')) setGalatLama(true)
+      if (mentah === 'sidik-batal') setGalat(t('setelan.galat.sidik'))
+      else if (mentah.includes('password salah atau vault rusak')) setGalatLama(true)
       else setGalat(jb.pesanError(err))
     } finally {
       setSibuk(false)

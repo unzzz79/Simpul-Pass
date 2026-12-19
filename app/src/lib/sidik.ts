@@ -20,6 +20,9 @@ type Jembatan = {
   buka(): void
   hapus(): void
   konfirmasi(): void
+  konfirmasiGanti(): void
+  perbaruiSandi(sandi: string): void
+  batalkanGanti(): void
 }
 
 declare global {
@@ -74,7 +77,7 @@ export function sidikSiap(): boolean {
   }
 }
 
-function panggil<T>(jenis: 'pasang' | 'buka' | 'konfirmasi', aksi: (j: Jembatan) => void, gagal: T): Promise<T> {
+function panggil<T>(jenis: 'pasang' | 'buka' | 'konfirmasi' | 'konfirmasiGanti' | 'perbarui', aksi: (j: Jembatan) => void, gagal: T): Promise<T> {
   siapkan()
   const j = jembatan()
   if (!j) return Promise.resolve(gagal)
@@ -102,6 +105,26 @@ export function sidikBuka(): Promise<string> {
 /** Minta konfirmasi sidik jari saja (untuk mematikan buka-biometrik). */
 export function sidikKonfirmasi(): Promise<string> {
   return panggil<string>('konfirmasi', (j) => j.konfirmasi(), 'gagal')
+}
+
+/** Konfirmasi sidik jari sekaligus menyiapkan cipher untuk sandi baru. */
+export function sidikKonfirmasiGanti(): Promise<string> {
+  return panggil<string>('konfirmasiGanti', (j) => j.konfirmasiGanti(), 'gagal')
+}
+
+/** Simpan sandi master baru memakai cipher dari sidikKonfirmasiGanti (tanpa prompt lagi). */
+export function sidikPerbarui(sandi: string): Promise<string> {
+  return panggil<string>('perbarui', (j) => j.perbaruiSandi(sandi), 'gagal')
+}
+
+/** Buang cipher yang tersisa bila penggantian sandi dibatalkan/gagal. */
+export function sidikBatalkanGanti(): void {
+  siapkan()
+  try {
+    jembatan()?.batalkanGanti()
+  } catch {
+    /* tidak ada jembatan */
+  }
 }
 
 /** Hapus sandi tersimpan (matikan buka-biometrik). */

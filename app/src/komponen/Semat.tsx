@@ -19,8 +19,8 @@ type Props = {
  * dipindah ke kartu mengambang yang dibuka lewat tombol titik tiga. Tombol itu
  * hanya muncul kalau memang ada yang tidak muat — kalau semua pas, hilang.
  */
-/** Di ponsel: strip menampung maksimal 10 sematan, sisanya lewat tombol panah. */
-const BATAS_PONSEL = 10
+/** Di ponsel: strip menampung maksimal 5 sematan, sisanya lewat tombol panah. */
+const BATAS_PONSEL = 5
 
 export function Semat({ items, aktifId, onPilih }: Props) {
   const sempit = useSempit()
@@ -110,9 +110,9 @@ export function Semat({ items, aktifId, onPilih }: Props) {
   if (items.length === 0) return null
 
   /*
-   * Ponsel: strip bisa digulir ke kanan-kiri dan menampung MAKSIMAL 10
-   * sematan. Tombol panah hanya muncul kalau ada yang ke-11 atau lebih
-   * (Kaka, 19 Des 2026). Desktop tetap memakai hitungan muat-layar.
+   * Ponsel: strip bisa digulir ke kanan-kiri dan menampung MAKSIMAL 5
+   * sematan. Tombol panah hanya muncul kalau ada yang ke-6 atau lebih
+   * (Kaka, 20 Des 2026, sebelumnya 10). Desktop tetap memakai hitungan muat-layar.
    */
   const tampil = sempit ? items.slice(0, BATAS_PONSEL) : items.slice(0, muat)
   const sisa = sempit ? items.slice(BATAS_PONSEL) : items.slice(muat)
