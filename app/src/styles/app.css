@@ -9257,15 +9257,15 @@ html {
   display: none;
   transition: transform 180ms ease;
 }
+.semat-tombol.aktif .chev {
+  transform: rotate(180deg);
+}
 @media (max-width: 700px) {
   .semat-tombol .ikon-titik3 {
     display: none;
   }
   .semat-tombol .chev {
     display: block;
-  }
-  .semat-tombol.aktif .chev {
-    transform: rotate(180deg);
   }
 }
 
