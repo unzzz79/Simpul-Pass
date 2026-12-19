@@ -9,6 +9,16 @@ export type Item = jb.Item
 
 const ID_BRANKAS_DEMO = 'demo-brankas-0000'
 
+/** Warna & ikon brankas contoh — biar tiap brankas tidak biru semua. */
+const GAYA_DEMO: Record<string, jb.Gaya> = {
+  Kerja: { ikon: 'kerja', warna: '#2563EB' },
+  Keuangan: { ikon: 'uang', warna: '#059669' },
+  Hiburan: { ikon: 'film', warna: '#DB2777' },
+  Rumah: { ikon: 'rumah', warna: '#EA580C' },
+  Sosial: { ikon: 'hati', warna: '#8B5CF6' },
+  Belanja: { ikon: 'belanja', warna: '#A16207' },
+}
+
 /**
  * Sumber data brankas.
  *
@@ -58,6 +68,7 @@ export function useVault() {
     } else {
       setItems(ITEM_DEMO)
       setDaftarBrankas([...new Set(ITEM_DEMO.map((i) => i.brankas))])
+      setGayaBrankas(GAYA_DEMO)
       setIdBrankas(ID_BRANKAS_DEMO)
     }
   }, [])

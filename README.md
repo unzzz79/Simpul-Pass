@@ -1,21 +1,63 @@
 # SIMPUL Pass
 
-**Terikat, bukan terbuka.**
+![SIMPUL Pass — Your passwords stay in your hands.](docs/readme/banner.png)
 
-A local-first password manager for Windows. Every credential stays on your own
-device, encrypted with Argon2id + XChaCha20-Poly1305. No account, no server, no
-data ever leaves the machine.
+### Bound, never exposed.
 
-Website: <https://unzzz79.github.io/Simpul-Pass/>
+Categories, vaults, TOTP, pinned items, security monitor and backups — on Windows and Android, from a single vault file.
+
+<table>
+  <tr>
+    <td align="center"><h2>0</h2>accounts, ads, telemetry<br><sub>no network calls</sub></td>
+    <td align="center"><h2>1</h2>encrypted vault file<br><sub>simpul-vault v2</sub></td>
+    <td align="center"><h2>4</h2>interface languages<br><sub>ID · EN · 日本語 · 中文</sub></td>
+    <td align="center"><h2>2</h2>platforms, one core<br><sub>Windows · Android</sub></td>
+  </tr>
+</table>
+
+<p>
+  <img alt="version 1.0.3" src="https://img.shields.io/badge/version-1.0.3-1f4fd8?style=flat-square">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%C2%B7%20Android%20arm64-232326?style=flat-square">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-232326?style=flat-square">
+  <img alt="no account, no ads" src="https://img.shields.io/badge/privacy-no%20account%20%C2%B7%20no%20ads-2c8a5b?style=flat-square">
+</p>
+
+<p>
+  <a href="https://github.com/unzzz79/Simpul-Pass/releases"><img alt="GitHub Releases" src="docs/readme/btn-releases.png" height="40"></a>
+  <a href="https://unzzz79.github.io/Simpul-Pass/"><img alt="Website" src="docs/readme/btn-website.png" height="40"></a>
+  <a href="https://github.com/unzzz79/Simpul-Pass/releases/download/v1.0.3/SIMPUL-Pass-1.0.3-arm64.apk"><img alt="Download for Android" src="docs/readme/btn-android.png" height="40"></a>
+</p>
+
+| | | |
+| --- | --- | --- |
+| **Local-first.** The vault file lives on your device; no server, no account, no forced sync. | **Standard encryption.** Argon2id for keys and XChaCha20-Poly1305 for contents, in the simpul-vault v2 format. | **Two faces.** Desktop with sidebar and node canvas; Android with fingerprint unlock and system autofill. |
+
+| | | |
+| --- | --- | --- |
+| **Items & categories.** Logins, cards, identities, notes; tags, TOTP, attachments. | **Vaults & pins.** Colored vaults, quick pins on phone (up to 5 chips) and desktop. | **Monitor & security.** Weak and duplicate password checks, missing 2FA, auto-lock, clipboard clearing. |
+
+## Also in your pocket
+
+![SIMPUL Pass on Android](docs/readme/android.png)
 
 ## Usage
 
-### Install
+### Install (Windows)
 
 Download `SIMPUL.Pass_1.0.3_x64-setup.exe` from
 [Releases](https://github.com/unzzz79/Simpul-Pass/releases), run it, and follow
 the steps. The installer works per user, so no administrator rights are needed.
 Windows 10/11 64-bit; WebView2 is installed automatically when missing.
+
+### Install (Android)
+
+Download `SIMPUL-Pass-1.0.3-arm64.apk` from
+[Releases](https://github.com/unzzz79/Simpul-Pass/releases) and open it. Because
+the build is not from an app store, Android asks you to allow installs from this
+source the first time. Android 7.0 or newer, arm64.
+
+The vault is stored in the app's private storage. Fingerprint unlock and system
+autofill can be enabled in Settings.
 
 ### Windows will warn you the first time
 
@@ -46,7 +88,9 @@ SIMPUL Pass offers **Create a vault**:
 - After creation you are offered a **recovery phrase** (12 words) to write down
   and use if the master key is ever forgotten.
 
-The vault is stored at `%APPDATA%\SIMPUL\vault.simpul`.
+The vault is stored at `%APPDATA%\SIMPUL\vault.simpul` on Windows, and in the
+app's private storage (`/data/user/0/com.unzzz.simpul.pass/vault.simpul`) on
+Android.
 
 ### Adding items
 
@@ -64,7 +108,8 @@ Address, Passkey, Product). Then fill in:
 
 ### Vaults, categories, and tags
 
-- **Vault** — a top-level group such as Personal or Work, with a chosen icon.
+- **Vault** — a top-level group such as Personal or Work, with a chosen icon and
+  color.
 - **Category** — the item type; it decides which fields appear.
 - **Node tag** — a link between items, for example an account that uses a
   particular card. Automatic links are recomputed by the core; manual links can
@@ -77,18 +122,24 @@ Address, Passkey, Product). Then fill in:
   automatically** after a few seconds (configurable).
 - **Monitor** — flags passwords that are short (under 12 characters), reused
   across items, or older than 180 days.
+- **Fingerprint (Android)** — unlocks the vault with the Android keystore; when
+  enabled, it is also required before changing the master key.
 
 ### Backup
 
 Settings → **Back up**. The vault is a single file, so copying it copies
 everything. Attachments live in a subfolder next to the vault file, so copy both
-when attachments exist.
+when attachments exist. On Android the backup is written to
+`Documents/SIMPUL-cadangan-<date>.simpul` without a file dialog.
 
-### Browser autofill (optional, stage 1)
+### Browser autofill (desktop, optional, stage 1)
 
 The `bridge/` folder contains a local native messaging host and a browser
 extension. The extension talks to the local process over a token, never over the
 network. It is not installed by the setup program; see `bridge/install.ps1`.
+
+On Android, autofill works through the system Autofill framework: enable SIMPUL
+Pass in **Settings → Passwords & autofill**.
 
 ### Uninstalling
 
