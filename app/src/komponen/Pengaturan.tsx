@@ -240,7 +240,7 @@ export function Pengaturan({
     )
 
   return (
-    <div className="halaman">
+    <div className="halaman halaman-setelan">
       <div className="halaman-kepala">
         <div className="halaman-judul">
           <button className="btn-ikon" type="button" title={t('umum.kembali')} onClick={onKembali}>
@@ -289,19 +289,21 @@ export function Pengaturan({
           dirender dan tampilan desktop tidak berubah.
         */}
         {sidikTersedia && (
-          <div className="set-baris">
+          <div className="set-baris saklar-baris">
             <div>
               <div className="set-label">{t('setelan.sidik')}</div>
               <div className="label">{t('setelan.sidik.ket')}</div>
             </div>
+            {/* saklar pill di kanan: aktif biru, mati abu (Kaka, 19 Des 2026) */}
             <button
               type="button"
-              className={'btn ' + (sidikAktif ? 'btn-sekunder' : 'btn-utama')}
+              role="switch"
+              aria-checked={!!sidikAktif}
+              aria-label={t('setelan.sidik')}
+              className={'saklar' + (sidikAktif ? ' aktif' : '')}
               disabled={sibukSidik}
               onClick={() => void ubahSidik(!sidikAktif)}
-            >
-              {sidikAktif ? t('sidik.matikan') : t('sidik.aktifkan')}
-            </button>
+            />
           </div>
         )}
 
@@ -329,13 +331,19 @@ export function Pengaturan({
                   : t('setelan.frasa.belum')}
             </div>
           </div>
-          <div className="segmen">
-            <button type="button" onClick={() => void gantiFrasa(12)}>
-              {t('setelan.kata', { n: 12 })}
-            </button>
-            <button type="button" onClick={() => void gantiFrasa(24)}>
-              {t('setelan.kata', { n: 24 })}
-            </button>
+          <div className="segmen segmen-frasa">
+            {[12, 24].map((n) => {
+              const teks = t('setelan.kata', { n })
+              const pisah = teks.indexOf(' ')
+              const angka = pisah < 0 ? teks : teks.slice(0, pisah)
+              const sisa = pisah < 0 ? '' : teks.slice(pisah + 1)
+              return (
+                <button key={n} type="button" onClick={() => void gantiFrasa(n)}>
+                  <span className="frasa-angka">{angka}</span>
+                  {sisa && <span className="frasa-satuan">{sisa}</span>}
+                </button>
+              )
+            })}
           </div>
         </div>
         {frasaPesan && <p style={{ color: 'var(--aman)', fontSize: 12 }}>{frasaPesan}</p>}
@@ -419,7 +427,7 @@ export function Pengaturan({
               {t('setelan.cadangkan.ket')}
             </div>
           </div>
-          <button className="btn btn-sekunder" onClick={() => void onCadangkan()} type="button">
+          <button className="btn btn-aksen" onClick={() => void onCadangkan()} type="button">
             <Ikon ikon={IKON.salin} size={14} /> {t('setelan.cadangkan.tombol')}
           </button>
         </div>
@@ -430,7 +438,7 @@ export function Pengaturan({
             <div className="label">{t('pulih.ket')}</div>
             <div className="set-catatan">{t('pulih.catatan')}</div>
           </div>
-          <button className="btn btn-sekunder" type="button" onClick={() => setBukaPulih(true)}>
+          <button className="btn btn-aksen" type="button" onClick={() => setBukaPulih(true)}>
             <Ikon ikon={IKON.pulihkan} size={14} /> {t('pulih.buka')}
           </button>
         </div>

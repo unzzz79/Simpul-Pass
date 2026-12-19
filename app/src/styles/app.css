@@ -7874,7 +7874,8 @@ textarea.galat-medan:focus {
        tinggi tombol kembali 34px, radius 10, garis bawah (Kaka, 19 Des) */
     padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
     gap: 10px;
-    border-bottom: 1px solid var(--garis);
+    /* tanpa garis pemisah di kepala (Kaka, 19 Des 2026) */
+    border-bottom: none;
   }
 
   .modal.modal-item .modal-kepala .tombol-balik {
@@ -8017,7 +8018,8 @@ textarea.galat-medan:focus {
     gap: 10px;
     /* 12px kiri-kanan supaya sama dengan kepala kartu item (Kaka, 19 Des) */
     padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
-    border-bottom: 1px solid var(--garis);
+    /* tanpa garis pemisah di kepala (Kaka, 19 Des 2026) */
+    border-bottom: none;
     background: var(--surface);
   }
   .pon-lembar-kepala h2 {
@@ -9625,7 +9627,7 @@ html {
     background: var(--latar);
   }
   .modal.modal-item.langkah-kategori .modal-kepala {
-    background: transparent;
+    background: var(--surface);
   }
   .modal.modal-item .modal-kepala {
     background: var(--surface);
@@ -9669,5 +9671,124 @@ html {
      terasa jauh (Kaka, 19 Des 2026) */
   .halaman-kepala {
     display: none;
+  }
+}
+
+/* ---------- ponsel Setelan: saklar sidik jari, ikon aksen, frasa 2 kolom ---------- */
+.saklar {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+:root[data-tema='gelap'] .saklar {
+  background: #3d4a63;
+}
+.saklar::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  transition: transform 180ms cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+.saklar.aktif {
+  background: var(--aksen-latar);
+}
+.saklar.aktif::after {
+  transform: translateX(20px);
+}
+.saklar:disabled {
+  opacity: 0.55;
+}
+.saklar:focus-visible {
+  outline: none;
+  box-shadow: var(--cincin);
+}
+
+/* tombol aksen penuh untuk Cadangkan / Pulihkan (teks & ikon putih) */
+.btn-aksen {
+  background: var(--aksen-latar);
+  color: var(--di-aksen);
+  border-color: transparent;
+}
+.btn-aksen svg {
+  color: var(--di-aksen);
+}
+.btn-aksen:hover:not(:disabled) {
+  background: var(--aksen-tekan);
+}
+
+@media (max-width: 700px) {
+  /* judul menu bold, keterangan regular */
+  .set-baris .set-label,
+  .set-kepala .set-label {
+    font-weight: 700;
+  }
+  .set-baris .label,
+  .set-kepala .label {
+    font-weight: 400;
+  }
+
+  /* ikon judul kartu biru aksen */
+  .halaman-setelan .kartu h4 svg {
+    color: var(--aksen-teks);
+  }
+
+  /* baris saklar satu baris: label kiri, saklar kanan */
+  .set-baris.saklar-baris {
+    flex-direction: row;
+    align-items: center !important;
+  }
+  .set-baris.saklar-baris > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* frasa pemulihan: dua kolom kiri-kanan */
+  .set-baris .segmen.segmen-frasa {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    background: transparent;
+    border: none;
+    overflow: visible;
+  }
+  .set-baris .segmen.segmen-frasa button {
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--aksen-muda);
+    color: var(--aksen-teks);
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background-color 160ms ease;
+  }
+  .set-baris .segmen.segmen-frasa button:active {
+    background: var(--aksen-garis);
+  }
+  .segmen-frasa .frasa-angka {
+    color: var(--teks);
+    font-weight: 700;
+  }
+  .segmen-frasa .frasa-satuan {
+    color: var(--aksen-teks);
+    font-weight: 600;
   }
 }
