@@ -9191,6 +9191,9 @@ html {
     .pilih-selubung {
       transition: none;
     }
+    .pilih-bar {
+      animation: none;
+    }
   }
 }
 
