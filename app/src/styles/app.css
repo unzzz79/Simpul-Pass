@@ -9295,7 +9295,15 @@ html {
   background: #dc2626;
 }
 .menu-kepala button.bahaya.tahan.menahan .isi-tahan {
-  animation: isi-tahan 1.5s linear forwards;
+  /* fade dulu baru mengisi - jangan muncul tiba-tiba (Kaka, 19 Des 2026) */
+  animation:
+    tahan-fade 160ms ease-out forwards,
+    isi-tahan 1.5s linear forwards;
+  opacity: 0;
+}
+@keyframes tahan-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 /* isi (ikon/tulisan) di atas bar - bar tidak boleh menutupi teks */
 .menu-kepala button.bahaya.tahan > :not(.isi-tahan) {
@@ -9322,7 +9330,10 @@ html {
   pointer-events: none;
 }
 .menu-kepala button.bahaya.tahan.menahan .tahan-putih {
-  animation: tahan-putih 1.5s linear forwards;
+  animation:
+    tahan-fade 160ms ease-out forwards,
+    tahan-putih 1.5s linear forwards;
+  opacity: 0;
 }
 @keyframes tahan-putih {
   from { clip-path: inset(0 100% 0 0); }
