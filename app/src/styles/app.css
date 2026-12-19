@@ -9254,10 +9254,19 @@ html {
    kartu terbuka. Yang berputar hanya ikon di dalamnya - kotak/tombolnya
    tetap diam, jadi tidak ada bitmap baru yang dirotasi. */
 .semat-tombol .chev {
+  display: none;
   transition: transform 180ms ease;
 }
-.semat-tombol.aktif .chev {
-  transform: rotate(180deg);
+@media (max-width: 700px) {
+  .semat-tombol .ikon-titik3 {
+    display: none;
+  }
+  .semat-tombol .chev {
+    display: block;
+  }
+  .semat-tombol.aktif .chev {
+    transform: rotate(180deg);
+  }
 }
 
 /* ---------- ponsel: titik biru penanda filter/urut aktif ---------- */

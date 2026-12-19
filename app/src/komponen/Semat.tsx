@@ -132,8 +132,10 @@ export function Semat({ items, aktifId, onPilih }: Props) {
             title={t('semat.lainnya', { n: sisa.length })}
             onClick={() => setBuka((v) => !v)}
           >
-            {/* chevron ke bawah; berputar ke atas saat kartu terbuka
-                (Kaka, 19 Des 2026). Yang berputar hanya ikonnya. */}
+            {/* Ponsel: chevron ke bawah yang berputar ke atas saat kartu
+                terbuka (Kaka, 19 Des 2026). Desktop tetap titik tiga —
+                dua ikon digambar, CSS ponsel yang memilih. */}
+            <Ikon ikon={IKON.titik3} size={16} className="ikon-titik3" />
             <Ikon ikon={IKON.panahBawah} size={16} className="chev" />
             <span className="semat-lencana">{sisa.length}</span>
           </button>
