@@ -7,7 +7,7 @@ import { useMunculDaftar } from './hook/useMunculDaftar'
 import { useUjungGulir } from './hook/useUjungGulir'
 import { useModeNavigasi } from './hook/useModeNavigasi'
 import { useRiwayatLapis, usePenjagaKeluar } from './hook/useRiwayatLapis'
-import { sidikPasang, sidikSiap, sidikTersedia } from './lib/sidik'
+import { adaJembatanSidik, sidikKonfirmasi, sidikPasang, sidikSiap, sidikTersedia } from './lib/sidik'
 import { useTema, type Tema } from './hook/useTema'
 import { useVault, type Item } from './hook/useVault'
 import * as jb from './jembatan'
@@ -54,6 +54,8 @@ const LAMA_MEMUDAR = 160
 type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah' | 'buat' | 'dukungan'
 
 export default function App() {
+  /* animasi gembok di tengah layar sebelum brankas benar-benar terkunci */
+  const [mengunci, setMengunci] = useState(false)
   const vault = useVault()
   const { pengaturan, ubah } = usePengaturan()
   const { tema, pilihan, setPilihan, balik: balikTema } = useTema()
@@ -615,17 +617,31 @@ export default function App() {
 
   return (
     <div className={'jendela' + (pengaturan.tampilan === 'node' ? ' jendela-node' : '')}>
+      {mengunci && (
+        <div className="kunci-animasi" role="status" aria-live="polite">
+          <Ikon ikon={IKON.kunci} size={46} />
+        </div>
+      )}
       <KepalaPonsel
         jumlah={jumlahAktif}
         judul={brankasAktif ?? t('nav.semua')}
         judulHalaman={judulHalaman}
         onBrankas={() => setLembarBrankas(true)}
-        onKunci={() => void vault.kunci()}
+        onKunci={() => {
+          /* gembok di tengah dulu ~700ms, baru benar-benar terkunci */
+          setMengunci(true)
+          window.setTimeout(() => {
+            setMengunci(false)
+            void vault.kunci()
+          }, 700)
+        }}
         cari={cari}
         onCari={setCari}
         tema={tema}
         onTema={balikTema}
-        adaNotifikasi={vault.items.some((i) => !i.totp)}
+        /* titik biru = ada filter atau urutan bukan bawaan yang aktif
+           (Kaka, 19 Des 2026). Dulu oranye untuk item tanpa 2FA. */
+        adaNotifikasi={saring !== null || !urutNaik}
         ikonVault={brankasAktif ? (gayaAktif?.ikon ?? 'kerja') : null}
         warnaVault={gayaAktif?.warna ?? '#1f4fd8'}
         saring={saring}
@@ -919,6 +935,11 @@ export default function App() {
                     kabar(t('sidik.gagal'), 'bahaya')
                   }
                 } else {
+                  /* mematikan sidik jari wajib dikonfirmasi sidik jari dulu */
+                  if (adaJembatanSidik()) {
+                    const izin = await sidikKonfirmasi()
+                    if (izin !== 'ok') return
+                  }
                   vault.matikanSidik()
                   setSidikNyala(false)
                   kabar(t('sidik.mati'), 'biasa')

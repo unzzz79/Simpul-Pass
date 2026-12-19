@@ -7851,7 +7851,17 @@ textarea.galat-medan:focus {
 
   .modal.modal-item .modal-kepala {
     flex: none;
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+    /* disamakan dengan kepala LembarBrankas (Buat brankas baru): jarak,
+       tinggi tombol kembali 34px, radius 10, garis bawah (Kaka, 19 Des) */
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+    gap: 10px;
+    border-bottom: 1px solid var(--garis);
+  }
+
+  .modal.modal-item .modal-kepala .tombol-balik {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
   }
 
   .modal.modal-item .isi-kartu-item {
@@ -7986,7 +7996,8 @@ textarea.galat-medan:focus {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    /* 12px kiri-kanan supaya sama dengan kepala kartu item (Kaka, 19 Des) */
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
     border-bottom: 1px solid var(--garis);
     background: var(--surface);
   }
@@ -8601,10 +8612,12 @@ html {
    */
   .pon-lembar-kepala h2 {
     font-size: 24px;
+    line-height: 1.2;
   }
 
   .modal.modal-item .modal-kepala h3 {
     font-size: 24px;
+    line-height: 1.2;
   }
 }
 
@@ -8836,6 +8849,7 @@ html {
   .pon-lembar-brankas .pon-lembar-kepala .pon-ikon-tombol {
     border-color: transparent;
     background: transparent;
+    border-radius: 10px;
   }
   .pon-lembar-brankas .pon-lembar-kepala .pon-ikon-tombol:active {
     background: var(--surface-2);
@@ -9232,5 +9246,81 @@ html {
 
   .set-baris .form-grid .input-pil {
     width: 100%;
+  }
+}
+
+/* ---------- ponsel: tombol panah daftar sematan (19 Des 2026) ----------
+   Dulu titik tiga; sekarang chevron ke bawah, berputar ke atas saat
+   kartu terbuka. Yang berputar hanya ikon di dalamnya - kotak/tombolnya
+   tetap diam, jadi tidak ada bitmap baru yang dirotasi. */
+.semat-tombol .chev {
+  transition: transform 180ms ease;
+}
+.semat-tombol.aktif .chev {
+  transform: rotate(180deg);
+}
+
+/* ---------- ponsel: titik biru penanda filter/urut aktif ---------- */
+@media (max-width: 700px) {
+  .pon-titik {
+    background: var(--aksen);
+  }
+}
+
+/* ---------- ponsel: tombol kunci tahan + animasi gembok ---------- */
+.menu-kepala button.bahaya.tahan {
+  position: relative;
+  overflow: hidden;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.menu-kepala button.bahaya.tahan > :not(.isi-tahan) {
+  position: relative;
+  z-index: 1;
+}
+.menu-kepala button.bahaya.tahan .isi-tahan {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  z-index: 0;
+  /* merah solid yang sama di terang & gelap; teks putih wajib terbaca */
+  background: #dc2626;
+}
+.menu-kepala button.bahaya.tahan.menahan {
+  color: #fff;
+}
+.menu-kepala button.bahaya.tahan.menahan .isi-tahan {
+  animation: isi-tahan 1.5s linear forwards;
+}
+
+.kunci-animasi {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background: var(--latar);
+  color: var(--teks-2);
+}
+.kunci-animasi svg {
+  animation: gembok-kunci 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes gembok-kunci {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kunci-animasi svg {
+    animation: none;
   }
 }

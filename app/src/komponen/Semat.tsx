@@ -132,7 +132,9 @@ export function Semat({ items, aktifId, onPilih }: Props) {
             title={t('semat.lainnya', { n: sisa.length })}
             onClick={() => setBuka((v) => !v)}
           >
-            <Ikon ikon={IKON.titik3} size={16} />
+            {/* chevron ke bawah; berputar ke atas saat kartu terbuka
+                (Kaka, 19 Des 2026). Yang berputar hanya ikonnya. */}
+            <Ikon ikon={IKON.panahBawah} size={16} className="chev" />
             <span className="semat-lencana">{sisa.length}</span>
           </button>
 

@@ -52,6 +52,32 @@ export function MenuKepala(props: Props) {
   const [bukaUrut, setBukaUrut] = useState(false)
   const akar = useRef<HTMLDivElement>(null)
 
+  /*
+   * Kunci Brankas harus DITAHAN 1,5 detik, seperti tombol frasa pemulihan di
+   * halaman detail (Kaka, 19 Des 2026). Selama ditahan latarnya terisi merah
+   * solid dan teksnya putih; lepas sebelum penuh = batal.
+   */
+  const [tahanKunci, setTahanKunci] = useState(false)
+  const timerKunci = useRef<number | null>(null)
+  const selesaiKunci = () => {
+    if (timerKunci.current) window.clearTimeout(timerKunci.current)
+    timerKunci.current = null
+    setTahanKunci(false)
+  }
+  const mulaiKunci = () => {
+    if (tahanKunci) return
+    setTahanKunci(true)
+    timerKunci.current = window.setTimeout(() => {
+      timerKunci.current = null
+      setTahanKunci(false)
+      tutup()
+      props.onKunci()
+    }, 1500)
+  }
+  useEffect(() => () => {
+    if (timerKunci.current) window.clearTimeout(timerKunci.current)
+  }, [])
+
   useEffect(() => {
     if (!buka) return
     const luar = (e: Event) => {
@@ -245,12 +271,14 @@ export function MenuKepala(props: Props) {
           <button
             type="button"
             role="menuitem"
-            className="bahaya"
-            onClick={() => {
-              tutup()
-              props.onKunci()
-            }}
+            className={'bahaya tahan' + (tahanKunci ? ' menahan' : '')}
+            onPointerDown={mulaiKunci}
+            onPointerUp={selesaiKunci}
+            onPointerLeave={selesaiKunci}
+            onPointerCancel={selesaiKunci}
+            onContextMenu={(e) => e.preventDefault()}
           >
+            <span className="isi-tahan" />
             <Ikon ikon={IKON.kunci} size={18} />
             {t('menu.kunci')}
           </button>

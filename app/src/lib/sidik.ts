@@ -19,6 +19,7 @@ type Jembatan = {
   pasang(sandi: string): void
   buka(): void
   hapus(): void
+  konfirmasi(): void
 }
 
 declare global {
@@ -73,7 +74,7 @@ export function sidikSiap(): boolean {
   }
 }
 
-function panggil<T>(jenis: 'pasang' | 'buka', aksi: (j: Jembatan) => void, gagal: T): Promise<T> {
+function panggil<T>(jenis: 'pasang' | 'buka' | 'konfirmasi', aksi: (j: Jembatan) => void, gagal: T): Promise<T> {
   siapkan()
   const j = jembatan()
   if (!j) return Promise.resolve(gagal)
@@ -96,6 +97,11 @@ export function sidikPasang(sandi: string): Promise<string> {
 /** Minta sidik jari; hasilnya sandi master, atau kode kegagalan. */
 export function sidikBuka(): Promise<string> {
   return panggil<string>('buka', (j) => j.buka(), 'gagal')
+}
+
+/** Minta konfirmasi sidik jari saja (untuk mematikan buka-biometrik). */
+export function sidikKonfirmasi(): Promise<string> {
+  return panggil<string>('konfirmasi', (j) => j.konfirmasi(), 'gagal')
 }
 
 /** Hapus sandi tersimpan (matikan buka-biometrik). */

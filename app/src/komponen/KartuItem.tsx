@@ -155,7 +155,7 @@ export function KartuItem({
             aria-label={langkah === 'kategori' ? t('umum.tutup') : t('umum.kembali')}
             title={langkah === 'kategori' ? t('umum.tutup') : t('umum.kembali')}
           >
-            <Ikon ikon={IKON.kiri} size={17} />
+            <Ikon ikon={IKON.kiri} size={19} />
           </button>
           <h3>{judul}</h3>
 
