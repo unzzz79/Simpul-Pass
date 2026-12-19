@@ -2339,7 +2339,7 @@ select.input {
 
 /* Desktop: tab pilih item hanya ada saat mode pilih (perilaku lama).
    Ponsel menimpanya jadi grid 0fr/1fr supaya bisa beranimasi buka-tutup. */
-.pilih-selubung:not(.buka) {
+.pilih-selubung:not(.terbuka) {
   display: none;
 }
 
@@ -9163,7 +9163,7 @@ html {
    * (Kaka, 19 Des 2026). Trik grid 0fr -> 1fr menganimasikan tinggi alami.
    */
   .pilih-selubung,
-  .pilih-selubung:not(.buka) {
+  .pilih-selubung:not(.terbuka) {
     display: grid;
   }
   .pilih-selubung {
@@ -9174,7 +9174,7 @@ html {
       grid-template-rows 220ms cubic-bezier(0.22, 0.75, 0.3, 1),
       opacity 180ms ease;
   }
-  .pilih-selubung.buka {
+  .pilih-selubung.terbuka {
     grid-template-rows: 1fr;
     opacity: 1;
     pointer-events: auto;

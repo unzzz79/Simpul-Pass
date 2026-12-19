@@ -161,7 +161,7 @@ export function DaftarItem(props: Props) {
         `pilihMode && ...` membuat elemen dibuang seketika - keluar tanpa animasi
         dan daftar di bawahnya meloncat.
       */}
-      <div className={'pilih-selubung' + (pilihMode ? ' buka' : '')} aria-hidden={!pilihMode}>
+      <div className={'pilih-selubung' + (pilihMode ? ' terbuka' : '')} aria-hidden={!pilihMode}>
         <div className="pilih-selubung-isi">
           <div className="pilih-bar">
             {/* Di ponsel baris kontrol disembunyikan (18 Des) - jumlah terpilih
