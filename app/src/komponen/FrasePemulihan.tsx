@@ -7,6 +7,8 @@ type Props = {
   onSelesai: () => void
   judul?: string
   teksTombol?: string
+  /** latar polos tanpa pola SIMPUL - dipakai saat dibuka dari Pengaturan */
+  polos?: boolean
 }
 
 /**
@@ -14,7 +16,7 @@ type Props = {
  * "sudah kucatat". Tanpa centang itu tombol lanjut tetap mati, supaya frasa
  * tidak lewat begitu saja.
  */
-export function FrasePemulihan({ frasa, onSelesai, judul, teksTombol }: Props) {
+export function FrasePemulihan({ frasa, onSelesai, judul, teksTombol, polos }: Props) {
   const [catat, setCatat] = useState(false)
   const [salin, setSalin] = useState<'diam' | 'jadi'>('diam')
   const kata = frasa.split(' ').filter(Boolean)
@@ -30,7 +32,7 @@ export function FrasePemulihan({ frasa, onSelesai, judul, teksTombol }: Props) {
   }
 
   return (
-    <div className="buka">
+    <div className={'buka' + (polos ? ' frasa-polos' : '')}>
       <div className="buka-isi">
         <div className="pulih-kepala" style={{ justifyContent: 'center' }}>
           <Ikon ikon={IKON.kunci} size={18} />

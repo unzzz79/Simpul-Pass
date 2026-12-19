@@ -519,6 +519,8 @@ const TEKS: Record<string, Empat> = {
   'setelan.hapus.permanen': ['Hapus permanen', 'Delete permanently', '完全に削除', '永久删除'],
   'setelan.tentang': ['Tentang', 'About', 'このアプリについて', '关于'],
   'setelan.versi': ['Versi', 'Version', 'バージョン', '版本'],
+  'setelan.build': ['Build', 'Build', 'ビルド', '构建'],
+  'setelan.tanggal': ['Tanggal', 'Date', '日付', '日期'],
   'setelan.format': ['Format vault', 'Vault format', '保管庫の形式', '保险库格式'],
   'setelan.jaringan': ['Jaringan', 'Network', 'ネットワーク', '网络'],
   'setelan.jaringan.ket': ['Lokal', 'Local', 'ローカル', '本地'],

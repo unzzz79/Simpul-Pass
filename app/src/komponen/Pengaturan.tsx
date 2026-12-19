@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Pengaturan as NilaiPengaturan } from '../hook/usePengaturan'
 import type { Tema } from '../hook/useTema'
 import * as jb from '../jembatan'
@@ -51,6 +51,56 @@ function hariLokal() {
 
 const MENIT_KUNCI = [0, 1, 3, 5, 15, 30]
 const DETIK_KLIP = [0, 15, 30, 60, 120]
+
+/**
+ * Segmen pilih dengan latar biru yang bergeser (bukan pindah mendadak).
+ * Latar biru = elemen `.segmen-glid` absolut yang diukur dari tombol aktif.
+ */
+function SegmenPilih({
+  nilai,
+  opsi,
+  onPilih,
+}: {
+  nilai: string
+  opsi: { nilai: string; label: string }[]
+  onPilih: (nilai: string) => void
+}) {
+  const wadah = useRef<HTMLDivElement>(null)
+  const [glid, setGlid] = useState({ kiri: 0, lebar: 0 })
+
+  useEffect(() => {
+    const el = wadah.current
+    if (!el) return
+    const hitung = () => {
+      const aktif = el.querySelector<HTMLElement>('button.aktif')
+      if (aktif) setGlid({ kiri: aktif.offsetLeft, lebar: aktif.offsetWidth })
+    }
+    hitung()
+    const ro = new ResizeObserver(hitung)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [nilai])
+
+  return (
+    <div className="segmen" ref={wadah}>
+      <span
+        className="segmen-glid"
+        style={{ transform: `translateX(${glid.kiri}px)`, width: glid.lebar }}
+        aria-hidden="true"
+      />
+      {opsi.map((o) => (
+        <button
+          key={o.nilai}
+          type="button"
+          className={nilai === o.nilai ? 'aktif' : ''}
+          onClick={() => onPilih(o.nilai)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 /** Label durasi mengikuti bahasa aktif. */
 function opsiMenit() {
@@ -181,6 +231,7 @@ export function Pengaturan({
   if (frasaBaru)
     return (
       <FrasePemulihan
+        polos
         frasa={frasaBaru}
         judul={t('frasa.judul.baru')}
         teksTombol={sibukFrasa ? t('umum.menyimpan') : t('frasa.simpan')}
@@ -203,7 +254,7 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.kunci} size={15} /> {t('setelan.keamanan')}
+          <Ikon ikon={IKON.kunci} size={18} /> {t('setelan.keamanan')}
         </h4>
 
         <div className="set-baris">
@@ -216,6 +267,19 @@ export function Pengaturan({
             nilai={pengaturan.autoKunci}
             opsi={opsiMenit()}
             onPilih={(v) => ubah({ autoKunci: v })}
+          />
+        </div>
+
+        <div className="set-baris">
+          <div>
+            <div className="set-label">{t('setelan.klip')}</div>
+            <div className="label">{t('setelan.klip.ket')}</div>
+          </div>
+          <Pilihan
+            judul={t('setelan.klip')}
+            nilai={pengaturan.klipDetik}
+            opsi={opsiKlip()}
+            onPilih={(v) => ubah({ klipDetik: v })}
           />
         </div>
 
@@ -241,28 +305,16 @@ export function Pengaturan({
           </div>
         )}
 
-        <div className="set-baris">
-          <div>
-            <div className="set-label">{t('setelan.klip')}</div>
-            <div className="label">{t('setelan.klip.ket')}</div>
-          </div>
-          <Pilihan
-            judul={t('setelan.klip')}
-            nilai={pengaturan.klipDetik}
-            opsi={opsiKlip()}
-            onPilih={(v) => ubah({ klipDetik: v })}
-          />
-        </div>
       </div>
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.kunciKecil} size={15} /> {t('setelan.frasa')}
+          <Ikon ikon={IKON.kunciKecil} size={18} /> {t('setelan.frasa')}
         </h4>
-        <p className="label" style={{ marginTop: -8 }}>
-          {t('setelan.frasa.ket')}
-        </p>
-        <p className="set-catatan">{t('setelan.frasa.catatan')}</p>
+        <div className="set-kepala">
+          <div className="set-label">{t('setelan.frasa.ket')}</div>
+          <div className="label">{t('setelan.frasa.catatan')}</div>
+        </div>
         <div className="set-baris">
           <div>
             <div className="set-label">
@@ -291,25 +343,26 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.mata} size={15} /> {t('setelan.tampilan')}
+          <Ikon ikon={IKON.mata} size={18} /> {t('setelan.tampilan')}
         </h4>
         <div className="set-baris">
           <div>
             <div className="set-label">{t('setelan.tema')}</div>
             <div className="label">{t('setelan.tema.ket')}</div>
           </div>
-          <div className="segmen">
-            {(['terang', 'gelap', 'sistem'] as Tema[]).map((pilihan) => (
-              <button
-                key={pilihan}
-                className={temaPilihan === pilihan ? 'aktif' : ''}
-                onClick={() => setTema(pilihan)}
-                type="button"
-              >
-                {pilihan === 'terang' ? t('setelan.terang') : pilihan === 'gelap' ? t('setelan.gelap') : t('setelan.sistem')}
-              </button>
-            ))}
-          </div>
+          <SegmenPilih
+            nilai={temaPilihan}
+            opsi={(['terang', 'gelap', 'sistem'] as Tema[]).map((pilihan) => ({
+              nilai: pilihan,
+              label:
+                pilihan === 'terang'
+                  ? t('setelan.terang')
+                  : pilihan === 'gelap'
+                    ? t('setelan.gelap')
+                    : t('setelan.sistem'),
+            }))}
+            onPilih={(v) => setTema(v as Tema)}
+          />
         </div>
 
         <div className="set-baris">
@@ -317,25 +370,18 @@ export function Pengaturan({
             <div className="set-label">{t('setelan.bahasa')}</div>
             <div className="label">{t('setelan.bahasa.ket')}</div>
           </div>
-          <div className="segmen">
-            {BAHASA.map((b) => (
-              <button
-                key={b.id}
-                className={bahasa === b.id ? 'aktif' : ''}
-                onClick={() => setBahasa(b.id)}
-                type="button"
-              >
-                {b.label}
-              </button>
-            ))}
-          </div>
+          <SegmenPilih
+            nilai={bahasa}
+            opsi={BAHASA.map((b) => ({ nilai: b.id, label: b.label }))}
+            onPilih={(v) => setBahasa(v as Bahasa)}
+          />
         </div>
       </div>
 
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.dokumen} size={15} /> {t('impor.judul')}
+          <Ikon ikon={IKON.dokumen} size={18} /> {t('impor.judul')}
         </h4>
         <div className="set-baris">
           <div>
@@ -350,7 +396,7 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.dokumen} size={15} /> {t('setelan.data')}
+          <Ikon ikon={IKON.dokumen} size={18} /> {t('setelan.data')}
         </h4>
 
         <div className="set-baris">
@@ -385,7 +431,7 @@ export function Pengaturan({
             <div className="set-catatan">{t('pulih.catatan')}</div>
           </div>
           <button className="btn btn-sekunder" type="button" onClick={() => setBukaPulih(true)}>
-            {t('pulih.buka')}
+            <Ikon ikon={IKON.pulihkan} size={14} /> {t('pulih.buka')}
           </button>
         </div>
 
@@ -448,12 +494,12 @@ export function Pengaturan({
 
       <div className="kartu kartu-bahaya">
         <h4>
-          <Ikon ikon={IKON.sampah} size={15} /> {t('setelan.hapus')}
+          <Ikon ikon={IKON.sampah} size={18} /> {t('setelan.hapus')}
         </h4>
-        <p className="label" style={{ marginTop: -8 }}>
-          {t('setelan.hapus.ket')}
-        </p>
-        <p className="set-catatan">{t('setelan.hapus.catatan')}</p>
+        <div className="set-kepala">
+          <div className="set-label">{t('setelan.hapus.ket')}</div>
+          <div className="label">{t('setelan.hapus.catatan')}</div>
+        </div>
         <div className="set-baris">
           <input
             className={'input' + (konfirmasi ? ' input-bahaya' : '')}
@@ -487,12 +533,19 @@ export function Pengaturan({
 
       <div className="kartu">
         <h4>
-          <Ikon ikon={IKON.info} size={15} /> {t('setelan.tentang')}
+          <Ikon ikon={IKON.info} size={18} /> {t('setelan.tentang')}
         </h4>
         <div className="baris-meta">
           <span className="label-meta">{t('setelan.versi')}</span>
+          <span className="nilai-meta ada">{__APP_VERSI__}</span>
+        </div>
+        <div className="baris-meta">
+          <span className="label-meta">{t('setelan.build')}</span>
+          <span className="nilai-meta ada">{__BUILD_COMMIT__}</span>
+        </div>
+        <div className="baris-meta">
+          <span className="label-meta">{t('setelan.tanggal')}</span>
           <span className="nilai-meta ada">
-            {__APP_VERSI__} · build {__BUILD_COMMIT__} ·{' '}
             {new Date(__BUILD_WAKTU__).toLocaleString('id-ID', {
               day: 'numeric',
               month: 'short',

@@ -1735,6 +1735,12 @@ select.input {
   color: var(--di-aksen);
 }
 
+/* Desktop: latar biru masih dari tombol aktif sendiri; elemen geser hanya
+   dipakai di ponsel (lihat blok setelan ponsel). */
+.segmen-glid {
+  display: none;
+}
+
 .monitor-kartu .label {
   font-size: var(--huruf-dasar);
 }
@@ -1782,6 +1788,10 @@ select.input {
 }
 
 .kartu-bahaya {
+  /* garis tepi bawaan kartu (putih 80%) tampak sebagai garis putih tipis di
+     luar cincin merah; dibuat transparan supaya hanya cincin merah terlihat
+     (Kaka, 19 Des 2026) */
+  border-color: transparent;
   box-shadow:
     var(--bayang-kartu),
     inset 0 0 0 2px #e8b4b4;
@@ -9271,10 +9281,60 @@ html {
     max-width: 100% !important;
   }
 
+  /* ---------- kolom & kontrol memakai surface-2 (Kaka, 19 Des 2026) ---------- */
+  .set-baris .input,
+  .set-baris .pilih-tombol,
+  .set-baris .id-mono {
+    background: var(--surface-2);
+    border-color: transparent;
+  }
+
+  .set-baris .pilih-tombol {
+    border: none;
+    padding-left: 12px;
+  }
+
+  .set-baris .id-mono {
+    border: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+
+  /* judul baris: 14px hitam; keterangan: 14px abu-abu */
+  .set-baris .set-label,
+  .set-kepala .set-label {
+    font-size: 14px;
+    color: var(--teks);
+  }
+
+  .set-baris .label,
+  .set-kepala .label {
+    font-size: 14px;
+    color: var(--teks-3);
+    line-height: 1.45;
+  }
+
+  /* blok kepala kartu (Frasa pemulihan, Hapus brankas): judul menu lalu
+     penjelasan menempel, tanpa celah (Kaka, 19 Des 2026) */
+  .set-kepala {
+    /* padding 12 = sama dengan .set-baris, supaya jarak judul kartu ke
+       'judul menu' seragam dengan kartu Tampilan/Impor (14 + 12 = 26px) */
+    padding-top: 12px;
+    margin: 0 0 2px;
+  }
+  .set-kepala .label {
+    margin-top: 0;
+  }
+
   .set-baris .segmen {
     display: flex;
     width: 100%;
     border-radius: 10px;
+    border: none;
+    background: var(--surface-2);
+    position: relative;
+    overflow: hidden;
   }
 
   .set-baris .segmen button {
@@ -9282,6 +9342,30 @@ html {
     height: 40px;
     padding: 0 8px;
     font-size: 14px;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    transition: color 200ms ease;
+  }
+
+  /* latar biru segmen aktif: digambar satu elemen yang bergeser */
+  .set-baris .segmen .segmen-glid {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 10px;
+    background: var(--aksen-latar);
+    transition:
+      transform 240ms cubic-bezier(0.22, 0.75, 0.3, 1),
+      width 240ms cubic-bezier(0.22, 0.75, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .set-baris .segmen button.aktif {
+    background: transparent;
+    color: var(--di-aksen);
   }
 
   /* form ganti sandi: 1 kolom penuh, tombol selebar kartu */
@@ -9523,4 +9607,56 @@ html {
   box-shadow:
     0 18px 44px -8px rgba(0, 0, 0, 0.85),
     0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- ponsel: halaman formulir item (Kaka, 19 Des 2026) ----------
+   Latar halaman + kepala putih (--surface), kolom isian abu (--surface-2)
+   tanpa garis tepi, radius 10, tinggi 40 - sama seperti kolom cari. */
+@media (max-width: 700px) {
+  .modal.modal-item {
+    background: var(--surface);
+  }
+  .modal.modal-item .modal-kepala {
+    background: var(--surface);
+  }
+  .modal.modal-item .input,
+  .modal.modal-item textarea {
+    background: var(--surface-2);
+    border-color: transparent;
+    border-radius: 10px;
+  }
+  .modal.modal-item .input {
+    height: 40px;
+  }
+  .modal.modal-item textarea {
+    height: auto;
+  }
+  .modal.modal-item .input-pil .tombol-mata {
+    right: 2px;
+  }
+
+  /* halaman frasa pemulihan dari Pengaturan: putih polos tanpa pola SIMPUL.
+     Versi yang muncul saat aplikasi pertama dibuka tetap ber-pola. */
+  .buka.frasa-polos {
+    background: var(--surface);
+  }
+  .buka.frasa-polos::before,
+  .buka.frasa-polos::after {
+    display: none;
+  }
+
+  /* hapus garis pemisah atas & bawah area sematan (Kaka, 19 Des 2026) */
+  .semat-panel {
+    border-bottom: none;
+  }
+  .pon-kepala:has(~ .isi .semat-panel) {
+    border-bottom-color: transparent;
+  }
+
+  /* kepala halaman (judul + panah kembali) sudah diwakili kepala ponsel;
+     sisanya cuma margin 18px kosong yang membuat jarak ke kartu pertama
+     terasa jauh (Kaka, 19 Des 2026) */
+  .halaman-kepala {
+    display: none;
+  }
 }

@@ -50,10 +50,10 @@ export function Pilihan({ nilai, opsi, onPilih, lebar = 200, judul }: Props) {
     }, 140)
   }
 
-  // klik di luar dan Escape menutup
+  // klik di luar, gulir, dan Escape menutup
   useEffect(() => {
     if (!buka) return
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: Event) => {
       const sasaran = e.target as Element | null
       /*
        * Panel dilukis lewat portal ke <body>, jadi ia BUKAN keturunan `akar`.
@@ -76,11 +76,27 @@ export function Pilihan({ nilai, opsi, onPilih, lebar = 200, judul }: Props) {
         if (baru) onPilih(baru.nilai)
       }
     }
+    /*
+     * Menutup saat digulir: panel melayang fixed, jadi kalau halaman di
+     * belakangnya bergulir posisinya tidak lagi menempel pada tombolnya
+     * (Kaka, 19 Des 2026). Fase tangkap supaya guliran kontainer mana pun
+     * tertangkap; guliran di dalam panel sendiri diabaikan.
+     */
+    const onScroll = (e: Event) => {
+      const el = e.target as Element | null
+      if (el?.closest?.('.pilih-menu')) return
+      tutupPanel()
+    }
+    // pointerdown: sentuhan Android mengirim pointerdown, bukan mousedown
+    document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
+    document.addEventListener('scroll', onScroll, true)
     return () => {
+      document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('scroll', onScroll, true)
     }
   }, [buka, nilai, opsi, onPilih])
 
