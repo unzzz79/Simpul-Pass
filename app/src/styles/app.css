@@ -2337,6 +2337,12 @@ select.input {
   background: var(--surface-2);
 }
 
+/* Desktop: tab pilih item hanya ada saat mode pilih (perilaku lama).
+   Ponsel menimpanya jadi grid 0fr/1fr supaya bisa beranimasi buka-tutup. */
+.pilih-selubung:not(.buka) {
+  display: none;
+}
+
 .pilih-jumlah {
   /* hanya tampil di ponsel, di dalam baris pilih */
   display: none;
@@ -9151,23 +9157,39 @@ html {
     color: var(--teks-2);
   }
 
-  /* tab "Pilih item" muncul dengan fade, bukan tiba-tiba (Kaka, 19 Des 2026) */
-  .pilih-bar {
-    animation: pilih-bar-muncul 180ms ease both;
+  /*
+   * Tab "Pilih item": mengembang/mengempis dengan animasi (bukan tiba-tiba)
+   * dan daftar di bawahnya ikut bergeser halus saat tab membuka/menutup
+   * (Kaka, 19 Des 2026). Trik grid 0fr -> 1fr menganimasikan tinggi alami.
+   */
+  .pilih-selubung,
+  .pilih-selubung:not(.buka) {
+    display: grid;
   }
-  @keyframes pilih-bar-muncul {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
+  .pilih-selubung {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows 220ms cubic-bezier(0.22, 0.75, 0.3, 1),
+      opacity 180ms ease;
+  }
+  .pilih-selubung.buka {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pilih-selubung-isi {
+    overflow: hidden;
+    min-height: 0;
+  }
+  /* animasi kini di wadah (.pilih-selubung), bukan di bar-nya */
+  .pilih-bar {
+    animation: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .pilih-bar {
-      animation: none;
+    .pilih-selubung {
+      transition: none;
     }
   }
 }

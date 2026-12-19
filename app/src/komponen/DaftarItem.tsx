@@ -155,22 +155,30 @@ export function DaftarItem(props: Props) {
         )}
       </div>
 
-      {pilihMode && (
-        <div className="pilih-bar">
-          {/* Di ponsel baris kontrol disembunyikan (18 Des) - jumlah terpilih
-              dipindah ke sini supaya tetap terlihat saat memilih. */}
-          <span className="pilih-jumlah">{t('daftar.terpilih', { n: terpilih.length })}</span>
-          <button onClick={props.onPindahTerpilih} disabled={terpilih.length === 0}>
-            <Ikon ikon={IKON.pindah} size={14} /> {t('umum.pindahkan')}
-          </button>
-          <button className="bahaya" onClick={props.onHapusTerpilih} disabled={terpilih.length === 0}>
-            <Ikon ikon={IKON.sampah} size={14} /> {t('umum.hapus')}
-          </button>
-          <button className="kanan" onClick={props.onKeluarPilih}>
-            <Ikon ikon={IKON.silang} size={14} /> {t('umum.selesai')}
-          </button>
+      {/*
+        Tab pilih item selalu ada di pohon, buka/tutup lewat kelas `buka` supaya
+        BISA dianimasikan masuk DAN keluar (Kaka, 19 Des 2026). Sebelumnya
+        `pilihMode && ...` membuat elemen dibuang seketika - keluar tanpa animasi
+        dan daftar di bawahnya meloncat.
+      */}
+      <div className={'pilih-selubung' + (pilihMode ? ' buka' : '')} aria-hidden={!pilihMode}>
+        <div className="pilih-selubung-isi">
+          <div className="pilih-bar">
+            {/* Di ponsel baris kontrol disembunyikan (18 Des) - jumlah terpilih
+                dipindah ke sini supaya tetap terlihat saat memilih. */}
+            <span className="pilih-jumlah">{t('daftar.terpilih', { n: terpilih.length })}</span>
+            <button onClick={props.onPindahTerpilih} disabled={terpilih.length === 0}>
+              <Ikon ikon={IKON.pindah} size={14} /> {t('umum.pindahkan')}
+            </button>
+            <button className="bahaya" onClick={props.onHapusTerpilih} disabled={terpilih.length === 0}>
+              <Ikon ikon={IKON.sampah} size={14} /> {t('umum.hapus')}
+            </button>
+            <button className="kanan" onClick={props.onKeluarPilih}>
+              <Ikon ikon={IKON.silang} size={14} /> {t('umum.selesai')}
+            </button>
+          </div>
         </div>
-      )}
+      </div>
 
       <div className="daftar-gulir">
       <div className="daftar-isi" ref={isiGulir}>
