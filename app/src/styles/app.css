@@ -2751,6 +2751,26 @@ svg.lucide {
   width: 100%;
 }
 
+/* baris tombol Salin + Simpan; di desktop tetap bertumpuk seperti semula */
+.frasa-aksi {
+  display: grid;
+  justify-items: center;
+  gap: var(--jarak-2);
+}
+
+/* tombol aksi biru transparan: latar --aksen-muda, teks & ikon biru aksen */
+.btn-aksen-muda {
+  background: var(--aksen-muda);
+  color: var(--aksen-teks);
+  border-color: transparent;
+}
+.btn-aksen-muda svg {
+  color: var(--aksen-teks);
+}
+.btn-aksen-muda:hover:not(:disabled) {
+  background: var(--aksen-garis);
+}
+
 /* pola: logo SIMPUL hanya di dua sudut, memudar ke arah tengah */
 .buka::before,
 .buka::after {
@@ -7886,6 +7906,10 @@ textarea.galat-medan:focus {
     gap: 10px;
     /* tanpa garis pemisah di kepala (Kaka, 19 Des 2026) */
     border-bottom: none;
+    /* kepala kategori sebelumnya punya margin-bottom 12px (dari .kepala-kategori)
+       yang menyisakan pita --latar abu-abu di antara kepala & daftar; di ponsel
+       dihapus supaya daftar menempel ke kepala (Kaka, 19 Des 2026) */
+    margin-bottom: 0;
   }
 
   .modal.modal-item .modal-kepala .tombol-balik {
@@ -9662,6 +9686,27 @@ html {
      Versi yang muncul saat aplikasi pertama dibuka tetap ber-pola. */
   .buka.frasa-polos {
     background: var(--surface);
+    /* mengisi seluruh layar termasuk area di belakang bilah tab bawah,
+       supaya latar --latar abu-abu tidak terlihat (Kaka, 19 Des 2026) */
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    overflow-y: auto;
+    padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px
+      calc(var(--inset-bawah, 0px) + 104px);
+  }
+  .frasa-aksi {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .frasa-aksi .btn {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .frasa-batal {
+    margin-top: 2px;
   }
   .buka.frasa-polos::before,
   .buka.frasa-polos::after {
@@ -9808,5 +9853,114 @@ html {
   .segmen-frasa .frasa-satuan {
     color: var(--aksen-teks);
     font-weight: 600;
+  }
+}
+
+/* ---------- ponsel: kartu ajakan dukung (Kaka, 19 Des 2026) ----------
+   Latar biru muda + motif lengkung di kanan, teks 12/16/12, kotak putih
+   berlogo SIMPUL. Nilai warnanya dari demo yang disetujui Kaka. */
+@media (max-width: 700px) {
+  .dukung-ajak {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px 16px 16px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #f4f9ff 0%, #e6f0ff 55%, #d5e5ff 100%);
+  }
+  :root[data-tema='gelap'] .dukung-ajak {
+    background: linear-gradient(135deg, #121a2b 0%, #16223c 55%, #1c2d52 100%);
+  }
+  .dukung-motif {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .dukung-motif i {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+  }
+  .dukung-motif i:nth-child(1) {
+    width: 240px;
+    height: 240px;
+    right: -90px;
+    top: -120px;
+    background: radial-gradient(circle at 40% 60%, rgba(59, 130, 246, 0.30), rgba(59, 130, 246, 0) 70%);
+  }
+  .dukung-motif i:nth-child(2) {
+    width: 210px;
+    height: 210px;
+    right: -40px;
+    bottom: -130px;
+    background: radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.26), rgba(37, 99, 235, 0) 72%);
+  }
+  .dukung-motif i:nth-child(3) {
+    width: 170px;
+    height: 170px;
+    right: 40px;
+    top: 20px;
+    background: radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.24), rgba(96, 165, 250, 0) 70%);
+  }
+  :root[data-tema='gelap'] .dukung-motif i:nth-child(1) {
+    background: radial-gradient(circle at 40% 60%, rgba(59, 130, 246, 0.34), rgba(59, 130, 246, 0) 70%);
+  }
+  :root[data-tema='gelap'] .dukung-motif i:nth-child(2) {
+    background: radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.30), rgba(37, 99, 235, 0) 72%);
+  }
+  :root[data-tema='gelap'] .dukung-motif i:nth-child(3) {
+    background: radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.26), rgba(96, 165, 250, 0) 70%);
+  }
+  .dukung-ajak-teks {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+  }
+  .dukung-ajak-atas {
+    margin: 0 0 6px;
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--aksen-teks);
+  }
+  .dukung-ajak-judul {
+    margin: 0 0 6px;
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--teks);
+  }
+  .dukung-ajak-ket {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--teks-2);
+  }
+  .dukung-ajak-logo {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    padding: 9px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 16px -4px rgba(31, 79, 216, 0.30);
+    display: grid;
+    place-items: center;
+  }
+  .dukung-ajak-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  :root[data-tema='gelap'] .dukung-ajak-logo {
+    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
   }
 }

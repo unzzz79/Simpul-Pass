@@ -6,7 +6,7 @@ import { KriteriaSandi, periksaSandi, sandiLulus } from './KriteriaSandi'
 import { FrasePemulihan } from './FrasePemulihan'
 import { ImporBerkas } from './ImporBerkas'
 import { PulihkanCadangan } from './PulihkanCadangan'
-import { tanggalIndo } from '../lib/format'
+import { tanggalWaktuIndo } from '../lib/format'
 import { t } from '../lib/bahasa'
 import type { Bahasa } from '../lib/bahasa'
 import { BAHASA } from '../lib/bahasa'
@@ -39,14 +39,6 @@ type Props = {
   sidikAktif?: boolean
   /** nyalakan/matikan buka-dengan-sidik-jari */
   onSidikUbah?: (aktif: boolean) => Promise<void>
-}
-
-/** Tanggal hari ini dalam bentuk ISO lokal (YYYY-MM-DD). */
-function hariLokal() {
-  const d = new Date()
-  const bulan = String(d.getMonth() + 1).padStart(2, '0')
-  const hari = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${bulan}-${hari}`
 }
 
 const MENIT_KUNCI = [0, 1, 3, 5, 15, 30]
@@ -148,6 +140,7 @@ export function Pengaturan({
   /** kata yang harus diketik, mengikuti bahasa aktif */
   const kataHapus = t('hapus.kata')
   const [galatUlang, setGalatUlang] = useState(false)
+  const [galatLama, setGalatLama] = useState(false)
   const [tanyaHapus, setTanyaHapus] = useState(false)
   const [tampilLama, setTampilLama] = useState(false)
   const [tampilBaru, setTampilBaru] = useState(false)
@@ -188,7 +181,7 @@ export function Pengaturan({
       if (jb.DI_TAURI) await jb.gantiFrasa(frasaBaru)
       setFrasaCatat(frasaBaru)
       setFrasaBaru('')
-      setFrasaPesan(t('setelan.frasa.aktif'))
+      /* tanpa teks hijau konfirmasi (Kaka, 19 Des 2026) */
     } catch (err) {
       setFrasaPesan(jb.pesanError(err))
     } finally {
@@ -201,6 +194,7 @@ export function Pengaturan({
     setGalat('')
     setPesan('')
     setGalatUlang(false)
+    setGalatLama(false)
     const syarat = periksaSandi(baru)
     if (!sandiLulus(syarat)) return setGalat(syarat.spasi ? t('setelan.galat.spasi') : t('setelan.galat.syarat'))
     if (baru !== ulang) return setGalatUlang(true)
@@ -212,7 +206,9 @@ export function Pengaturan({
       setBaru('')
       setUlang('')
     } catch (err) {
-      setGalat(jb.pesanError(err))
+      const mentah = typeof err === 'string' ? err : err instanceof Error ? err.message : String(err)
+      if (mentah.includes('password salah atau vault rusak')) setGalatLama(true)
+      else setGalat(jb.pesanError(err))
     } finally {
       setSibuk(false)
     }
@@ -236,6 +232,7 @@ export function Pengaturan({
         judul={t('frasa.judul.baru')}
         teksTombol={sibukFrasa ? t('umum.menyimpan') : t('frasa.simpan')}
         onSelesai={() => void simpanFrasa()}
+        onBatal={() => setFrasaBaru('')}
       />
     )
 
@@ -325,9 +322,9 @@ export function Pengaturan({
             <div className="label">{t('setelan.frasa.ket2')}</div>
             <div className="label frasa-tanggal">
               {frasaCatat
-                ? t('setelan.frasa.tanggal', { tgl: tanggalIndo(hariLokal()) })
+                ? t('setelan.frasa.tanggal', { tgl: tanggalWaktuIndo(new Date().toISOString()) })
                 : frasaDibuat
-                  ? t('setelan.frasa.tanggal', { tgl: tanggalIndo(frasaDibuat) })
+                  ? t('setelan.frasa.tanggal', { tgl: tanggalWaktuIndo(frasaDibuat) })
                   : t('setelan.frasa.belum')}
             </div>
           </div>
@@ -346,7 +343,7 @@ export function Pengaturan({
             })}
           </div>
         </div>
-        {frasaPesan && <p style={{ color: 'var(--aman)', fontSize: 12 }}>{frasaPesan}</p>}
+        {frasaPesan && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{frasaPesan}</p>}
       </div>
 
       <div className="kartu">
@@ -396,7 +393,7 @@ export function Pengaturan({
             <div className="set-label">{t('impor.pilih')}</div>
             <div className="label">{t('impor.ket')}</div>
           </div>
-          <button className="btn btn-sekunder" type="button" onClick={() => setBukaImpor(true)}>
+          <button className="btn btn-aksen-muda" type="button" onClick={() => setBukaImpor(true)}>
             {t('impor.buka')}
           </button>
         </div>
@@ -449,46 +446,66 @@ export function Pengaturan({
             <div className="label">
               {t('setelan.ganti.ket')}
             </div>
+            {/* Galat menempel di kolomnya masing-masing (Kaka, 19 Des 2026) */}
             <div className="form-grid" style={{ marginTop: 8, maxWidth: 320 }}>
-              <div className="input-pil">
-                <input
-                  className="input"
-                  type={tampilLama ? 'text' : 'password'}
-                  placeholder={t('setelan.sandi.lama')}
-                  value={lama}
-                  onChange={(e) => setLama(e.target.value)}
-                />
-                <TombolMata tampil={tampilLama} onKlik={() => setTampilLama((v) => !v)} />
+              <div className="medan">
+                <div className="input-pil">
+                  <input
+                    className={'input' + (galatLama ? ' galat-medan' : '')}
+                    type={tampilLama ? 'text' : 'password'}
+                    placeholder={t('setelan.sandi.lama')}
+                    value={lama}
+                    onChange={(e) => {
+                      setGalatLama(false)
+                      setGalat('')
+                      setLama(e.target.value)
+                    }}
+                    aria-invalid={galatLama || undefined}
+                  />
+                  <TombolMata tampil={tampilLama} onKlik={() => setTampilLama((v) => !v)} />
+                </div>
+                {galatLama && (
+                  <p className="wajib-kurang" role="alert" style={{ marginTop: 4 }}>
+                    {t('setelan.galat.sandi.lama')}
+                  </p>
+                )}
               </div>
-              <div className="input-pil">
-                <input
-                  className="input"
-                  type={tampilBaru ? 'text' : 'password'}
-                  placeholder={t('setelan.sandi.baru')}
-                  value={baru}
-                  onChange={(e) => setBaru(e.target.value)}
-                />
-                <TombolMata tampil={tampilBaru} onKlik={() => setTampilBaru((v) => !v)} />
+              <div className="medan">
+                <div className="input-pil">
+                  <input
+                    className="input"
+                    type={tampilBaru ? 'text' : 'password'}
+                    placeholder={t('setelan.sandi.baru')}
+                    value={baru}
+                    onChange={(e) => {
+                      setGalatUlang(false)
+                      setBaru(e.target.value)
+                    }}
+                  />
+                  <TombolMata tampil={tampilBaru} onKlik={() => setTampilBaru((v) => !v)} />
+                </div>
               </div>
-              <div className="input-pil">
-                <input
-                  className={'input' + (galatUlang ? ' galat-medan' : '')}
-                  type={tampilUlang ? 'text' : 'password'}
-                  placeholder={t('setelan.sandi.ulang')}
-                  value={ulang}
-                  onChange={(e) => {
-                    setGalatUlang(false)
-                    setUlang(e.target.value)
-                  }}
-                  aria-invalid={galatUlang || undefined}
-                />
-                <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
+              <div className="medan">
+                <div className="input-pil">
+                  <input
+                    className={'input' + (galatUlang ? ' galat-medan' : '')}
+                    type={tampilUlang ? 'text' : 'password'}
+                    placeholder={t('setelan.sandi.ulang')}
+                    value={ulang}
+                    onChange={(e) => {
+                      setGalatUlang(false)
+                      setUlang(e.target.value)
+                    }}
+                    aria-invalid={galatUlang || undefined}
+                  />
+                  <TombolMata tampil={tampilUlang} onKlik={() => setTampilUlang((v) => !v)} />
+                </div>
+                {galatUlang && (
+                  <p className="wajib-kurang" role="alert" style={{ marginTop: 4 }}>
+                    {t('setelan.galat.ulang')}
+                  </p>
+                )}
               </div>
-              {galatUlang && (
-                <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
-                  {t('setelan.galat.ulang')}
-                </p>
-              )}
             </div>
             <KriteriaSandi sandi={baru} />
             {galat && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{galat}</p>}

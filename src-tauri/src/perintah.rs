@@ -120,6 +120,24 @@ fn hari_ini() -> String {
     tanggal_dari_detik(detik)
 }
 
+/// Waktu sekarang dalam ISO UTC (YYYY-MM-DDTHH:MM:SSZ).
+///
+/// Dipakai untuk cap waktu frasa pemulihan supaya pengaturan bisa
+/// menampilkan jam:menit, bukan hanya tanggal (Kaka, 19 Des 2026).
+fn waktu_ini() -> String {
+    let detik = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    format!(
+        "{}T{:02}:{:02}:{:02}Z",
+        tanggal_dari_detik(detik),
+        (detik % 86_400) / 3_600,
+        (detik % 3_600) / 60,
+        detik % 60
+    )
+}
+
 pub fn tanggal_dari_detik(detik: u64) -> String {
     let hari = (detik / 86_400) as i64;
     // hari-sejak-epoch → tanggal kalender (Hinnant, civil_from_days)
@@ -378,8 +396,8 @@ pub fn buat_inti_frasa(
     }
     let frasa = vault_core::frasa::buat(jumlah_kata).map_err(|e| e.to_string())?;
     let mut vault = Vault::create(password, Some(&frasa)).map_err(|e| e.to_string())?;
-    let hari = hari_ini();
-    vault.set_tanggal_frasa(&hari);
+    let waktu = waktu_ini();
+    vault.set_tanggal_frasa(&waktu);
     simpan(kondisi, &vault)?;
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(HasilBuat {
@@ -430,9 +448,9 @@ pub fn frasa_baru_inti(jumlah_kata: usize) -> Result<String, String> {
 pub fn ganti_frasa_inti(kondisi: &Kondisi, frasa: &str) -> Result<(), String> {
     let mut slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_mut().ok_or("vault terkunci")?;
-    let hari = hari_ini();
+    let waktu = waktu_ini();
     vault
-        .set_pemulihan(frasa, &hari)
+        .set_pemulihan(frasa, &waktu)
         .map_err(|e| e.to_string())?;
     simpan(kondisi, vault)
 }

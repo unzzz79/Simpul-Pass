@@ -137,6 +137,19 @@ const TEKS: Record<string, Empat> = {
     '{nama} への支援用 QR コード',
     '支持 {nama} 的二维码',
   ],
+  'dukung.ajak.atas': ['Dukung misi kami', 'Support our mission', '私たちの使命を支援する', '支持我们的使命'],
+  'dukung.ajak.judul': [
+    'SIMPUL Pass gratis, tanpa iklan dan tanpa akun.',
+    'SIMPUL Pass is free, with no ads and no account.',
+    'SIMPUL Pass は無料、広告なし、アカウント不要です。',
+    'SIMPUL Pass 免费，无广告，无需账户。',
+  ],
+  'dukung.ajak.ket': [
+    'Kalau bermanfaat untuk Anda, pindai kode di bawah dengan ponsel.',
+    'If it is useful to you, scan the code below with your phone.',
+    'お役に立てたなら、下のコードをスマートフォンでスキャンしてください。',
+    '如果对您有帮助，请用手机扫描下方二维码。',
+  ],
   'dukung.salin': ['Salin tautan', 'Copy link', 'リンクをコピー', '复制链接'],
   'dukung.tersalin': ['Tautan tersalin', 'Link copied', 'コピーしました', '链接已复制'],
   'dukung.buka': ['Buka di peramban', 'Open in browser', 'ブラウザで開く', '在浏览器中打开'],
@@ -635,6 +648,12 @@ const TEKS: Record<string, Empat> = {
     'The repeated password does not match.',
     '確認用パスワードが一致しません。',
     '两次输入的密码不一致。',
+  ],
+  'setelan.galat.sandi.lama': [
+    'Kata sandi saat ini salah.',
+    'The current password is incorrect.',
+    '現在のパスワードが正しくありません。',
+    '当前密码不正确。',
   ],
   'setelan.sukses.sandi': [
     'Kata sandi utama berhasil diganti.',

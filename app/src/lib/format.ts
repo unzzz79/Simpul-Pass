@@ -96,3 +96,18 @@ export function hariSejak(iso: string): number {
   const lalu = Date.UTC(bagian[0], bagian[1] - 1, bagian[2])
   return Math.max(0, Math.round((Date.now() - lalu) / 86_400_000))
 }
+
+/**
+ * Tanggal + jam lokal dari ISO UTC (mis. `2026-12-19T11:05:00Z`).
+ * Nilai lama berisi tanggal saja (`2026-12-19`) tetap ditampilkan tanggalnya.
+ */
+export function tanggalWaktuIndo(iso: string): string {
+  const teks = (iso || '').trim()
+  if (!teks) return '—'
+  if (/^\d{4}-\d{2}-\d{2}$/.test(teks)) return tanggalIndo(teks)
+  const d = new Date(teks)
+  if (Number.isNaN(d.getTime())) return tanggalIndo(teks.slice(0, 10))
+  const dua = (n: number) => String(n).padStart(2, '0')
+  const tanggal = `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`
+  return `${tanggalIndo(tanggal)}, ${dua(d.getHours())}.${dua(d.getMinutes())}`
+}

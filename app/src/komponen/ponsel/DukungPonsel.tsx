@@ -2,6 +2,7 @@ import { t } from '../../lib/bahasa'
 import { salin } from '../../lib/klip'
 import { bukaTautan } from '../../jembatan'
 import { DUKUNGAN } from '../../lib/dukungan'
+import logoWarna from '../../assets/logo-warna.svg'
 import { Ikon, IKON } from '../Ikon'
 
 type Props = {
@@ -31,7 +32,26 @@ export function DukungPonsel({ onTutup }: Props) {
       </header>
 
       <div className="pon-lembar-isi">
-        <p className="pon-dukung-pesan">{t('dukung.pesan')}</p>
+        {/*
+          Kartu ajakan dukung (Kaka, 19 Des 2026): latar biru muda dengan motif
+          lengkung di kanan, teks 12/16/12, kotak putih berlogo SIMPUL.
+          Menggantikan paragraf pesan lama yang isinya sama.
+        */}
+        <div className="dukung-ajak">
+          <span className="dukung-motif" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className="dukung-ajak-teks">
+            <p className="dukung-ajak-atas">{t('dukung.ajak.atas')}</p>
+            <p className="dukung-ajak-judul">{t('dukung.ajak.judul')}</p>
+            <p className="dukung-ajak-ket">{t('dukung.ajak.ket')}</p>
+          </div>
+          <span className="dukung-ajak-logo">
+            <img src={logoWarna} alt="" />
+          </span>
+        </div>
 
         {DUKUNGAN.map((d) => (
           <div className="pon-dukung-kartu" key={d.nama}>
