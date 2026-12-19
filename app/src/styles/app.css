@@ -9140,8 +9140,13 @@ html {
    (.btn memakai --radius = --sudut-kontrol; di ponsel disamakan dengan
    kolom search dan kolom formulir - Kaka, 18 Des 2026) */
 @media (max-width: 700px) {
-  /* tombol Sunting ada di dalam `.sarung-detail > .detail > .detail-kepala`
-     (bukan `.pon-detail-layar`), jadi selektornya memakai `.sarung-detail` */
+  /*
+   * Dua wadah mungkin: di ponsel detail dibungkus `.pon-lembar-penuh.
+   * pon-detail-layar` (terukur begitu di harness), sedangkan desktop memakai
+   * `.sarung-detail`. Keduanya diturunkan supaya tombol Sunting selalu
+   * bersudut sama dengan kolom search (10px).
+   */
+  .pon-detail-layar .detail-kepala .btn,
   .sarung-detail .detail-kepala .btn {
     border-radius: 10px;
   }
