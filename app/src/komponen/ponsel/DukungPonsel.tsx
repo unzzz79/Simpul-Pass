@@ -62,9 +62,20 @@ export function DukungPonsel({ onTutup }: Props) {
         {DUKUNGAN.map((d) => (
           <div className="pon-dukung-kartu" key={d.nama}>
             <div className="pon-dukung-isi">
-              <div className="pon-dukung-kepala">
-                <span className="pon-dukung-nama">{d.nama}</span>
-                <span className="pon-dukung-tautan">{d.tautan.replace(/^https?:\/\//, '')}</span>
+              {/* logo besar samar di pojok kiri atas panel, terpotong sudut (Kaka, 20 Des 2026) */}
+              <span className="dukung-latar-logo" aria-hidden="true">
+                <img src={d.logo} alt="" />
+              </span>
+              <div className="pon-dukung-kiri">
+                <div className="dukung-id">
+                  <span className="dukung-logo">
+                    <img src={d.logo} alt="" />
+                  </span>
+                  <div className="dukung-id-teks">
+                    <span className="pon-dukung-nama">{d.nama}</span>
+                    <span className="pon-dukung-tautan">{d.tautan.replace(/^https?:\/\//, '')}</span>
+                  </div>
+                </div>
               </div>
               <div className="pon-dukung-qr-bungkus">
                 <img className="pon-dukung-qr" src={d.qr} alt={t('dukung.qr.alt', { nama: d.nama })} />

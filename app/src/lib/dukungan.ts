@@ -1,12 +1,17 @@
 import qrSaweria from '../assets/dukungan-qr-saweria.png'
 import qrTako from '../assets/dukungan-qr-tako.png'
 import qrSociabuzz from '../assets/dukungan-qr-sociabuzz.png'
+import logoSaweria from '../assets/dukungan-logo-saweria.png'
+import logoTako from '../assets/dukungan-logo-tako.png'
+import logoSociabuzz from '../assets/dukungan-logo-sociabuzz.png'
 
 export type TujuanDukungan = {
   /** nama layanan, ditampilkan di atas QR */
   nama: string
   tautan: string
   qr: string
+  /** logo layanan (favicon resmi) untuk pojok kartu */
+  logo: string
 }
 
 /**
@@ -22,15 +27,18 @@ export const DUKUNGAN: TujuanDukungan[] = [
     nama: 'Saweria',
     tautan: 'https://saweria.co/Unzzz',
     qr: qrSaweria,
+    logo: logoSaweria,
   },
   {
     nama: 'Tako',
     tautan: 'https://tako.id/Unzzz',
     qr: qrTako,
+    logo: logoTako,
   },
   {
     nama: 'Sociabuzz',
     tautan: 'https://sociabuzz.com/unzzz',
     qr: qrSociabuzz,
+    logo: logoSociabuzz,
   },
 ]
