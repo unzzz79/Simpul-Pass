@@ -173,6 +173,8 @@ export function Semat({ items, aktifId, onPilih }: Props) {
                       <span className="nav-teks">
                         <span className="nav-nama">{s.judul}</span>
                       </span>
+                      {/* terpilih: titik biru saja, tanpa kartu biru (Kaka, 19 Des) */}
+                      {aktifId === s.id && <span className="titik" />}
                     </button>
                   ))}
                 </div>

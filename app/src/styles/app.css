@@ -9382,6 +9382,9 @@ html {
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    /* chip terpotong di tepi kiri/kanan mengikuti lengkung pill, bukan siku
+       (Kaka, 19 Des 2026) */
+    border-radius: 999px;
   }
   .semat-chips::-webkit-scrollbar {
     display: none;
@@ -9407,7 +9410,39 @@ html {
     border: 1px solid var(--garis-layang);
   }
   .menu-kecil-kartu.semat-lain .menu-kecil-judul {
-    padding: 0 4px 6px;
+    /* sejajar dengan tepi kiri tile di bawahnya (8px padding baris) */
+    padding: 0 8px 6px;
+  }
+  /* ikon & teks benar-benar di tengah: tinggi baris seragam, tile tidak
+     menempel bawah (Kaka, 19 Des 2026) */
+  .menu-kecil-kartu.semat-lain .nav-item {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1;
+  }
+  .menu-kecil-kartu.semat-lain .nav-item .ikon-kat {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .menu-kecil-kartu.semat-lain .nav-item .ikon-kat .tile {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  /* terpilih: tanpa kartu biru, hanya titik biru seperti daftar item */
+  .menu-kecil-kartu.semat-lain .nav-item.aktif {
+    background: transparent;
+    color: var(--teks);
+  }
+  .menu-kecil-kartu.semat-lain .nav-item.aktif .nav-jumlah,
+  .menu-kecil-kartu.semat-lain .nav-item.aktif .ikon-kat {
+    color: inherit;
+  }
+  .menu-kecil-kartu.semat-lain .nav-item .titik {
+    margin-left: auto;
+    background: var(--aksen);
   }
   .menu-kecil-kartu.semat-lain .semat-lain-isi {
     display: grid;
