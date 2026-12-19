@@ -80,7 +80,27 @@ export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' i
  */
 export const mintaBukaBaru = () => invoke<boolean>('minta_buka_baru')
 
-export const bukaTautan = (url: string) => invoke<void>('buka_tautan', { url })
+/**
+ * Buka tautan di peramban.
+ *
+ * Di Android jembatan native `SimpulKeluar.bukaTautan` yang memanggil
+ * Intent.ACTION_VIEW (Rust `buka_tautan` tidak punya cabang Android).
+ * Di browser biasa (mode contoh) pakai tab baru.
+ */
+export const bukaTautan = (url: string) => {
+  const j = (
+    window as unknown as { SimpulKeluar?: { bukaTautan?: (u: string) => void } }
+  ).SimpulKeluar
+  if (j?.bukaTautan && /^https?:\/\//.test(url)) {
+    j.bukaTautan(url)
+    return Promise.resolve()
+  }
+  if (!DI_TAURI) {
+    window.open(url, '_blank', 'noopener,noreferrer')
+    return Promise.resolve()
+  }
+  return invoke<void>('buka_tautan', { url })
+}
 
 /**
  * Simpan lampiran ke folder Unduhan.
