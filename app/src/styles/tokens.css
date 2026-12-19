@@ -17,6 +17,8 @@
    * #c3ccd9 = 1.62:1 — terbaca sebagai batas, tetap tenang.
    */
   --garis-layang: #c3ccd9;
+  /* garis tepi popup di mode terang: --garis-layang dicampur ke permukaan */
+  --garis-popup: color-mix(in srgb, var(--garis-layang) 55%, var(--surface));
 
   /* teks */
   --teks: #111827;
@@ -132,6 +134,7 @@
   --garis-halus: #1e2430;
   /* 1.96:1 terhadap --surface, setara kesan dengan tema terang */
   --garis-layang: #3d4a63;
+  --garis-popup: var(--garis-layang);
   --sidebar: var(--latar);
 
   --teks: #f1f3f7;

@@ -6776,7 +6776,9 @@ textarea.galat-medan:focus {
     inset: 0;
     display: block;
     z-index: 70;
-    background: color-mix(in srgb, #0b1220 18%, transparent);
+    /* Tidak menggelapkan latar (Kaka, 18 Des 2026). Tetap menutupi seluruh
+       layar supaya sentuhan di luar kartu tertangkap dan menutup popup. */
+    background: transparent;
     animation: pon-pudar 120ms ease-out;
   }
 
@@ -6801,7 +6803,7 @@ textarea.galat-medan:focus {
     display: flex;
     flex-direction: column;
     padding: 8px;
-    border: 1px solid var(--garis-layang);
+    border: 1px solid var(--garis-popup);
     border-radius: var(--sudut-kartu);
     background: var(--surface);
     box-shadow: 0 14px 32px color-mix(in srgb, #0b1220 26%, transparent);
@@ -8760,6 +8762,8 @@ html {
     width: 40px;
     height: 40px;
     border-radius: 10px;
+    /* garis tepi seperti ikon daftar item (Kaka, 18 Des 2026) */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
   }
 
   .ikon-kategori svg {
@@ -8898,10 +8902,14 @@ html {
      * background" (Kaka, 18 Des 2026). --garis-layang sudah terang di gelap
      * dan gelap di terang.
      */
-    border: 1px solid var(--garis-layang);
-    box-shadow:
-      var(--bayang-naik),
-      0 0 0 1px color-mix(in srgb, #000 12%, transparent);
+    /*
+     * Garis tepi popup: di mode gelap memakai --garis-layang (terang, supaya
+     * kartu tidak tenggelam di latar gelap); di mode TERANG --garis-layang
+     * terlalu pekat sehingga 1px terlihat tebal (Kaka, 18 Des 2026) - jadi
+     * warnanya dicampur ke permukaan supaya lunak.
+     */
+    border: 1px solid var(--garis-popup);
+    box-shadow: var(--bayang-naik);
     animation: menu-kepala-muncul 130ms ease both;
   }
 
@@ -9125,5 +9133,16 @@ html {
   .modal.modal-kategori {
     --sudut-kontrol: 10px;
     --radius: 10px;
+  }
+}
+
+/* ---------- ponsel: sudut tombol Sunting di halaman detail 8 -> 10 ----------
+   (.btn memakai --radius = --sudut-kontrol; di ponsel disamakan dengan
+   kolom search dan kolom formulir - Kaka, 18 Des 2026) */
+@media (max-width: 700px) {
+  /* tombol Sunting ada di dalam `.sarung-detail > .detail > .detail-kepala`
+     (bukan `.pon-detail-layar`), jadi selektornya memakai `.sarung-detail` */
+  .sarung-detail .detail-kepala .btn {
+    border-radius: 10px;
   }
 }
