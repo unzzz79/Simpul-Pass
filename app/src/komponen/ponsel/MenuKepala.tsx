@@ -278,9 +278,20 @@ export function MenuKepala(props: Props) {
             onPointerCancel={selesaiKunci}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <span className="isi-tahan" />
-            <Ikon ikon={IKON.kunci} size={18} />
-            {t('menu.kunci')}
+            <span className="isi-tahan" aria-hidden="true" />
+            {/*
+              Dua lapis tulisan: lapis merah di bawah, lapis putih di atas yang
+              dibuka selebar bar (clip-path) - jadi tulisan baru memutih saat
+              bar melewatinya, seperti botol terisi air (Kaka, 19 Des 2026).
+            */}
+            <span className="tahan-lapis tahan-merah">
+              <Ikon ikon={IKON.kunci} size={18} />
+              <span>{t('menu.kunci')}</span>
+            </span>
+            <span className="tahan-lapis tahan-putih" aria-hidden="true">
+              <Ikon ikon={IKON.kunci} size={18} />
+              <span>{t('menu.kunci')}</span>
+            </span>
           </button>
         </div>
       )}

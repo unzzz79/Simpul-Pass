@@ -9286,10 +9286,6 @@ html {
   justify-content: flex-start;
   min-width: 0;
 }
-.menu-kepala button.bahaya.tahan > :not(.isi-tahan) {
-  position: relative;
-  z-index: 1;
-}
 .menu-kepala button.bahaya.tahan .isi-tahan {
   position: absolute;
   inset: 0;
@@ -9298,11 +9294,39 @@ html {
   /* merah solid yang sama di terang & gelap; teks putih wajib terbaca */
   background: #dc2626;
 }
-.menu-kepala button.bahaya.tahan.menahan {
-  color: #fff;
-}
 .menu-kepala button.bahaya.tahan.menahan .isi-tahan {
   animation: isi-tahan 1.5s linear forwards;
+}
+/* isi (ikon/tulisan) di atas bar - bar tidak boleh menutupi teks */
+.menu-kepala button.bahaya.tahan > :not(.isi-tahan) {
+  position: relative;
+  z-index: 1;
+}
+/* lapis merah (dasar) dan lapis putih (dibuka selebar bar) */
+.menu-kepala button.bahaya.tahan .tahan-lapis {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.menu-kepala button.bahaya.tahan .tahan-merah {
+  color: var(--bahaya);
+}
+.menu-kepala button.bahaya.tahan .tahan-putih {
+  position: absolute;
+  inset: 0;
+  padding: 0 12px;
+  color: #fff;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+}
+.menu-kepala button.bahaya.tahan.menahan .tahan-putih {
+  animation: tahan-putih 1.5s linear forwards;
+}
+@keyframes tahan-putih {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
 }
 
 .kunci-animasi {
