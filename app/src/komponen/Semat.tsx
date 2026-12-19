@@ -4,6 +4,7 @@ import type { Item } from '../hook/useVault'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
 import { t } from '../lib/bahasa'
+import { useSempit } from '../hook/useSempit'
 
 type Props = {
   items: Item[]
@@ -18,7 +19,11 @@ type Props = {
  * dipindah ke kartu mengambang yang dibuka lewat tombol titik tiga. Tombol itu
  * hanya muncul kalau memang ada yang tidak muat — kalau semua pas, hilang.
  */
+/** Di ponsel: strip menampung maksimal 10 sematan, sisanya lewat tombol panah. */
+const BATAS_PONSEL = 10
+
 export function Semat({ items, aktifId, onPilih }: Props) {
+  const sempit = useSempit()
   const wadah = useRef<HTMLDivElement>(null)
   const lebarChip = useRef<Record<string, number>>({})
   const [muat, setMuat] = useState(items.length)
@@ -33,7 +38,7 @@ export function Semat({ items, aktifId, onPilih }: Props) {
 
   useEffect(() => {
     const el = wadah.current
-    if (!el) return
+    if (!el || sempit) return
 
     const hitung = () => {
       for (const c of [...el.querySelectorAll<HTMLElement>('.chip')]) {
@@ -66,7 +71,7 @@ export function Semat({ items, aktifId, onPilih }: Props) {
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-  }, [items])
+  }, [items, sempit])
 
   useEffect(() => {
     if (!buka) return
@@ -94,8 +99,13 @@ export function Semat({ items, aktifId, onPilih }: Props) {
 
   if (items.length === 0) return null
 
-  const tampil = items.slice(0, muat)
-  const sisa = items.slice(muat)
+  /*
+   * Ponsel: strip bisa digulir ke kanan-kiri dan menampung MAKSIMAL 10
+   * sematan. Tombol panah hanya muncul kalau ada yang ke-11 atau lebih
+   * (Kaka, 19 Des 2026). Desktop tetap memakai hitungan muat-layar.
+   */
+  const tampil = sempit ? items.slice(0, BATAS_PONSEL) : items.slice(0, muat)
+  const sisa = sempit ? items.slice(BATAS_PONSEL) : items.slice(muat)
 
   return (
     <div className="semat-panel">
@@ -148,21 +158,24 @@ export function Semat({ items, aktifId, onPilih }: Props) {
                 onClick={() => setBuka(false)}
               >
                 <div className="menu-kecil-judul">{t('semat.lainnya', { n: sisa.length })}</div>
-                {sisa.map((s) => (
-                  <button
-                    key={s.id}
-                    className={'nav-item' + (aktifId === s.id ? ' aktif' : '')}
-                    onClick={() => onPilih(s.id)}
-                    title={s.judul}
-                  >
-                    <span className="ikon-kat">
-                      <Tile kategori={s.kategori} ikon={s.ikon} domain={s.domain[0]} />
-                    </span>
-                    <span className="nav-teks">
-                      <span className="nav-nama">{s.judul}</span>
-                    </span>
-                  </button>
-                ))}
+                {/* 7 baris terlihat, sisanya digulir (Kaka, 19 Des 2026) */}
+                <div className="semat-lain-isi">
+                  {sisa.map((s) => (
+                    <button
+                      key={s.id}
+                      className={'nav-item' + (aktifId === s.id ? ' aktif' : '')}
+                      onClick={() => onPilih(s.id)}
+                      title={s.judul}
+                    >
+                      <span className="ikon-kat">
+                        <Tile kategori={s.kategori} ikon={s.ikon} domain={s.domain[0]} />
+                      </span>
+                      <span className="nav-teks">
+                        <span className="nav-nama">{s.judul}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>,
               document.body,
             )}
