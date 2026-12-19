@@ -8823,9 +8823,22 @@ html {
   .pon-kartu {
     margin-bottom: 12px;
     padding: 10px;
-    border: 1px solid var(--garis);
+    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026) */
+    border: 1px solid transparent;
     border-radius: 16px;
     background: var(--surface);
+    box-shadow:
+      0 1px 2px color-mix(in srgb, #0b1220 7%, transparent),
+      0 8px 22px color-mix(in srgb, #0b1220 11%, transparent);
+  }
+
+  /* panah kembali di lembar brankas baru: tanpa kotak */
+  .pon-lembar-brankas .pon-lembar-kepala .pon-ikon-tombol {
+    border-color: transparent;
+    background: transparent;
+  }
+  .pon-lembar-brankas .pon-lembar-kepala .pon-ikon-tombol:active {
+    background: var(--surface-2);
   }
 
   .pon-kartu .pon-bagian {
@@ -9149,5 +9162,75 @@ html {
   .pon-detail-layar .detail-kepala .btn,
   .sarung-detail .detail-kepala .btn {
     border-radius: 10px;
+  }
+}
+
+/* ---------- ponsel: Setelan (19 Des 2026) ----------
+   Audit 390px: `.set-baris` masih kiri-kanan sehingga kolom teks terhimpit
+   sampai 65px (label pecah 4-5 baris), kontrol 33-38px tidak seragam, radius
+   8px padahal halaman lain 10px, judul kartu 14px sama dengan label baris.
+   Di ponsel baris ditumpuk: teks di atas, kontrol lebar penuh di bawah. */
+@media (max-width: 700px) {
+  .halaman .kartu {
+    padding: 12px;
+  }
+
+  .halaman .kartu h4 {
+    font-size: 16px;
+    gap: 8px;
+  }
+
+  .set-baris {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .set-baris > div {
+    min-width: 0;
+  }
+
+  /* kontrol lebar penuh, tinggi 40, sudut 10 - sama dengan kolom search */
+  .set-baris .input,
+  .set-baris .btn,
+  .set-baris .pilih,
+  .set-baris .pilih-tombol {
+    width: 100% !important;
+    max-width: none !important;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .set-baris .input {
+    font-size: 16px;
+  }
+
+  .set-baris .id-mono {
+    max-width: 100% !important;
+  }
+
+  .set-baris .segmen {
+    display: flex;
+    width: 100%;
+    border-radius: 10px;
+  }
+
+  .set-baris .segmen button {
+    flex: 1 1 0;
+    height: 40px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  /* form ganti sandi: 1 kolom penuh, tombol selebar kartu */
+  .set-baris .form-grid {
+    width: 100%;
+    max-width: none !important;
+    grid-template-columns: 1fr;
+  }
+
+  .set-baris .form-grid .input-pil {
+    width: 100%;
   }
 }
