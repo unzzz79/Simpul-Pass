@@ -8104,13 +8104,16 @@ textarea.galat-medan:focus {
   .pon-dukung-kepala {
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
+    align-self: stretch;
     gap: 2px;
     flex: 1;
     min-width: 0;
   }
+  /* nama platform 16px, tautan tetap 12px (Kaka, 20 Des 2026) */
   .pon-dukung-nama {
     font-weight: 650;
-    font-size: 14px;
+    font-size: 16px;
   }
   .pon-dukung-tautan {
     font-size: 12px;
@@ -8119,6 +8122,7 @@ textarea.galat-medan:focus {
   }
   .pon-dukung-qr-bungkus {
     flex: none;
+    align-self: center;
     padding: 8px;
     border-radius: 14px;
     background: #fff;

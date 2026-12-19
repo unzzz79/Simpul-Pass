@@ -1,5 +1,6 @@
 import qrSaweria from '../assets/dukungan-qr-saweria.png'
-import qrBmc from '../assets/dukungan-qr-bmc.png'
+import qrTako from '../assets/dukungan-qr-tako.png'
+import qrSociabuzz from '../assets/dukungan-qr-sociabuzz.png'
 
 export type TujuanDukungan = {
   /** nama layanan, ditampilkan di atas QR */
@@ -23,8 +24,13 @@ export const DUKUNGAN: TujuanDukungan[] = [
     qr: qrSaweria,
   },
   {
-    nama: 'Buy Me a Coffee',
-    tautan: 'https://buymeacoffee.com/unzzz',
-    qr: qrBmc,
+    nama: 'Tako',
+    tautan: 'https://tako.id/Unzzz',
+    qr: qrTako,
+  },
+  {
+    nama: 'Sociabuzz',
+    tautan: 'https://sociabuzz.com/unzzz',
+    qr: qrSociabuzz,
   },
 ]
