@@ -5776,7 +5776,8 @@ textarea.galat-medan:focus {
     gap: 9px;
     padding: 10px 14px;
     padding-top: calc(10px + env(safe-area-inset-top, 0px));
-    border-bottom: 1px solid var(--garis);
+    /* tanpa garis pemisah di bawah kepala, semua halaman (Kaka, 19 Des 2026) */
+    border-bottom: none;
     background: var(--surface);
     flex: none;
   }
