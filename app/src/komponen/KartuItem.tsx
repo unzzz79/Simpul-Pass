@@ -142,7 +142,7 @@ export function KartuItem({
     <>
     <div className={'tirai ' + kelas} onMouseDown={tutup}>
       <div
-        className={'modal modal-item ' + kelas}
+        className={'modal modal-item ' + kelas + (langkah === 'kategori' ? ' langkah-kategori' : '')}
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

@@ -9616,6 +9616,16 @@ html {
   .modal.modal-item {
     background: var(--surface);
   }
+  /* pilih kategori punya kartu putih di dalamnya, jadi latarnya --latar
+     supaya tidak menyatu (Kaka, 19 Des 2026). Langkah kategori pada kartu
+     item memakai penanda kelas langkah-kategori. */
+  .modal.modal-kategori,
+  .modal.modal-item.langkah-kategori {
+    background: var(--latar);
+  }
+  .modal.modal-item.langkah-kategori .modal-kepala {
+    background: transparent;
+  }
   .modal.modal-item .modal-kepala {
     background: var(--surface);
   }
