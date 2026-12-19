@@ -9267,6 +9267,9 @@ html {
   .semat-tombol .chev {
     display: block;
   }
+  .semat-tombol.aktif .chev {
+    transform: rotate(180deg);
+  }
 }
 
 /* ---------- ponsel: titik biru penanda filter/urut aktif ---------- */
