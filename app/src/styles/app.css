@@ -3848,6 +3848,13 @@ svg.lucide {
   color: var(--bahaya);
 }
 
+/* teks kabar (toast) memakai biru aksen (Kaka, 19 Des 2026) */
+.kabar,
+.kabar-aman,
+.kabar-bahaya {
+  color: var(--aksen-teks);
+}
+
 @keyframes kabar-masuk {
   from {
     opacity: 0;
