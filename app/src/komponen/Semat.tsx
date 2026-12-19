@@ -83,15 +83,25 @@ export function Semat({ items, aktifId, onPilih }: Props) {
         atas: r.bottom + 6,
       })
     }
-    const tutup = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest('.semat-lain, .semat-tombol')) setBuka(false)
+    /*
+     * Sentuhan Android mengirim `pointerdown`, bukan `mousedown`; tanpa
+     * pendengar ini kartu "sematan lainnya" tidak tertutup saat menyentuh di
+     * luar (Kaka, 19 Des 2026). Fase tangkap supaya penutupan terjadi sebelum
+     * baris di bawahnya bereaksi.
+     */
+    const tutup = (e: Event) => {
+      const sasaran = e.target as Element | null
+      if (sasaran?.closest?.('.semat-lain, .semat-tombol')) return
+      setBuka(false)
     }
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setBuka(false)
     }
+    document.addEventListener('pointerdown', tutup, true)
     document.addEventListener('mousedown', tutup)
     document.addEventListener('keydown', esc)
     return () => {
+      document.removeEventListener('pointerdown', tutup, true)
       document.removeEventListener('mousedown', tutup)
       document.removeEventListener('keydown', esc)
     }

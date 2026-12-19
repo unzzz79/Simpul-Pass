@@ -6806,7 +6806,9 @@ textarea.galat-medan:focus {
     border: 1px solid var(--garis-popup);
     border-radius: var(--sudut-kartu);
     background: var(--surface);
-    box-shadow: 0 14px 32px color-mix(in srgb, #0b1220 26%, transparent);
+    /* memakai token tema: di gelap bayangan hitam 26% tak terlihat di atas
+       latar gelap - --bayang-naik lebih dalam dan tetap terbaca (Kaka, 19 Des) */
+    box-shadow: var(--bayang-naik);
     transform-origin: top left;
     animation: pon-pop-muncul 150ms cubic-bezier(0.22, 0.75, 0.3, 1);
   }
@@ -9148,6 +9150,26 @@ html {
     font-size: var(--huruf-mikro);
     color: var(--teks-2);
   }
+
+  /* tab "Pilih item" muncul dengan fade, bukan tiba-tiba (Kaka, 19 Des 2026) */
+  .pilih-bar {
+    animation: pilih-bar-muncul 180ms ease both;
+  }
+  @keyframes pilih-bar-muncul {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pilih-bar {
+      animation: none;
+    }
+  }
 }
 
 /* ---------- ponsel: sudut kolom formulir 8 -> 10 (18 Des 2026) ----------
@@ -9407,7 +9429,8 @@ html {
   /* kartu "sematan lainnya": bingkai + padding simetris + gulir 7 baris */
   .menu-kecil-kartu.semat-lain {
     padding: 8px;
-    border: 1px solid var(--garis-layang);
+    /* sama tipisnya dengan kartu brankas & kartu titik 3 (--garis-popup) */
+    border: 1px solid var(--garis-popup);
   }
   .menu-kecil-kartu.semat-lain .menu-kecil-judul {
     /* sejajar dengan tepi kiri tile di bawahnya (8px padding baris) */
@@ -9462,4 +9485,17 @@ html {
   .menu-kecil-kartu.semat-lain {
     max-height: none;
   }
+}
+
+/* ---------- gelap: bayangan kartu popup harus benar-benar terlihat ----------
+   Di mode gelap --bayang-naik (hitam 62%) hampir melebur dengan latar
+   #0f1219. Ditambah lapisan bayangan lebih pekat + sedikit lebih rapat
+   supaya popup brankas, menu titik 3, dan kartu sematan lain terangkat
+   jelas dari latar (Kaka, 19 Des 2026). Warna tepi ikut --garis-popup. */
+:root[data-tema='gelap'] .pon-pop-brankas,
+:root[data-tema='gelap'] .menu-kepala,
+:root[data-tema='gelap'] .menu-kecil-kartu.semat-lain {
+  box-shadow:
+    0 18px 44px -8px rgba(0, 0, 0, 0.85),
+    0 6px 16px rgba(0, 0, 0, 0.55);
 }
