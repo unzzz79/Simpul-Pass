@@ -649,6 +649,27 @@ pub fn cadangkan_inti(kondisi: &Kondisi) -> Result<String, String> {
     Ok(tujuan.display().to_string())
 }
 
+/// Isi brankas (base64) + nama berkas cadangan untuk jembatan Android.
+///
+/// Di Android Rust tidak bisa menulis ke folder Documents publik; jembatan
+/// Kotlin (`SimpulCadangan`) yang menyimpannya lewat MediaStore.
+#[derive(Serialize)]
+pub struct CadanganSiap {
+    pub nama: String,
+    pub isi: String,
+}
+
+pub fn siapkan_cadangan_inti(kondisi: &Kondisi) -> Result<CadanganSiap, String> {
+    if !kondisi.lokasi.exists() {
+        return Err("belum ada vault untuk dicadangkan".into());
+    }
+    let isi = std::fs::read(&kondisi.lokasi).map_err(|e| format!("gagal membaca: {e}"))?;
+    Ok(CadanganSiap {
+        nama: format!("SIMPUL-cadangan-{}.simpul", hari_ini()),
+        isi: ke_base64(&isi),
+    })
+}
+
 /// Hapus vault dari disk. Kunci di memori ikut dilepas.
 pub fn hapus_vault_inti(kondisi: &Kondisi) -> Result<(), String> {
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = None;
@@ -967,6 +988,11 @@ pub fn ganti_sandi(
 #[tauri::command]
 pub fn cadangkan_vault(kondisi: tauri::State<Kondisi>) -> Result<String, String> {
     cadangkan_inti(&kondisi)
+}
+
+#[tauri::command]
+pub fn siapkan_cadangan(kondisi: tauri::State<Kondisi>) -> Result<CadanganSiap, String> {
+    siapkan_cadangan_inti(&kondisi)
 }
 
 #[tauri::command]

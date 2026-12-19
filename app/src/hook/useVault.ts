@@ -157,6 +157,18 @@ export function useVault() {
 
   const cadangkan = async (): Promise<string> => {
     if (!jb.DI_TAURI) return 'Mode contoh: tidak ada berkas untuk dicadangkan.'
+    /*
+     * Android: Rust tidak bisa menulis ke folder Documents publik (Read-only
+     * file system), jadi isi brankas dikirim ke jembatan Kotlin yang menulis
+     * lewat MediaStore. Desktop tetap memakai perintah Rust biasa.
+     */
+    const jembatan = typeof window !== 'undefined' ? window.SimpulCadangan : undefined
+    if (jembatan) {
+      const { nama, isi } = await jb.siapkanCadangan()
+      const hasil = jembatan.simpan(nama, isi)
+      if (hasil.startsWith('!')) throw new Error(hasil.slice(1))
+      return hasil
+    }
     return jb.cadangkanVault()
   }
 

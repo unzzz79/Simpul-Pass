@@ -502,7 +502,7 @@ export function Pengaturan({
 
       <div className="kartu kartu-bahaya">
         <h4>
-          <Ikon ikon={IKON.sampah} size={18} /> {t('setelan.hapus')}
+          <Ikon ikon={IKON.sampah} size={18} className="ikon-bahaya" /> {t('setelan.hapus')}
         </h4>
         <div className="set-kepala">
           <div className="set-label">{t('setelan.hapus.ket')}</div>

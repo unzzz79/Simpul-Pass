@@ -168,6 +168,17 @@ export const jalankanImpor = (teks: string, pilih: number[]) =>
   invoke<HasilImpor>('jalankan_impor', { teks, pilih })
 export const cadangkanVault = () => invoke<string>('cadangkan_vault')
 
+/** Nama + isi base64 berkas brankas untuk jembatan cadangan Android. */
+export type CadanganSiap = { nama: string; isi: string }
+export const siapkanCadangan = () => invoke<CadanganSiap>('siapkan_cadangan')
+
+declare global {
+  interface Window {
+    /** jembatan Android (MainActivity.kt): menulis cadangan ke Documents */
+    SimpulCadangan?: { simpan(nama: string, isiBase64: string): string }
+  }
+}
+
 /** Baca amplop cadangan tanpa membuka isinya. */
 export const periksaCadangan = (teks: string) =>
   invoke<InfoCadangan>('periksa_cadangan', { teks })

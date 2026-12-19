@@ -222,6 +222,7 @@ input[type='password']::-webkit-textfield-decoration-container {
   border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--jarak-2);
   font-size: var(--huruf-dasar);
   font-weight: 500;
@@ -3420,7 +3421,9 @@ svg.lucide {
    * dan --garis hanya 1.24:1 terhadap putih sehingga bingkainya tidak
    * terbaca — panel tampak menyatu dengan kartu di belakangnya.
    */
-  border: 1px solid var(--garis-layang);
+  /* --garis-popup: di mode terang dicampur ke permukaan supaya tidak tampak
+     abu tebal seperti --garis-layang (Kaka, 19 Des 2026) */
+  border: 1px solid var(--garis-popup);
   box-shadow: var(--bayang-naik);
 }
 
@@ -9705,6 +9708,11 @@ html {
 .saklar.aktif {
   background: var(--aksen-latar);
 }
+/* mode gelap: aturan :root[data-tema='gelap'] .saklar lebih kuat daripada
+   .saklar.aktif, jadi aktif harus ditimpa ulang supaya tetap biru */
+:root[data-tema='gelap'] .saklar.aktif {
+  background: var(--aksen-latar);
+}
 .saklar.aktif::after {
   transform: translateX(20px);
 }
@@ -9740,9 +9748,12 @@ html {
     font-weight: 400;
   }
 
-  /* ikon judul kartu biru aksen */
+  /* ikon judul kartu biru aksen; khusus tong sampah Hapus brankas merah */
   .halaman-setelan .kartu h4 svg {
     color: var(--aksen-teks);
+  }
+  .halaman-setelan .kartu h4 svg.ikon-bahaya {
+    color: var(--bahaya);
   }
 
   /* baris saklar satu baris: label kiri, saklar kanan */
@@ -9784,7 +9795,7 @@ html {
     background: var(--aksen-garis);
   }
   .segmen-frasa .frasa-angka {
-    color: var(--teks);
+    color: var(--aksen-teks);
     font-weight: 700;
   }
   .segmen-frasa .frasa-satuan {
