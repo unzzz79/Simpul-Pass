@@ -38,8 +38,18 @@ export function hitungMonitor(items: Item[]) {
   const tanpa2fa = login.filter((i) => !i.totp)
   const tua = login.filter((i) => i.diubah && hariSejak(i.diubah) > 180)
 
-  const denda = lemah.length * 8 + ganda.length * 10 + tanpa2fa.length * 6 + tua.length * 2
-  const skor = Math.max(0, Math.min(100, 100 - denda))
+  /*
+   * Skor proporsional (rumus Kaka, 20 Des 2026):
+   *   A = total akun login, B = 100  ->  AB = A / B (akun per 1 poin)
+   *   N = AB / 4 (nilai penalti per pelanggaran; 4 jenis pelanggaran per akun)
+   *   skor = 100 - (C + D + F + G) * N, bukan minus (lantai 0).
+   * N ikut banyak akun: 240 akun -> 0,6 per pelanggaran; 20 akun -> 0,05.
+   */
+  const nPenalti = login.length > 0 ? login.length / 100 / 4 : 0
+  const pelanggaran = lemah.length + ganda.length + tanpa2fa.length + tua.length
+  const mentah = 100 - pelanggaran * nPenalti
+  /* satu desimal supaya skor kecil tetap kelihatan (99,6 bukan 100) */
+  const skor = Math.max(0, Math.min(100, Math.round(mentah * 10) / 10))
 
   return {
     skor,

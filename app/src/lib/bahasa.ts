@@ -626,10 +626,10 @@ const TEKS: Record<string, Empat> = {
     '已检查 {b} 个保险库中的 {n} 个登录账号 · 全部在本机',
   ],
   'monitor.penjelasan': [
-    'Skor turun karena sandi lemah, sandi dipakai ulang, akun tanpa 2FA, dan akun yang lama tidak diubah. Hanya akun login yang dihitung.',
-    'The score drops for weak passwords, reused passwords, logins without 2FA, and stale logins. Only login accounts are counted.',
-    '弱いパスワード、使い回し、2FA未設定、長期間未更新のログインでスコアが下がります。ログインのみが対象です。',
-    '弱密码、重复使用、未启用 2FA 以及长期未更新的登录账号会拉低分数。仅统计登录账号。',
+    'Skor dibagi rata ke semua akun login: 100 poin dibagi jumlah akun, lalu 4 jenis pelanggaran (tanpa 2FA, sandi lemah, sandi dipakai ulang, lama tidak diubah). Semakin banyak akun, semakin besar potongan per pelanggaran.',
+    'The score is shared across all login accounts: 100 points divided by the number of accounts, then across 4 violation types (no 2FA, weak password, reused password, stale password). More accounts means a bigger deduction per violation.',
+    'スコアは全ログインアカウントで均等に分けられます。100ポイントをアカウント数で割り、4種類の違反（2FA未設定、弱いパスワード、使い回し、長期間未変更）に配分します。アカウントが多いほど1件あたりの減点が大きくなります。',
+    '分数在所有登录账号间平均分配：100 分除以账号数，再分给 4 类违规（未启用 2FA、弱密码、重复使用、长期未更新）。账号越多，每次违规扣分越多。',
   ],
   'detail.tanpa.brankas': ['tanpa brankas', 'no vault', '保管庫なし', '无保险库'],
   'setelan.galat.spasi': [
