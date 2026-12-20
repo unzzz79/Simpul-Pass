@@ -626,10 +626,10 @@ const TEKS: Record<string, Empat> = {
     '已检查 {b} 个保险库中的 {n} 个登录账号 · 全部在本机',
   ],
   'monitor.penjelasan': [
-    'Skor dibagi rata ke semua akun login: 100 poin dibagi jumlah akun, lalu 4 jenis pelanggaran (tanpa 2FA, sandi lemah, sandi dipakai ulang, lama tidak diubah). Semakin banyak akun, semakin besar potongan per pelanggaran.',
-    'The score is shared across all login accounts: 100 points divided by the number of accounts, then across 4 violation types (no 2FA, weak password, reused password, stale password). More accounts means a bigger deduction per violation.',
-    'スコアは全ログインアカウントで均等に分けられます。100ポイントをアカウント数で割り、4種類の違反（2FA未設定、弱いパスワード、使い回し、長期間未変更）に配分します。アカウントが多いほど1件あたりの減点が大きくなります。',
-    '分数在所有登录账号间平均分配：100 分除以账号数，再分给 4 类违规（未启用 2FA、弱密码、重复使用、长期未更新）。账号越多，每次违规扣分越多。',
+    'Skor = 100 dikurangi porsi pelanggaran dari total kemungkinan (jumlah akun login × 4 jenis: tanpa 2FA, sandi lemah, sandi dipakai ulang, lama tidak diubah). Satu akun dengan 4 pelanggaran selalu memotong 1 poin.',
+    'Score = 100 minus the share of violations out of all possible ones (login accounts × 4 types: no 2FA, weak password, reused password, stale password). One account with 4 violations always costs 1 point.',
+    'スコア = 100 − 全違反可能数に対する違反の割合（ログイン数 × 4種類：2FA未設定、弱いパスワード、使い回し、長期間未変更）。4件すべて違反のアカウント1件は常に1ポイント減点です。',
+    '得分 = 100 减去违规数占全部可能违规数的比例（登录账号数 × 4 类：未启用 2FA、弱密码、重复使用、长期未更新）。一个账号有 4 项违规固定扣 1 分。',
   ],
   'detail.tanpa.brankas': ['tanpa brankas', 'no vault', '保管庫なし', '无保险库'],
   'setelan.galat.spasi': [
