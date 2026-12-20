@@ -114,6 +114,52 @@ function DaftarMasalah({
   )
 }
 
+/** Angka satu desimal, tanpa nol ekor (20.8 / 0 / 100). */
+function angkaPoin(x: number): string {
+  return String(Math.round(x * 10) / 10)
+}
+
+/**
+ * Gauge setengah lingkaran (Kaka, 20 Des 2026): latar abu-abu, progres
+ * bergradasi halus merah -> oranye -> kuning -> hijau dengan ujung bulat,
+ * tanpa titik penanda. Skor ada di tengah.
+ */
+function Gauge({ nilai }: { nilai: number }) {
+  const aman = Math.max(0, Math.min(100, nilai))
+  const jalur = 'M 18 100 A 82 82 0 0 1 182 100'
+  return (
+    <div className="skor-gauge">
+      <svg viewBox="0 0 200 112" role="img" aria-label={`${nilai}/100`}>
+        <defs>
+          <linearGradient id="gaugeGrad" x1="18" y1="0" x2="182" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#dc2626" />
+            <stop offset="0.25" stopColor="#f97316" />
+            <stop offset="0.5" stopColor="#eab308" />
+            <stop offset="0.75" stopColor="#84cc16" />
+            <stop offset="1" stopColor="#16a34a" />
+          </linearGradient>
+        </defs>
+        <path className="gauge-latar" d={jalur} />
+        {aman > 0 && (
+          <path
+            className="gauge-isi"
+            d={jalur}
+            pathLength={100}
+            stroke="url(#gaugeGrad)"
+            strokeDasharray={`${aman} 100`}
+          />
+        )}
+      </svg>
+      <div className="skor-tengah">
+        <span className="skor-nilai" style={{ color: warnaSkor(nilai) }}>
+          {nilai}
+        </span>
+        <span className="skor-dari">/100</span>
+      </div>
+    </div>
+  )
+}
+
 /** Halaman SIMPUL Monitor: skor keamanan dan daftar masalah. */
 export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
   const m = useMemo(() => hitungMonitor(items), [items])
@@ -135,44 +181,80 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
       </div>
 
       <div className="kartu skor-kartu">
-        <div className="skor-angka" style={{ color: warnaSkor(m.skor) }}>
-          {m.skor}
-          <span>/100</span>
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 600 }}>{sebutanSkor(m.skor)}</div>
-          <div className="skor-batang">
-            <span style={{ width: `${m.skor}%`, background: warnaSkor(m.skor) }} />
+        <div className="skor-teks">
+          <div className="skor-judul">{t('monitor.skor.judul')}</div>
+          <div className="skor-sebutan" style={{ color: warnaSkor(m.skor) }}>
+            {sebutanSkor(m.skor)}
           </div>
-          <div className="label" style={{ marginTop: 8 }}>
-            {t('monitor.penjelasan')}
-          </div>
+          <p className="skor-ket">{t('monitor.penjelasan')}</p>
         </div>
+        <Gauge nilai={m.skor} />
       </div>
 
-      <div className="stat-grid">
-        <div className="kartu stat">
-          <span className="label">{t('monitor.total')}</span>
-          <strong>{m.total}</strong>
-        </div>
-        <div className="kartu stat">
-          <span className="label">{t('monitor.tanpa2fa')}</span>
-          <strong style={{ color: m.tanpa2fa.length ? 'var(--waspada)' : 'var(--aman)' }}>
-            {m.tanpa2fa.length}
-          </strong>
-        </div>
-        <div className="kartu stat">
-          <span className="label">{t('monitor.ganda')}</span>
-          <strong style={{ color: m.ganda.length ? 'var(--bahaya)' : 'var(--aman)' }}>
-            {m.ganda.length}
-          </strong>
-        </div>
-        <div className="kartu stat">
-          <span className="label">{t('monitor.lemah')}</span>
-          <strong style={{ color: m.lemah.length ? 'var(--waspada)' : 'var(--aman)' }}>
-            {m.lemah.length}
-          </strong>
-        </div>
+      <div className="bento-grid">
+        {[
+          {
+            kunci: 'tanpa2fa',
+            judul: t('monitor.tanpa2fa'),
+            jumlah: m.tanpa2fa.length,
+            ikon: IKON.perisaiWaspada,
+            warna: '#b45309',
+            gradien: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
+          },
+          {
+            kunci: 'lemah',
+            judul: t('monitor.lemah'),
+            jumlah: m.lemah.length,
+            ikon: IKON.kunciKecil,
+            warna: '#b91c1c',
+            gradien: 'linear-gradient(90deg, #fb923c, #ef4444)',
+          },
+          {
+            kunci: 'ganda',
+            judul: t('monitor.ganda'),
+            jumlah: m.ganda.length,
+            ikon: IKON.duplikat,
+            warna: '#be123c',
+            gradien: 'linear-gradient(90deg, #f43f5e, #e11d48)',
+          },
+          {
+            kunci: 'tua',
+            judul: t('monitor.tua'),
+            jumlah: m.tua.length,
+            ikon: IKON.jam,
+            warna: '#475569',
+            gradien: 'linear-gradient(90deg, #94a3b8, #64748b)',
+          },
+        ].map((k) => {
+          const persen = m.total > 0 ? (k.jumlah / m.total) * 100 : 0
+          const poin = m.total > 0 ? (k.jumlah / (m.total * 4)) * 100 : 0
+          return (
+            <div className="kartu bento" key={k.kunci}>
+              <div className="bento-kepala">
+                <span
+                  className="bento-ikon"
+                  style={{
+                    color: k.warna,
+                    background: `color-mix(in srgb, ${k.warna} 14%, transparent)`,
+                  }}
+                >
+                  <Ikon ikon={k.ikon} size={16} />
+                </span>
+                <span className="bento-judul">{k.judul}</span>
+              </div>
+              <div className="bento-nilai">
+                {k.jumlah}
+                <small>{t('monitor.dari', { n: m.total })}</small>
+              </div>
+              <div className="bento-bar">
+                <span style={{ width: `${Math.min(100, persen)}%`, background: k.gradien }} />
+              </div>
+              <div className="bento-poin" style={{ color: k.jumlah ? k.warna : 'var(--teks-3)' }}>
+                {k.jumlah ? t('monitor.poin', { n: angkaPoin(poin) }) : t('monitor.poin.nol')}
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       <DaftarMasalah
