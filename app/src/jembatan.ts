@@ -194,7 +194,7 @@ export const siapkanCadangan = () => invoke<CadanganSiap>('siapkan_cadangan')
 
 declare global {
   interface Window {
-    /** jembatan Android (MainActivity.kt): menulis cadangan ke Documents */
+    /** jembatan Android (MainActivity.kt): menulis cadangan ke Download */
     SimpulCadangan?: { simpan(nama: string, isiBase64: string): string }
   }
 }

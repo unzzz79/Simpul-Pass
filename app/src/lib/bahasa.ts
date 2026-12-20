@@ -479,9 +479,9 @@ const TEKS: Record<string, Empat> = {
   ],
   'setelan.cadangkan': ['Cadangkan sekarang', 'Back up now', '今すぐバックアップ', '立即备份'],
   'setelan.cadangkan.ket': [
-    'Salinan brankas disimpan ke folder Documents dalam keadaan terenkripsi.',
-    'A copy of the vault is saved to Documents, still encrypted.',
-    '保管庫の複製を暗号化したまま Documents に保存します。',
+    'Salinan brankas disimpan ke folder Download dalam keadaan terenkripsi.',
+    'A copy of the vault is saved to Download, still encrypted.',
+    '保管庫の複製を暗号化したまま Download に保存します。',
     '将保险库副本以加密状态保存到“文档”文件夹。',
   ],
   'setelan.cadangkan.tombol': ['Cadangkan', 'Back up', 'バックアップ', '备份'],

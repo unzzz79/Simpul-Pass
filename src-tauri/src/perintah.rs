@@ -669,8 +669,8 @@ pub fn cadangkan_inti(kondisi: &Kondisi) -> Result<String, String> {
 
 /// Isi brankas (base64) + nama berkas cadangan untuk jembatan Android.
 ///
-/// Di Android Rust tidak bisa menulis ke folder Documents publik; jembatan
-/// Kotlin (`SimpulCadangan`) yang menyimpannya lewat MediaStore.
+/// Di Android Rust tidak bisa menulis ke folder publik; jembatan Kotlin
+/// (`SimpulCadangan`) yang menyimpannya ke Download lewat MediaStore.
 #[derive(Serialize)]
 pub struct CadanganSiap {
     pub nama: String,

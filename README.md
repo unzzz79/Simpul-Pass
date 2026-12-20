@@ -130,7 +130,7 @@ Address, Passkey, Product). Then fill in:
 Settings → **Back up**. The vault is a single file, so copying it copies
 everything. Attachments live in a subfolder next to the vault file, so copy both
 when attachments exist. On Android the backup is written to
-`Documents/SIMPUL-cadangan-<date>.simpul` without a file dialog.
+`Download/SIMPUL-cadangan-<date>.simpul` without a file dialog.
 
 ### Browser autofill (desktop, optional, stage 1)
 

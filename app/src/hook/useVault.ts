@@ -169,7 +169,7 @@ export function useVault() {
   const cadangkan = async (): Promise<string> => {
     if (!jb.DI_TAURI) return 'Mode contoh: tidak ada berkas untuk dicadangkan.'
     /*
-     * Android: Rust tidak bisa menulis ke folder Documents publik (Read-only
+     * Android: Rust tidak bisa menulis ke folder publik (Read-only
      * file system), jadi isi brankas dikirim ke jembatan Kotlin yang menulis
      * lewat MediaStore. Desktop tetap memakai perintah Rust biasa.
      */
