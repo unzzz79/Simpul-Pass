@@ -22,10 +22,10 @@ Categories, vaults, TOTP, pinned items, security monitor and backups — on Wind
   <img alt="no account, no ads" src="https://img.shields.io/badge/privacy-no%20account%20%C2%B7%20no%20ads-2c8a5b?style=flat-square">
 </p>
 
-<p>
-  <a href="https://github.com/unzzz79/Simpul-Pass/releases"><img alt="GitHub Releases" src="docs/readme/btn-releases.png" height="40"></a>
-  <a href="https://unzzz79.github.io/Simpul-Pass/"><img alt="Website" src="docs/readme/btn-website.png" height="40"></a>
-  <a href="https://github.com/unzzz79/Simpul-Pass/releases/download/v1.0.3/SIMPUL-Pass-1.0.3-arm64.apk"><img alt="Download for Android" src="docs/readme/btn-android.png" height="40"></a>
+<p align="center">
+  <a href="https://github.com/unzzz79/Simpul-Pass/releases"><img alt="GitHub Releases" src="docs/readme/btn-releases.png" height="52"></a>
+  <a href="https://unzzz79.github.io/Simpul-Pass/"><img alt="Website" src="docs/readme/btn-website.png" height="52"></a>
+  <a href="https://github.com/unzzz79/Simpul-Pass/releases/download/v1.0.3/SIMPUL-Pass-1.0.3-arm64.apk"><img alt="Download for Android" src="docs/readme/btn-android.png" height="52"></a>
 </p>
 
 | | | |
