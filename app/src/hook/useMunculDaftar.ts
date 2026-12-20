@@ -47,6 +47,10 @@ const SELEKTOR = [
   '.menu-kecil-isi .nav-item',
   '.monitor-baris',
   '.set-baris',
+  /* kepala kartu Setelan (Frasa pemulihan, Hapus brankas): judul menu +
+     penjelasan sebelumnya diam saja sementara baris di bawahnya beranimasi
+     (Kaka, 20 Des 2026) */
+  '.set-kepala',
 ].join(', ')
 
 export function useMunculDaftar() {
