@@ -19,29 +19,36 @@ function hariSejak(iso: string): number {
   return Math.max(0, Math.round((Date.now() - lalu) / 86_400_000))
 }
 
-/** Hitung masalah keamanan dari isi vault. Semua perhitungan lokal. */
+/**
+ * Hitung masalah keamanan dari isi vault. Semua perhitungan lokal.
+ *
+ * Hanya kategori Login yang dihitung (Kaka, 20 Des 2026): catatan, kartu,
+ * WiFi, API key, dan sejenisnya bukan akun, jadi tidak boleh menurunkan skor
+ * sandi. Contoh: 270 item dengan 240 login -> yang dinilai 240 item saja.
+ */
 export function hitungMonitor(items: Item[]) {
+  const login = items.filter((i) => i.kategori === 'login')
   const petaSandi = new Map<string, number>()
-  for (const i of items) {
+  for (const i of login) {
     if (i.sandi) petaSandi.set(i.sandi, (petaSandi.get(i.sandi) ?? 0) + 1)
   }
 
-  const lemah = items.filter((i) => i.sandi && i.sandi.length < 12)
-  const ganda = items.filter((i) => i.sandi && (petaSandi.get(i.sandi) ?? 0) > 1)
-  const tanpa2fa = items.filter((i) => !i.totp)
-  const tua = items.filter((i) => i.diubah && hariSejak(i.diubah) > 180)
+  const lemah = login.filter((i) => i.sandi && i.sandi.length < 12)
+  const ganda = login.filter((i) => i.sandi && (petaSandi.get(i.sandi) ?? 0) > 1)
+  const tanpa2fa = login.filter((i) => !i.totp)
+  const tua = login.filter((i) => i.diubah && hariSejak(i.diubah) > 180)
 
   const denda = lemah.length * 8 + ganda.length * 10 + tanpa2fa.length * 6 + tua.length * 2
   const skor = Math.max(0, Math.min(100, 100 - denda))
 
   return {
     skor,
-    total: items.length,
+    total: login.length,
     lemah,
     ganda,
     tanpa2fa,
     tua,
-    tanpaSandi: items.filter((i) => !i.sandi).length,
+    tanpaSandi: login.filter((i) => !i.sandi).length,
   }
 }
 
