@@ -2,7 +2,7 @@
 
 :root {
   /* permukaan */
-  --latar: #f8fafc;
+  --latar: #f7fafe;
   --surface: #ffffff;
   /* sidebar memakai latar yang sama dengan halaman; batasnya dijaga garis kanan */
   --sidebar: var(--latar);
