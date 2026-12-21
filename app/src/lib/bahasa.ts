@@ -633,6 +633,12 @@ const TEKS: Record<string, Empat> = {
     'ログインアカウントは4種類のリスクで評価されます。',
     '您的登录账号按四类风险评分。',
   ],
+  'monitor.petunjuk': [
+    'Pilih kartu risiko di bawah untuk melihat rinciannya.',
+    'Select a risk card below to see its details.',
+    '下のリスクカードを選ぶと、詳細が表示されます。',
+    '选择下方的风险卡片以查看详情。',
+  ],
   'monitor.akun': ['akun', 'accounts', 'アカウント', '个账号'],
   'monitor.risiko.2fa': ['2FA', '2FA', '2FA', '2FA'],
   'monitor.risiko.lemah': ['Sandi lemah', 'Weak password', '弱いパスワード', '弱密码'],
