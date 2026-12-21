@@ -67,7 +67,14 @@ export type RingkasPindah = {
   contoh_tidak: string[]
   uji: boolean
 }
-export type InfoCadangan = { format: string; versi: number; jumlah: number; ada_pemulihan: boolean }
+export type InfoCadangan = {
+  format: string
+  versi: number
+  jumlah: number
+  ada_pemulihan: boolean
+  /** jumlah berkas lampiran di paket (0 untuk cadangan format lama) */
+  lampiran?: number
+}
 
 /** true kalau UI berjalan di dalam Tauri (bukan browser biasa). */
 export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -192,10 +199,19 @@ export const cadangkanVault = () => invoke<string>('cadangkan_vault')
 export type CadanganSiap = { nama: string; isi: string }
 export const siapkanCadangan = () => invoke<CadanganSiap>('siapkan_cadangan')
 
+/** Nama + jalur berkas paket cadangan sementara di folder cache aplikasi. */
+export type CadanganBerkas = { nama: string; path: string }
+export const siapkanCadanganBerkas = () =>
+  invoke<CadanganBerkas>('siapkan_cadangan_berkas')
+
 declare global {
   interface Window {
     /** jembatan Android (MainActivity.kt): menulis cadangan ke Download */
-    SimpulCadangan?: { simpan(nama: string, isiBase64: string): string }
+    SimpulCadangan?: {
+      simpan(nama: string, isiBase64: string): string
+      /** salin berkas sementara ke Download tanpa lewat base64 (isi besar) */
+      simpanBerkas?(nama: string, path: string): string
+    }
   }
 }
 

@@ -480,10 +480,10 @@ const TEKS: Record<string, Empat> = {
   ],
   'setelan.cadangkan': ['Cadangkan sekarang', 'Back up now', '今すぐバックアップ', '立即备份'],
   'setelan.cadangkan.ket': [
-    'Salinan brankas disimpan ke folder Download dalam keadaan terenkripsi.',
-    'A copy of the vault is saved to Download, still encrypted.',
-    '保管庫の複製を暗号化したまま Download に保存します。',
-    '将保险库副本以加密状态保存到“文档”文件夹。',
+    'Salinan brankas beserta lampirannya disimpan ke folder Download dalam satu berkas terenkripsi.',
+    'A copy of the vault and its attachments is saved to Download as one encrypted file.',
+    '保管庫と添付ファイルの複製を、暗号化された 1 つのファイルとして Download に保存します。',
+    '保险库及其附件会作为加密的单个文件保存到 Download 文件夹。',
   ],
   'setelan.cadangkan.tombol': ['Cadangkan', 'Back up', 'バックアップ', '备份'],
   'setelan.ganti.sandi': ['Ganti kata sandi utama', 'Change master password', 'マスターパスワードを変更', '更改主密码'],
@@ -708,10 +708,10 @@ const TEKS: Record<string, Empat> = {
   /* ---------- pulihkan cadangan ---------- */
   'pulih.judul': ['Pulihkan dari cadangan', 'Restore from a backup', 'バックアップから復元', '从备份恢复'],
   'pulih.ket': [
-    'Isi brankas diganti dengan isi berkas cadangan.',
-    'The vault contents are replaced with the backup file.',
-    '保管庫の中身をバックアップの内容に置き換えます。',
-    '用备份文件的内容替换保险库内容。',
+    'Isi brankas dan lampirannya diganti dengan isi berkas cadangan.',
+    'The vault and its attachments are replaced with the backup file.',
+    '保管庫の中身と添付ファイルをバックアップの内容に置き換えます。',
+    '用备份文件的内容替换保险库及其附件。',
   ],
   'pulih.catatan': [
     'Berkas lama disimpan sebagai vault.simpul.sebelum-pulih.',
@@ -723,6 +723,7 @@ const TEKS: Record<string, Empat> = {
   'pulih.buka': ['Pulihkan', 'Restore', '復元', '恢复'],
   'pulih.versi': ['Versi berkas', 'File version', 'ファイル版', '文件版本'],
   'pulih.jumlah': ['Jumlah item', 'Items', '項目数', '项目数'],
+  'pulih.lampiran': ['Lampiran', 'Attachments', '添付ファイル', '附件'],
   'pulih.sandi': ['Kunci master berkas cadangan', 'Master key of the backup', 'バックアップのマスターキー', '备份的主密码'],
   'pulih.tombol': ['Ganti dengan cadangan ini', 'Replace with this backup', 'このバックアップで置き換える', '用此备份替换'],
   'pulih.memulihkan': ['Memulihkan…', 'Restoring…', '復元中…', '恢复中…'],

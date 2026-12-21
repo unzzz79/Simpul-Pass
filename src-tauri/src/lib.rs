@@ -116,6 +116,7 @@ pub fn run_dengan(baru: bool) {
             ganti_sandi,
             cadangkan_vault,
             siapkan_cadangan,
+            siapkan_cadangan_berkas,
             hapus_vault,
             periksa_cadangan,
             pulihkan_cadangan,

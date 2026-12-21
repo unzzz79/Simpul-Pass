@@ -175,6 +175,14 @@ export function useVault() {
      */
     const jembatan = typeof window !== 'undefined' ? window.SimpulCadangan : undefined
     if (jembatan) {
+      /* Berkas paket (vault + lampiran) bisa besar. Kalau jembatan mendukung,
+         Rust menulis paket ke cache lalu Kotlin menyalinnya tanpa base64. */
+      if (jembatan.simpanBerkas) {
+        const { nama, path } = await jb.siapkanCadanganBerkas()
+        const hasil = jembatan.simpanBerkas(nama, path)
+        if (hasil.startsWith('!')) throw new Error(hasil.slice(1))
+        return hasil
+      }
       const { nama, isi } = await jb.siapkanCadangan()
       const hasil = jembatan.simpan(nama, isi)
       if (hasil.startsWith('!')) throw new Error(hasil.slice(1))

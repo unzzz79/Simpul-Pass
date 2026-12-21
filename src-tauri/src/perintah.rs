@@ -23,6 +23,22 @@ fn dasar_lampiran(kondisi: &Kondisi) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// Isi cadangan lengkap sebagai teks paket: vault + semua lampiran.
+fn teks_paket(kondisi: &Kondisi) -> Result<String, String> {
+    let vault_teks = std::fs::read_to_string(&kondisi.lokasi)
+        .map_err(|e| format!("gagal membaca vault: {e}"))?;
+    vault_core::paket::buat(&vault_teks, &dasar_lampiran(kondisi)).map_err(|e| e.to_string())
+}
+
+/// Pisahkan vault dari paket cadangan. Cadangan format lama (vault saja)
+/// dikembalikan apa adanya dengan `None`.
+fn pisah_paket(teks: &str) -> Result<(String, Option<vault_core::paket::Paket>), String> {
+    match vault_core::paket::urai(teks).map_err(|e| e.to_string())? {
+        Some(p) => Ok((p.vault.to_string(), Some(p))),
+        None => Ok((teks.to_string(), None)),
+    }
+}
+
 pub struct Kondisi {
     pub vault: Mutex<Option<Vault>>,
     pub lokasi: PathBuf,
@@ -663,7 +679,9 @@ pub fn cadangkan_inti(kondisi: &Kondisi) -> Result<String, String> {
 
     let hari = hari_ini();
     let tujuan = folder.join(format!("SIMPUL-cadangan-{hari}.simpul"));
-    std::fs::copy(&kondisi.lokasi, &tujuan).map_err(|e| format!("gagal menyalin: {e}"))?;
+    // satu paket: vault + semua lampiran (Kaka, 21 Des 2026)
+    let teks = teks_paket(kondisi)?;
+    std::fs::write(&tujuan, teks.as_bytes()).map_err(|e| format!("gagal menulis: {e}"))?;
     Ok(tujuan.display().to_string())
 }
 
@@ -681,10 +699,10 @@ pub fn siapkan_cadangan_inti(kondisi: &Kondisi) -> Result<CadanganSiap, String> 
     if !kondisi.lokasi.exists() {
         return Err("belum ada vault untuk dicadangkan".into());
     }
-    let isi = std::fs::read(&kondisi.lokasi).map_err(|e| format!("gagal membaca: {e}"))?;
+    let teks = teks_paket(kondisi)?;
     Ok(CadanganSiap {
         nama: format!("SIMPUL-cadangan-{}.simpul", hari_ini()),
-        isi: ke_base64(&isi),
+        isi: ke_base64(teks.as_bytes()),
     })
 }
 
@@ -1013,6 +1031,48 @@ pub fn siapkan_cadangan(kondisi: tauri::State<Kondisi>) -> Result<CadanganSiap, 
     siapkan_cadangan_inti(&kondisi)
 }
 
+/// Tulis paket cadangan ke berkas sementara milik aplikasi.
+///
+/// Dipakai Android: jembatan Kotlin menyalin berkas ini ke Download lewat
+/// MediaStore, jadi isi besar (lampiran foto) tidak perlu lewat base64/JS.
+pub fn siapkan_cadangan_berkas_inti(
+    kondisi: &Kondisi,
+    folder: &std::path::Path,
+) -> Result<CadanganBerkasSiap, String> {
+    if !kondisi.lokasi.exists() {
+        return Err("belum ada vault untuk dicadangkan".into());
+    }
+    let nama = format!("SIMPUL-cadangan-{}.simpul", hari_ini());
+    let teks = teks_paket(kondisi)?;
+    std::fs::create_dir_all(folder)
+        .map_err(|e| format!("gagal membuat folder sementara: {e}"))?;
+    let jalur = folder.join(&nama);
+    std::fs::write(&jalur, teks.as_bytes()).map_err(|e| format!("gagal menulis: {e}"))?;
+    Ok(CadanganBerkasSiap {
+        nama,
+        path: jalur.display().to_string(),
+    })
+}
+
+#[derive(Serialize)]
+pub struct CadanganBerkasSiap {
+    pub nama: String,
+    pub path: String,
+}
+
+#[tauri::command]
+pub fn siapkan_cadangan_berkas(
+    app: tauri::AppHandle,
+    kondisi: tauri::State<Kondisi>,
+) -> Result<CadanganBerkasSiap, String> {
+    use tauri::Manager as _;
+    let folder = app
+        .path()
+        .app_cache_dir()
+        .map_err(|e| format!("folder sementara tidak tersedia: {e}"))?;
+    siapkan_cadangan_berkas_inti(&kondisi, &folder)
+}
+
 #[tauri::command]
 pub fn hapus_vault(kondisi: tauri::State<Kondisi>) -> Result<(), String> {
     hapus_vault_inti(&kondisi)
@@ -1253,11 +1313,15 @@ pub struct InfoCadangan {
     pub versi: u32,
     pub jumlah: usize,
     pub ada_pemulihan: bool,
+    /// Jumlah berkas lampiran di dalam paket (0 untuk cadangan format lama).
+    #[serde(default)]
+    pub lampiran: usize,
 }
 
 /// Baca amplop cadangan tanpa membuka isinya.
 pub fn periksa_cadangan_inti(teks: &str) -> Result<InfoCadangan, String> {
-    let file = Vault::from_json(teks).map_err(|e| e.to_string())?;
+    let (vault_teks, paket) = pisah_paket(teks)?;
+    let file = Vault::from_json(&vault_teks).map_err(|e| e.to_string())?;
     if file.format != "simpul-vault" {
         return Err("berkas ini bukan cadangan SIMPUL".into());
     }
@@ -1266,6 +1330,7 @@ pub fn periksa_cadangan_inti(teks: &str) -> Result<InfoCadangan, String> {
         versi: file.version,
         jumlah: file.items.len(),
         ada_pemulihan: file.pemulihan.is_some(),
+        lampiran: paket.map(|p| p.jumlah_lampiran()).unwrap_or(0),
     })
 }
 
@@ -1278,7 +1343,8 @@ pub fn pulihkan_cadangan_inti(
     teks: &str,
     password: &str,
 ) -> Result<Status, String> {
-    let file = Vault::from_json(teks).map_err(|e| e.to_string())?;
+    let (vault_teks, paket) = pisah_paket(teks)?;
+    let file = Vault::from_json(&vault_teks).map_err(|e| e.to_string())?;
     let vault = Vault::unlock(file, password).map_err(|e| e.to_string())?;
 
     // buktikan isinya bisa dibaca sebelum menimpa berkas yang ada
@@ -1291,6 +1357,24 @@ pub fn pulihkan_cadangan_inti(
     }
 
     simpan(kondisi, &vault)?;
+
+    // lampiran dari paket ikut dipulihkan (Kaka, 21 Des 2026).
+    // Folder lama dipindah ke lampiran.sebelum-pulih supaya bisa dibatalkan.
+    if let Some(paket) = paket {
+        if paket.jumlah_lampiran() > 0 {
+            let dasar = dasar_lampiran(kondisi);
+            let lama = dasar.join("lampiran");
+            if lama.exists() {
+                let simpan_lama = dasar.join("lampiran.sebelum-pulih");
+                if simpan_lama.exists() {
+                    let _ = std::fs::remove_dir_all(&simpan_lama);
+                }
+                let _ = std::fs::rename(&lama, &simpan_lama);
+            }
+            vault_core::paket::tulis_lampiran(&paket, &dasar).map_err(|e| e.to_string())?;
+        }
+    }
+
     *kondisi.vault.lock().map_err(|_| "kunci state rusak")? = Some(vault);
     Ok(status_dari(kondisi))
 }

@@ -100,6 +100,12 @@ export function PulihkanCadangan({ onSelesai, onTutup }: Props) {
               <span className="label-meta">{t('pulih.jumlah')}</span>
               <span className="nilai-meta ada">{info.jumlah}</span>
             </div>
+            {info.lampiran !== undefined && (
+              <div className="baris-meta">
+                <span className="label-meta">{t('pulih.lampiran')}</span>
+                <span className="nilai-meta ada">{info.lampiran}</span>
+              </div>
+            )}
           </div>
         )}
 

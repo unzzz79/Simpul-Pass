@@ -1,6 +1,9 @@
 package com.unzzz.simpul.pass
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.OnBackPressedCallback
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -34,10 +37,228 @@ class JembatanBilah(private val activity: Activity) {
   }
 }
 
+/**
+ * Getar sesaat (haptic) untuk umpan balik gulir mentok di ujung.
+ *
+ * Kenapa native: WebView Android tidak menjamin `navigator.vibrate` tanpa
+ * izin VIBRATE, dan getaran pendek 8 ms lebih terasa sebagai "tik" halus
+ * lewat VibrationEffect. Tidak menyentuh data apa pun.
+ */
+class JembatanGuncang(private val activity: Activity) {
+  @JavascriptInterface
+  fun getar(ms: Int) {
+    val lama = ms.coerceIn(1, 40).toLong()
+    activity.runOnUiThread {
+      val v = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        val vm = activity.getSystemService("vibrator_manager") as android.os.VibratorManager
+        vm.defaultVibrator
+      } else {
+        @Suppress("DEPRECATION")
+        activity.getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+      }
+      if (!v.hasVibrator()) return@runOnUiThread
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        v.vibrate(android.os.VibrationEffect.createOneShot(lama, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+      } else {
+        @Suppress("DEPRECATION")
+        v.vibrate(lama)
+      }
+    }
+  }
+}
+
+/**
+ * Jembatan cadangan (Android).
+ *
+ * Kenapa perlu: Rust tidak punya izin menulis ke folder publik di Android —
+ * percobaan sebelumnya gagal dengan "Read-only file system". Di sini
+ * penulisan lewat MediaStore (Android 10+) sehingga berkas muncul di folder
+ * Download dan bisa dipulihkan lewat pemilih berkas.
+ *
+ * Koleksi MediaStore.Downloads hanya mengizinkan RELATIVE_PATH "Download/"
+ * (Android 11+ menolak "Documents" dengan "Primary directory Documents not
+ * allowed for content://media/external/downloads") — jadi tulis ke Download.
+ *
+ * Isi brankas tetap terenkripsi; Kotlin hanya menyalin byte yang diberikan.
+ */
+class JembatanCadangan(private val activity: Activity) {
+  /**
+   * Salin berkas paket cadangan dari folder cache aplikasi ke Download.
+   *
+   * Dipakai kalau paket memuat lampiran (bisa puluhan MB): berkas dibaca
+   * bertahap, jadi tidak perlu base64 raksasa yang lewat jembatan JS.
+   */
+  @JavascriptInterface
+  fun simpanBerkas(nama: String, path: String): String {
+    return try {
+      val sumber = java.io.File(path)
+      if (!sumber.isFile) return "!berkas cadangan sementara tidak ditemukan"
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        val resolver = activity.contentResolver
+        val nilai = android.content.ContentValues().apply {
+          put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nama)
+          put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+          put(
+            android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+            android.os.Environment.DIRECTORY_DOWNLOADS
+          )
+          put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(
+          android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+          nilai
+        ) ?: return "!gagal membuat berkas di Download"
+        val keluar = resolver.openOutputStream(uri)
+          ?: return "!gagal membuka berkas tujuan"
+        keluar.use { tujuan ->
+          sumber.inputStream().use { masuk -> masuk.copyTo(tujuan, 64 * 1024) }
+        }
+        nilai.clear()
+        nilai.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+        resolver.update(uri, nilai, null, null)
+        sumber.delete()
+        "Download/$nama"
+      } else {
+        val folder = java.io.File(
+          android.os.Environment.getExternalStoragePublicDirectory(
+            android.os.Environment.DIRECTORY_DOWNLOADS
+          ),
+          ""
+        )
+        if (!folder.exists()) folder.mkdirs()
+        val berkas = java.io.File(folder, nama)
+        sumber.inputStream().use { masuk ->
+          berkas.outputStream().use { tujuan -> masuk.copyTo(tujuan, 64 * 1024) }
+        }
+        sumber.delete()
+        berkas.absolutePath
+      }
+    } catch (e: Exception) {
+      "!${e.message ?: "gagal menyimpan cadangan"}"
+    }
+  }
+
+  @JavascriptInterface
+  fun simpan(nama: String, isiBase64: String): String {
+    return try {
+      val bytes = android.util.Base64.decode(isiBase64, android.util.Base64.DEFAULT)
+      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        val resolver = activity.contentResolver
+        val nilai = android.content.ContentValues().apply {
+          put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, nama)
+          put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+          put(
+            android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+            android.os.Environment.DIRECTORY_DOWNLOADS
+          )
+          put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(
+          android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+          nilai
+        ) ?: return "!gagal membuat berkas di Download"
+        resolver.openOutputStream(uri)?.use { it.write(bytes) }
+          ?: return "!gagal membuka berkas tujuan"
+        nilai.clear()
+        nilai.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+        resolver.update(uri, nilai, null, null)
+        "Download/$nama"
+      } else {
+        val folder = java.io.File(
+          android.os.Environment.getExternalStoragePublicDirectory(
+            android.os.Environment.DIRECTORY_DOWNLOADS
+          ),
+          ""
+        )
+        if (!folder.exists()) folder.mkdirs()
+        val berkas = java.io.File(folder, nama)
+        berkas.writeBytes(bytes)
+        berkas.absolutePath
+      }
+    } catch (e: Exception) {
+      "!${e.message ?: "gagal menyimpan cadangan"}"
+    }
+  }
+}
+
 class MainActivity : TauriActivity() {
+  /**
+   * Jembatan keluar aplikasi.
+   *
+   * Dipakai JS saat tombol BACK ditekan dua kali. Yang dipanggil `finish()`,
+   * bukan `System.exit` - `finish()` adalah jalan resmi Activity menutup diri,
+   * sehingga proses tetap dibersihkan sistem dengan benar.
+   */
+  class JembatanKeluar(private val activity: Activity) {
+    @JavascriptInterface
+    fun keluar() {
+      activity.runOnUiThread { activity.finish() }
+    }
+
+    /**
+     * Buka tautan http/https di peramban bawaan (Kaka, 20 Des 2026).
+     * Sebelumnya `buka_tautan` di Rust tidak punya cabang Android sehingga
+     * tombol "Donasi sekarang" gagal dengan "sistem tidak didukung".
+     */
+    @JavascriptInterface
+    fun bukaTautan(url: String) {
+      val bersih = url.trim()
+      if (!(bersih.startsWith("http://") || bersih.startsWith("https://"))) return
+      activity.runOnUiThread {
+        try {
+          activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(bersih)))
+        } catch (_: Exception) {
+          /* tidak ada peramban / intent ditolak - tidak ada yang bisa dilakukan */
+        }
+      }
+    }
+  }
+
+  /** WebView aktif, dipakai untuk memanggil penangan back di sisi JS. */
+  private var simpulWebView: WebView? = null
+  private var backTerpasang = false
+
+  /**
+   * Tombol BACK Android: minta JS menutup lapisan yang terbuka lebih dulu.
+   *
+   * Kenapa perlu: TauriActivity menyetel `handleBackNavigation = false`, dan
+   * AppPlugin bawaan Tauri hanya memanggil `webView.goBack()` selama masih ada
+   * entri riwayat. Begitu entri habis (mis. sesudah keluar dari formulir
+   * sunting), back diteruskan ke Activity -> finish() -> aplikasi tertutup
+   * padahal layar detail masih terbuka.
+   *
+   * Callback ini didaftarkan SESUDAH plugin, jadi ia dipanggil lebih dulu.
+   * Ia tidak pernah menutup aplikasi sendiri: JS yang memutuskan - menutup
+   * lapisan, atau (di dasar layar) meminta satu tekanan lagi. `finish()`
+   * hanya dipanggil bila JS tidak tersedia.
+   */
+  private fun pasangTombolBack() {
+    if (backTerpasang) return
+    backTerpasang = true
+    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        val w = simpulWebView
+        if (w == null) {
+          finish()
+          return
+        }
+        w.evaluateJavascript(
+          "(function(){try{return window.__simpulBack && window.__simpulBack() ? 'ya' : 'tidak';}catch(e){return 'galat';}})()"
+        ) { hasil ->
+          val v = hasil?.trim('"') ?: ""
+          /* 'ya' = sudah ditangani JS (lapisan ditutup / kabar muncul). */
+          if (v == "ya") return@evaluateJavascript
+          /* JS belum terpasang (halaman belum siap): tetap jangan exit;
+             turunkan ke penanganan bawaan. */
+          if (w.canGoBack()) w.goBack() else finish()
+        }
+      }
+    })
+  }
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    pasangTombolBack()
 
     /*
      * Area bilah navigasi sistem (strip di paling bawah, tempat tombol
@@ -66,6 +287,16 @@ class MainActivity : TauriActivity() {
    */
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
+    simpulWebView = webView
+    // Daftarkan di sini juga (idempoten): plugin Tauri bisa saja mendaftarkan
+    // callback back-nya setelah onCreate, dan callback yang terdaftar TERAKHIR
+    // yang dipanggil lebih dulu.
+    pasangTombolBack()
     webView.addJavascriptInterface(JembatanBilah(this), "SimpulBilah")
+    webView.addJavascriptInterface(JembatanKeluar(this), "SimpulKeluar")
+    webView.addJavascriptInterface(JembatanSidikJari(this, webView), "SimpulSidikJari")
+    webView.addJavascriptInterface(JembatanGuncang(this), "SimpulGuncang")
+    webView.addJavascriptInterface(JembatanAutofill(), "SimpulAutofill")
+    webView.addJavascriptInterface(JembatanCadangan(this), "SimpulCadangan")
   }
 }
