@@ -1759,7 +1759,8 @@ select.input {
 }
 
 .bento-bar {
-  height: 6px;
+  /* dipertebal dari 6px (Kaka, 21 Des 2026) */
+  height: 10px;
   border-radius: var(--sudut-pil);
   background: var(--surface-2);
   overflow: hidden;
