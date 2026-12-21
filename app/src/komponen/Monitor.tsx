@@ -201,10 +201,11 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
 
       <div className="bento-grid">
         {[
-          { kunci: '2fa', judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada, warna: '#b45309' },
-          { kunci: 'lemah', judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil, warna: '#b91c1c' },
-          { kunci: 'sama', judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat, warna: '#be123c' },
-          { kunci: 'hari', judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam, warna: '#475569' },
+          // warna ikon seragam: biru aksen, kotak transparan (Kaka, 21 Des 2026)
+          { kunci: '2fa', judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada },
+          { kunci: 'lemah', judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil },
+          { kunci: 'sama', judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat },
+          { kunci: 'hari', judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam },
         ].map((k) => {
           const persen = m.total > 0 ? (k.jumlah / m.total) * 100 : 0
           return (
@@ -213,8 +214,8 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
                 <span
                   className="bento-ikon"
                   style={{
-                    color: k.warna,
-                    background: `color-mix(in srgb, ${k.warna} 14%, transparent)`,
+                    color: 'var(--aksen)',
+                    background: 'color-mix(in srgb, var(--aksen) 12%, transparent)',
                   }}
                 >
                   <Ikon ikon={k.ikon} size={16} />
