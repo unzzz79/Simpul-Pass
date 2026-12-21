@@ -1670,6 +1670,13 @@ select.input {
   color: var(--teks-3);
 }
 
+.skor-petunjuk {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--teks-lemah);
+}
+
 /* gauge setengah lingkaran: tanpa titik penanda, skor di tengah */
 .skor-gauge {
   position: relative;
@@ -1735,6 +1742,15 @@ select.input {
   min-width: 0;
 }
 
+.bento-klik {
+  cursor: pointer;
+}
+
+.bento-klik:focus-visible {
+  outline: 2px solid var(--aksen);
+  outline-offset: 2px;
+}
+
 .bento-kepala {
   display: flex;
   align-items: center;
@@ -1796,9 +1812,11 @@ select.input {
 }
 
 @media (max-width: 700px) {
-  .skor-kartu {
+  .halaman .kartu.skor-kartu {
     gap: 14px;
-    padding: 14px 12px;
+    /* ruang atas untuk judul absolut (12px + tinggi judul);
+       spesifisitas lebih tinggi dari `.halaman .kartu { padding: 12px }` */
+    padding: 38px 12px 14px;
   }
 
   .skor-judul {
