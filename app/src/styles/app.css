@@ -1662,18 +1662,21 @@ select.input {
   display: block;
   width: 100%;
   height: auto;
+  /* jaga kotak tetap 1:1 di WebView Android (sebelumnya tinggi ikut
+     menyusut sehingga cincin terpotong di bawah) */
+  aspect-ratio: 1 / 1;
 }
 
 .gauge-latar {
   fill: none;
   stroke: var(--surface-2);
-  stroke-width: 10;
+  stroke-width: 8;
   stroke-linecap: round;
 }
 
 .gauge-isi {
   fill: none;
-  stroke-width: 10;
+  stroke-width: 8;
   stroke-linecap: round;
 }
 

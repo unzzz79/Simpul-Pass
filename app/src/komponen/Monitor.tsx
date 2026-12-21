@@ -122,7 +122,7 @@ function Gauge({ nilai }: { nilai: number }) {
   const aman = Math.max(0, Math.min(100, nilai))
   return (
     <div className="skor-gauge">
-      <svg viewBox="0 0 100 100" role="img" aria-label={`${nilai}`}>
+      <svg viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${nilai}`}>
         <defs>
           <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#60a5fa" />
@@ -130,13 +130,13 @@ function Gauge({ nilai }: { nilai: number }) {
             <stop offset="1" stopColor="#1d4ed8" />
           </linearGradient>
         </defs>
-        <circle className="gauge-latar" cx="50" cy="50" r="42" />
+        <circle className="gauge-latar" cx="50" cy="50" r="41" />
         {aman > 0 && (
           <circle
             className="gauge-isi"
             cx="50"
             cy="50"
-            r="42"
+            r="41"
             pathLength={100}
             stroke="url(#gaugeGrad)"
             strokeDasharray={`${aman} 100`}
