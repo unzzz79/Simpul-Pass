@@ -33,6 +33,7 @@ import { Kepala } from './komponen/Kepala'
 import { BilahJendela } from './komponen/BilahJendela'
 import { KanvasNode } from './komponen/KanvasNode'
 import { Monitor } from './komponen/Monitor'
+import { RincianRisiko, type JenisRisiko } from './komponen/RincianRisiko'
 import { PulihkanCadangan } from './komponen/PulihkanCadangan'
 import { PanelDetail } from './komponen/PanelDetail'
 import { Pengaturan } from './komponen/Pengaturan'
@@ -52,7 +53,7 @@ import { Splash } from './komponen/Splash'
 const LAMA_SPLASH = 600
 const LAMA_MEMUDAR = 160
 
-type Layar = 'brankas' | 'monitor' | 'setelan' | 'sampah' | 'buat' | 'dukungan'
+type Layar = 'brankas' | 'monitor' | 'rincian' | 'setelan' | 'sampah' | 'buat' | 'dukungan'
 
 export default function App() {
   /* animasi gembok di tengah layar sebelum brankas benar-benar terkunci */
@@ -69,6 +70,8 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /* kartu risiko yang dibuka di halaman rincian (Monitor > kartu) */
+  const [rinciRisiko, setRinciRisiko] = useState<JenisRisiko>('2fa')
   const [sidikNyala, setSidikNyala] = useState(false)
 
   /* status tombol sidik jari mengikuti penyimpanan native, disegarkan tiap gerbang berubah */
@@ -197,7 +200,8 @@ export default function App() {
    */
   useRiwayatLapis({
     buka: layar !== 'brankas',
-    onTutup: () => setLayar('brankas'),
+    /* rincian dibuka dari Monitor, jadi back kembali ke Monitor dulu */
+    onTutup: () => setLayar(layar === 'rincian' ? 'monitor' : 'brankas'),
   })
 
   /* Penjaga keluar: di Android back di daftar harus ditekan dua kali. */
@@ -640,7 +644,13 @@ export default function App() {
     : vault.items.length
 
   return (
-    <div className={'jendela' + (pengaturan.tampilan === 'node' ? ' jendela-node' : '')}>
+    <div
+      className={
+        'jendela' +
+        (pengaturan.tampilan === 'node' ? ' jendela-node' : '') +
+        (layar === 'rincian' ? ' rinci-aktif' : '')
+      }
+    >
       {mengunci && (
         <div className="kunci-animasi" role="status" aria-live="polite">
           <Ikon ikon={IKON.kunci} size={46} />
@@ -790,7 +800,13 @@ export default function App() {
           brankas={vault.brankas}
           aktif={layar === 'brankas' ? brankasAktif : null}
           tema={tema}
-          layar={layar === 'buat' || layar === 'dukungan' ? 'brankas' : layar}
+          layar={
+            layar === 'buat' || layar === 'dukungan' || layar === 'rincian'
+              ? layar === 'rincian'
+                ? 'monitor'
+                : 'brankas'
+              : layar
+          }
           onPilih={(b) => {
             setLayar('brankas')
             setBrankasAktif(b)
@@ -885,6 +901,21 @@ export default function App() {
               brankas={vault.brankas}
               onBuka={bukaDariMonitor}
               onKembali={() => setLayar('brankas')}
+              onRincian={(jenis) => {
+                setRinciRisiko(jenis)
+                setLayar('rincian')
+              }}
+            />
+          </div>
+        )}
+
+        {layar === 'rincian' && (
+          <div className="kolom-penuh">
+            <RincianRisiko
+              jenis={rinciRisiko}
+              items={vault.items}
+              onBuka={bukaDariMonitor}
+              onKembali={() => setLayar('monitor')}
             />
           </div>
         )}
@@ -1213,7 +1244,9 @@ export default function App() {
         keluar yang menyesatkan: pengguna bisa menekan tab lain dari tengah
         formulir dan meninggalkan isian yang belum disimpan.
       */}
-      {!kartu && <NavBawah aktif={tabPonsel} onPilih={pilihTab} />}
+      {!kartu && layar !== 'rincian' && (
+        <NavBawah aktif={tabPonsel} onPilih={pilihTab} />
+      )}
 
     </div>
   )

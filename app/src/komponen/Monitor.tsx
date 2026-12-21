@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import type { Item } from '../hook/useVault'
-import { tanggalIndo } from '../lib/format'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 
@@ -10,9 +9,11 @@ type Props = {
   onBuka: (id: string) => void
   /** kembali ke daftar brankas */
   onKembali: () => void
+  /** buka halaman rincian satu kartu risiko (Kaka, 21 Des 2026) */
+  onRincian: (jenis: '2fa' | 'lemah' | 'sama' | 'hari') => void
 }
 
-function hariSejak(iso: string): number {
+export function hariSejak(iso: string): number {
   const bagian = iso.split('-').map(Number)
   if (bagian.length !== 3 || bagian.some(Number.isNaN)) return 0
   const lalu = Date.UTC(bagian[0], bagian[1] - 1, bagian[2])
@@ -74,49 +75,6 @@ function sebutanSkor(skor: number): string {
   return t('monitor.skor.rentan')
 }
 
-function DaftarMasalah({
-  judul,
-  keterangan,
-  items,
-  onBuka,
-  jangkar,
-}: {
-  judul: string
-  keterangan: string
-  items: Item[]
-  onBuka: (id: string) => void
-  /** id untuk menggulir ke kartu ini dari kartu risiko di atas */
-  jangkar?: string
-}) {
-  return (
-    <div className="kartu monitor-kartu" id={jangkar}>
-      <h4>
-        {judul}
-        <span className="kanan">{items.length}</span>
-      </h4>
-      <p className="label" style={{ marginTop: -8 }}>
-        {keterangan}
-      </p>
-      {items.length === 0 ? (
-        <div className="monitor-baik">
-          <Ikon ikon={IKON.centang} size={14} /> {t('detail.tidak.ada')}
-        </div>
-      ) : (
-        <div className="monitor-daftar">
-          {items.slice(0, 12).map((i) => (
-            <button key={i.id} className="monitor-baris" onClick={() => onBuka(i.id)}>
-              <span className="nama">{i.judul}</span>
-              <span className="meta">{i.email || i.brankas}</span>
-              <span className="label">{tanggalIndo(i.diubah)}</span>
-            </button>
-          ))}
-          {items.length > 12 && <span className="label">dan {items.length - 12} lainnya…</span>}
-        </div>
-      )}
-    </div>
-  )
-}
-
 /**
  * Gauge busur 270° (CSS Kaka, 21 Des 2026): lintasan 75% keliling dengan
  * celah di tengah bawah (rotate 135°), latar abu-abu, isi gradasi biru,
@@ -172,7 +130,7 @@ function Gauge({ nilai }: { nilai: number }) {
 }
 
 /** Halaman SIMPUL Monitor: skor keamanan dan daftar masalah. */
-export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
+export function Monitor({ items, brankas, onBuka, onKembali, onRincian }: Props) {
   const m = useMemo(() => hitungMonitor(items), [items])
 
   return (
@@ -209,17 +167,13 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
       <div className="bento-grid">
         {[
           // warna ikon seragam: biru aksen, kotak transparan (Kaka, 21 Des 2026)
-          { kunci: '2fa', judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada, jangkar: 'masalah-2fa' },
-          { kunci: 'lemah', judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil, jangkar: 'masalah-lemah' },
-          { kunci: 'sama', judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat, jangkar: 'masalah-sama' },
-          { kunci: 'hari', judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam, jangkar: 'masalah-hari' },
+          { kunci: '2fa' as const, judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada },
+          { kunci: 'lemah' as const, judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil },
+          { kunci: 'sama' as const, judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat },
+          { kunci: 'hari' as const, judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam },
         ].map((k) => {
           const persen = m.total > 0 ? (k.jumlah / m.total) * 100 : 0
-          const keRincian = () => {
-            document
-              .getElementById(k.jangkar)
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          }
+          const keRincian = () => onRincian(k.kunci)
           return (
             <div
               className="kartu bento bento-klik"
@@ -257,35 +211,6 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
           )
         })}
       </div>
-
-      <DaftarMasalah
-        judul={t('monitor.ganda')}
-        keterangan={t('monitor.ganda.ket')}
-        items={m.ganda}
-        onBuka={onBuka}
-        jangkar="masalah-sama"
-      />
-      <DaftarMasalah
-        judul={t('monitor.lemah')}
-        keterangan={t('monitor.lemah.ket')}
-        items={m.lemah}
-        onBuka={onBuka}
-        jangkar="masalah-lemah"
-      />
-      <DaftarMasalah
-        judul={t('monitor.tanpa2fa')}
-        keterangan={t('monitor.tanpa2fa.ket')}
-        items={m.tanpa2fa}
-        onBuka={onBuka}
-        jangkar="masalah-2fa"
-      />
-      <DaftarMasalah
-        judul={t('monitor.tua')}
-        keterangan={t('monitor.tua.ket')}
-        items={m.tua}
-        onBuka={onBuka}
-        jangkar="masalah-hari"
-      />
 
       <p className="label">
         {t('monitor.catatan')}

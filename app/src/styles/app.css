@@ -1982,6 +1982,148 @@ select.input {
   font-size: var(--huruf-dasar);
 }
 
+/* ---------- rincian risiko (halaman per kartu Monitor, 21 Des 2026) ----------
+   Kompak seperti hasil demo yang disetujui Kaka: kartu per kategori, tanpa
+   garis pemisah antar baris, pil status abu-abu (risiko) dan biru aksen
+   (lolos), ikon inisial di kiri dan panah di kanan. */
+.rinci-kartu {
+  padding: var(--jarak-4);
+}
+
+.rinci-kepala {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+}
+
+.rinci-ikon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.rinci-ikon.risiko {
+  background: color-mix(in srgb, var(--teks-2) 12%, transparent);
+  color: var(--teks-2);
+}
+
+.rinci-ikon.aman {
+  background: color-mix(in srgb, var(--aksen) 12%, transparent);
+  color: var(--aksen);
+}
+
+.rinci-judul {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rinci-jumlah {
+  font-size: 13px;
+  color: var(--teks-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rinci-ket {
+  margin: 8px 0 4px;
+  font-size: 12.5px;
+  color: var(--teks-2);
+}
+
+.rinci-daftar {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+}
+
+.rinci-baris {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 2px;
+  border: 0;
+  border-radius: var(--sudut-panel);
+  background: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rinci-baris + .rinci-baris {
+  margin-top: 2px;
+}
+
+.rinci-baris:hover {
+  background: var(--surface-2);
+}
+
+.rinci-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--aksen);
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.rinci-teks {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rinci-nama {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rinci-meta {
+  font-size: 12px;
+  color: var(--teks-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rinci-pil {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.rinci-pil.risiko {
+  background: color-mix(in srgb, var(--teks-2) 12%, transparent);
+  color: var(--teks-2);
+}
+
+.rinci-pil.aman {
+  background: color-mix(in srgb, var(--aksen) 10%, transparent);
+  color: var(--aksen);
+}
+
+.rinci-chev {
+  color: var(--teks-lemah);
+  flex: 0 0 auto;
+}
+
 .kartu-bahaya {
   /* garis tepi bawaan kartu (putih 80%) tampak sebagai garis putih tipis di
      luar cincin merah; dibuat transparan supaya hanya cincin merah terlihat
@@ -9997,6 +10139,22 @@ html {
      terasa jauh (Kaka, 19 Des 2026) */
   .halaman-kepala {
     display: none;
+  }
+
+  /* Halaman rincian risiko (21 Des 2026): kepala ponsel disembunyikan dan
+     kepala halaman dipakai supaya tombol kembali tersedia, karena bilah tab
+     bawah juga hilang di halaman ini. */
+  .rinci-aktif .pon-kepala {
+    display: none;
+  }
+
+  .rinci-aktif .rinci-halaman .halaman-kepala {
+    display: flex;
+    padding: 0 16px;
+  }
+
+  .rinci-aktif .rinci-halaman .halaman-judul {
+    display: flex;
   }
 }
 
