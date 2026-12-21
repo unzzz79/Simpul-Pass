@@ -79,17 +79,14 @@ function DaftarMasalah({
   keterangan,
   items,
   onBuka,
-  jangkar,
 }: {
   judul: string
   keterangan: string
   items: Item[]
   onBuka: (id: string) => void
-  /** id untuk menggulir ke kartu ini dari kartu risiko di atas */
-  jangkar?: string
 }) {
   return (
-    <div className="kartu monitor-kartu" id={jangkar}>
+    <div className="kartu monitor-kartu">
       <h4>
         {judul}
         <span className="kanan">{items.length}</span>
@@ -201,7 +198,6 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
             {sebutanSkor(m.skor)}
           </div>
           <p className="skor-ket">{t('monitor.penjelasan')}</p>
-        <p className="skor-petunjuk">{t('monitor.petunjuk')}</p>
         </div>
         <Gauge nilai={m.skor} />
       </div>
@@ -209,31 +205,14 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
       <div className="bento-grid">
         {[
           // warna ikon seragam: biru aksen, kotak transparan (Kaka, 21 Des 2026)
-          { kunci: '2fa', judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada, jangkar: 'masalah-2fa' },
-          { kunci: 'lemah', judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil, jangkar: 'masalah-lemah' },
-          { kunci: 'sama', judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat, jangkar: 'masalah-sama' },
-          { kunci: 'hari', judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam, jangkar: 'masalah-hari' },
+          { kunci: '2fa', judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada },
+          { kunci: 'lemah', judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil },
+          { kunci: 'sama', judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat },
+          { kunci: 'hari', judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam },
         ].map((k) => {
           const persen = m.total > 0 ? (k.jumlah / m.total) * 100 : 0
-          const keRincian = () => {
-            document
-              .getElementById(k.jangkar)
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          }
           return (
-            <div
-              className="kartu bento bento-klik"
-              key={k.kunci}
-              role="button"
-              tabIndex={0}
-              onClick={keRincian}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  keRincian()
-                }
-              }}
-            >
+            <div className="kartu bento" key={k.kunci}>
               <div className="bento-kepala">
                 <span
                   className="bento-ikon"
@@ -263,28 +242,24 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
         keterangan={t('monitor.ganda.ket')}
         items={m.ganda}
         onBuka={onBuka}
-        jangkar="masalah-sama"
       />
       <DaftarMasalah
         judul={t('monitor.lemah')}
         keterangan={t('monitor.lemah.ket')}
         items={m.lemah}
         onBuka={onBuka}
-        jangkar="masalah-lemah"
       />
       <DaftarMasalah
         judul={t('monitor.tanpa2fa')}
         keterangan={t('monitor.tanpa2fa.ket')}
         items={m.tanpa2fa}
         onBuka={onBuka}
-        jangkar="masalah-2fa"
       />
       <DaftarMasalah
         judul={t('monitor.tua')}
         keterangan={t('monitor.tua.ket')}
         items={m.tua}
         onBuka={onBuka}
-        jangkar="masalah-hari"
       />
 
       <p className="label">
