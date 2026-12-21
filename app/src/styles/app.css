@@ -1639,7 +1639,7 @@ select.input {
   /* judul menempel di pojok kiri atas kartu (Kaka, 21 Des 2026);
      status + deskripsi tetap di tengah seperti sebelumnya */
   position: absolute;
-  top: 22px;
+  top: 24px;
   left: 24px;
   display: flex;
   align-items: center;
@@ -1802,7 +1802,8 @@ select.input {
   }
 
   .skor-judul {
-    top: 14px;
+    /* top 12px = left 12px agar jarak atas dan kiri sama */
+    top: 12px;
     left: 12px;
     font-size: 15px;
   }
