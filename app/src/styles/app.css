@@ -1672,7 +1672,9 @@ select.input {
 .skor-gauge {
   position: relative;
   flex: none;
-  width: 224px;
+  /* diperkecil supaya tidak ada ruang kosong di pojok kiri bawah kartu
+     (Kaka, 21 Des 2026); ketebalan cincin dipertahankan lewat stroke 11,6 */
+  width: 184px;
 }
 
 .skor-gauge svg {
@@ -1687,14 +1689,15 @@ select.input {
 .gauge-latar {
   fill: none;
   stroke: var(--surface-2);
-  /* 18-20px pada box 200px = 9,5% (spesifikasi Kaka) */
-  stroke-width: 9.5;
+  /* 18-20px pada box 200px = 9,5%; dinaikkan ke 11,6 agar ketebalan
+     tetap sama saat kotak gauge diperkecil (184/116px) */
+  stroke-width: 11.6;
   stroke-linecap: round;
 }
 
 .gauge-isi {
   fill: none;
-  stroke-width: 9.5;
+  stroke-width: 11.6;
   stroke-linecap: round;
   /* animasi 600 ms ease-out saat nilai berubah */
   transition: stroke-dasharray 600ms cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -1708,7 +1711,7 @@ select.input {
 }
 
 .skor-nilai {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1812,11 +1815,11 @@ select.input {
   }
 
   .skor-gauge {
-    width: 142px;
+    width: 116px;
   }
 
   .skor-nilai {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .bento-grid {
