@@ -125,12 +125,18 @@ function Gauge({ nilai }: { nilai: number }) {
     <div className="skor-gauge">
       <svg viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${nilai}`}>
         <defs>
-          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="100" y2="0" gradientUnits="userSpaceOnUse">
             <stop offset="0" stopColor="#60a5fa" />
             <stop offset="0.5" stopColor="#3b82f6" />
             <stop offset="1" stopColor="#1d4ed8" />
           </linearGradient>
         </defs>
+        {/*
+          Busur digeser lewat strokeDashoffset 62,5 (bukan transform rotate):
+          transform ikut memutar gradasi sehingga arah warnanya berlawanan
+          dengan bar di bawah (Kaka, 21 Des 2026). Tanpa transform, gradasi
+          kiri-terang ke kanan-gelap searah dengan bar.
+        */}
         <circle
           className="gauge-latar"
           cx="50"
@@ -138,7 +144,7 @@ function Gauge({ nilai }: { nilai: number }) {
           r="41"
           pathLength={100}
           strokeDasharray="75 25"
-          transform="rotate(135 50 50)"
+          strokeDashoffset={62.5}
         />
         {aman > 0 && (
           <circle
@@ -148,8 +154,8 @@ function Gauge({ nilai }: { nilai: number }) {
             r="41"
             pathLength={100}
             stroke="url(#gaugeGrad)"
-            strokeDasharray={`${aman * 0.75} 100`}
-            transform="rotate(135 50 50)"
+            strokeDasharray={`${aman * 0.75} ${100 - aman * 0.75}`}
+            strokeDashoffset={62.5}
           />
         )}
       </svg>
