@@ -1619,7 +1619,9 @@ select.input {
 .skor-kartu {
   position: relative;
   display: flex;
-  align-items: center;
+  /* status + deskripsi diturunkan agar kaki teks sejajar kaki gauge
+     (Kaka, 21 Des 2026) */
+  align-items: flex-end;
   justify-content: space-between;
   gap: 28px;
   padding: 22px 24px;
