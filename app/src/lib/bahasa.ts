@@ -618,7 +618,7 @@ const TEKS: Record<string, Empat> = {
 
   /* ---------- monitor ---------- */
   'monitor.skor.aman': ['Aman', 'Secure', '安全', '安全'],
-  'monitor.skor.perhatian': ['Perlu perhatian', 'Needs attention', '要注意', '需注意'],
+  'monitor.skor.perhatian': ['Berisiko', 'At risk', 'リスクあり', '有风险'],
   'monitor.skor.rentan': ['Rentan', 'Vulnerable', '脆弱', '脆弱'],
   'monitor.diperiksa': [
     'Diperiksa dari {n} akun login di {b} brankas · semuanya di perangkat ini',

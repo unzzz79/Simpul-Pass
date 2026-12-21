@@ -190,7 +190,10 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
 
       <div className="kartu skor-kartu">
         <div className="skor-teks">
-          <div className="skor-judul">{t('monitor.skor.judul')}</div>
+          <div className="skor-judul">
+            <Ikon ikon={IKON.waspada} size={17} className="skor-judul-ikon" />
+            <span>{t('monitor.skor.judul')}</span>
+          </div>
           <div className="skor-sebutan" style={{ color: warnaSkor(m.skor) }}>
             {sebutanSkor(m.skor)}
           </div>
