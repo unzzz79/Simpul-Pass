@@ -990,6 +990,13 @@ input[type='password']::-webkit-textfield-decoration-container {
   height: 38px;
 }
 
+/* dua tombol keadaan kosong ditumpuk, bukan berdampingan (Kaka, 21 Des 2026) */
+.kosong-aksi {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
 /* Ajakan impor adalah aksi utama di layar kosong, jadi memakai bobot
    yang sama dengan tombol Buat — bukan gaya sekunder yang mudah terlewat. */
 .kosong-awal .btn-utama {
@@ -1660,43 +1667,35 @@ select.input {
 .gauge-latar {
   fill: none;
   stroke: var(--surface-2);
-  stroke-width: 16;
+  stroke-width: 10;
   stroke-linecap: round;
 }
 
 .gauge-isi {
   fill: none;
-  stroke-width: 16;
+  stroke-width: 10;
   stroke-linecap: round;
 }
 
 .skor-tengah {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
 .skor-nilai {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
-.skor-dari {
-  font-size: 12px;
-  color: var(--teks-3);
-}
-
 /* ---------- Monitor: 4 bento card penalti ---------- */
 .bento-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* 2x2 (Kaka, 21 Des 2026): 2FA | Sandi lemah / Sandi sama | 180 hari */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--jarak-3);
   margin-bottom: 14px;
 }
@@ -1762,12 +1761,9 @@ select.input {
   display: block;
   height: 100%;
   border-radius: var(--sudut-pil);
+  /* gradasi sama dengan cincin indikator keamanan */
+  background: linear-gradient(90deg, #60a5fa, #3b82f6, #1d4ed8);
   transition: width 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-
-.bento-poin {
-  font-size: 11.5px;
-  font-weight: 600;
 }
 
 @media (max-width: 700px) {
@@ -5857,9 +5853,11 @@ textarea.galat-medan:focus {
     overflow-x: auto;
   }
 
-  /* kepala detail lebih rapat: judul dan tombol berbagi satu baris sempit */
+  /* kepala detail lebih rapat: judul dan tombol berbagi satu baris sempit.
+     JANGAN wrap (Kaka, 21 Des 2026): nama item panjang dulu mendorong
+     tombol Sunting turun ke bawah; dengan satu baris judul dipotong elipsis. */
   .detail-kepala {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--jarak-1);
   }
 

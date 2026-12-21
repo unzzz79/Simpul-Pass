@@ -25,7 +25,10 @@ type Props = {
   onPindahTerpilih: () => void
   onPilih: (id: string) => void
   onBuat: () => void
+  /** impor sandi dari berkas CSV (tombol kedua di keadaan kosong) */
   onImpor: () => void
+  /** pulihkan brankas dari berkas cadangan .simpul (tombol utama) */
+  onPulih: () => void
   /** kata kunci pencarian aktif; kosong berarti tidak sedang mencari */
   cari: string
 }
@@ -224,9 +227,15 @@ export function DaftarItem(props: Props) {
               </span>
               <h3 className="kosong-judul">{t('daftar.kosong.judul')}</h3>
               <p className="kosong-ket">{t('daftar.kosong.ket')}</p>
-              <button className="btn btn-utama" type="button" onClick={props.onImpor}>
-                <Ikon ikon={IKON.dokumen} size={14} /> {t('daftar.kosong.impor')}
-              </button>
+              <div className="kosong-aksi">
+                <button className="btn btn-utama" type="button" onClick={props.onPulih}>
+                  <Ikon ikon={IKON.pulihkan} size={14} /> {t('daftar.kosong.impor')}
+                </button>
+                {/* Impor dari CSV di BAWAH (Kaka, 21 Des 2026) */}
+                <button className="btn btn-sekunder" type="button" onClick={props.onImpor}>
+                  <Ikon ikon={IKON.unduh} size={14} /> {t('daftar.kosong.impor.csv')}
+                </button>
+              </div>
             </div>
           ) : saring || props.cari.trim() ? (
             /* tersaring / tidak ketemu: rata tengah + ikon, sama seperti

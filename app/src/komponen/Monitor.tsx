@@ -114,39 +114,33 @@ function DaftarMasalah({
   )
 }
 
-/** Angka satu desimal, tanpa nol ekor (20.8 / 0 / 100). */
-function angkaPoin(x: number): string {
-  return String(Math.round(x * 10) / 10)
-}
-
 /**
- * Gauge setengah lingkaran (Kaka, 20 Des 2026): latar abu-abu, progres
- * bergradasi halus merah -> oranye -> kuning -> hijau dengan ujung bulat,
- * tanpa titik penanda. Skor ada di tengah.
+ * Gauge cincin penuh (Kaka, 21 Des 2026): tebal, latar abu-abu, isi gradasi
+ * biru dengan ujung bulat, tanpa titik penanda. Nilai di tengah, tanpa /100.
  */
 function Gauge({ nilai }: { nilai: number }) {
   const aman = Math.max(0, Math.min(100, nilai))
-  const jalur = 'M 18 100 A 82 82 0 0 1 182 100'
   return (
     <div className="skor-gauge">
-      <svg viewBox="0 0 200 112" role="img" aria-label={`${nilai}/100`}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={`${nilai}`}>
         <defs>
-          <linearGradient id="gaugeGrad" x1="18" y1="0" x2="182" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#dc2626" />
-            <stop offset="0.25" stopColor="#f97316" />
-            <stop offset="0.5" stopColor="#eab308" />
-            <stop offset="0.75" stopColor="#84cc16" />
-            <stop offset="1" stopColor="#16a34a" />
+          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#60a5fa" />
+            <stop offset="0.5" stopColor="#3b82f6" />
+            <stop offset="1" stopColor="#1d4ed8" />
           </linearGradient>
         </defs>
-        <path className="gauge-latar" d={jalur} />
+        <circle className="gauge-latar" cx="50" cy="50" r="42" />
         {aman > 0 && (
-          <path
+          <circle
             className="gauge-isi"
-            d={jalur}
+            cx="50"
+            cy="50"
+            r="42"
             pathLength={100}
             stroke="url(#gaugeGrad)"
             strokeDasharray={`${aman} 100`}
+            transform="rotate(-90 50 50)"
           />
         )}
       </svg>
@@ -154,7 +148,6 @@ function Gauge({ nilai }: { nilai: number }) {
         <span className="skor-nilai" style={{ color: warnaSkor(nilai) }}>
           {nilai}
         </span>
-        <span className="skor-dari">/100</span>
       </div>
     </div>
   )
@@ -193,41 +186,12 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
 
       <div className="bento-grid">
         {[
-          {
-            kunci: 'tanpa2fa',
-            judul: t('monitor.tanpa2fa'),
-            jumlah: m.tanpa2fa.length,
-            ikon: IKON.perisaiWaspada,
-            warna: '#b45309',
-            gradien: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
-          },
-          {
-            kunci: 'lemah',
-            judul: t('monitor.lemah'),
-            jumlah: m.lemah.length,
-            ikon: IKON.kunciKecil,
-            warna: '#b91c1c',
-            gradien: 'linear-gradient(90deg, #fb923c, #ef4444)',
-          },
-          {
-            kunci: 'ganda',
-            judul: t('monitor.ganda'),
-            jumlah: m.ganda.length,
-            ikon: IKON.duplikat,
-            warna: '#be123c',
-            gradien: 'linear-gradient(90deg, #f43f5e, #e11d48)',
-          },
-          {
-            kunci: 'tua',
-            judul: t('monitor.tua'),
-            jumlah: m.tua.length,
-            ikon: IKON.jam,
-            warna: '#475569',
-            gradien: 'linear-gradient(90deg, #94a3b8, #64748b)',
-          },
+          { kunci: '2fa', judul: t('monitor.risiko.2fa'), jumlah: m.tanpa2fa.length, ikon: IKON.perisaiWaspada, warna: '#b45309' },
+          { kunci: 'lemah', judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil, warna: '#b91c1c' },
+          { kunci: 'sama', judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat, warna: '#be123c' },
+          { kunci: 'hari', judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam, warna: '#475569' },
         ].map((k) => {
           const persen = m.total > 0 ? (k.jumlah / m.total) * 100 : 0
-          const poin = m.total > 0 ? (k.jumlah / (m.total * 4)) * 100 : 0
           return (
             <div className="kartu bento" key={k.kunci}>
               <div className="bento-kepala">
@@ -244,13 +208,10 @@ export function Monitor({ items, brankas, onBuka, onKembali }: Props) {
               </div>
               <div className="bento-nilai">
                 {k.jumlah}
-                <small>{t('monitor.dari', { n: m.total })}</small>
+                <small>{t('monitor.akun')}</small>
               </div>
               <div className="bento-bar">
-                <span style={{ width: `${Math.min(100, persen)}%`, background: k.gradien }} />
-              </div>
-              <div className="bento-poin" style={{ color: k.jumlah ? k.warna : 'var(--teks-3)' }}>
-                {k.jumlah ? t('monitor.poin', { n: angkaPoin(poin) }) : t('monitor.poin.nol')}
+                <span style={{ width: `${Math.min(100, persen)}%` }} />
               </div>
             </div>
           )

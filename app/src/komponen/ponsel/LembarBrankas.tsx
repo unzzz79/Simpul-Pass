@@ -48,6 +48,47 @@ export function LembarBrankas({
   const tekan = useRef<number | null>(null)
   const hilang = useRef<number | null>(null)
   const baruTekanLama = useRef(false)
+  const kartu = useRef<HTMLDivElement>(null)
+
+  /** Batalkan semua timer tekan/pensil dan sembunyikan pensil. */
+  const hentikan = () => {
+    if (tekan.current) window.clearTimeout(tekan.current)
+    if (hilang.current) window.clearTimeout(hilang.current)
+    tekan.current = null
+    hilang.current = null
+    baruTekanLama.current = false
+    setPensil(null)
+  }
+
+  /*
+   * Menutup saat disentuh/gulir di luar kartu (Kaka, 21 Des 2026).
+   * Sebelumnya hanya `onClick` di latar, sehingga jari yang menyeret untuk
+   * menggulir tidak pernah memicu klik: tirai latar menelan guliran dan
+   * pengguna harus klik dulu. Kartu sematan memakai pointerdown fase tangkap,
+   * jadi sentuhan pertama langsung menutup - sekarang sama di sini.
+   * Guliran di dalam daftar brankas juga menyembunyikan pensil seketika.
+   */
+  useEffect(() => {
+    if (!terbuka) return
+    const luar = (e: Event) => {
+      const sasaran = e.target as Node | null
+      if (sasaran && kartu.current?.contains(sasaran)) return
+      hentikan()
+      onTutup()
+    }
+    const gulir = (e: Event) => {
+      const el = e.target as Element | null
+      if (!el?.closest?.('.pon-pop-brankas')) return
+      hentikan()
+    }
+    document.addEventListener('pointerdown', luar, true)
+    document.addEventListener('scroll', gulir, true)
+    return () => {
+      document.removeEventListener('pointerdown', luar, true)
+      document.removeEventListener('scroll', gulir, true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [terbuka, onTutup])
 
   useEffect(() => {
     if (!terbuka) {
@@ -88,6 +129,7 @@ export function LembarBrankas({
   return (
     <div className="pon-pop-latar" onClick={onTutup} role="presentation">
       <div
+        ref={kartu}
         className="pon-pop-brankas"
         role="dialog"
         aria-modal="true"

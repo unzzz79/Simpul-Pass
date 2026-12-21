@@ -33,6 +33,7 @@ import { Kepala } from './komponen/Kepala'
 import { BilahJendela } from './komponen/BilahJendela'
 import { KanvasNode } from './komponen/KanvasNode'
 import { Monitor } from './komponen/Monitor'
+import { PulihkanCadangan } from './komponen/PulihkanCadangan'
 import { PanelDetail } from './komponen/PanelDetail'
 import { Pengaturan } from './komponen/Pengaturan'
 import { PilihBrankas } from './komponen/PilihBrankas'
@@ -156,6 +157,8 @@ export default function App() {
   const [terpilih, setTerpilih] = useState<string[]>([])
   const [pindahMassal, setPindahMassal] = useState(false)
   const [bukaImpor, setBukaImpor] = useState(false)
+  /* pulihkan brankas dari berkas cadangan .simpul (tombol utama saat kosong) */
+  const [bukaPulih, setBukaPulih] = useState(false)
   /* lembar pilihan saat tombol + di ponsel ditekan */
   const [lembarBuat, setLembarBuat] = useState(false)
   /* panel daftar brankas, dibuka dari nama brankas di kepala */
@@ -831,6 +834,7 @@ export default function App() {
               }}
               onBuat={tombolBuat}
               onImpor={bukaImporCadangan}
+              onPulih={() => setBukaPulih(true)}
               cari={cari}
             />
 
@@ -1059,6 +1063,10 @@ export default function App() {
 
       {bukaImpor && (
         <ImporBerkas onSelesai={vault.muat} onTutup={() => setBukaImpor(false)} />
+      )}
+
+      {bukaPulih && (
+        <PulihkanCadangan onSelesai={vault.muat} onTutup={() => setBukaPulih(false)} />
       )}
 
       {pindahMassal && (
