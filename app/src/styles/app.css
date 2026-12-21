@@ -1617,6 +1617,7 @@ select.input {
 
 /* ---------- Monitor: kartu skor (teks kiri, gauge kanan) ---------- */
 .skor-kartu {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1633,6 +1634,11 @@ select.input {
 }
 
 .skor-judul {
+  /* judul menempel di pojok kiri atas kartu (Kaka, 21 Des 2026);
+     status + deskripsi tetap di tengah seperti sebelumnya */
+  position: absolute;
+  top: 22px;
+  left: 24px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1791,6 +1797,8 @@ select.input {
   }
 
   .skor-judul {
+    top: 14px;
+    left: 12px;
     font-size: 15px;
   }
 
