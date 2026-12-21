@@ -115,8 +115,9 @@ function DaftarMasalah({
 }
 
 /**
- * Gauge cincin penuh (Kaka, 21 Des 2026): tebal, latar abu-abu, isi gradasi
- * biru dengan ujung bulat, tanpa titik penanda. Nilai di tengah, tanpa /100.
+ * Gauge busur 270° (CSS Kaka, 21 Des 2026): lintasan 75% keliling dengan
+ * celah di tengah bawah (rotate 135°), latar abu-abu, isi gradasi biru,
+ * ujung bulat, tanpa titik penanda. Nilai di tengah, tanpa /100.
  */
 function Gauge({ nilai }: { nilai: number }) {
   const aman = Math.max(0, Math.min(100, nilai))
@@ -130,7 +131,15 @@ function Gauge({ nilai }: { nilai: number }) {
             <stop offset="1" stopColor="#1d4ed8" />
           </linearGradient>
         </defs>
-        <circle className="gauge-latar" cx="50" cy="50" r="41" />
+        <circle
+          className="gauge-latar"
+          cx="50"
+          cy="50"
+          r="41"
+          pathLength={100}
+          strokeDasharray="75 25"
+          transform="rotate(135 50 50)"
+        />
         {aman > 0 && (
           <circle
             className="gauge-isi"
@@ -139,8 +148,8 @@ function Gauge({ nilai }: { nilai: number }) {
             r="41"
             pathLength={100}
             stroke="url(#gaugeGrad)"
-            strokeDasharray={`${aman} 100`}
-            transform="rotate(-90 50 50)"
+            strokeDasharray={`${aman * 0.75} 100`}
+            transform="rotate(135 50 50)"
           />
         )}
       </svg>
