@@ -1708,8 +1708,8 @@ select.input {
   fill: none;
   stroke-width: 11.6;
   stroke-linecap: round;
-  /* animasi 600 ms ease-out saat nilai berubah */
-  transition: stroke-dasharray 600ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* Animasi dipegang JS (useAngka di Monitor.tsx) per bingkai; transisi CSS
+     dibuang supaya busur tidak tertinggal dari angka (Kaka, 22 Des 2026). */
 }
 
 .skor-tengah {
@@ -1808,7 +1808,8 @@ select.input {
   border-radius: var(--sudut-pil);
   /* gradasi sama dengan cincin indikator keamanan */
   background: linear-gradient(90deg, #60a5fa, #3b82f6, #1d4ed8);
-  transition: width 420ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* lebar mengikuti useAngka tiap bingkai - tanpa transisi tambahan agar
+     seirama dengan angka (Kaka, 22 Des 2026). */
 }
 
 @media (max-width: 700px) {
@@ -8795,13 +8796,14 @@ textarea.galat-medan:focus {
 }
 
 @media (hover: none), (pointer: coarse) {
-  /* 240 ms dan kurva yang sama dengan kepala: satu tarikan, bukan dua rasa. */
+  /* 22 Des 2026 (Kaka: "fade ganti halaman diperhalus"): 340ms dengan kurva
+     ease-in-out halus - masuk pelan, tidak ada hentakan di awal. */
   .isi.ganti > * {
-    animation: halaman-masuk 240ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation: halaman-masuk 340ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
   .pon-lembar-penuh,
   .pon-lembar-isi > * {
-    animation: halaman-masuk 240ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation: halaman-masuk 340ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
 }
 

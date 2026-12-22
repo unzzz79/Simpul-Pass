@@ -87,7 +87,7 @@ export default function App() {
     const wadah = document.querySelector('.isi')
     if (!wadah) return
     wadah.classList.add('ganti')
-    const t = window.setTimeout(() => wadah.classList.remove('ganti'), 240)
+    const t = window.setTimeout(() => wadah.classList.remove('ganti'), 340)
     return () => window.clearTimeout(t)
   }, [layar])
   /*

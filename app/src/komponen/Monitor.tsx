@@ -171,8 +171,10 @@ function BentoKartu({
   ikon: (typeof IKON)[keyof typeof IKON]
   onBuka: () => void
 }) {
-  const angka = useAngka(jumlah, 800)
-  const persen = useAngka(total > 0 ? (jumlah / total) * 100 : 0, 900)
+  /* satu sumber animasi: bar mengikuti angka yang sama supaya sampai
+     bersamaan (Kaka, 22 Des 2026: "count sama bar progres ga seirama"). */
+  const angka = useAngka(jumlah, 900)
+  const persen = total > 0 ? (angka / total) * 100 : 0
   return (
     <div
       className="kartu bento bento-klik"
