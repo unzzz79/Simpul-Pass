@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -63,6 +63,32 @@ export function hitungMonitor(items: Item[]) {
   }
 }
 
+/**
+ * Angka yang "menghitung" dari 0 ke target saat komponen dipasang
+ * (Kaka, 22 Des 2026: skor & angka kartu Monitor beranimasi saat tab dipilih).
+ * Kurva ease-out kubik, 900ms, lewat requestAnimationFrame.
+ */
+function useAngka(target: number, durasi = 900): number {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setN(target)
+      return
+    }
+    let raf = 0
+    const mulai = performance.now()
+    const langkah = (w: number) => {
+      const t = Math.min(1, (w - mulai) / durasi)
+      const e = 1 - Math.pow(1 - t, 3)
+      setN(target * e)
+      if (t < 1) raf = requestAnimationFrame(langkah)
+    }
+    raf = requestAnimationFrame(langkah)
+    return () => cancelAnimationFrame(raf)
+  }, [target, durasi])
+  return n
+}
+
 function warnaSkor(skor: number): string {
   if (skor >= 85) return 'var(--aman)'
   if (skor >= 65) return 'var(--waspada)'
@@ -81,7 +107,9 @@ function sebutanSkor(skor: number): string {
  * ujung bulat, tanpa titik penanda. Nilai di tengah, tanpa /100.
  */
 function Gauge({ nilai }: { nilai: number }) {
-  const aman = Math.max(0, Math.min(100, nilai))
+  /* busur mengisi & angka menghitung (22 Des 2026) */
+  const n = useAngka(nilai, 900)
+  const aman = Math.max(0, Math.min(100, n))
   return (
     <div className="skor-gauge">
       <svg viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${nilai}`}>
@@ -122,8 +150,60 @@ function Gauge({ nilai }: { nilai: number }) {
       </svg>
       <div className="skor-tengah">
         <span className="skor-nilai" style={{ color: warnaSkor(nilai) }}>
-          {nilai}
+          {Math.round(n * 10) / 10}
         </span>
+      </div>
+    </div>
+  )
+}
+
+/** Satu kartu bento: angka menghitung naik, bar mengisi dari 0. */
+function BentoKartu({
+  judul,
+  jumlah,
+  total,
+  ikon,
+  onBuka,
+}: {
+  judul: string
+  jumlah: number
+  total: number
+  ikon: (typeof IKON)[keyof typeof IKON]
+  onBuka: () => void
+}) {
+  const angka = useAngka(jumlah, 800)
+  const persen = useAngka(total > 0 ? (jumlah / total) * 100 : 0, 900)
+  return (
+    <div
+      className="kartu bento bento-klik"
+      role="button"
+      tabIndex={0}
+      onClick={onBuka}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onBuka()
+        }
+      }}
+    >
+      <div className="bento-kepala">
+        <span
+          className="bento-ikon"
+          style={{
+            color: 'var(--aksen)',
+            background: 'color-mix(in srgb, var(--aksen) 12%, transparent)',
+          }}
+        >
+          <Ikon ikon={ikon} size={16} />
+        </span>
+        <span className="bento-judul">{judul}</span>
+      </div>
+      <div className="bento-nilai">
+        {Math.round(angka)}
+        <small>{t('monitor.akun')}</small>
+      </div>
+      <div className="bento-bar">
+        <span style={{ width: `${Math.min(100, persen)}%` }} />
       </div>
     </div>
   )
@@ -171,45 +251,16 @@ export function Monitor({ items, brankas, onBuka, onKembali, onRincian }: Props)
           { kunci: 'lemah' as const, judul: t('monitor.risiko.lemah'), jumlah: m.lemah.length, ikon: IKON.kunciKecil },
           { kunci: 'sama' as const, judul: t('monitor.risiko.sama'), jumlah: m.ganda.length, ikon: IKON.duplikat },
           { kunci: 'hari' as const, judul: t('monitor.risiko.hari'), jumlah: m.tua.length, ikon: IKON.jam },
-        ].map((k) => {
-          const persen = m.total > 0 ? (k.jumlah / m.total) * 100 : 0
-          const keRincian = () => onRincian(k.kunci)
-          return (
-            <div
-              className="kartu bento bento-klik"
-              key={k.kunci}
-              role="button"
-              tabIndex={0}
-              onClick={keRincian}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  keRincian()
-                }
-              }}
-            >
-              <div className="bento-kepala">
-                <span
-                  className="bento-ikon"
-                  style={{
-                    color: 'var(--aksen)',
-                    background: 'color-mix(in srgb, var(--aksen) 12%, transparent)',
-                  }}
-                >
-                  <Ikon ikon={k.ikon} size={16} />
-                </span>
-                <span className="bento-judul">{k.judul}</span>
-              </div>
-              <div className="bento-nilai">
-                {k.jumlah}
-                <small>{t('monitor.akun')}</small>
-              </div>
-              <div className="bento-bar">
-                <span style={{ width: `${Math.min(100, persen)}%` }} />
-              </div>
-            </div>
-          )
-        })}
+        ].map((k) => (
+          <BentoKartu
+            key={k.kunci}
+            judul={k.judul}
+            jumlah={k.jumlah}
+            total={m.total}
+            ikon={k.ikon}
+            onBuka={() => onRincian(k.kunci)}
+          />
+        ))}
       </div>
 
       <p className="label">

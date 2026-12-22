@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -22,14 +22,22 @@ type Props = {
  */
 function BarisAkun({
   item,
+  i,
   onBuka,
 }: {
   item: Item
+  /** urutan di daftar: dipakai untuk jeda animasi bertingkat */
+  i: number
   onBuka: (id: string) => void
 }) {
   const kanan = item.email || item.brankas
   return (
-    <button className="rinci-baris" type="button" onClick={() => onBuka(item.id)}>
+    <button
+      className="rinci-baris"
+      type="button"
+      style={{ ['--i' as string]: i }}
+      onClick={() => onBuka(item.id)}
+    >
       <Tile kategori={item.kategori} ikon={item.ikon} domain={item.domain?.[0]} />
       <span className="rinci-teks">
         <span className="rinci-nama">{item.judul}</span>
@@ -39,6 +47,45 @@ function BarisAkun({
         </span>
       </span>
     </button>
+  )
+}
+
+/**
+ * Isi kartu yang bisa dilipat dengan animasi tinggi halus (Kaka, 22 Des 2026).
+ * Tinggi diukur dari scrollHeight lalu di-set eksplisit supaya transisi
+ * max-height berjalan; setelah terbuka penuh dilepas ke `none`.
+ * Sengaja tidak memakai grid-template-rows (melompat di WebView Android).
+ */
+function IsiLipat({ buka, children }: { buka: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [tinggi, setTinggi] = useState<number | undefined>(0)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (buka) {
+      setTinggi(el.scrollHeight)
+      const t = window.setTimeout(() => setTinggi(undefined), 280)
+      return () => window.clearTimeout(t)
+    }
+    /* menutup: dari auto ke angka dulu, baru ke 0 di bingkai berikutnya */
+    setTinggi(el.scrollHeight)
+    let raf = 0
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => setTinggi(0))
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [buka])
+
+  return (
+    <div
+      ref={ref}
+      className={'rinci-isi' + (buka ? '' : ' tutup')}
+      style={{ maxHeight: tinggi === undefined ? 'none' : tinggi }}
+      aria-hidden={!buka}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -137,8 +184,7 @@ export function RincianRisiko({ jenis, items, onBuka, onKembali }: Props) {
           <span className="rinci-jumlah">{t('rinci.akun', { n: data.kena.length })}</span>
           <Ikon ikon={IKON.panahBawah} size={17} className="rinci-lipat-chev" />
         </button>
-        {!lipat.kena && (
-        <div className="rinci-isi">
+        <IsiLipat buka={!lipat.kena}>
           <p className="rinci-ket">{ketKena}</p>
           {data.kena.length === 0 ? (
             <div className="monitor-baik">
@@ -146,13 +192,12 @@ export function RincianRisiko({ jenis, items, onBuka, onKembali }: Props) {
             </div>
           ) : (
             <div className="rinci-daftar">
-              {data.kena.map((i) => (
-                <BarisAkun key={i.id} item={i} onBuka={onBuka} />
+              {data.kena.map((it, i) => (
+                <BarisAkun key={it.id} item={it} i={i} onBuka={onBuka} />
               ))}
             </div>
           )}
-        </div>
-        )}
+        </IsiLipat>
       </div>
 
       <div className={'kartu rinci-kartu' + (lipat.lolos ? ' terlipat' : '')}>
@@ -169,8 +214,7 @@ export function RincianRisiko({ jenis, items, onBuka, onKembali }: Props) {
           <span className="rinci-jumlah">{t('rinci.akun', { n: data.lolos.length })}</span>
           <Ikon ikon={IKON.panahBawah} size={17} className="rinci-lipat-chev" />
         </button>
-        {!lipat.lolos && (
-        <div className="rinci-isi">
+        <IsiLipat buka={!lipat.lolos}>
           <p className="rinci-ket">{ketLolos}</p>
           {data.lolos.length === 0 ? (
             <div className="monitor-baik">
@@ -178,13 +222,12 @@ export function RincianRisiko({ jenis, items, onBuka, onKembali }: Props) {
             </div>
           ) : (
             <div className="rinci-daftar">
-              {data.lolos.map((i) => (
-                <BarisAkun key={i.id} item={i} onBuka={onBuka} />
+              {data.lolos.map((it, i) => (
+                <BarisAkun key={it.id} item={it} i={i} onBuka={onBuka} />
               ))}
             </div>
           )}
-        </div>
-        )}
+        </IsiLipat>
       </div>
     </div>
   )

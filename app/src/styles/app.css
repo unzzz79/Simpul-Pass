@@ -2021,16 +2021,32 @@ select.input {
 }
 
 .rinci-isi {
-  animation: rinci-buka 180ms ease both;
+  overflow: hidden;
+  transition:
+    max-height 260ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 200ms ease;
 }
 
-/* Animasi buka-tutup kartu. Sengaja TIDAK memakai grid-template-rows:
-   di WebView Android transisinya melompat (catatan yang sama dengan baris
-   pencarian kepala ponsel). Isi dilepas dari pohon saat terlipat. */
-@keyframes rinci-buka {
+.rinci-isi.tutup {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    max-height 260ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 200ms ease,
+    visibility 0s 260ms;
+}
+
+/* baris akun muncul bertingkat saat kartu dibuka (Kaka, 22 Des 2026) */
+.rinci-kartu:not(.terlipat) .rinci-baris {
+  animation: rinci-muncul 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 28ms);
+}
+
+@keyframes rinci-muncul {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -2133,16 +2149,24 @@ select.input {
 }
 
 .rinci-nama {
+  /* disamakan dengan baris tab Setelan (.set-label): 14px, 500, rapat */
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--teks);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .rinci-meta {
-  font-size: 12px;
-  color: var(--teks-2);
+  /* keterangan 14px abu-abu seperti .label di Setelan (sebelumnya 12px,
+     terasa kecil dan melebar di layar ponsel) */
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--teks-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6251,9 +6275,10 @@ textarea.galat-medan:focus {
     max-width: 100%;
   }
 
-  /* tombol kembali di kepala halaman (rincian): tanpa garis, 40px */
-  .pon-kembali {
-    border-color: transparent;
+  /* tombol kembali di kepala halaman (rincian): tanpa garis, 40px.
+     Selektor dua kelas supaya menang atas `.pon-ikon-tombol` (border 1px). */
+  .pon-kepala .pon-kembali {
+    border: 0;
     background: transparent;
   }
 
