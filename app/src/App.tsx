@@ -140,6 +140,8 @@ export default function App() {
   >(null)
   const [brankasAktif, setBrankasAktif] = useState<string | null>(null)
   const [dipilih, setDipilih] = useState<string | null>(null)
+  /* layar asal detail dibuka: menentukan tujuan back setelah detail ditutup */
+  const [asalDetail, setAsalDetail] = useState<'brankas' | 'monitor' | 'rincian'>('brankas')
   /*
    * `dipilih` = item yang SEDANG dibuka (boleh null).
    * `terakhirDibuka` = item yang TERAKHIR dibuka (tidak pernah dikosongkan oleh
@@ -241,10 +243,14 @@ export default function App() {
    * Satu-satunya jalan membuka detail sebuah item. Dipakai semua pemanggil
    * supaya penanda "terakhir dibuka" tidak pernah tertinggal.
    */
-  const bukaItem = useCallback((id: string) => {
-    setDipilih(id)
-    setTerakhirDibuka(id)
-  }, [])
+  const bukaItem = useCallback(
+    (id: string, asal: 'brankas' | 'monitor' | 'rincian' = 'brankas') => {
+      setAsalDetail(asal)
+      setDipilih(id)
+      setTerakhirDibuka(id)
+    },
+    [],
+  )
 
   /* penanda daftar: item terakhir yang dibuka, dengan cadangan item pertama */
   const idPenanda =
@@ -537,8 +543,8 @@ export default function App() {
     setPindah(null)
   }
 
-  const bukaDariMonitor = (id: string) => {
-    bukaItem(id)
+  const bukaDariMonitor = (id: string, asal: 'monitor' | 'rincian') => {
+    bukaItem(id, asal)
     setLayar('brankas')
   }
 
@@ -854,7 +860,17 @@ export default function App() {
               cari={cari}
             />
 
-            <LembarDetail terbuka={!!dipilih} onTutup={() => setDipilih(null)}>
+            <LembarDetail
+              terbuka={!!dipilih}
+              onTutup={() => {
+                /* tutup detail: kembali ke layar asalnya (Monitor/Rincian),
+                   bukan selalu ke daftar brankas */
+                const asal = asalDetail
+                setDipilih(null)
+                setAsalDetail('brankas')
+                if (asal !== 'brankas') setLayar(asal)
+              }}
+            >
             <PanelDetail
               key={itemAktif?.id ?? 'kosong'}
               item={itemAktif}
@@ -899,7 +915,7 @@ export default function App() {
             <Monitor
               items={vault.items}
               brankas={vault.brankas}
-              onBuka={bukaDariMonitor}
+              onBuka={(id) => bukaDariMonitor(id, 'monitor')}
               onKembali={() => setLayar('brankas')}
               onRincian={(jenis) => {
                 setRinciRisiko(jenis)
@@ -914,7 +930,7 @@ export default function App() {
             <RincianRisiko
               jenis={rinciRisiko}
               items={vault.items}
-              onBuka={bukaDariMonitor}
+              onBuka={(id) => bukaDariMonitor(id, 'rincian')}
               onKembali={() => setLayar('monitor')}
             />
           </div>

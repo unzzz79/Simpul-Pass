@@ -9316,13 +9316,13 @@ html {
   .pon-kartu {
     margin-bottom: 12px;
     padding: 10px;
-    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026) */
+    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026).
+       22 Des 2026: pakai --bayang-kartu supaya sama dengan kartu lain
+       (Monitor/Setelan), bukan bayangan sendiri yang lebih pekat. */
     border: 1px solid transparent;
     border-radius: 16px;
     background: var(--surface);
-    box-shadow:
-      0 1px 2px color-mix(in srgb, #0b1220 7%, transparent),
-      0 8px 22px color-mix(in srgb, #0b1220 11%, transparent);
+    box-shadow: var(--bayang-kartu);
   }
 
   /* panah kembali di lembar brankas baru: tanpa kotak */
