@@ -60,10 +60,6 @@
   --kartu-garis: rgba(255, 255, 255, 0.8);
   --kartu-blur: 20px;
   --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.06);
-  /* 21 Des 2026: bayangan kartu ponsel dibuat lebih rapat dan terarah —
-     blur lebar dengan offset kecil terbaca seperti halo keruh di sela
-     kartu (Kaka: "perbaiki shadow di kartu halaman brankas dan kategori"). */
-  --bayang-ponsel: 0 1px 2px rgba(15, 23, 42, 0.05), 0 3px 8px -4px rgba(15, 23, 42, 0.12);
   --bayang-menu: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
   /* cincin fokus: dipakai semua :focus-visible supaya seragam di dua tema */
   --cincin: 0 0 0 3px rgba(31, 79, 216, 0.18);
@@ -169,7 +165,6 @@
      tidak terlihat sebagai bingkai — pemisah memakai bayangan */
   --kartu-garis: var(--kartu-latar);
   --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
-  --bayang-ponsel: 0 1px 2px rgba(0, 0, 0, 0.40), 0 4px 10px -4px rgba(0, 0, 0, 0.55);
   --bayang-menu: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
   --cincin: 0 0 0 3px rgba(91, 130, 232, 0.32);
   --bayang-naik: 0 18px 44px -12px rgba(0, 0, 0, 0.62);

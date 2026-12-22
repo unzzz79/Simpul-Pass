@@ -9205,9 +9205,8 @@ html {
        diketuk dimatikan (Kaka: "hilangkan selection nya yg berwarna biru") */
     border: 0;
     background: var(--surface);
-    /* bayangan lebih rapat & tipis supaya tidak saling menumpuk;
-       21 Des: pakai token yang sama dengan kartu lain (halo keruh dihapus) */
-    box-shadow: var(--bayang-ponsel);
+    /* bayangan lebih rapat & tipis supaya tidak saling menumpuk */
+    box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.18);
     -webkit-tap-highlight-color: transparent;
 
     /* Animasi sendiri, BUKAN lewat useMunculDaftar: `backwards` berarti
@@ -9217,7 +9216,7 @@ html {
   }
 
   :root[data-tema='gelap'] .kartu-kategori-pilih {
-    box-shadow: var(--bayang-ponsel);
+    box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.6);
   }
 
   /* stagger: maksimal 8 kartu per kelompok, sama seperti daftar item */
@@ -9317,12 +9316,13 @@ html {
   .pon-kartu {
     margin-bottom: 12px;
     padding: 10px;
-    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026);
-       21 Des: bayangan dirapatkan supaya tidak terlihat seperti halo keruh */
+    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026) */
     border: 1px solid transparent;
     border-radius: 16px;
     background: var(--surface);
-    box-shadow: var(--bayang-ponsel);
+    box-shadow:
+      0 1px 2px color-mix(in srgb, #0b1220 7%, transparent),
+      0 8px 22px color-mix(in srgb, #0b1220 11%, transparent);
   }
 
   /* panah kembali di lembar brankas baru: tanpa kotak */
@@ -9706,8 +9706,6 @@ html {
 @media (max-width: 700px) {
   .halaman .kartu {
     padding: 12px;
-    /* 21 Des 2026: bayangan rapat, bukan halo (lihat --bayang-ponsel) */
-    box-shadow: var(--bayang-ponsel);
   }
 
   .halaman .kartu h4 {
