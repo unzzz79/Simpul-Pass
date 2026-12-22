@@ -58,17 +58,40 @@ function BarisAkun({
  */
 function IsiLipat({ buka, children }: { buka: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [tinggi, setTinggi] = useState<number | undefined>(0)
+  /* Saat halaman pertama kali masuk: langsung terbuka penuh tanpa transisi
+     (dulu mulai dari 0 lalu tumbuh - terlihat jegleg di ponsel). Animasi
+     hanya untuk buka/tutup yang diklik pengguna. */
+  const awal = useRef(true)
+  const [tinggi, setTinggi] = useState<number | undefined>(undefined)
+  /* kelas `muncul` -> baris-baris memainkan stagger (hanya saat dibuka) */
+  const [muncul, setMuncul] = useState(false)
 
   useEffect(() => {
+    if (awal.current) {
+      awal.current = false
+      return
+    }
     const el = ref.current
     if (!el) return
     if (buka) {
-      setTinggi(el.scrollHeight)
-      const t = window.setTimeout(() => setTinggi(undefined), 280)
-      return () => window.clearTimeout(t)
+      /* 0 -> tinggi isi: transisi max-height berjalan halus */
+      setTinggi(0)
+      void el.offsetHeight
+      let raf = 0
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => setTinggi(el.scrollHeight))
+      })
+      setMuncul(true)
+      const t1 = window.setTimeout(() => setTinggi(undefined), 360)
+      const t2 = window.setTimeout(() => setMuncul(false), 1500)
+      return () => {
+        cancelAnimationFrame(raf)
+        window.clearTimeout(t1)
+        window.clearTimeout(t2)
+      }
     }
     /* menutup: dari auto ke angka dulu, baru ke 0 di bingkai berikutnya */
+    setMuncul(false)
     setTinggi(el.scrollHeight)
     let raf = 0
     raf = requestAnimationFrame(() => {
@@ -80,7 +103,9 @@ function IsiLipat({ buka, children }: { buka: boolean; children: React.ReactNode
   return (
     <div
       ref={ref}
-      className={'rinci-isi' + (buka ? '' : ' tutup')}
+      className={
+        'rinci-isi' + (buka ? '' : ' tutup') + (muncul ? ' muncul' : '')
+      }
       style={{ maxHeight: tinggi === undefined ? 'none' : tinggi }}
       aria-hidden={!buka}
     >

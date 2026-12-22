@@ -2023,7 +2023,7 @@ select.input {
 .rinci-isi {
   overflow: hidden;
   transition:
-    max-height 260ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    max-height 320ms cubic-bezier(0.2, 0.8, 0.3, 1),
     opacity 200ms ease;
 }
 
@@ -2032,21 +2032,28 @@ select.input {
   pointer-events: none;
   visibility: hidden;
   transition:
-    max-height 260ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    max-height 320ms cubic-bezier(0.2, 0.8, 0.3, 1),
     opacity 200ms ease,
-    visibility 0s 260ms;
+    visibility 0s 320ms;
 }
 
-/* baris akun muncul bertingkat saat kartu dibuka (Kaka, 22 Des 2026) */
-.rinci-kartu:not(.terlipat) .rinci-baris {
-  animation: rinci-muncul 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
-  animation-delay: calc(min(var(--i, 0), 12) * 28ms);
+/* baris akun muncul bertingkat HANYA saat kartu dibuka lewat ketukan
+   (Kaka, 22 Des 2026). Saat halaman masuk, daftar langsung tampil - dulu
+   semua baris ikut beranimasi sehingga terasa jegleg. Jeda 55ms/baris,
+   durasi 420ms; baris ke-12 ke atas tidak dianimasikan (daftar bisa 100+). */
+.rinci-isi.muncul .rinci-baris {
+  animation: rinci-muncul 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--i, 0), 9) * 55ms);
+}
+
+.rinci-isi.muncul .rinci-baris:nth-child(n + 13) {
+  animation: none;
 }
 
 @keyframes rinci-muncul {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
