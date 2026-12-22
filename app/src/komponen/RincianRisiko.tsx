@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
+import { Tile } from './Tile'
 import { hitungMonitor, hariSejak } from './Monitor'
 
 /** Jenis kartu risiko di Monitor yang punya halaman rincian sendiri. */
@@ -14,25 +15,22 @@ type Props = {
   onKembali: () => void
 }
 
-/** Satu baris akun: inisial, judul, email/brankas, pil status. */
+/**
+ * Satu baris akun: thumbnail (ikon unggahan/favicon/kategori, sama seperti
+ * daftar item), judul, email/brankas. Pil status dan panah dihapus
+ * (Kaka, 22 Des 2026) — status sudah jelas dari kartu kategorinya.
+ */
 function BarisAkun({
   item,
-  pil,
-  nada,
   onBuka,
 }: {
   item: Item
-  pil: string
-  nada: 'risiko' | 'aman'
   onBuka: (id: string) => void
 }) {
-  const inisial = (item.judul || '?').trim().charAt(0).toUpperCase()
   const kanan = item.email || item.brankas
   return (
     <button className="rinci-baris" type="button" onClick={() => onBuka(item.id)}>
-      <span className="rinci-logo" aria-hidden="true">
-        {inisial}
-      </span>
+      <Tile kategori={item.kategori} ikon={item.ikon} domain={item.domain?.[0]} />
       <span className="rinci-teks">
         <span className="rinci-nama">{item.judul}</span>
         <span className="rinci-meta">
@@ -40,8 +38,6 @@ function BarisAkun({
           {item.email && item.brankas ? ` · ${item.brankas}` : ''}
         </span>
       </span>
-      <span className={'rinci-pil ' + nada}>{pil}</span>
-      <Ikon ikon={IKON.panah} size={15} className="rinci-chev" />
     </button>
   )
 }
@@ -95,13 +91,16 @@ export function RincianRisiko({ jenis, items, onBuka, onKembali }: Props) {
     }
   }, [jenis, login, m])
 
+  /* kartu bisa dilipat (Kaka, 22 Des 2026): klik kepala kartu = buka/tutup */
+  const [lipat, setLipat] = useState({ kena: false, lolos: false })
+  const balik = (kunci: 'kena' | 'lolos') =>
+    setLipat((v) => ({ ...v, [kunci]: !v[kunci] }))
+
   const k = data.kunci
   const judul = t(`rinci.${k}.risiko`)
   const judulLolos = t(`rinci.${k}.aman`)
   const ketKena = t(`rinci.${k}.risiko.ket`)
   const ketLolos = t(`rinci.${k}.aman.ket`)
-  const pilKena = t(`rinci.${k}.pil.risiko`)
-  const pilLolos = t(`rinci.${k}.pil.aman`)
 
   return (
     <div className="halaman rinci-halaman">
@@ -124,47 +123,67 @@ export function RincianRisiko({ jenis, items, onBuka, onKembali }: Props) {
         </div>
       </div>
 
-      <div className="kartu rinci-kartu">
-        <div className="rinci-kepala">
+      <div className={'kartu rinci-kartu' + (lipat.kena ? ' terlipat' : '')}>
+        <button
+          className="rinci-kepala rinci-lipat"
+          type="button"
+          aria-expanded={!lipat.kena}
+          onClick={() => balik('kena')}
+        >
           <span className="rinci-ikon risiko">
             <Ikon ikon={data.ikonKena} size={17} />
           </span>
           <h3 className="rinci-judul">{judul}</h3>
           <span className="rinci-jumlah">{t('rinci.akun', { n: data.kena.length })}</span>
+          <Ikon ikon={IKON.panahBawah} size={17} className="rinci-lipat-chev" />
+        </button>
+        {!lipat.kena && (
+        <div className="rinci-isi">
+          <p className="rinci-ket">{ketKena}</p>
+          {data.kena.length === 0 ? (
+            <div className="monitor-baik">
+              <Ikon ikon={IKON.centang} size={14} /> {t('detail.tidak.ada')}
+            </div>
+          ) : (
+            <div className="rinci-daftar">
+              {data.kena.map((i) => (
+                <BarisAkun key={i.id} item={i} onBuka={onBuka} />
+              ))}
+            </div>
+          )}
         </div>
-        <p className="rinci-ket">{ketKena}</p>
-        {data.kena.length === 0 ? (
-          <div className="monitor-baik">
-            <Ikon ikon={IKON.centang} size={14} /> {t('detail.tidak.ada')}
-          </div>
-        ) : (
-          <div className="rinci-daftar">
-            {data.kena.map((i) => (
-              <BarisAkun key={i.id} item={i} pil={pilKena} nada="risiko" onBuka={onBuka} />
-            ))}
-          </div>
         )}
       </div>
 
-      <div className="kartu rinci-kartu">
-        <div className="rinci-kepala">
+      <div className={'kartu rinci-kartu' + (lipat.lolos ? ' terlipat' : '')}>
+        <button
+          className="rinci-kepala rinci-lipat"
+          type="button"
+          aria-expanded={!lipat.lolos}
+          onClick={() => balik('lolos')}
+        >
           <span className="rinci-ikon aman">
             <Ikon ikon={data.ikonLolos} size={17} />
           </span>
           <h3 className="rinci-judul">{judulLolos}</h3>
           <span className="rinci-jumlah">{t('rinci.akun', { n: data.lolos.length })}</span>
+          <Ikon ikon={IKON.panahBawah} size={17} className="rinci-lipat-chev" />
+        </button>
+        {!lipat.lolos && (
+        <div className="rinci-isi">
+          <p className="rinci-ket">{ketLolos}</p>
+          {data.lolos.length === 0 ? (
+            <div className="monitor-baik">
+              <Ikon ikon={IKON.centang} size={14} /> {t('detail.tidak.ada')}
+            </div>
+          ) : (
+            <div className="rinci-daftar">
+              {data.lolos.map((i) => (
+                <BarisAkun key={i.id} item={i} onBuka={onBuka} />
+              ))}
+            </div>
+          )}
         </div>
-        <p className="rinci-ket">{ketLolos}</p>
-        {data.lolos.length === 0 ? (
-          <div className="monitor-baik">
-            <Ikon ikon={IKON.centang} size={14} /> {t('detail.tidak.ada')}
-          </div>
-        ) : (
-          <div className="rinci-daftar">
-            {data.lolos.map((i) => (
-              <BarisAkun key={i.id} item={i} pil={pilLolos} nada="aman" onBuka={onBuka} />
-            ))}
-          </div>
         )}
       </div>
     </div>

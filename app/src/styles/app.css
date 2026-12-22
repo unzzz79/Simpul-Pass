@@ -1996,6 +1996,48 @@ select.input {
   gap: var(--jarak-2);
 }
 
+/* kepala kartu bisa diketuk untuk melipat (22 Des 2026) */
+.rinci-lipat {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rinci-lipat-chev {
+  flex: 0 0 auto;
+  color: var(--teks-lemah);
+  transition: transform 180ms ease;
+}
+
+.rinci-kartu.terlipat .rinci-lipat-chev {
+  transform: rotate(-90deg);
+}
+
+.rinci-isi {
+  animation: rinci-buka 180ms ease both;
+}
+
+/* Animasi buka-tutup kartu. Sengaja TIDAK memakai grid-template-rows:
+   di WebView Android transisinya melompat (catatan yang sama dengan baris
+   pencarian kepala ponsel). Isi dilepas dari pohon saat terlipat. */
+@keyframes rinci-buka {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .rinci-ikon {
   width: 34px;
   height: 34px;
@@ -2039,6 +2081,12 @@ select.input {
   display: flex;
   flex-direction: column;
   margin-top: 6px;
+}
+
+.rinci-baris .tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
 }
 
 .rinci-baris {
@@ -6182,8 +6230,31 @@ textarea.galat-medan:focus {
    * daftar -> halaman.
    */
   .pon-halaman-teks {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    max-width: 100%;
     animation: judul-masuk 240ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  /* baris kecil di bawah judul halaman (mis. jumlah akun halaman rincian) */
+  .pon-halaman-sub {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--teks-2);
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* tombol kembali di kepala halaman (rincian): tanpa garis, 40px */
+  .pon-kembali {
+    border-color: transparent;
+    background: transparent;
   }
 
   @keyframes judul-masuk {
@@ -10153,21 +10224,9 @@ html {
     display: none;
   }
 
-  /* Halaman rincian risiko (21 Des 2026): kepala ponsel disembunyikan dan
-     kepala halaman dipakai supaya tombol kembali tersedia, karena bilah tab
-     bawah juga hilang di halaman ini. */
-  .rinci-aktif .pon-kepala {
-    display: none;
-  }
-
-  .rinci-aktif .rinci-halaman .halaman-kepala {
-    display: flex;
-    padding: 0 16px;
-  }
-
-  .rinci-aktif .rinci-halaman .halaman-judul {
-    display: flex;
-  }
+  /* 22 Des 2026 (Kaka): halaman rincian memakai kepala ponsel yang sama
+     dengan halaman tab (judul 24px, inset status bar) - hanya diganti
+     panah kembali dan tanpa menu titik tiga; lihat KepalaPonsel. */
 }
 
 /* ---------- ponsel Setelan: saklar sidik jari, ikon aksen, frasa 2 kolom ---------- */

@@ -32,8 +32,9 @@ import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
 import { BilahJendela } from './komponen/BilahJendela'
 import { KanvasNode } from './komponen/KanvasNode'
-import { Monitor } from './komponen/Monitor'
+import { Monitor, hitungMonitor } from './komponen/Monitor'
 import { RincianRisiko, type JenisRisiko } from './komponen/RincianRisiko'
+import { useSempit } from './hook/useSempit'
 import { PulihkanCadangan } from './komponen/PulihkanCadangan'
 import { PanelDetail } from './komponen/PanelDetail'
 import { Pengaturan } from './komponen/Pengaturan'
@@ -70,6 +71,8 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /* tata letak ponsel: detail bisa dibuka dari Monitor/Rincian tanpa pindah layar */
+  const sempit = useSempit()
   /* kartu risiko yang dibuka di halaman rincian (Monitor > kartu) */
   const [rinciRisiko, setRinciRisiko] = useState<JenisRisiko>('2fa')
   const [sidikNyala, setSidikNyala] = useState(false)
@@ -99,6 +102,9 @@ export default function App() {
    * pencarian disembunyikan (permintaan Kaka: "All item dan search hanya
    * muncul di halaman daftar item").
    */
+  /* ringkasan Monitor untuk subjudul halaman rincian */
+  const mRinci = hitungMonitor(vault.items)
+
   const judulHalaman: string | null =
     layar === 'monitor'
       ? t('monitor.judul')
@@ -108,7 +114,25 @@ export default function App() {
           ? t('dukung.judul')
           : layar === 'sampah'
             ? t('sampah.judul')
-            : null
+            : layar === 'rincian'
+              ? t(`monitor.risiko.${rinciRisiko}`)
+              : null
+
+  /* jumlah akun untuk baris kecil di bawah judul halaman rincian */
+  const subHalaman =
+    layar === 'rincian'
+      ? t('rinci.dari', {
+          a: (rinciRisiko === '2fa'
+            ? mRinci.tanpa2fa
+            : rinciRisiko === 'lemah'
+              ? mRinci.lemah
+              : rinciRisiko === 'sama'
+                ? mRinci.ganda
+                : mRinci.tua
+          ).length,
+          b: mRinci.total,
+        })
+      : null
 
   const tabPonsel: TabPonsel =
     layar === 'monitor'
@@ -545,7 +569,10 @@ export default function App() {
 
   const bukaDariMonitor = (id: string, asal: 'monitor' | 'rincian') => {
     bukaItem(id, asal)
-    setLayar('brankas')
+    /* Desktop: detail tampil di samping daftar, jadi pindah ke Brankas.
+       Ponsel: detail adalah halaman penuh (portal) di atas layar sekarang —
+       berpindah ke Brankas dulu membuat daftar item berkilas sesaat. */
+    if (!sempit) setLayar('brankas')
   }
 
   const cadangkan = async () => {
@@ -649,6 +676,55 @@ export default function App() {
     ? vault.items.filter((i) => i.brankas === brankasAktif).length
     : vault.items.length
 
+  const lapisDetail = (
+    <LembarDetail
+      terbuka={!!dipilih}
+      onTutup={() => {
+        /* tutup detail: kembali ke layar asalnya (Monitor/Rincian),
+           bukan selalu ke daftar brankas */
+        const asal = asalDetail
+        setDipilih(null)
+        setAsalDetail('brankas')
+        if (asal !== 'brankas') setLayar(asal)
+      }}
+    >
+    <PanelDetail
+      key={itemAktif?.id ?? 'kosong'}
+      item={itemAktif}
+      items={vault.items}
+      gaya={vault.gayaBrankas}
+      idBrankas={vault.idBrankas}
+      onSunting={() => {
+        if (!itemAktif) return
+        /*
+         * Alur yang diminta Kaka: daftar item > detail item > sunting,
+         * dan setelah selesai TETAP di detail item - bukan kembali ke
+         * daftar.
+         *
+         * Karena itu `dipilih` sengaja TIDAK dikosongkan di sini.
+         * Halaman detail hanya DISEMBUNYIKAN (`sembunyi={!!kartu}`),
+         * jadi setelah formulir ditutup - lewat Simpan, panah, atau
+         * BACK - pengguna mendarat kembali di detail item yang sama.
+         *
+         * Sebelumnya di sini ada `setDipilih(null)` untuk mencegah dua
+         * halaman penuh hidup bersamaan. Masalah gestur yang dulu
+         * ditakutkan tetap tertangani, tetapi dengan cara yang tidak
+         * membuang posisi: halaman detail dilepas dari layar selama
+         * formulir terbuka.
+         */
+        setKartu({ awal: itemAktif, mulai: 'form' })
+      }}
+      onHapus={() => itemAktif && void buang(itemAktif)}
+      onSemat={() => itemAktif && void sematkan(itemAktif)}
+      onGandakan={() => itemAktif && void gandakan(itemAktif)}
+      onPindah={() => itemAktif && setPindah(itemAktif)}
+      onTag={() => itemAktif && tambahTag(itemAktif)}
+      onHubungkan={() => itemAktif && setPilihAkun(itemAktif)}
+      onBukaNode={bukaNode}
+      onLepasNode={(judul) => itemAktif && void lepasTautan(itemAktif, judul)}
+    />
+    </LembarDetail>
+  )
   return (
     <div
       className={
@@ -666,6 +742,8 @@ export default function App() {
         jumlah={jumlahAktif}
         judul={brankasAktif ?? t('nav.semua')}
         judulHalaman={judulHalaman}
+        subHalaman={subHalaman}
+        onKembali={layar === 'rincian' ? () => setLayar('monitor') : undefined}
         onBrankas={() => setLembarBrankas(true)}
         onKunci={() => {
           /* gembok di tengah dulu ~700ms, baru benar-benar terkunci */
@@ -860,55 +938,11 @@ export default function App() {
               cari={cari}
             />
 
-            <LembarDetail
-              terbuka={!!dipilih}
-              onTutup={() => {
-                /* tutup detail: kembali ke layar asalnya (Monitor/Rincian),
-                   bukan selalu ke daftar brankas */
-                const asal = asalDetail
-                setDipilih(null)
-                setAsalDetail('brankas')
-                if (asal !== 'brankas') setLayar(asal)
-              }}
-            >
-            <PanelDetail
-              key={itemAktif?.id ?? 'kosong'}
-              item={itemAktif}
-              items={vault.items}
-              gaya={vault.gayaBrankas}
-              idBrankas={vault.idBrankas}
-              onSunting={() => {
-                if (!itemAktif) return
-                /*
-                 * Alur yang diminta Kaka: daftar item > detail item > sunting,
-                 * dan setelah selesai TETAP di detail item - bukan kembali ke
-                 * daftar.
-                 *
-                 * Karena itu `dipilih` sengaja TIDAK dikosongkan di sini.
-                 * Halaman detail hanya DISEMBUNYIKAN (`sembunyi={!!kartu}`),
-                 * jadi setelah formulir ditutup - lewat Simpan, panah, atau
-                 * BACK - pengguna mendarat kembali di detail item yang sama.
-                 *
-                 * Sebelumnya di sini ada `setDipilih(null)` untuk mencegah dua
-                 * halaman penuh hidup bersamaan. Masalah gestur yang dulu
-                 * ditakutkan tetap tertangani, tetapi dengan cara yang tidak
-                 * membuang posisi: halaman detail dilepas dari layar selama
-                 * formulir terbuka.
-                 */
-                setKartu({ awal: itemAktif, mulai: 'form' })
-              }}
-              onHapus={() => itemAktif && void buang(itemAktif)}
-              onSemat={() => itemAktif && void sematkan(itemAktif)}
-              onGandakan={() => itemAktif && void gandakan(itemAktif)}
-              onPindah={() => itemAktif && setPindah(itemAktif)}
-              onTag={() => itemAktif && tambahTag(itemAktif)}
-              onHubungkan={() => itemAktif && setPilihAkun(itemAktif)}
-              onBukaNode={bukaNode}
-              onLepasNode={(judul) => itemAktif && void lepasTautan(itemAktif, judul)}
-            />
-            </LembarDetail>
+            {lapisDetail}
           </>
         )}
+
+        {layar !== 'brankas' && sempit && lapisDetail}
 
         {layar === 'monitor' && (
           <div className="kolom-penuh">

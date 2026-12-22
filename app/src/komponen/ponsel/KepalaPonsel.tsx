@@ -24,6 +24,8 @@ export function KepalaPonsel({
   jumlah,
   judul,
   judulHalaman,
+  subHalaman,
+  onKembali,
   onBrankas,
   onKunci,
   cari,
@@ -47,6 +49,14 @@ export function KepalaPonsel({
    * identitas brankas dan pencarian disembunyikan. `null` = modus daftar.
    */
   judulHalaman: string | null
+  /** baris kecil di bawah judul halaman (mis. "168 dari 261 akun login") */
+  subHalaman?: string | null
+  /**
+   * Halaman berlapis (mis. rincian kartu risiko): panah kembali di kiri,
+   * menu titik tiga disembunyikan - kepala tetap sama tinggi & gayanya
+   * dengan halaman tab (Kaka, 22 Des 2026).
+   */
+  onKembali?: () => void
   onBrankas: () => void
   onKunci: () => void
   cari: string
@@ -74,6 +84,17 @@ export function KepalaPonsel({
         terasa seperti ikon mati di samping tombol. Sekarang seluruh bagian kiri
         kepala adalah satu bidang tekan yang membuka popup brankas.
       */}
+      {onKembali && halaman && (
+        <button
+          className="pon-ikon-tombol pon-kembali"
+          type="button"
+          title={t('umum.kembali')}
+          aria-label={t('umum.kembali')}
+          onClick={onKembali}
+        >
+          <Ikon ikon={IKON.kiri} size={18} />
+        </button>
+      )}
       <div className="pon-kepala-teks">
         <button
           className="pon-identitas"
@@ -107,11 +128,15 @@ export function KepalaPonsel({
           {/* key = nama halaman: berpindah halaman memutar ulang animasinya */}
           <span key={judulHalaman} className="pon-halaman-teks">
             {judulHalaman}
+            {subHalaman && (
+              <span className="pon-halaman-sub">{subHalaman}</span>
+            )}
           </span>
         </span>
       </div>
 
       {/* satu tombol menu menggantikan tombol tema + gembok (18 Des 2026) */}
+      {!onKembali && (
       <MenuKepala
         tema={tema}
         onTema={onTema}
@@ -125,6 +150,7 @@ export function KepalaPonsel({
         onBalikUrut={onBalikUrut}
         onMasukPilih={onMasukPilih}
       />
+      )}
 
       {/*
         Pencarian hanya milik halaman daftar. Yang menyusut adalah WADAHNYA,
