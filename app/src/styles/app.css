@@ -8238,10 +8238,11 @@ textarea.galat-medan:focus {
 
   .modal.modal-item .modal-kepala {
     flex: none;
-    /* disamakan dengan kepala LembarBrankas (Buat brankas baru): jarak,
-       tinggi tombol kembali 34px, radius 10, garis bawah (Kaka, 19 Des) */
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
-    gap: 10px;
+    /* 21 Des 2026 (Kaka): disamakan dengan kepala halaman tab — tepi 14px,
+       gap 9px, tombol 40px, tinggi minimal 60px. */
+    min-height: 60px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    gap: 9px;
     /* tanpa garis pemisah di kepala (Kaka, 19 Des 2026) */
     border-bottom: none;
     /* kepala kategori sebelumnya punya margin-bottom 12px (dari .kepala-kategori)
@@ -8251,8 +8252,8 @@ textarea.galat-medan:focus {
   }
 
   .modal.modal-item .modal-kepala .tombol-balik {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
   }
 
@@ -8387,9 +8388,12 @@ textarea.galat-medan:focus {
   .pon-lembar-kepala {
     display: flex;
     align-items: center;
-    gap: 10px;
-    /* 12px kiri-kanan supaya sama dengan kepala kartu item (Kaka, 19 Des) */
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+    /* 21 Des 2026 (Kaka): kepala lembar penuh disamakan dengan kepala halaman
+       tab (Monitor/Dukung/Setelan): tepi 14px, gap 9px, tombol 40px,
+       tinggi minimal 60px. */
+    gap: 9px;
+    min-height: 60px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
     /* tanpa garis pemisah di kepala (Kaka, 19 Des 2026) */
     border-bottom: none;
     background: var(--surface);
@@ -8408,12 +8412,14 @@ textarea.galat-medan:focus {
   .pon-ikon-tombol {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    /* 21 Des 2026: disamakan dengan tombol kepala halaman tab (40px) */
+    width: 40px;
+    height: 40px;
     border: 1px solid var(--garis);
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--surface);
     color: var(--teks);
+    flex: 0 0 auto;
   }
   .pon-dukung-pesan {
     margin: 0 0 14px;
@@ -9147,8 +9153,11 @@ html {
     align-items: center;
     justify-content: center;
     margin-left: auto;
-    height: 34px;
-    padding: 0 14px;
+    /* 21 Des 2026: 40px, sejajar tombol kepala halaman tab */
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 700;
     border: none;
     border-radius: 999px;
     background: var(--aksen-latar);
@@ -9196,8 +9205,9 @@ html {
        diketuk dimatikan (Kaka: "hilangkan selection nya yg berwarna biru") */
     border: 0;
     background: var(--surface);
-    /* bayangan lebih rapat & tipis supaya tidak saling menumpuk */
-    box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.18);
+    /* bayangan lebih rapat & tipis supaya tidak saling menumpuk;
+       21 Des: pakai token yang sama dengan kartu lain (halo keruh dihapus) */
+    box-shadow: var(--bayang-ponsel);
     -webkit-tap-highlight-color: transparent;
 
     /* Animasi sendiri, BUKAN lewat useMunculDaftar: `backwards` berarti
@@ -9207,7 +9217,7 @@ html {
   }
 
   :root[data-tema='gelap'] .kartu-kategori-pilih {
-    box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--bayang-ponsel);
   }
 
   /* stagger: maksimal 8 kartu per kelompok, sama seperti daftar item */
@@ -9283,8 +9293,11 @@ html {
     align-items: center;
     justify-content: center;
     margin-left: auto;
-    height: 34px;
-    padding: 0 14px;
+    /* 21 Des 2026: 40px, sejajar tombol kepala halaman tab */
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 700;
     border: none;
     border-radius: 999px;
     background: var(--aksen-latar);
@@ -9304,13 +9317,12 @@ html {
   .pon-kartu {
     margin-bottom: 12px;
     padding: 10px;
-    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026) */
+    /* tanpa garis tepi, diganti bayangan (Kaka, 19 Des 2026);
+       21 Des: bayangan dirapatkan supaya tidak terlihat seperti halo keruh */
     border: 1px solid transparent;
     border-radius: 16px;
     background: var(--surface);
-    box-shadow:
-      0 1px 2px color-mix(in srgb, #0b1220 7%, transparent),
-      0 8px 22px color-mix(in srgb, #0b1220 11%, transparent);
+    box-shadow: var(--bayang-ponsel);
   }
 
   /* panah kembali di lembar brankas baru: tanpa kotak */
@@ -9694,6 +9706,8 @@ html {
 @media (max-width: 700px) {
   .halaman .kartu {
     padding: 12px;
+    /* 21 Des 2026: bayangan rapat, bukan halo (lihat --bayang-ponsel) */
+    box-shadow: var(--bayang-ponsel);
   }
 
   .halaman .kartu h4 {
