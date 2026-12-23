@@ -1724,6 +1724,8 @@ select.input {
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
+  /* 23 Des 2026: digit sama lebar selama angka menghitung (tidak berkedip) */
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Monitor: 4 bento card penalti ---------- */

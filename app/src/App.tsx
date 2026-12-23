@@ -82,7 +82,7 @@ export default function App() {
   const animMonitor = useRef(true)
   if (layarSebelum.current !== layar) {
     if (layar === 'monitor') {
-      animMonitor.current = !['rincian', 'auth', 'hitam'].includes(
+      animMonitor.current = !['rincian', 'auth', 'hitam', 'sampah'].includes(
         layarSebelum.current,
       )
     }

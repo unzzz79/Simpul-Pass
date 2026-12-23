@@ -117,7 +117,18 @@ function Gauge({ nilai, aktif = true }: { nilai: number; aktif?: boolean }) {
         )
       }
       if (angka.current) {
-        angka.current.textContent = String(Math.round(v * 10) / 10)
+        /*
+         * 23 Des 2026 (Kaka: angka indikator "berkedip" saat ada desimal,
+         * mis. 53.3): dulu `Math.round(v*10)/10` membuat lebar teks melompat
+         * setiap kali desimalnya .0 ("53" <-> "53.1") di tengah angka
+         * yang di-center. Sekarang selalu satu desimal (`toFixed(1)`) +
+         * tabular-nums di CSS, lebar teks tetap; nilai akhir tetap ringkas
+         * (75, bukan 75.0).
+         */
+        angka.current.textContent =
+          v >= nilai - 0.001
+            ? String(Math.round(nilai * 10) / 10)
+            : v.toFixed(1)
       }
     }
     if (!aktif || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
