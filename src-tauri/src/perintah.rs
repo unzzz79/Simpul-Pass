@@ -1432,6 +1432,51 @@ pub fn kode_2fa(seed: String) -> Result<Kode2fa, String> {
     kode_inti(&seed)
 }
 
+/// Passkey (WebAuthn): buat kredensial ES256 baru dari permintaan situs.
+/// Mengembalikan JSON `vault_core::passkey::Passkey` — pemanggil (JS) menyimpannya
+/// di `Item.tambahan["passkey"]` di dalam vault yang sudah terenkripsi.
+#[tauri::command]
+pub fn passkey_buat(opsi: serde_json::Value) -> Result<String, String> {
+    let o = vault_core::passkey::OpsiBuat {
+        rp_id: opsi["rp_id"].as_str().unwrap_or("").to_string(),
+        rp_nama: opsi["rp_nama"].as_str().unwrap_or("").to_string(),
+        user_id: opsi["user_id"].as_str().unwrap_or("").to_string(),
+        nama_pengguna: opsi["nama_pengguna"].as_str().unwrap_or("").to_string(),
+        nama_tampil: opsi["nama_tampil"].as_str().unwrap_or("").to_string(),
+        cadangan: opsi["cadangan"].as_bool().unwrap_or(false),
+        hari: opsi["hari"].as_str().unwrap_or("").to_string(),
+    };
+    let pk = vault_core::passkey::buat(&o).map_err(|e| e.to_string())?;
+    serde_json::to_string(&pk).map_err(|e| e.to_string())
+}
+
+/// Passkey: jawaban pendaftaran (`webauthn.create`) untuk clientDataJSON yang
+/// diberikan pemanggil. Tidak mengubah kredensial.
+#[tauri::command]
+pub fn passkey_registrasi(passkey: String, client_data_json: String) -> Result<String, String> {
+    let pk: vault_core::passkey::Passkey =
+        serde_json::from_str(&passkey).map_err(|e| e.to_string())?;
+    vault_core::passkey::respons_registrasi(&pk, &client_data_json).map_err(|e| e.to_string())
+}
+
+/// Passkey: jawaban login (`webauthn.get`). Mengembalikan `{respons, passkey}`
+/// — `passkey` adalah JSON kredensial yang sudah naik signCount-nya, wajib
+/// disimpan balik oleh pemanggil.
+#[tauri::command]
+pub fn passkey_asersi(
+    passkey: String,
+    client_data_json: String,
+) -> Result<serde_json::Value, String> {
+    let mut pk: vault_core::passkey::Passkey =
+        serde_json::from_str(&passkey).map_err(|e| e.to_string())?;
+    let respons =
+        vault_core::passkey::respons_asersi(&mut pk, &client_data_json).map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
+        "respons": respons,
+        "passkey": serde_json::to_string(&pk).map_err(|e| e.to_string())?,
+    }))
+}
+
 /// Buka tautan http/https di peramban bawaan sistem.
 ///
 /// Sengaja hanya menerima http dan https: perintah ini dipanggil dari data

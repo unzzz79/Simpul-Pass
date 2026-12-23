@@ -28,6 +28,21 @@ export type Item = {
   ikon: string
 }
 
+export type Passkey = {
+  id: string
+  rp_id: string
+  rp_nama: string
+  user_id: string
+  nama_pengguna: string
+  nama_tampil: string
+  kunci_publik: string
+  kunci_privat: string
+  hitungan: number
+  dibuat: string
+  terakhir: string
+  cadangan: boolean
+}
+
 export type Status = {
   ada_file: boolean
   terbuka: boolean
@@ -337,4 +352,53 @@ export async function bacaLampiranKecil(id: string): Promise<string> {
 export async function hapusLampiran(itemId: string, id: string): Promise<void> {
   if (!DI_TAURI) return
   await invoke('hapus_lampiran', { itemId, id })
+}
+
+/* ---------- Passkey (WebAuthn) — 23 Des 2026 ---------- */
+
+/** Buat kredensial passkey ES256 baru; hasilnya JSON `Passkey` (simpan di vault). */
+export async function passkeyBuat(opsi: {
+  rp_id: string
+  rp_nama?: string
+  user_id?: string
+  nama_pengguna?: string
+  nama_tampil?: string
+  cadangan?: boolean
+  hari?: string
+}): Promise<Passkey> {
+  return JSON.parse(
+    await invoke<string>('passkey_buat', {
+      opsi: {
+        rp_id: opsi.rp_id,
+        rp_nama: opsi.rp_nama ?? '',
+        user_id: opsi.user_id ?? '',
+        nama_pengguna: opsi.nama_pengguna ?? '',
+        nama_tampil: opsi.nama_tampil ?? '',
+        cadangan: opsi.cadangan ?? false,
+        hari: opsi.hari ?? '',
+      },
+    }),
+  )
+}
+
+/** Jawaban pendaftaran (`webauthn.create`) siap dikirim ke situs. */
+export async function passkeyRegistrasi(
+  passkey: Passkey,
+  clientDataJSON: string,
+): Promise<string> {
+  return invoke<string>('passkey_registrasi', {
+    passkey: JSON.stringify(passkey),
+    clientDataJson: clientDataJSON,
+  })
+}
+
+/** Jawaban login (`webauthn.get`) + kredensial dengan signCount naik. */
+export async function passkeyAsersi(
+  passkey: Passkey,
+  clientDataJSON: string,
+): Promise<{ respons: string; passkey: string }> {
+  return invoke('passkey_asersi', {
+    passkey: JSON.stringify(passkey),
+    clientDataJson: clientDataJSON,
+  })
 }
