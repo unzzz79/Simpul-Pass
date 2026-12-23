@@ -185,7 +185,25 @@ export default function App() {
     teksYa: string
     bahaya?: boolean
     aksi: () => Promise<void>
+    /** dipanggil juga saat kartu ditutup tanpa menekan Ya */
+    onTutup?: () => void
   }>(null)
+
+  /** Tanya Ya/Tidak lewat kartu Konfirmasi; hasil true = pemakai setuju. */
+  const tanyaKonfirmasi = (judul: string, pesan: string, teksYa: string) =>
+    new Promise<boolean>((resolve) => {
+      setKonfirmasi({
+        judul,
+        pesan,
+        teksYa,
+        aksi: async () => {
+          resolve(true)
+        },
+        onTutup: () => {
+          resolve(false)
+        },
+      })
+    })
   const [modalBrankas, setModalBrankas] = useState<
     null | { mode: 'baru'; asal: 'item' | 'samping' } | { mode: 'ubah'; nama: string }
   >(null)
@@ -440,7 +458,8 @@ export default function App() {
       SimpulAutofill?: { atur: (s: string) => void; ambilSimpanan: () => string }
     }).SimpulAutofill
     if (!j) return
-    if (vault.gerbang !== 'buka') {
+    /* brankas terbuka = gerbang null; 'buka'/'buat' = layar kunci */
+    if (vault.gerbang !== null) {
       j.atur('[]')
       return
     }
@@ -462,7 +481,7 @@ export default function App() {
   const sibukAutofill = useRef(false)
   useEffect(() => {
     const j = (window as unknown as { SimpulAutofill?: { ambilSimpanan: () => string } }).SimpulAutofill
-    if (!j || vault.gerbang !== 'buka') return
+    if (!j || vault.gerbang !== null) return
     const periksa = () => {
       if (sibukAutofill.current) return
       try {
@@ -498,6 +517,178 @@ export default function App() {
     return () => window.clearInterval(jam)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vault.gerbang, brankasAktif])
+
+  /*
+   * Passkey Android (24 Des 2026): SIMPUL sebagai penyedia passkey.
+   * Kotlin (CredentialProviderService) meneruskan permintaan sistem ke sini;
+   * JS memegang brankas, Rust yang menandatangani (vault-core::passkey).
+   */
+  type PermintaanPasskey = {
+    mode: 'buat' | 'pakai'
+    requestJson: string
+    clientDataHash: string
+    origin: string
+    privileged: boolean
+    caller: string
+    credId: string
+  }
+  const [permintaanPk, setPermintaanPk] = useState<PermintaanPasskey | null>(null)
+  const pkProses = useRef(false)
+
+  /* Kirim daftar RINGKAS passkey ke layanan native selama brankas terbuka. */
+  useEffect(() => {
+    const j = (window as unknown as { SimpulPasskey?: { aturDaftar: (s: string) => void } })
+      .SimpulPasskey
+    if (!j || vault.gerbang !== null) return
+    const daftar: { id: string; rpId: string; rpNama: string; pengguna: string; tampil: string }[] = []
+    for (const i of vault.items) {
+      if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
+      try {
+        const pk = JSON.parse(i.tambahan.passkey) as jb.Passkey
+        daftar.push({
+          id: pk.id,
+          rpId: pk.rp_id,
+          rpNama: pk.rp_nama || pk.rp_id,
+          pengguna: pk.nama_pengguna || pk.nama_tampil || i.judul,
+          tampil: pk.nama_tampil || '',
+        })
+      } catch {
+        /* kredensial rusak: lewati */
+      }
+    }
+    j.aturDaftar(JSON.stringify(daftar))
+  }, [vault.gerbang, vault.items])
+
+  /* Dengar permintaan passkey dari native (window.__simpulPasskey). */
+  useEffect(() => {
+    const jemput = () => {
+      const j = (window as unknown as { SimpulPasskey?: { ambilPermintaan: () => string } })
+        .SimpulPasskey
+      if (!j) return
+      try {
+        const teks = j.ambilPermintaan()
+        if (!teks) return
+        setPermintaanPk(JSON.parse(teks) as PermintaanPasskey)
+      } catch {
+        /* jembatan belum siap */
+      }
+    }
+    ;(window as unknown as { __simpulPasskey?: () => void }).__simpulPasskey = jemput
+    /* jemput juga beberapa kali saat awal: WebView bisa memanggil sebelum React siap */
+    const jam = [0, 400, 1200].map((ms) => window.setTimeout(jemput, ms))
+    return () => {
+      for (const id of jam) window.clearTimeout(id)
+      delete (window as unknown as { __simpulPasskey?: () => void }).__simpulPasskey
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!permintaanPk || vault.gerbang !== null || pkProses.current) return
+    pkProses.current = true
+    const j = (window as unknown as {
+      SimpulPasskey?: { jawab: (s: string) => void; batal: () => void }
+    }).SimpulPasskey
+    const selesai = (ok: boolean) => {
+      pkProses.current = false
+      setPermintaanPk(null)
+      if (j && !ok) j.batal()
+    }
+    void (async () => {
+      try {
+        const p = permintaanPk
+        const q = JSON.parse(p.requestJson) as {
+          challenge: string
+          rp?: { id?: string; name?: string }
+          user?: { id?: string; name?: string; displayName?: string }
+          rpId?: string
+        }
+        if (p.mode === 'buat') {
+          const rp = q.rp ?? {}
+          const user = q.user ?? {}
+          if (!rp.id) throw new Error('permintaan passkey tanpa domain')
+          const setuju = await tanyaKonfirmasi(
+            t('passkey.judul.buat'),
+            t('passkey.pesan.buat', { s: rp.id, a: user.name || user.displayName || '' }),
+            t('passkey.tombol.simpan'),
+          )
+          if (!setuju) return selesai(false)
+          const cd = p.privileged
+            ? '{}'
+            : JSON.stringify({
+                type: 'webauthn.create',
+                challenge: q.challenge,
+                origin: p.origin,
+                androidPackageName: p.caller,
+              })
+          const pk = await jb.passkeyBuat({
+            rp_id: rp.id,
+            rp_nama: rp.name ?? '',
+            user_id: user.id ?? '',
+            nama_pengguna: user.name ?? '',
+            nama_tampil: user.displayName ?? '',
+            cadangan: false,
+            hari: new Date().toISOString().slice(0, 10),
+          })
+          const respons = await jb.passkeyRegistrasi(pk, cd)
+          const item: Item = {
+            ...jb.itemKosong('passkey', brankasAktif ?? ''),
+            judul: rp.name || rp.id,
+            email: user.name ?? '',
+            domain: [rp.id],
+            tambahan: { passkey: JSON.stringify(pk), pengguna: user.name ?? '' },
+          }
+          await vault.simpan(item)
+          j?.jawab(respons)
+          selesai(true)
+          kabar(t('passkey.kabar.buat', { s: rp.id }), 'aman')
+        } else {
+          const rpId = q.rpId ?? ''
+          let item: Item | undefined
+          let pk: jb.Passkey | undefined
+          for (const i of vault.items) {
+            if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
+            try {
+              const x = JSON.parse(i.tambahan.passkey) as jb.Passkey
+              if ((p.credId && x.id === p.credId) || (!p.credId && x.rp_id === rpId)) {
+                item = i
+                pk = x
+                break
+              }
+            } catch {
+              /* lewati */
+            }
+          }
+          if (!item || !pk) throw new Error('passkey tidak ditemukan')
+          const setuju = await tanyaKonfirmasi(
+            t('passkey.judul.pakai'),
+            t('passkey.pesan.pakai', {
+              s: pk.rp_nama || pk.rp_id,
+              a: pk.nama_pengguna || pk.nama_tampil || item.judul,
+            }),
+            t('passkey.tombol.masuk'),
+          )
+          if (!setuju) return selesai(false)
+          const cd = p.privileged
+            ? '{}'
+            : JSON.stringify({
+                type: 'webauthn.get',
+                challenge: q.challenge,
+                origin: p.origin,
+                androidPackageName: p.caller,
+              })
+          const hasil = await jb.passkeyAsersi(pk, cd, p.privileged ? p.clientDataHash : undefined)
+          const baru = JSON.parse(hasil.passkey) as jb.Passkey
+          await vault.simpan({ ...item, tambahan: { ...item.tambahan, passkey: JSON.stringify(baru) } })
+          j?.jawab(hasil.respons)
+          selesai(true)
+        }
+      } catch (e) {
+        kabar(jb.pesanError(e), 'bahaya')
+        selesai(false)
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [permintaanPk, vault.gerbang])
 
   const buang = (item: Item) => {
     setKonfirmasi({
@@ -1294,7 +1485,11 @@ export default function App() {
           teksYa={konfirmasi.teksYa}
           bahaya={konfirmasi.bahaya}
           onYa={konfirmasi.aksi}
-          onTutup={() => setKonfirmasi(null)}
+          onTutup={() => {
+            const f = konfirmasi.onTutup
+            setKonfirmasi(null)
+            f?.()
+          }}
         />
       )}
 

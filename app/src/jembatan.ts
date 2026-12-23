@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { t } from './lib/bahasa'
+import { asersiDemo, buatDemo, registrasiDemo } from './lib/passkeyDemo'
 
 export type Item = {
   id: string
@@ -366,6 +367,7 @@ export async function passkeyBuat(opsi: {
   cadangan?: boolean
   hari?: string
 }): Promise<Passkey> {
+  if (!DI_TAURI) return buatDemo(opsi)
   return JSON.parse(
     await invoke<string>('passkey_buat', {
       opsi: {
@@ -386,6 +388,7 @@ export async function passkeyRegistrasi(
   passkey: Passkey,
   clientDataJSON: string,
 ): Promise<string> {
+  if (!DI_TAURI) return registrasiDemo(passkey, clientDataJSON)
   return invoke<string>('passkey_registrasi', {
     passkey: JSON.stringify(passkey),
     clientDataJson: clientDataJSON,
@@ -396,9 +399,12 @@ export async function passkeyRegistrasi(
 export async function passkeyAsersi(
   passkey: Passkey,
   clientDataJSON: string,
+  clientDataHash?: string,
 ): Promise<{ respons: string; passkey: string }> {
+  if (!DI_TAURI) return asersiDemo(passkey, clientDataJSON, clientDataHash)
   return invoke('passkey_asersi', {
     passkey: JSON.stringify(passkey),
     clientDataJson: clientDataJSON,
+    clientDataHash: clientDataHash ?? null,
   })
 }

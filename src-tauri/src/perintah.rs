@@ -1466,11 +1466,19 @@ pub fn passkey_registrasi(passkey: String, client_data_json: String) -> Result<S
 pub fn passkey_asersi(
     passkey: String,
     client_data_json: String,
+    client_data_hash: Option<String>,
 ) -> Result<serde_json::Value, String> {
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD as B64, Engine};
     let mut pk: vault_core::passkey::Passkey =
         serde_json::from_str(&passkey).map_err(|e| e.to_string())?;
-    let respons =
-        vault_core::passkey::respons_asersi(&mut pk, &client_data_json).map_err(|e| e.to_string())?;
+    let hash = match client_data_hash.as_deref() {
+        Some(h) if !h.is_empty() => {
+            Some(B64.decode(h).map_err(|_| "clientDataHash bukan base64url".to_string())?)
+        }
+        _ => None,
+    };
+    let respons = vault_core::passkey::respons_asersi_hash(&mut pk, &client_data_json, hash.as_deref())
+        .map_err(|e| e.to_string())?;
     Ok(serde_json::json!({
         "respons": respons,
         "passkey": serde_json::to_string(&pk).map_err(|e| e.to_string())?,

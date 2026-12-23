@@ -9,6 +9,10 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
+import androidx.credentials.CreatePublicKeyCredentialRequest
+import androidx.credentials.GetPublicKeyCredentialOption
+import androidx.credentials.provider.CallingAppInfo
+import androidx.credentials.provider.PendingIntentHandler
 
 /**
  * Jembatan tema aplikasi -> warna ikon bilah sistem Android.
@@ -218,6 +222,107 @@ class MainActivity : TauriActivity() {
   private var simpulWebView: WebView? = null
   private var backTerpasang = false
 
+  /* ---------------- Passkey (WebAuthn) — 23 Des 2026 ---------------- */
+
+  /** Daftar aplikasi istimewa (peramban) untuk CallingAppInfo.getOrigin. */
+  private fun allowlistJson(): String {
+    SimpulKredensialAllowlist.teks?.let { return it }
+    val teks = try {
+      resources.openRawResource(R.raw.privileged_apps).bufferedReader().use { it.readText() }
+    } catch (_: Throwable) {
+      ""
+    }
+    SimpulKredensialAllowlist.teks = teks
+    return teks
+  }
+
+  /**
+   * Origin untuk pemanggil istimewa (peramban). null = bukan pemanggil
+   * istimewa (aplikasi biasa, atau pemanggil asing yang menyetel origin).
+   */
+  private fun originIstimewa(info: CallingAppInfo): String? {
+    return try {
+      val o = info.getOrigin(allowlistJson())
+      if (o.isNullOrEmpty()) null else o
+    } catch (_: Throwable) {
+      null
+    }
+  }
+
+  /** Origin aplikasi Android: android:apk-key-hash:<base64url SHA-256 sertifikat>. */
+  private fun originAndroid(info: CallingAppInfo): String {
+    return try {
+      if (android.os.Build.VERSION.SDK_INT >= 28) {
+        val sig = info.signingInfo.apkContentsSigners.firstOrNull()?.toByteArray()
+        if (sig != null) {
+          val hash = java.security.MessageDigest.getInstance("SHA-256").digest(sig)
+          val b64 = android.util.Base64.encodeToString(
+            hash,
+            android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING or android.util.Base64.URL_SAFE
+          )
+          return "android:apk-key-hash:$b64"
+        }
+      }
+      ""
+    } catch (_: Throwable) {
+      ""
+    }
+  }
+
+  /** Terima permintaan passkey dari sistem (buat kunci baru / login). */
+  private fun tanganiPasskey(intent: Intent?) {
+    if (intent == null) return
+    try {
+      val buat = PendingIntentHandler.retrieveProviderCreateCredentialRequest(intent)
+      if (buat != null) {
+        val r = buat.callingRequest as? CreatePublicKeyCredentialRequest
+        if (r != null) {
+          val info = buat.callingAppInfo
+          val asal = originIstimewa(info) ?: originAndroid(info)
+          SimpulPasskeyStore.titip(
+            "buat", r.requestJson, r.clientDataHash,
+            asal, info.packageName, "", null,
+          )
+          panggilJsPasskey()
+        }
+        return
+      }
+      val pakai = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent)
+      if (pakai != null) {
+        val opsi = pakai.credentialOptions
+          .firstOrNull { it is GetPublicKeyCredentialOption } as? GetPublicKeyCredentialOption
+        if (opsi != null) {
+          val info = pakai.callingAppInfo
+          val asal = originIstimewa(info) ?: originAndroid(info)
+          SimpulPasskeyStore.titip(
+            "pakai", opsi.requestJson, opsi.clientDataHash,
+            asal, info.packageName,
+            intent.getStringExtra("simpul_passkey_cred") ?: "", pakai,
+          )
+          panggilJsPasskey()
+        }
+      }
+    } catch (_: Throwable) {
+      /* bukan permintaan passkey atau gagal dibaca */
+    }
+  }
+
+  private fun panggilJsPasskey() {
+    val w = simpulWebView ?: return
+    w.post {
+      w.evaluateJavascript(
+        "(function(){try{window.__simpulPasskey && window.__simpulPasskey();}catch(e){}})()",
+        null,
+      )
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    tanganiPasskey(intent)
+  }
+
   /**
    * Tombol BACK Android: minta JS menutup lapisan yang terbuka lebih dulu.
    *
@@ -259,6 +364,7 @@ class MainActivity : TauriActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     pasangTombolBack()
+    tanganiPasskey(intent)
 
     /*
      * Area bilah navigasi sistem (strip di paling bawah, tempat tombol
@@ -297,6 +403,7 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(JembatanSidikJari(this, webView), "SimpulSidikJari")
     webView.addJavascriptInterface(JembatanGuncang(this), "SimpulGuncang")
     webView.addJavascriptInterface(JembatanAutofill(), "SimpulAutofill")
+    webView.addJavascriptInterface(JembatanPasskey(this), "SimpulPasskey")
     webView.addJavascriptInterface(JembatanCadangan(this), "SimpulCadangan")
   }
 }

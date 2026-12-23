@@ -256,14 +256,38 @@ pub fn respons_registrasi(k: &Passkey, client_data_json: &str) -> Result<String>
 }
 
 /// Jawaban login WebAuthn (`webauthn.get`). Menambah `hitungan` (signCount).
+///
+/// `client_data_hash`: untuk pemanggil istimewa (peramban lewat Android
+/// Credential Manager) yang sudah mengirim SHA-256(clientDataJSON) sendiri —
+/// tanda tangan memakai hash itu, bukan menghitung ulang dari `client_data_json`.
+/// `client_data_json` lalu hanya diisi placeholder oleh pemanggil.
 pub fn respons_asersi(k: &mut Passkey, client_data_json: &str) -> Result<String> {
+    respons_asersi_hash(k, client_data_json, None)
+}
+
+/// Sama seperti `respons_asersi`, tetapi hash clientDataJSON bisa diberikan
+/// langsung (32 byte).
+pub fn respons_asersi_hash(
+    k: &mut Passkey,
+    client_data_json: &str,
+    client_data_hash: Option<&[u8]>,
+) -> Result<String> {
     let baru = k.hitungan.wrapping_add(1);
     k.hitungan = baru;
     let auth = auth_data(k, bendera(k, false), baru);
     let signing = signing_dari(k)?;
-    // tanda tangan = ECDSA-SHA256 atas authenticatorData || SHA-256(clientDataJSON)
+    let hash: [u8; 32] = match client_data_hash {
+        Some(h) if h.len() == 32 => {
+            let mut a = [0u8; 32];
+            a.copy_from_slice(h);
+            a
+        }
+        Some(_) => return Err(VaultError::Corrupt("clientDataHash harus 32 byte".into())),
+        None => sha256(client_data_json.as_bytes()),
+    };
+    // tanda tangan = ECDSA-SHA256 atas authenticatorData || hash(clientDataJSON)
     let mut pesan = auth.clone();
-    pesan.extend_from_slice(&sha256(client_data_json.as_bytes()));
+    pesan.extend_from_slice(&hash);
     let sig: Signature = signing.sign(&pesan);
     let der = sig.to_der();
 
