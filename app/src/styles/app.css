@@ -1740,6 +1740,10 @@ select.input {
   gap: 9px;
   padding: 14px;
   min-width: 0;
+  /* 22 Des 2026: .kartu punya margin-bottom 12px; di dalam grid margin itu
+     ikut menambah jarak sehingga baris bento terukur 24px (12 gap + 12
+     margin), bukan 12. Di-nol-kan supaya jarak baris = jarak kolom = 12px. */
+  margin-bottom: 0;
 }
 
 .bento-klik {
