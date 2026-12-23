@@ -41,6 +41,7 @@ export function KepalaPonsel({
   onBalikUrut,
   pilihMode,
   onMasukPilih,
+  kanan,
 }: {
   jumlah: number
   judul: string
@@ -73,6 +74,8 @@ export function KepalaPonsel({
   onBalikUrut: () => void
   pilihMode: boolean
   onMasukPilih: () => void
+  /** widget opsional di kanan kepala (mis. lingkaran hitung mundur 2FA) */
+  kanan?: React.ReactNode
 }) {
   const halaman = judulHalaman !== null
 
@@ -134,6 +137,8 @@ export function KepalaPonsel({
           </span>
         </span>
       </div>
+
+      {kanan && <span className="pon-kepala-kanan">{kanan}</span>}
 
       {/* satu tombol menu menggantikan tombol tema + gembok (18 Des 2026) */}
       {!onKembali && (

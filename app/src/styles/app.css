@@ -1846,7 +1846,9 @@ select.input {
 
   .bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    /* 22 Des 2026 (Kaka): jarak baris = jarak kartu lain (12px) supaya
+       2FA <-> Sandi sama sama dengan Indikator <-> 2FA */
+    gap: 12px;
   }
 
   .bento {
@@ -10590,41 +10592,31 @@ html {
 }
 
 .auth-kode {
-  font-size: 18px;
+  /* 22 Des 2026 (Kaka): kode dibungkus pil biru transparan aksen; sepuluh
+     detik terakhir teksnya merah. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--aksen) 12%, transparent);
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
-  color: var(--teks);
+  color: var(--aksen);
   line-height: 1.1;
+}
+
+.auth-kode.merah {
+  color: var(--bahaya);
 }
 
 .auth-kode.auth-galat {
   font-size: 12px;
   font-weight: 500;
   color: var(--bahaya);
-}
-
-.auth-bar {
-  display: block;
-  width: 60px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.auth-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #60a5fa, #3b82f6, #1d4ed8);
-  transition: width 1s linear;
-}
-
-.auth-sisa {
-  font-size: 11px;
-  color: var(--teks-3);
-  font-variant-numeric: tabular-nums;
 }
 
 .auth-kosong {
@@ -10640,6 +10632,12 @@ html {
 .auth-kosong p {
   margin: 0;
   font-size: 14px;
+}
+
+/* halaman Dikecualikan dari Monitor: tanpa garis pembatas antar baris
+   (Kaka, 22 Des 2026) */
+.daftar-auth > .hitam-baris + .hitam-baris {
+  border-top: 0;
 }
 
 .hitam-baris {
@@ -10664,8 +10662,10 @@ html {
   }
 
   .monitor-menu {
-    gap: 8px;
-    margin-top: 12px;
+    /* 22 Des 2026 (Kaka): 2FA -> daftar hitam rapat (6px), tetapi dari
+       kartu Sandi sama ke menu tetap agak berjarak (18px) */
+    gap: 6px;
+    margin-top: 18px;
   }
 
   .monitor-menu-baris {
@@ -10675,4 +10675,39 @@ html {
   .auth-kode {
     font-size: 19px;
   }
+}
+
+/* ---------- Lingkaran hitung mundur 2FA (22 Des 2026) ---------- */
+
+.lingkar-hitung {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--aksen);
+}
+
+.lingkar-hitung.merah {
+  color: var(--bahaya);
+}
+
+.lingkar-hitung svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.lingkar-angka {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: currentColor;
+}
+
+.pon-kepala-kanan {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  flex: none;
 }

@@ -3,20 +3,22 @@ import { salin } from '../lib/klip'
 import type { Item } from '../hook/useVault'
 import { useTotp } from '../hook/useTotp'
 import { Ikon, IKON } from './Ikon'
+import { LingkarHitung } from './LingkarHitung'
 import { Tile } from './Tile'
 
 /**
- * Halaman 2FA Authenticator di Monitor (Kaka, 22 Des 2026).
+ * Halaman 2FA Authenticator di Monitor (Kaka, 22 Des 2026, dirapikan lagi).
  *
- * Daftar akun login yang punya seed TOTP: thumbnail, judul, email, kode 6
- * angka, dan bar hitung mundur 30 detik. Mengetuk baris menyalin kodenya.
- * Tiap baris punya `useTotp` sendiri supaya penggantian kode tiap detik hanya
- * merender baris itu, bukan seluruh halaman.
+ * Daftar akun login yang punya seed TOTP: thumbnail, judul, email, dan kode
+ * 6 angka dalam pil biru transparan. Hitung mundur tidak lagi di tiap baris —
+ * satu lingkaran di header (pojok kanan atas) dengan angka di tengahnya.
+ * Sepuluh detik terakhir teks kode berubah merah. Mengetuk baris menyalin
+ * kodenya.
  */
 function BarisAuth({ item }: { item: Item }) {
   const { kode, sisa, galat } = useTotp(item.totp)
   const teks = kode ? kode.replace(/^(\d{3})(\d{3})$/, '$1 $2') : '••• •••'
-  const persen = Math.max(0, Math.min(100, (sisa / 30) * 100))
+  const merah = !!kode && sisa <= 10
 
   return (
     <button
@@ -33,17 +35,13 @@ function BarisAuth({ item }: { item: Item }) {
         <span className="rinci-meta">{item.email || item.brankas}</span>
       </span>
       <span className="auth-kanan">
-        <span className={galat ? 'auth-kode auth-galat' : 'auth-kode'}>{teks}</span>
-        {galat ? (
-          <span className="auth-sisa">{t('auth.galat')}</span>
-        ) : (
-          <>
-            <span className="auth-bar" aria-hidden="true">
-              <span style={{ width: `${persen}%` }} />
-            </span>
-            <span className="auth-sisa">{sisa} dtk</span>
-          </>
-        )}
+        <span
+          className={
+            'auth-kode' + (galat ? ' auth-galat' : '') + (merah ? ' merah' : '')
+          }
+        >
+          {teks}
+        </span>
       </span>
     </button>
   )
@@ -77,6 +75,7 @@ export function Auth2FA({
             </p>
           </div>
         </div>
+        <LingkarHitung ukuran={44} />
       </div>
 
       {daftar.length === 0 ? (

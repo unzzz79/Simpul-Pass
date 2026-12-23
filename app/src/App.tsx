@@ -35,6 +35,7 @@ import { KanvasNode } from './komponen/KanvasNode'
 import { Monitor, hitungMonitor } from './komponen/Monitor'
 import { Auth2FA } from './komponen/Auth2FA'
 import { Dikecualikan } from './komponen/Dikecualikan'
+import { LingkarHitung } from './komponen/LingkarHitung'
 import { RincianRisiko, type JenisRisiko } from './komponen/RincianRisiko'
 import { useSempit } from './hook/useSempit'
 import { PulihkanCadangan } from './komponen/PulihkanCadangan'
@@ -73,6 +74,8 @@ export default function App() {
   const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /* Sampah dibuka dari menu Monitor: back kembali ke Monitor, bukan Brankas */
+  const [sampahDariMonitor, setSampahDariMonitor] = useState(false)
   /* tata letak ponsel: detail bisa dibuka dari Monitor/Rincian tanpa pindah layar */
   const sempit = useSempit()
   /* kartu risiko yang dibuka di halaman rincian (Monitor > kartu) */
@@ -241,9 +244,13 @@ export default function App() {
     /* rincian dibuka dari Monitor, jadi back kembali ke Monitor dulu */
     onTutup: () =>
       setLayar(
-        layar === 'rincian' || layar === 'auth' || layar === 'hitam'
-          ? 'monitor'
-          : 'brankas',
+        layar === 'sampah'
+          ? sampahDariMonitor
+            ? 'monitor'
+            : 'brankas'
+          : layar === 'rincian' || layar === 'auth' || layar === 'hitam'
+            ? 'monitor'
+            : 'brankas',
       ),
   })
 
@@ -791,6 +798,7 @@ export default function App() {
         onSaring={setSaring}
         urutNaik={urutNaik}
         onBalikUrut={() => setUrutNaik((v) => !v)}
+        kanan={layar === 'auth' ? <LingkarHitung /> : undefined}
         pilihMode={pilihMode}
         onMasukPilih={() => {
           setPilihMode(true)
@@ -878,7 +886,7 @@ export default function App() {
                 <span className="ikon-kat"><Ikon ikon={IKON.monitor} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.monitor')}</span></span>
               </button>
-              <button className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')} onClick={() => setLayar('sampah')}>
+              <button className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')} onClick={() => { setSampahDariMonitor(false); setLayar('sampah') }}>
                 <span className="ikon-kat"><Ikon ikon={IKON.sampah} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.sampah')}</span></span>
               </button>
@@ -928,7 +936,10 @@ export default function App() {
           onKunci={() => void vault.kunci()}
           onTema={balikTema}
           onMonitor={() => setLayar('monitor')}
-          onSampah={() => setLayar('sampah')}
+          onSampah={() => {
+            setSampahDariMonitor(false)
+            setLayar('sampah')
+          }}
           jumlahSampah={vault.sampah.length}
           onSetelan={() => setLayar('setelan')}
         />
@@ -984,6 +995,11 @@ export default function App() {
               }}
               onAuthenticator={() => setLayar('auth')}
               onDikecualikan={() => setLayar('hitam')}
+              onSampah={() => {
+                setSampahDariMonitor(true)
+                setLayar('sampah')
+              }}
+              jumlahSampah={vault.sampah.length}
             />
           </div>
         )}
@@ -1018,7 +1034,9 @@ export default function App() {
         {layar === 'sampah' && (
           <div className="kolom-penuh">
             <Sampah
-            onKembali={() => setLayar('brankas')}
+            onKembali={() =>
+              setLayar(sampahDariMonitor ? 'monitor' : 'brankas')
+            }
             isi={vault.sampah}
             onPulihkan={vault.pulihkan}
             onHapusPermanen={vault.hapusPermanen}

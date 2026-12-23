@@ -687,6 +687,8 @@ const TEKS: Record<string, Empat> = {
   'monitor.menu.auth.ket': ['{n} akun dengan seed TOTP', '{n} accounts with a TOTP seed', 'TOTP シードのあるアカウント {n} 件', '{n} 个已设置 TOTP 的账号'],
   'monitor.menu.hitam': ['Dikecualikan dari Monitor', 'Excluded from Monitor', 'モニターから除外', '已排除监控'],
   'monitor.menu.hitam.ket': ['{n} akun tidak ikut penilaian', '{n} accounts excluded from scoring', '評価対象外のアカウント {n} 件', '{n} 个账号不参与评分'],
+  'monitor.menu.sampah': ['Sampah', 'Trash', 'ゴミ箱', '回收站'],
+  'monitor.menu.sampah.ket': ['{n} item terhapus', '{n} deleted items', '削除済みアイテム {n} 件', '{n} 个已删除项目'],
   'auth.judul': ['2FA Authenticator', '2FA Authenticator', '2FA 認証', '2FA 验证器'],
   'auth.sub': ['{n} akun', '{n} accounts', 'アカウント {n} 件', '{n} 个账号'],
   'auth.ket': ['Ketuk akun untuk menyalin kodenya. Kode berganti tiap 30 detik.', 'Tap an account to copy its code. Codes refresh every 30 seconds.', 'アカウントをタップするとコードをコピーします。コードは30秒ごとに更新されます。', '点按账号即可复制验证码。验证码每 30 秒更新一次。'],

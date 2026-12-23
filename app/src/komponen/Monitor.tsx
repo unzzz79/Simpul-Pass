@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -15,7 +15,18 @@ type Props = {
   onAuthenticator: () => void
   /** buka halaman daftar akun yang dikecualikan (blacklist) */
   onDikecualikan: () => void
+  /** buka halaman Sampah (Kaka, 22 Des 2026) */
+  onSampah: () => void
+  jumlahSampah: number
 }
+
+/*
+ * Animasi hitung (skor & bento) hanya dijalankan SEKALI saat Monitor pertama
+ * dibuka. Kembali dari halaman lain (rincian/auth/hitam) dulu memutar ulang
+ * dari 0 sehingga skor terlihat berkedip (Kaka, 22 Des 2026: "score poin
+ * monitor sempat nge glitch kedip kedip").
+ */
+let monitorPernahDihitung = false
 
 export function hariSejak(iso: string): number {
   const bagian = iso.split('-').map(Number)
@@ -73,10 +84,10 @@ export function hitungMonitor(items: Item[]) {
  * (Kaka, 22 Des 2026: skor & angka kartu Monitor beranimasi saat tab dipilih).
  * Kurva ease-out kubik, 900ms, lewat requestAnimationFrame.
  */
-function useAngka(target: number, durasi = 900): number {
-  const [n, setN] = useState(0)
+function useAngka(target: number, durasi = 900, aktif = true): number {
+  const [n, setN] = useState(() => (aktif ? 0 : target))
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (!aktif || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setN(target)
       return
     }
@@ -90,7 +101,7 @@ function useAngka(target: number, durasi = 900): number {
     }
     raf = requestAnimationFrame(langkah)
     return () => cancelAnimationFrame(raf)
-  }, [target, durasi])
+  }, [target, durasi, aktif])
   return n
 }
 
@@ -111,9 +122,9 @@ function sebutanSkor(skor: number): string {
  * celah di tengah bawah (rotate 135°), latar abu-abu, isi gradasi biru,
  * ujung bulat, tanpa titik penanda. Nilai di tengah, tanpa /100.
  */
-function Gauge({ nilai }: { nilai: number }) {
+function Gauge({ nilai, aktif = true }: { nilai: number; aktif?: boolean }) {
   /* busur mengisi & angka menghitung (22 Des 2026) */
-  const n = useAngka(nilai, 900)
+  const n = useAngka(nilai, 900, aktif)
   const aman = Math.max(0, Math.min(100, n))
   return (
     <div className="skor-gauge">
@@ -169,16 +180,18 @@ function BentoKartu({
   total,
   ikon,
   onBuka,
+  aktif = true,
 }: {
   judul: string
   jumlah: number
   total: number
   ikon: (typeof IKON)[keyof typeof IKON]
   onBuka: () => void
+  aktif?: boolean
 }) {
   /* satu sumber animasi: bar mengikuti angka yang sama supaya sampai
      bersamaan (Kaka, 22 Des 2026: "count sama bar progres ga seirama"). */
-  const angka = useAngka(jumlah, 900)
+  const angka = useAngka(jumlah, 900, aktif)
   const persen = total > 0 ? (angka / total) * 100 : 0
   return (
     <div
@@ -225,8 +238,15 @@ export function Monitor({
   onRincian,
   onAuthenticator,
   onDikecualikan,
+  onSampah,
+  jumlahSampah,
 }: Props) {
   const m = useMemo(() => hitungMonitor(items), [items])
+  /* animasi hanya sekali per sesi (lihat monitorPernahDihitung) */
+  const anim = useRef(!monitorPernahDihitung)
+  useEffect(() => {
+    monitorPernahDihitung = true
+  }, [])
   const jumlahTotp = useMemo(
     () => items.filter((i) => i.kategori === 'login' && !!i.totp).length,
     [items],
@@ -264,7 +284,7 @@ export function Monitor({
           <p className="skor-ket">{t('monitor.penjelasan')}</p>
         <p className="skor-petunjuk">{t('monitor.petunjuk')}</p>
         </div>
-        <Gauge nilai={m.skor} />
+        <Gauge nilai={m.skor} aktif={anim.current} />
       </div>
 
       <div className="bento-grid">
@@ -281,6 +301,7 @@ export function Monitor({
             jumlah={k.jumlah}
             total={m.total}
             ikon={k.ikon}
+            aktif={anim.current}
             onBuka={() => onRincian(k.kunci)}
           />
         ))}
@@ -329,6 +350,29 @@ export function Monitor({
             <span className="monitor-menu-judul">{t('monitor.menu.hitam')}</span>
             <span className="monitor-menu-ket">
               {t('monitor.menu.hitam.ket', { n: jumlahHitam })}
+            </span>
+          </span>
+          <Ikon ikon={IKON.panah} size={16} />
+        </button>
+
+        <button
+          className="kartu monitor-menu-baris"
+          type="button"
+          onClick={onSampah}
+        >
+          <span
+            className="bento-ikon"
+            style={{
+              color: 'var(--aksen)',
+              background: 'color-mix(in srgb, var(--aksen) 12%, transparent)',
+            }}
+          >
+            <Ikon ikon={IKON.sampah} size={16} />
+          </span>
+          <span className="monitor-menu-teks">
+            <span className="monitor-menu-judul">{t('monitor.menu.sampah')}</span>
+            <span className="monitor-menu-ket">
+              {t('monitor.menu.sampah.ket', { n: jumlahSampah })}
             </span>
           </span>
           <Ikon ikon={IKON.panah} size={16} />
