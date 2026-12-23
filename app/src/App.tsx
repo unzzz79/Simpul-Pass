@@ -784,8 +784,41 @@ export default function App() {
         judulHalaman={judulHalaman}
         subHalaman={subHalaman}
         onKembali={
-          layar === 'rincian' || layar === 'auth' || layar === 'hitam'
-            ? () => setLayar('monitor')
+          layar === 'sampah'
+            ? () => setLayar(sampahDariMonitor ? 'monitor' : 'brankas')
+            : layar === 'rincian' || layar === 'auth' || layar === 'hitam'
+              ? () => setLayar('monitor')
+              : undefined
+        }
+        tampilMenu={layar === 'sampah'}
+        sampah={
+          layar === 'sampah'
+            ? {
+                ada: vault.sampah.length > 0,
+                onPulihSemua: () =>
+                  setKonfirmasi({
+                    judul: t('sampah.pulih.semua.judul'),
+                    pesan: t('sampah.pulih.semua.pesan', {
+                      n: vault.sampah.length,
+                    }),
+                    teksYa: t('sampah.pulih.semua'),
+                    aksi: async () => {
+                      for (const s of vault.sampah) await vault.pulihkan(s.item.id)
+                    },
+                  }),
+                onHapusSemua: () =>
+                  setKonfirmasi({
+                    judul: t('sampah.hapus.semua.judul'),
+                    pesan: t('sampah.hapus.semua.pesan', {
+                      n: vault.sampah.length,
+                    }),
+                    teksYa: t('sampah.hapus.semua'),
+                    bahaya: true,
+                    aksi: async () => {
+                      await vault.kosongkanSampah()
+                    },
+                  }),
+              }
             : undefined
         }
         onBrankas={() => setLembarBrankas(true)}

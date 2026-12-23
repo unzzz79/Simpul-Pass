@@ -844,6 +844,22 @@ const TEKS: Record<string, Empat> = {
   'sampah.dibuang': ['Dibuang', 'Deleted', '削除日', '删除于'],
   'sampah.kosongkan': ['Kosongkan sampah', 'Empty trash', 'ゴミ箱を空にする', '清空回收站'],
   'sampah.pulihkan': ['Pulihkan', 'Restore', '復元', '恢复'],
+  'sampah.pulih.semua': ['Pulihkan semua', 'Restore all', 'すべて復元', '全部恢复'],
+  'sampah.hapus.semua': ['Hapus semua', 'Delete all', 'すべて削除', '全部删除'],
+  'sampah.pulih.semua.judul': ['Pulihkan semua item?', 'Restore all items?', 'すべての項目を復元しますか？', '恢复所有项目？'],
+  'sampah.pulih.semua.pesan': [
+    '{n} item akan dikembalikan ke brankas asalnya.',
+    '{n} items will be returned to their original vaults.',
+    '{n} 件を元の保管庫に戻します。',
+    '{n} 个项目将返回原来的保险库。',
+  ],
+  'sampah.hapus.semua.judul': ['Hapus semua item?', 'Delete all items?', 'すべての項目を削除しますか？', '删除所有项目？'],
+  'sampah.hapus.semua.pesan': [
+    '{n} item akan dihapus permanen. Tidak bisa dibatalkan.',
+    '{n} items will be deleted permanently. This cannot be undone.',
+    '{n} 件を完全に削除します。取り消せません。',
+    '{n} 个项目将被永久删除，无法撤销。',
+  ],
   'sampah.hapus.permanen': ['Hapus permanen', 'Delete permanently', '完全に削除', '永久删除'],
   'sampah.kosongkan.judul': ['Kosongkan Sampah?', 'Empty the Trash?', 'ゴミ箱を空にしますか？', '清空回收站？'],
   'sampah.kosongkan.pesan': [

@@ -42,6 +42,8 @@ export function KepalaPonsel({
   pilihMode,
   onMasukPilih,
   kanan,
+  tampilMenu,
+  sampah,
 }: {
   jumlah: number
   judul: string
@@ -76,6 +78,14 @@ export function KepalaPonsel({
   onMasukPilih: () => void
   /** widget opsional di kanan kepala (mis. lingkaran hitung mundur 2FA) */
   kanan?: React.ReactNode
+  /** paksa menu titik tiga tetap tampil walau ada panah kembali (Sampah) */
+  tampilMenu?: boolean
+  /** aksi halaman Sampah untuk menu titik tiga */
+  sampah?: {
+    ada: boolean
+    onPulihSemua: () => void
+    onHapusSemua: () => void
+  }
 }) {
   const halaman = judulHalaman !== null
 
@@ -141,7 +151,7 @@ export function KepalaPonsel({
       {kanan && <span className="pon-kepala-kanan">{kanan}</span>}
 
       {/* satu tombol menu menggantikan tombol tema + gembok (18 Des 2026) */}
-      {!onKembali && (
+      {(tampilMenu ?? !onKembali) && (
       <MenuKepala
         tema={tema}
         onTema={onTema}
@@ -154,6 +164,7 @@ export function KepalaPonsel({
         urutNaik={urutNaik}
         onBalikUrut={onBalikUrut}
         onMasukPilih={onMasukPilih}
+        sampah={sampah}
       />
       )}
 

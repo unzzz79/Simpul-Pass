@@ -10720,3 +10720,12 @@ html {
   margin-left: auto;
   flex: none;
 }
+
+/* ---------- ponsel: Sampah (22 Des 2026) ---------- */
+@media (max-width: 700px) {
+  /* tanggal "Dibuang ..." dihapus di ponsel (Kaka, 22 Des 2026) */
+  .sampah-dibuang,
+  .sampah-titik {
+    display: none;
+  }
+}

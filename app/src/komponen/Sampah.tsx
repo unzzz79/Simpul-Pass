@@ -4,6 +4,7 @@ import type { ItemSampah } from '../jembatan'
 import { tanggalIndo } from '../lib/format'
 import { Ikon, IKON } from './Ikon'
 import { Tile } from './Tile'
+import { useSempit } from '../hook/useSempit'
 
 type Props = {
   isi: ItemSampah[]
@@ -17,6 +18,8 @@ type Props = {
 /** Layar Sampah: item yang dibuang masih bisa diambil kembali. */
 export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan, onKembali }: Props) {
   const [sibuk, setSibuk] = useState('')
+  /* ponsel: pulihkan jadi ikon saja seperti tombol hapus (Kaka, 22 Des 2026) */
+  const sempit = useSempit()
 
   const jalankan = async (id: string, aksi: (id: string) => Promise<void>) => {
     setSibuk(id)
@@ -71,22 +74,36 @@ export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan, onKembal
                 <div className="sampah-judul">{s.item.judul || t('brankas.tanpa.nama')}</div>
                 <div className="sampah-meta">
                   <span>{s.item.email || s.item.domain[0] || t('detail.tidak.ada')}</span>
+                  {/* tanggal dibuang disembunyikan di ponsel (Kaka, 22 Des 2026) */}
                   <span className="sampah-titik">·</span>
-                  <span>
+                  <span className="sampah-dibuang">
                     {t('sampah.dibuang')} {tanggalIndo(s.dibuang)}
                   </span>
                 </div>
               </div>
 
               <div className="sampah-aksi">
-                <button
-                  className="btn btn-sekunder btn-kecil"
-                  type="button"
-                  disabled={sibuk === s.item.id}
-                  onClick={() => void jalankan(s.item.id, onPulihkan)}
-                >
-                  <Ikon ikon={IKON.riwayat} size={13} /> {t('sampah.pulihkan')}
-                </button>
+                {sempit ? (
+                  <button
+                    className="btn-ikon"
+                    type="button"
+                    title={t('sampah.pulihkan')}
+                    aria-label={t('sampah.pulihkan')}
+                    disabled={sibuk === s.item.id}
+                    onClick={() => void jalankan(s.item.id, onPulihkan)}
+                  >
+                    <Ikon ikon={IKON.riwayat} size={15} />
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-sekunder btn-kecil"
+                    type="button"
+                    disabled={sibuk === s.item.id}
+                    onClick={() => void jalankan(s.item.id, onPulihkan)}
+                  >
+                    <Ikon ikon={IKON.riwayat} size={13} /> {t('sampah.pulihkan')}
+                  </button>
+                )}
                 <button
                   className="btn-ikon btn-ikon-bahaya"
                   type="button"

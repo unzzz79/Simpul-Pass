@@ -17,6 +17,12 @@ type Props = {
   urutNaik: boolean
   onBalikUrut: () => void
   onMasukPilih: () => void
+  /** aksi khusus halaman Sampah (Kaka, 22 Des 2026) */
+  sampah?: {
+    ada: boolean
+    onPulihSemua: () => void
+    onHapusSemua: () => void
+  }
 }
 
 /** Urutan sub-filter sesuai permintaan Kaka (18 Des 2026). */
@@ -134,6 +140,35 @@ export function MenuKepala(props: Props) {
             <Ikon ikon={gelap ? IKON.matahari : IKON.bulan} size={18} />
             {t(gelap ? 'nav.terang' : 'nav.gelap')}
           </button>
+
+          {props.sampah?.ada && (
+            <>
+              <hr />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  tutup()
+                  props.sampah?.onPulihSemua()
+                }}
+              >
+                <Ikon ikon={IKON.riwayat} size={18} />
+                {t('sampah.pulih.semua')}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="bahaya"
+                onClick={() => {
+                  tutup()
+                  props.sampah?.onHapusSemua()
+                }}
+              >
+                <Ikon ikon={IKON.sampah} size={18} />
+                {t('sampah.hapus.semua')}
+              </button>
+            </>
+          )}
 
           {props.daftar && (
             <>
