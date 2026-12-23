@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -77,32 +77,6 @@ export function hitungMonitor(items: Item[]) {
   }
 }
 
-/**
- * Angka yang "menghitung" dari 0 ke target saat komponen dipasang
- * (Kaka, 22 Des 2026: skor & angka kartu Monitor beranimasi saat tab dipilih).
- * Kurva ease-out kubik, 900ms, lewat requestAnimationFrame.
- */
-function useAngka(target: number, durasi = 900, aktif = true): number {
-  const [n, setN] = useState(() => (aktif ? 0 : target))
-  useEffect(() => {
-    if (!aktif || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setN(target)
-      return
-    }
-    let raf = 0
-    const mulai = performance.now()
-    const langkah = (w: number) => {
-      const t = Math.min(1, (w - mulai) / durasi)
-      const e = 1 - Math.pow(1 - t, 3)
-      setN(target * e)
-      if (t < 1) raf = requestAnimationFrame(langkah)
-    }
-    raf = requestAnimationFrame(langkah)
-    return () => cancelAnimationFrame(raf)
-  }, [target, durasi, aktif])
-  return n
-}
-
 function warnaSkor(skor: number): string {
   if (skor >= 85) return 'var(--aman)'
   if (skor >= 65) return 'var(--waspada)'
@@ -121,9 +95,47 @@ function sebutanSkor(skor: number): string {
  * ujung bulat, tanpa titik penanda. Nilai di tengah, tanpa /100.
  */
 function Gauge({ nilai, aktif = true }: { nilai: number; aktif?: boolean }) {
-  /* busur mengisi & angka menghitung (22 Des 2026) */
-  const n = useAngka(nilai, 900, aktif)
-  const aman = Math.max(0, Math.min(100, n))
+  /*
+   * Busur mengisi & angka menghitung (22 Des 2026). Sejak 23 Des animasi
+   * ditulis langsung ke DOM lewat ref di dalam satu requestAnimationFrame -
+   * BUKAN setState tiap bingkai. Dulu lima sub-komponen (gauge + 4 bento)
+   * memicu lima re-render React per bingkai, di WebView Android terasa
+   * "jegleg"; sekarang nol re-render, sama seperti rasa commit 729290d.
+   * Kurva & durasi tidak berubah: ease-out kubik 900ms.
+   */
+  const busur = useRef<SVGCircleElement>(null)
+  const angka = useRef<HTMLSpanElement>(null)
+  const awal = Math.max(0, Math.min(100, nilai))
+
+  useEffect(() => {
+    const tulis = (v: number) => {
+      const a = Math.max(0, Math.min(100, v))
+      if (busur.current) {
+        busur.current.setAttribute(
+          'stroke-dasharray',
+          `${a * 0.75} ${100 - a * 0.75}`,
+        )
+      }
+      if (angka.current) {
+        angka.current.textContent = String(Math.round(v * 10) / 10)
+      }
+    }
+    if (!aktif || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      tulis(nilai)
+      return
+    }
+    let raf = 0
+    const mulai = performance.now()
+    const langkah = (w: number) => {
+      const t = Math.min(1, (w - mulai) / 900)
+      const e = 1 - Math.pow(1 - t, 3)
+      tulis(nilai * e)
+      if (t < 1) raf = requestAnimationFrame(langkah)
+    }
+    raf = requestAnimationFrame(langkah)
+    return () => cancelAnimationFrame(raf)
+  }, [nilai, aktif])
+
   return (
     <div className="skor-gauge">
       <svg viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="xMidYMid meet" role="img" aria-label={`${nilai}`}>
@@ -149,22 +161,25 @@ function Gauge({ nilai, aktif = true }: { nilai: number; aktif?: boolean }) {
           strokeDasharray="75 25"
           strokeDashoffset={62.5}
         />
-        {aman > 0 && (
-          <circle
-            className="gauge-isi"
-            cx="50"
-            cy="50"
-            r="41"
-            pathLength={100}
-            stroke="url(#gaugeGrad)"
-            strokeDasharray={`${aman * 0.75} ${100 - aman * 0.75}`}
-            strokeDashoffset={62.5}
-          />
-        )}
+        <circle
+          ref={busur}
+          className="gauge-isi"
+          cx="50"
+          cy="50"
+          r="41"
+          pathLength={100}
+          stroke="url(#gaugeGrad)"
+          strokeDasharray={aktif ? '0 100' : `${awal * 0.75} ${100 - awal * 0.75}`}
+          strokeDashoffset={62.5}
+        />
       </svg>
       <div className="skor-tengah">
-        <span className="skor-nilai" style={{ color: warnaSkor(nilai) }}>
-          {Math.round(n * 10) / 10}
+        <span
+          ref={angka}
+          className="skor-nilai"
+          style={{ color: warnaSkor(nilai) }}
+        >
+          {aktif ? 0 : nilai}
         </span>
       </div>
     </div>
@@ -188,9 +203,36 @@ function BentoKartu({
   aktif?: boolean
 }) {
   /* satu sumber animasi: bar mengikuti angka yang sama supaya sampai
-     bersamaan (Kaka, 22 Des 2026: "count sama bar progres ga seirama"). */
-  const angka = useAngka(jumlah, 900, aktif)
-  const persen = total > 0 ? (angka / total) * 100 : 0
+     bersamaan (Kaka, 22 Des 2026: "count sama bar progres ga seirama").
+     Ditulis lewat ref, tanpa setState per bingkai (23 Des 2026). */
+  const nilaiRef = useRef<HTMLSpanElement>(null)
+  const barRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const tulis = (v: number) => {
+      if (nilaiRef.current) nilaiRef.current.textContent = String(Math.round(v))
+      if (barRef.current) {
+        barRef.current.style.width = `${
+          total > 0 ? Math.min(100, (v / total) * 100) : 0
+        }%`
+      }
+    }
+    if (!aktif || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      tulis(jumlah)
+      return
+    }
+    let raf = 0
+    const mulai = performance.now()
+    const langkah = (w: number) => {
+      const t = Math.min(1, (w - mulai) / 900)
+      const e = 1 - Math.pow(1 - t, 3)
+      tulis(jumlah * e)
+      if (t < 1) raf = requestAnimationFrame(langkah)
+    }
+    raf = requestAnimationFrame(langkah)
+    return () => cancelAnimationFrame(raf)
+  }, [jumlah, total, aktif])
+
   return (
     <div
       className="kartu bento bento-klik"
@@ -217,11 +259,18 @@ function BentoKartu({
         <span className="bento-judul">{judul}</span>
       </div>
       <div className="bento-nilai">
-        {Math.round(angka)}
+        <span ref={nilaiRef}>{aktif ? 0 : jumlah}</span>
         <small>{t('monitor.akun')}</small>
       </div>
       <div className="bento-bar">
-        <span style={{ width: `${Math.min(100, persen)}%` }} />
+        <span
+          ref={barRef}
+          style={{
+            width: aktif
+              ? '0%'
+              : `${total > 0 ? Math.min(100, (jumlah / total) * 100) : 0}%`,
+          }}
+        />
       </div>
     </div>
   )
