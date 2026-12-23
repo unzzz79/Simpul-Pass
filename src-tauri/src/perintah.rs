@@ -98,6 +98,11 @@ pub struct ItemUi {
     pub ubah_kali: u32,
     #[serde(default)]
     pub semat: bool,
+    /// 22 Des 2026: akun ini dikecualikan dari penilaian Monitor (blacklist).
+    /// Disimpan sebagai `kecuali_monitor: true` di fields supaya berkas vault
+    /// lama tetap terbaca tanpa migrasi.
+    #[serde(default)]
+    pub kecuali_monitor: bool,
     /// Nama brankas tempat item ini tinggal.
     #[serde(default)]
     pub brankas: String,
@@ -223,6 +228,12 @@ fn ke_item(ui: &ItemUi) -> Item {
     if ui.semat {
         fields.insert("semat".into(), serde_json::Value::Bool(true));
     }
+    if ui.kecuali_monitor {
+        fields.insert(
+            "kecuali_monitor".into(),
+            serde_json::Value::Bool(true),
+        );
+    }
 
     Item {
         kategori: ui.kategori.clone(),
@@ -267,6 +278,11 @@ fn dari_item(id: &str, item: &Item) -> ItemUi {
         semat: item
             .fields
             .get("semat")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        kecuali_monitor: item
+            .fields
+            .get("kecuali_monitor")
             .and_then(|v| v.as_bool())
             .unwrap_or(false),
         brankas: ambil("brankas").unwrap_or_default(),
@@ -1236,6 +1252,7 @@ pub fn jalankan_impor_inti(
             dibuat: hari.clone(),
             ubah_kali: 0,
             semat: false,
+            kecuali_monitor: false,
             brankas: b.brankas.trim().to_string(),
             tambahan,
             ikon: String::new(),

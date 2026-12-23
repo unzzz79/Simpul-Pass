@@ -11,6 +11,10 @@ type Props = {
   onKembali: () => void
   /** buka halaman rincian satu kartu risiko (Kaka, 21 Des 2026) */
   onRincian: (jenis: '2fa' | 'lemah' | 'sama' | 'hari') => void
+  /** buka halaman 2FA Authenticator (Kaka, 22 Des 2026) */
+  onAuthenticator: () => void
+  /** buka halaman daftar akun yang dikecualikan (blacklist) */
+  onDikecualikan: () => void
 }
 
 export function hariSejak(iso: string): number {
@@ -28,7 +32,8 @@ export function hariSejak(iso: string): number {
  * sandi. Contoh: 270 item dengan 240 login -> yang dinilai 240 item saja.
  */
 export function hitungMonitor(items: Item[]) {
-  const login = items.filter((i) => i.kategori === 'login')
+  /* akun yang dikecualikan (blacklist) tidak dihitung sama sekali */
+  const login = items.filter((i) => i.kategori === 'login' && !i.kecuali_monitor)
   const petaSandi = new Map<string, number>()
   for (const i of login) {
     if (i.sandi) petaSandi.set(i.sandi, (petaSandi.get(i.sandi) ?? 0) + 1)
@@ -212,8 +217,24 @@ function BentoKartu({
 }
 
 /** Halaman SIMPUL Monitor: skor keamanan dan daftar masalah. */
-export function Monitor({ items, brankas, onBuka, onKembali, onRincian }: Props) {
+export function Monitor({
+  items,
+  brankas,
+  onBuka,
+  onKembali,
+  onRincian,
+  onAuthenticator,
+  onDikecualikan,
+}: Props) {
   const m = useMemo(() => hitungMonitor(items), [items])
+  const jumlahTotp = useMemo(
+    () => items.filter((i) => i.kategori === 'login' && !!i.totp).length,
+    [items],
+  )
+  const jumlahHitam = useMemo(
+    () => items.filter((i) => i.kecuali_monitor).length,
+    [items],
+  )
 
   return (
     <div className="halaman">
@@ -263,6 +284,55 @@ export function Monitor({ items, brankas, onBuka, onKembali, onRincian }: Props)
             onBuka={() => onRincian(k.kunci)}
           />
         ))}
+      </div>
+
+      {/* menu alat Monitor (Kaka, 22 Des 2026): 2FA Authenticator & daftar hitam */}
+      <div className="monitor-menu">
+        <button
+          className="kartu monitor-menu-baris"
+          type="button"
+          onClick={onAuthenticator}
+        >
+          <span
+            className="bento-ikon"
+            style={{
+              color: 'var(--aksen)',
+              background: 'color-mix(in srgb, var(--aksen) 12%, transparent)',
+            }}
+          >
+            <Ikon ikon={IKON.kunciKecil} size={16} />
+          </span>
+          <span className="monitor-menu-teks">
+            <span className="monitor-menu-judul">{t('monitor.menu.auth')}</span>
+            <span className="monitor-menu-ket">
+              {t('monitor.menu.auth.ket', { n: jumlahTotp })}
+            </span>
+          </span>
+          <Ikon ikon={IKON.panah} size={16} />
+        </button>
+
+        <button
+          className="kartu monitor-menu-baris"
+          type="button"
+          onClick={onDikecualikan}
+        >
+          <span
+            className="bento-ikon"
+            style={{
+              color: 'var(--aksen)',
+              background: 'color-mix(in srgb, var(--aksen) 12%, transparent)',
+            }}
+          >
+            <Ikon ikon={IKON.perisai} size={16} />
+          </span>
+          <span className="monitor-menu-teks">
+            <span className="monitor-menu-judul">{t('monitor.menu.hitam')}</span>
+            <span className="monitor-menu-ket">
+              {t('monitor.menu.hitam.ket', { n: jumlahHitam })}
+            </span>
+          </span>
+          <Ikon ikon={IKON.panah} size={16} />
+        </button>
       </div>
 
       <p className="label">

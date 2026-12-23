@@ -33,6 +33,8 @@ import { Kepala } from './komponen/Kepala'
 import { BilahJendela } from './komponen/BilahJendela'
 import { KanvasNode } from './komponen/KanvasNode'
 import { Monitor, hitungMonitor } from './komponen/Monitor'
+import { Auth2FA } from './komponen/Auth2FA'
+import { Dikecualikan } from './komponen/Dikecualikan'
 import { RincianRisiko, type JenisRisiko } from './komponen/RincianRisiko'
 import { useSempit } from './hook/useSempit'
 import { PulihkanCadangan } from './komponen/PulihkanCadangan'
@@ -54,7 +56,7 @@ import { Splash } from './komponen/Splash'
 const LAMA_SPLASH = 600
 const LAMA_MEMUDAR = 160
 
-type Layar = 'brankas' | 'monitor' | 'rincian' | 'setelan' | 'sampah' | 'buat' | 'dukungan'
+type Layar = 'brankas' | 'monitor' | 'rincian' | 'setelan' | 'sampah' | 'buat' | 'dukungan' | 'auth' | 'hitam'
 
 export default function App() {
   /* animasi gembok di tengah layar sebelum brankas benar-benar terkunci */
@@ -116,7 +118,11 @@ export default function App() {
             ? t('sampah.judul')
             : layar === 'rincian'
               ? t(`monitor.risiko.${rinciRisiko}`)
-              : null
+              : layar === 'auth'
+                ? t('auth.judul')
+                : layar === 'hitam'
+                  ? t('hitam.judul')
+                  : null
 
   /* jumlah akun untuk baris kecil di bawah judul halaman rincian */
   const subHalaman =
@@ -132,7 +138,13 @@ export default function App() {
           ).length,
           b: mRinci.total,
         })
-      : null
+      : layar === 'auth'
+        ? t('auth.sub', {
+            n: vault.items.filter((i) => i.kategori === 'login' && !!i.totp).length,
+          })
+        : layar === 'hitam'
+          ? t('hitam.sub', { n: vault.items.filter((i) => i.kecuali_monitor).length })
+          : null
 
   const tabPonsel: TabPonsel =
     layar === 'monitor'
@@ -227,7 +239,12 @@ export default function App() {
   useRiwayatLapis({
     buka: layar !== 'brankas',
     /* rincian dibuka dari Monitor, jadi back kembali ke Monitor dulu */
-    onTutup: () => setLayar(layar === 'rincian' ? 'monitor' : 'brankas'),
+    onTutup: () =>
+      setLayar(
+        layar === 'rincian' || layar === 'auth' || layar === 'hitam'
+          ? 'monitor'
+          : 'brankas',
+      ),
   })
 
   /* Penjaga keluar: di Android back di daftar harus ditekan dua kali. */
@@ -509,6 +526,9 @@ export default function App() {
   }
 
   const sematkan = (item: Item) => vault.ubah(item, { semat: !item.semat })
+  /* 22 Des 2026: akun login yang dikecualikan tidak dihitung Monitor. */
+  const kecualikan = (item: Item) =>
+    vault.ubah(item, { kecuali_monitor: !item.kecuali_monitor })
   const gandakan = (item: Item) => vault.duplikat(item)
 
   /* `window.prompt` diganti kartu MasukanTeks: dialog bawaan peramban
@@ -716,6 +736,7 @@ export default function App() {
       }}
       onHapus={() => itemAktif && void buang(itemAktif)}
       onSemat={() => itemAktif && void sematkan(itemAktif)}
+      onKecualikan={() => itemAktif && void kecualikan(itemAktif)}
       onGandakan={() => itemAktif && void gandakan(itemAktif)}
       onPindah={() => itemAktif && setPindah(itemAktif)}
       onTag={() => itemAktif && tambahTag(itemAktif)}
@@ -743,7 +764,11 @@ export default function App() {
         judul={brankasAktif ?? t('nav.semua')}
         judulHalaman={judulHalaman}
         subHalaman={subHalaman}
-        onKembali={layar === 'rincian' ? () => setLayar('monitor') : undefined}
+        onKembali={
+          layar === 'rincian' || layar === 'auth' || layar === 'hitam'
+            ? () => setLayar('monitor')
+            : undefined
+        }
         onBrankas={() => setLembarBrankas(true)}
         onKunci={() => {
           /* gembok di tengah dulu ~700ms, baru benar-benar terkunci */
@@ -889,7 +914,9 @@ export default function App() {
               ? layar === 'rincian'
                 ? 'monitor'
                 : 'brankas'
-              : layar
+              : layar === 'auth' || layar === 'hitam'
+                ? 'monitor'
+                : layar
           }
           onPilih={(b) => {
             setLayar('brankas')
@@ -955,6 +982,8 @@ export default function App() {
                 setRinciRisiko(jenis)
                 setLayar('rincian')
               }}
+              onAuthenticator={() => setLayar('auth')}
+              onDikecualikan={() => setLayar('hitam')}
             />
           </div>
         )}
@@ -966,6 +995,22 @@ export default function App() {
               items={vault.items}
               onBuka={(id) => bukaDariMonitor(id, 'rincian')}
               onKembali={() => setLayar('monitor')}
+            />
+          </div>
+        )}
+
+        {layar === 'auth' && (
+          <div className="kolom-penuh">
+            <Auth2FA items={vault.items} onKembali={() => setLayar('monitor')} />
+          </div>
+        )}
+
+        {layar === 'hitam' && (
+          <div className="kolom-penuh">
+            <Dikecualikan
+              items={vault.items}
+              onKembali={() => setLayar('monitor')}
+              onPulihkan={(it) => void vault.ubah(it, { kecuali_monitor: false })}
             />
           </div>
         )}
@@ -1294,7 +1339,7 @@ export default function App() {
         keluar yang menyesatkan: pengguna bisa menekan tab lain dari tengah
         formulir dan meninggalkan isian yang belum disimpan.
       */}
-      {!kartu && layar !== 'rincian' && (
+      {!kartu && layar !== 'rincian' && layar !== 'auth' && layar !== 'hitam' && (
         <NavBawah aktif={tabPonsel} onPilih={pilihTab} />
       )}
 

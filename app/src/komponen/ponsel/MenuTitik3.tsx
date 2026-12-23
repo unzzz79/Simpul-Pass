@@ -4,10 +4,15 @@ import { t } from '../../lib/bahasa'
 
 type Props = {
   semat: boolean
+  /** kategori login: boleh dikecualikan dari Monitor */
+  login: boolean
+  /** sudah masuk daftar hitam */
+  kecuali: boolean
   onPindah: () => void
   onGandakan: () => void
   onSemat: () => void
   onHapus: () => void
+  onKecualikan: () => void
 }
 
 /**
@@ -32,7 +37,16 @@ type Props = {
  * sentuhan Android mengirim `pointerdown`, bukan `mousedown`, dan fase tangkap
  * membuat penutupan terjadi sebelum tombol di luar sempat bereaksi.
  */
-export function MenuTitik3({ semat, onPindah, onGandakan, onSemat, onHapus }: Props) {
+export function MenuTitik3({
+  semat,
+  login,
+  kecuali,
+  onPindah,
+  onGandakan,
+  onSemat,
+  onHapus,
+  onKecualikan,
+}: Props) {
   const [buka, setBuka] = useState(false)
   const akar = useRef<HTMLDivElement>(null)
 
@@ -110,6 +124,22 @@ export function MenuTitik3({ semat, onPindah, onGandakan, onSemat, onHapus }: Pr
             <Ikon ikon={IKON.bintang} size={15} isi={semat} />{' '}
             {semat ? t('detail.lepas.semat') : t('detail.semat')}
           </button>
+
+          {login && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setBuka(false)
+                onKecualikan()
+              }}
+            >
+              <Ikon ikon={IKON.mata} size={15} />{' '}
+              {kecuali
+                ? t('detail.kembalikan.monitor')
+                : t('detail.kecualikan.monitor')}
+            </button>
+          )}
 
           <hr />
 

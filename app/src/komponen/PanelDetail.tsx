@@ -37,6 +37,8 @@ type Props = {
   onBukaNode: (judul: string) => void
   /** lepas tautan manual ke item lain */
   onLepasNode: (judul: string) => void
+  /** kecualikan / kembalikan akun login dari penilaian Monitor */
+  onKecualikan: () => void
 }
 
 /** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
@@ -54,6 +56,7 @@ export function PanelDetail({
   onHubungkan,
   onBukaNode,
   onLepasNode,
+  onKecualikan,
 }: Props) {
   const [menu, setMenu] = useState(false)
   const sempit = useSempit()
@@ -169,10 +172,13 @@ export function PanelDetail({
           {sempit ? (
             <MenuTitik3
               semat={!!item.semat}
+              login={item.kategori === 'login'}
+              kecuali={!!item.kecuali_monitor}
               onPindah={onPindah}
               onGandakan={onGandakan}
               onSemat={onSemat}
               onHapus={onHapus}
+              onKecualikan={onKecualikan}
             />
           ) : (
             <>
@@ -219,9 +225,19 @@ export function PanelDetail({
               >
                 <Ikon ikon={IKON.sampah} size={15} /> {t('detail.sampah')}
               </button>
-              <button disabled title={t('detail.pemantauan')}>
-                <Ikon ikon={IKON.mata} size={15} /> {t('detail.kecualikan')}
-              </button>
+              {item.kategori === 'login' && (
+                <button
+                  onClick={() => {
+                    setMenu(false)
+                    onKecualikan()
+                  }}
+                >
+                  <Ikon ikon={IKON.mata} size={15} />{' '}
+                  {item.kecuali_monitor
+                    ? t('detail.kembalikan.monitor')
+                    : t('detail.kecualikan.monitor')}
+                </button>
+              )}
             </div>
           )}
             </>

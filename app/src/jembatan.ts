@@ -19,6 +19,8 @@ export type Item = {
   dibuat: string
   ubah_kali: number
   semat: boolean
+  /** dikecualikan dari penilaian Monitor (blacklist) */
+  kecuali_monitor?: boolean
   brankas: string
   /** isian khusus per jenis item */
   tambahan: Record<string, string>
