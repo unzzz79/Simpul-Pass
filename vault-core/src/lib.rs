@@ -30,6 +30,7 @@ pub mod kdf;
 pub mod lampiran;
 pub mod node;
 pub mod paket;
+pub mod passkey;
 pub mod pindah;
 pub mod policy;
 pub mod totp;
