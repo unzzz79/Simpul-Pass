@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Item } from '../hook/useVault'
 import { t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -18,15 +18,13 @@ type Props = {
   /** buka halaman Sampah (Kaka, 22 Des 2026) */
   onSampah: () => void
   jumlahSampah: number
+  /**
+   * true saat tab Monitor dibuka dari tab lain (animasi hitung & bar jalan);
+   * false saat hanya kembali dari sub-halaman (rincian/auth/hitam/sampah)
+   * supaya skor tidak berkedip ulang dari 0 (Kaka, 22 Des 2026).
+   */
+  animasi: boolean
 }
-
-/*
- * Animasi hitung (skor & bento) hanya dijalankan SEKALI saat Monitor pertama
- * dibuka. Kembali dari halaman lain (rincian/auth/hitam) dulu memutar ulang
- * dari 0 sehingga skor terlihat berkedip (Kaka, 22 Des 2026: "score poin
- * monitor sempat nge glitch kedip kedip").
- */
-let monitorPernahDihitung = false
 
 export function hariSejak(iso: string): number {
   const bagian = iso.split('-').map(Number)
@@ -240,13 +238,9 @@ export function Monitor({
   onDikecualikan,
   onSampah,
   jumlahSampah,
+  animasi,
 }: Props) {
   const m = useMemo(() => hitungMonitor(items), [items])
-  /* animasi hanya sekali per sesi (lihat monitorPernahDihitung) */
-  const anim = useRef(!monitorPernahDihitung)
-  useEffect(() => {
-    monitorPernahDihitung = true
-  }, [])
   const jumlahTotp = useMemo(
     () => items.filter((i) => i.kategori === 'login' && !!i.totp).length,
     [items],
@@ -284,7 +278,7 @@ export function Monitor({
           <p className="skor-ket">{t('monitor.penjelasan')}</p>
         <p className="skor-petunjuk">{t('monitor.petunjuk')}</p>
         </div>
-        <Gauge nilai={m.skor} aktif={anim.current} />
+        <Gauge nilai={m.skor} aktif={animasi} />
       </div>
 
       <div className="bento-grid">
@@ -301,7 +295,7 @@ export function Monitor({
             jumlah={k.jumlah}
             total={m.total}
             ikon={k.ikon}
-            aktif={anim.current}
+            aktif={animasi}
             onBuka={() => onRincian(k.kunci)}
           />
         ))}

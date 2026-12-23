@@ -10517,7 +10517,9 @@ html {
 .monitor-menu {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  /* 22 Des 2026 (Kaka): jarak antar menu (2FA Auth, Dikecualikan, Sampah)
+     disamakan dengan jarak kartu lain = 12px */
+  gap: 12px;
   margin: 14px 0 4px;
 }
 
@@ -10527,6 +10529,9 @@ html {
   gap: 10px;
   width: 100%;
   padding: 12px 14px;
+  /* margin bawah .kartu di-nol-kan supaya jarak menu benar-benar = gap 12px
+     (bukan 12 gap + 12 margin seperti yang dulu terjadi di bento) */
+  margin-bottom: 0;
   text-align: left;
   font: inherit;
   color: inherit;
@@ -10666,9 +10671,9 @@ html {
   }
 
   .monitor-menu {
-    /* 22 Des 2026 (Kaka): 2FA -> daftar hitam rapat (6px), tetapi dari
-       kartu Sandi sama ke menu tetap agak berjarak (18px) */
-    gap: 6px;
+    /* jarak antar menu 12px (sama dengan kartu lain); dari kartu Sandi sama
+       ke menu 18px (Kaka, 22 Des 2026) */
+    gap: 12px;
     margin-top: 18px;
   }
 

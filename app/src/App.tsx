@@ -76,6 +76,18 @@ export default function App() {
   const [layar, setLayar] = useState<Layar>('brankas')
   /* Sampah dibuka dari menu Monitor: back kembali ke Monitor, bukan Brankas */
   const [sampahDariMonitor, setSampahDariMonitor] = useState(false)
+  /* Animasi Monitor jalan tiap tab Monitor dibuka, tetapi TIDAK saat kembali
+     dari sub-halaman (rincian/auth/hitam/sampah) - itu yang dulu berkedip. */
+  const layarSebelum = useRef<Layar>('brankas')
+  const animMonitor = useRef(true)
+  if (layarSebelum.current !== layar) {
+    if (layar === 'monitor') {
+      animMonitor.current = !['rincian', 'auth', 'hitam', 'sampah'].includes(
+        layarSebelum.current,
+      )
+    }
+    layarSebelum.current = layar
+  }
   /* tata letak ponsel: detail bisa dibuka dari Monitor/Rincian tanpa pindah layar */
   const sempit = useSempit()
   /* kartu risiko yang dibuka di halaman rincian (Monitor > kartu) */
@@ -1000,6 +1012,7 @@ export default function App() {
                 setLayar('sampah')
               }}
               jumlahSampah={vault.sampah.length}
+              animasi={animMonitor.current}
             />
           </div>
         )}
