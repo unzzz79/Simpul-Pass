@@ -151,7 +151,11 @@ export function KepalaPonsel({
       {kanan && <span className="pon-kepala-kanan">{kanan}</span>}
 
       {/* satu tombol menu menggantikan tombol tema + gembok (18 Des 2026) */}
-      {(tampilMenu ?? !onKembali) && (
+      {/* 23 Des 2026: `tampilMenu` hanya MEMAKSA menu muncul (halaman Sampah);
+          kalau false/undefined, menu tetap ikut aturan lama `!onKembali`.
+          Sebelumnya `??` membuat App yang mengirim `false` menyembunyikan
+          titik tiga di SEMUA halaman. */}
+      {(tampilMenu || !onKembali) && (
       <MenuKepala
         tema={tema}
         onTema={onTema}
