@@ -492,4 +492,47 @@ el('rinciKosongIkon').innerHTML = ikonJalur(
   '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
 )
 
+/* ------------------------------------------------------------------ */
+/* Penyedia passkey (25 Des 2026)                                      */
+/* ------------------------------------------------------------------ */
+
+const btnPasskey = el('btnPasskey')
+
+async function muatPasskey() {
+  if (!btnPasskey) return
+  let keadaan = { didukung: false, aktif: false }
+  try {
+    keadaan = (await chrome.runtime.sendMessage({ sumber: 'simpul-passkey-status' })) || keadaan
+  } catch {
+    /* service worker sedang bangun */
+  }
+  if (!keadaan.didukung) {
+    btnPasskey.hidden = true
+    return
+  }
+  btnPasskey.hidden = false
+  btnPasskey.classList.toggle('aktif', !!keadaan.aktif)
+  btnPasskey.textContent = keadaan.aktif ? 'Passkey: SIMPUL' : 'Passkey: mati'
+  btnPasskey.title = keadaan.aktif
+    ? 'SIMPUL Pass sedang menjadi penyedia passkey. Klik untuk mematikan.'
+    : 'Klik supaya SIMPUL Pass menjadi penyedia passkey di peramban ini.'
+}
+
+btnPasskey?.addEventListener('click', async () => {
+  const sekarang = (await chrome.runtime.sendMessage({ sumber: 'simpul-passkey-status' })) || {}
+  btnPasskey.disabled = true
+  try {
+    const r = await chrome.runtime.sendMessage({ sumber: 'simpul-passkey', nyala: !sekarang.aktif })
+    if (!r || !r.ok) {
+      el('statusKaki').textContent = (r && r.galat) || 'Gagal mengatur passkey.'
+    }
+  } catch (e) {
+    el('statusKaki').textContent = String(e)
+  }
+  btnPasskey.disabled = false
+  await muatPasskey()
+})
+
+muatPasskey()
+
 muat()

@@ -66,7 +66,9 @@ fn teruskan(permintaan: &serde_json::Value) -> serde_json::Value {
             return serde_json::json!({ "ok": false, "galat": "Aplikasi SIMPUL tidak menjawab." })
         }
     };
-    let _ = aliran.set_read_timeout(Some(Duration::from_secs(15)));
+    // Passkey menunggu pemakai menekan konfirmasi di aplikasi, jadi batas
+    // bacanya harus lebih panjang dari waktu tunggu di sisi aplikasi (120 dtk).
+    let _ = aliran.set_read_timeout(Some(Duration::from_secs(150)));
     let _ = aliran.set_write_timeout(Some(Duration::from_secs(5)));
 
     // token selalu ditimpa oleh host, bukan dipercaya dari ekstensi

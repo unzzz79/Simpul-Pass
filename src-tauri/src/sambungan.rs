@@ -22,16 +22,19 @@
 //! bisa membacanya. Proses milik pengguna yang sama memang bisa — tetapi ia
 //! juga sudah bisa membaca berkas brankas, jadi tidak ada hak baru yang bocor.
 
+use std::collections::HashMap;
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{mpsc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 use crate::perintah::Kondisi;
 
@@ -52,6 +55,62 @@ struct Permintaan {
     /// kata kunci dari kotak cari di popup ekstensi
     #[serde(default)]
     kata: String,
+    /* ---- passkey (webAuthenticationProxy) ---- */
+    #[serde(default)]
+    challenge: String,
+    #[serde(default)]
+    origin: String,
+    #[serde(default, rename = "rpId")]
+    rp_id: String,
+    #[serde(default, rename = "rpNama")]
+    rp_nama: String,
+    #[serde(default, rename = "userId")]
+    user_id: String,
+    #[serde(default, rename = "userName")]
+    user_name: String,
+    #[serde(default, rename = "userDisplay")]
+    user_display: String,
+    #[serde(default, rename = "clientDataJSON")]
+    client_data_json: String,
+    #[serde(default, rename = "credId")]
+    cred_id: String,
+    #[serde(default, rename = "allowIds")]
+    allow_ids: Vec<String>,
+}
+
+/// Jawaban antarmuka atas satu permintaan passkey dari peramban.
+#[derive(Debug, Clone)]
+struct BalasanPasskey {
+    ok: bool,
+    respons: String,
+    galat: String,
+}
+
+static NOMOR_PERMINTAAN: AtomicU64 = AtomicU64::new(1);
+static ANTREAN_PASSKEY: OnceLock<Mutex<HashMap<u64, mpsc::Sender<BalasanPasskey>>>> = OnceLock::new();
+
+fn peta_antrean() -> &'static Mutex<HashMap<u64, mpsc::Sender<BalasanPasskey>>> {
+    ANTREAN_PASSKEY.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Dipanggil perintah `passkey_jawab` dari antarmuka setelah pemakai
+/// menyetujui/menolak permintaan passkey (atau setelah gagal).
+///
+/// Antarmuka yang memegang brankas dan menandatangani; modul ini hanya
+/// menitipkan jawabannya kembali ke utas yang sedang menunggu ekstensi.
+pub fn jawab_passkey(id: u64, ok: bool, respons: String, galat: String) -> Result<(), String> {
+    let pengirim = {
+        let peta = peta_antrean()
+            .lock()
+            .map_err(|_| "antrean passkey rusak".to_string())?;
+        peta.get(&id).cloned()
+    };
+    match pengirim {
+        Some(p) => p
+            .send(BalasanPasskey { ok, respons, galat })
+            .map_err(|_| "permintaan passkey sudah berakhir".to_string()),
+        None => Err("permintaan passkey tidak ditemukan".to_string()),
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -208,8 +267,60 @@ fn teks_field(item: &vault_core::Item, kunci: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+/// Titipkan permintaan passkey ke antarmuka, tunggu pemakai memutuskan.
+///
+/// Antarmuka (React) yang memegang brankas dan menandatangani lewat perintah
+/// Tauri; fungsi ini hanya menjembatani permintaan ekstensi ke jendela,
+/// lalu meneruskan jawaban/perintah batal kembali ke ekstensi.
+fn minta_passkey(app: &tauri::AppHandle, kondisi: &Kondisi, muatan: Value) -> Jawaban {
+    match kondisi.vault.lock() {
+        Ok(k) if k.is_some() => {}
+        Ok(_) => return Jawaban::gagal("Brankas terkunci. Buka SIMPUL Pass dulu."),
+        Err(_) => return Jawaban::gagal("brankas tidak bisa dibaca"),
+    }
+
+    let id = NOMOR_PERMINTAAN.fetch_add(1, Ordering::SeqCst);
+    let (kirim, terima) = mpsc::channel();
+    {
+        let mut peta = match peta_antrean().lock() {
+            Ok(p) => p,
+            Err(_) => return Jawaban::gagal("antrean passkey rusak"),
+        };
+        peta.insert(id, kirim);
+    }
+
+    if let Some(jendela) = app.get_webview_window("main") {
+        let _ = jendela.show();
+        let _ = jendela.unminimize();
+        let _ = jendela.set_focus();
+    }
+
+    let mut isi = muatan;
+    isi["id"] = json!(id);
+    if app.emit("passkey-minta", isi).is_err() {
+        if let Ok(mut peta) = peta_antrean().lock() {
+            peta.remove(&id);
+        }
+        return Jawaban::gagal("permintaan tidak bisa dikirim ke antarmuka");
+    }
+
+    let hasil = terima.recv_timeout(Duration::from_secs(120));
+    if let Ok(mut peta) = peta_antrean().lock() {
+        peta.remove(&id);
+    }
+    match hasil {
+        Ok(b) if b.ok => Jawaban::sukses(json!({ "respons": b.respons })),
+        Ok(b) => Jawaban::gagal(if b.galat.is_empty() {
+            "dibatalkan".to_string()
+        } else {
+            b.galat
+        }),
+        Err(_) => Jawaban::gagal("waktu tunggu konfirmasi habis"),
+    }
+}
+
 /// Jalankan satu permintaan. Semua akses ke brankas lewat satu tempat ini.
-fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
+fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
     match p.aksi.as_str() {
         "status" => {
             let terbuka = kondisi.vault.lock().map(|g| g.is_some()).unwrap_or(false);
@@ -418,11 +529,41 @@ fn layani(kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
 
             Jawaban::sukses(json!({ "item": hasil }))
         }
+        /* ---- passkey dari ekstensi (webAuthenticationProxy) ---- */
+        "passkey_buat" | "passkey_pakai" => {
+            if p.rp_id.trim().is_empty() {
+                return Jawaban::gagal("domain passkey (rpId) kosong");
+            }
+            if p.challenge.trim().is_empty() {
+                return Jawaban::gagal("challenge passkey kosong");
+            }
+            if p.origin.trim().is_empty() {
+                return Jawaban::gagal("origin passkey kosong");
+            }
+            if p.client_data_json.trim().is_empty() {
+                return Jawaban::gagal("clientDataJSON passkey kosong");
+            }
+            let mode = if p.aksi == "passkey_buat" { "buat" } else { "pakai" };
+            let muatan = json!({
+                "mode": mode,
+                "rpId": p.rp_id,
+                "rpNama": p.rp_nama,
+                "userId": p.user_id,
+                "userName": p.user_name,
+                "userDisplay": p.user_display,
+                "challenge": p.challenge,
+                "origin": p.origin,
+                "clientDataJSON": p.client_data_json,
+                "credId": p.cred_id,
+                "allowIds": p.allow_ids,
+            });
+            minta_passkey(app, kondisi, muatan)
+        }
         lain => Jawaban::gagal(format!("aksi tidak dikenal: {lain}")),
     }
 }
 
-fn tangani(kondisi: &Kondisi, token: &str, aliran: TcpStream) {
+fn tangani(app: &tauri::AppHandle, kondisi: &Kondisi, token: &str, aliran: TcpStream) {
     let _ = aliran.set_read_timeout(Some(Duration::from_secs(10)));
     let tulis = match aliran.try_clone() {
         Ok(t) => t,
@@ -452,7 +593,7 @@ fn tangani(kondisi: &Kondisi, token: &str, aliran: TcpStream) {
         let jawaban = if permintaan.token != token {
             Jawaban::gagal("token tidak sah")
         } else {
-            layani(kondisi, &permintaan)
+            layani(app, kondisi, &permintaan)
         };
         let _ = writeln!(penulis, "{}", serde_json::to_string(&jawaban).unwrap());
     }
@@ -507,7 +648,7 @@ pub fn mulai(app: tauri::AppHandle) {
             let token = token_utas.clone();
             std::thread::spawn(move || {
                 let kondisi = app.state::<Kondisi>();
-                tangani(&kondisi, &token, aliran);
+                tangani(&app, &kondisi, &token, aliran);
             });
         }
     });

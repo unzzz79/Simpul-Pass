@@ -26,6 +26,15 @@ fn minta_buka_baru() -> bool {
     MINTA_BARU.swap(false, std::sync::atomic::Ordering::SeqCst)
 }
 
+/// Jawaban antarmuka atas permintaan passkey dari peramban (desktop).
+///
+/// `id` adalah nomor permintaan dari peristiwa `passkey-minta`; `ok` true
+/// berisi `respons` (JSON PublicKeyCredential siap dikirim ke situs).
+#[tauri::command]
+fn passkey_jawab(id: u64, ok: bool, respons: String, galat: String) -> Result<(), String> {
+    crate::sambungan::jawab_passkey(id, ok, respons, galat)
+}
+
 /// Di mana brankas disimpan.
 ///
 /// Desktop mempertahankan `%APPDATA%\SIMPULault.simpul` — kalau diganti ke
@@ -127,6 +136,7 @@ pub fn run_dengan(baru: bool) {
             passkey_buat,
             passkey_registrasi,
             passkey_asersi,
+            passkey_jawab,
             tambah_lampiran,
             baca_lampiran,
             baca_lampiran_kecil,

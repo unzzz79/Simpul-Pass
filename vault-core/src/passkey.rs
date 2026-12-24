@@ -237,6 +237,22 @@ pub fn respons_registrasi(k: &Passkey, client_data_json: &str) -> Result<String>
     auth.extend_from_slice(&cose);
 
     let att = attestation_none(&auth);
+    /*
+     * `publicKey` pada PublicKeyCredential.toJSON() adalah SubjectPublicKeyInfo
+     * DER (base64url), BUKAN COSE key seperti di dalam attestationObject.
+     * Chrome menolak responseJson registrasi bila field ini berisi COSE:
+     * "Invalid responseJson: field missing or invalid: publicKey".
+     */
+    let spki = {
+        let signing = signing_dari(k)?;
+        let titik = signing.verifying_key().to_encoded_point(false);
+        let mut out = vec![
+            0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06,
+            0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00,
+        ];
+        out.extend_from_slice(titik.as_bytes());
+        B64.encode(&out)
+    };
     let json = serde_json::json!({
         "id": k.id,
         "rawId": k.id,
@@ -248,7 +264,7 @@ pub fn respons_registrasi(k: &Passkey, client_data_json: &str) -> Result<String>
             "attestationObject": B64.encode(&att),
             "authenticatorData": B64.encode(&auth),
             "publicKeyAlgorithm": -7,
-            "publicKey": k.kunci_publik,
+            "publicKey": spki,
             "transports": ["internal"],
         }
     });
@@ -407,6 +423,16 @@ mod tests {
         assert_eq!(id_len, 32);
         assert_eq!(B64.encode(&auth[55..55 + id_len]), k.id);
         assert_eq!(&auth[55 + id_len..], &B64.decode(&k.kunci_publik).unwrap());
+
+        // publicKey pada JSON = SubjectPublicKeyInfo DER (bukan COSE key):
+        // Chrome menolak responseJson registrasi bila isinya COSE.
+        let spki = B64.decode(v["response"]["publicKey"].as_str().unwrap()).unwrap();
+        assert_eq!(spki.len(), 91);
+        assert_eq!(&spki[0..2], &[0x30, 0x59]);
+        assert_eq!(&spki[23..26], &[0x03, 0x42, 0x00]);
+        let sk = SigningKey::from_slice(&B64.decode(k.kunci_privat.as_bytes()).unwrap()).unwrap();
+        let titik = sk.verifying_key().to_encoded_point(false);
+        assert_eq!(&spki[26..], titik.as_bytes());
     }
 
     #[test]

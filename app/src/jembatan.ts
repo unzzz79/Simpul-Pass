@@ -408,3 +408,20 @@ export async function passkeyAsersi(
     clientDataHash: clientDataHash ?? null,
   })
 }
+
+/**
+ * Jawaban atas permintaan passkey dari peramban (desktop).
+ *
+ * Rust menitipkan permintaan lewat peristiwa `passkey-minta` berisi `id`;
+ * setelah pemakai memutuskan, antarmuka memanggil ini supaya jawabannya
+ * diteruskan ke ekstensi (atau galat bila ditolak/gagal).
+ */
+export async function passkeyJawab(
+  id: number,
+  ok: boolean,
+  respons: string,
+  galat: string,
+): Promise<void> {
+  if (!DI_TAURI) return
+  await invoke<void>('passkey_jawab', { id, ok, respons, galat })
+}

@@ -706,3 +706,30 @@ body {
     animation-duration: 1ms;
   }
 }
+
+/* Tombol penyedia passkey di kaki popup (25 Des 2026). */
+.kaki-passkey {
+  margin-left: auto;
+  flex: none;
+  font: inherit;
+  font-size: var(--huruf-mikro);
+  line-height: 1.2;
+  color: var(--teks-3);
+  background: transparent;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kaki-passkey:hover {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-teks);
+}
+
+.kaki-passkey.aktif {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-teks);
+  background: var(--aksen-muda);
+}

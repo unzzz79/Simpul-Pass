@@ -6,6 +6,8 @@
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlZBRsZDuJ9qjLv2YIpGt33+RsWksnr2JWhIzOmExufqqAoIZ5yy18BNJjoYpQaNGoJ9NEM5nk4gLRV7PnUey4K6UdYJWjhkDqHiqNW2fBwioyaEBW7wG2X7AE/wPSyI/7RlT8xADEir9ajkwDFiO5pDubOXEc5FjixaIO+JfW0AmW/bPJVmH3u5Rmflfej/vfav/lftQkIa6P95FKMJScUZ1cgN56nU06U6cZJ4O51T9xoLwkzvzdrum/k8DC3Bby5VvgffBh/lpvc3S9onZzj6/cp+zTKetBsm/m2eeJohL1O+jANuO7Xa92sFumUumRzW35KrMzD5JJDQegnbWnwIDAQAB",
   "permissions": [
     "nativeMessaging",
+    "webAuthenticationProxy",
+    "storage",
     "scripting",
     "activeTab",
     "tabs"

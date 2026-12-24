@@ -531,6 +531,11 @@ export default function App() {
     privileged: boolean
     caller: string
     credId: string
+    /* --- jalur desktop (ekstensi webAuthenticationProxy) --- */
+    id?: number
+    desktop?: boolean
+    clientDataJSON?: string
+    allowIds?: string[]
   }
   const [permintaanPk, setPermintaanPk] = useState<PermintaanPasskey | null>(null)
   const pkProses = useRef(false)
@@ -588,10 +593,20 @@ export default function App() {
     const j = (window as unknown as {
       SimpulPasskey?: { jawab: (s: string) => void; batal: () => void }
     }).SimpulPasskey
-    const selesai = (ok: boolean) => {
+    /* Desktop: jawaban dikirim lewat perintah Tauri `passkey_jawab`. */
+    const desktop = permintaanPk.desktop === true
+    const idPk = permintaanPk.id ?? 0
+    const balas = (respons: string) => {
+      if (desktop) void jb.passkeyJawab(idPk, true, respons, '')
+      else j?.jawab(respons)
+    }
+    const tolak = (pesan: string) => {
+      if (desktop) void jb.passkeyJawab(idPk, false, '', pesan)
+      else j?.batal()
+    }
+    const selesai = () => {
       pkProses.current = false
       setPermintaanPk(null)
-      if (j && !ok) j.batal()
     }
     void (async () => {
       try {
@@ -611,15 +626,20 @@ export default function App() {
             t('passkey.pesan.buat', { s: rp.id, a: user.name || user.displayName || '' }),
             t('passkey.tombol.simpan'),
           )
-          if (!setuju) return selesai(false)
-          const cd = p.privileged
-            ? '{}'
-            : JSON.stringify({
-                type: 'webauthn.create',
-                challenge: q.challenge,
-                origin: p.origin,
-                androidPackageName: p.caller,
-              })
+          if (!setuju) {
+            tolak('Dibatalkan.')
+            return selesai()
+          }
+          const cd =
+            p.clientDataJSON ??
+            (p.privileged
+              ? '{}'
+              : JSON.stringify({
+                  type: 'webauthn.create',
+                  challenge: q.challenge,
+                  origin: p.origin,
+                  androidPackageName: p.caller,
+                }))
           const pk = await jb.passkeyBuat({
             rp_id: rp.id,
             rp_nama: rp.name ?? '',
@@ -631,15 +651,15 @@ export default function App() {
           })
           const respons = await jb.passkeyRegistrasi(pk, cd)
           const item: Item = {
-            ...jb.itemKosong('passkey', brankasAktif ?? ''),
+            ...jb.itemKosong('passkey', brankasAktif ?? vault.brankas[0] ?? ''),
             judul: rp.name || rp.id,
             email: user.name ?? '',
             domain: [rp.id],
             tambahan: { passkey: JSON.stringify(pk), pengguna: user.name ?? '' },
           }
           await vault.simpan(item)
-          j?.jawab(respons)
-          selesai(true)
+          balas(respons)
+          selesai()
           kabar(t('passkey.kabar.buat', { s: rp.id }), 'aman')
         } else {
           const rpId = q.rpId ?? ''
@@ -649,7 +669,12 @@ export default function App() {
             if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
             try {
               const x = JSON.parse(i.tambahan.passkey) as jb.Passkey
-              if ((p.credId && x.id === p.credId) || (!p.credId && x.rp_id === rpId)) {
+              const cocokPk = p.credId
+                ? x.id === p.credId
+                : p.allowIds && p.allowIds.length
+                  ? p.allowIds.includes(x.id)
+                  : x.rp_id === rpId
+              if (cocokPk) {
                 item = i
                 pk = x
                 break
@@ -667,28 +692,96 @@ export default function App() {
             }),
             t('passkey.tombol.masuk'),
           )
-          if (!setuju) return selesai(false)
-          const cd = p.privileged
-            ? '{}'
-            : JSON.stringify({
-                type: 'webauthn.get',
-                challenge: q.challenge,
-                origin: p.origin,
-                androidPackageName: p.caller,
-              })
+          if (!setuju) {
+            tolak('Dibatalkan.')
+            return selesai()
+          }
+          const cd =
+            p.clientDataJSON ??
+            (p.privileged
+              ? '{}'
+              : JSON.stringify({
+                  type: 'webauthn.get',
+                  challenge: q.challenge,
+                  origin: p.origin,
+                  androidPackageName: p.caller,
+                }))
           const hasil = await jb.passkeyAsersi(pk, cd, p.privileged ? p.clientDataHash : undefined)
           const baru = JSON.parse(hasil.passkey) as jb.Passkey
           await vault.simpan({ ...item, tambahan: { ...item.tambahan, passkey: JSON.stringify(baru) } })
-          j?.jawab(hasil.respons)
-          selesai(true)
+          balas(hasil.respons)
+          selesai()
         }
       } catch (e) {
         kabar(jb.pesanError(e), 'bahaya')
-        selesai(false)
+        tolak(jb.pesanError(e))
+        selesai()
       }
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [permintaanPk, vault.gerbang])
+
+  /*
+   * Desktop (25 Des 2026): ekstensi webAuthenticationProxy menitipkan
+   * permintaan passkey lewat peristiwa Tauri `passkey-minta`. Bentuknya
+   * disamakan dengan permintaan Android supaya alur konfirmasi di atas
+   * dipakai bersama; jawabannya lewat perintah `passkey_jawab`.
+   */
+  useEffect(() => {
+    if (!jb.DI_TAURI) return
+    let batal = false
+    let lepas: (() => void) | undefined
+    void (async () => {
+      try {
+        const { listen } = await import('@tauri-apps/api/event')
+        const un = await listen<{
+          id: number
+          mode: 'buat' | 'pakai'
+          rpId: string
+          rpNama: string
+          userId: string
+          userName: string
+          userDisplay: string
+          challenge: string
+          origin: string
+          clientDataJSON: string
+          credId: string
+          allowIds: string[]
+        }>('passkey-minta', (ev) => {
+          const d = ev.payload
+          const requestJson =
+            d.mode === 'buat'
+              ? JSON.stringify({
+                  challenge: d.challenge,
+                  rp: { id: d.rpId, name: d.rpNama },
+                  user: { id: d.userId, name: d.userName, displayName: d.userDisplay },
+                })
+              : JSON.stringify({ challenge: d.challenge, rpId: d.rpId })
+          setPermintaanPk({
+            mode: d.mode,
+            requestJson,
+            clientDataHash: '',
+            origin: d.origin,
+            privileged: false,
+            caller: '',
+            credId: d.credId || '',
+            id: d.id,
+            desktop: true,
+            clientDataJSON: d.clientDataJSON,
+            allowIds: d.allowIds ?? [],
+          })
+        })
+        if (batal) un()
+        else lepas = un
+      } catch {
+        /* bukan Tauri (mode demo) */
+      }
+    })()
+    return () => {
+      batal = true
+      lepas?.()
+    }
+  }, [])
 
   const buang = (item: Item) => {
     setKonfirmasi({
