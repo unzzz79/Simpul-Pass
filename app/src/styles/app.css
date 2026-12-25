@@ -3438,6 +3438,15 @@ svg.lucide {
   inset: 0;
   z-index: 60;
   display: grid;
+  /*
+   * Kolom eksplisit WAJIB: tanpa ini, kolom grid otomatis melebar mengikuti
+   * max-content kartu (640px), sehingga `max-width: 100%` pada `.kartu-impor`
+   * dihitung terhadap 640px — bukan lebar layar. Di ponsel 390px kartunya
+   * jadi 640px dan tergantung keluar tepi kanan (teks terpotong, sudut kanan
+   * hilang). `minmax(0, 1fr)` memaksa jalur selebar isi tirai - padding,
+   * jadi max-width bekerja sebagaimana mestinya.
+   */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   background: rgba(15, 23, 42, 0.32);
   padding: 24px;
