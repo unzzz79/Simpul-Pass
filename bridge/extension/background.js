@@ -133,6 +133,41 @@ async function originTabAktif() {
   }
 }
 
+/**
+ * Konteks permintaan: origin + hostname pemanggil.
+ *
+ * CreateRequest/GetRequest dari API proxy tidak membawa origin di akar, tetapi
+ * Chromium menyuntik `extensions.remoteDesktopClientOverride` yang sudah
+ * diverifikasi peramban (origin halaman + sameOriginWithAncestors). Itu yang
+ * dipakai lebih dulu — lebih aman daripada menebak dari tab aktif, karena tab
+ * aktif bisa saja bukan halaman yang memanggil WebAuthn. Tab aktif hanya
+ * cadangan bila konteks itu tidak ada.
+ */
+async function konteksPermintaan(opsi) {
+  const ctx = opsi && opsi.extensions && opsi.extensions.remoteDesktopClientOverride
+  if (ctx && typeof ctx.origin === 'string') {
+    try {
+      const u = new URL(ctx.origin)
+      if (u.protocol === 'https:' || u.protocol === 'http:') {
+        return { origin: u.origin, host: u.hostname, tab: false }
+      }
+    } catch {
+      /* jatuh ke tab aktif */
+    }
+  }
+  const t = await originTabAktif()
+  if (!t) return null
+  return { ...t, tab: true }
+}
+
+/** requestDetailsJson Chrome = opsi W3C di akar; terima juga yang dibungkus `publicKey`. */
+function opsiDari(teks) {
+  const akar = JSON.parse(teks || '{}')
+  const opsi = (akar && akar.publicKey) || akar || {}
+  if (opsi.extensions === undefined && akar && akar.extensions) opsi.extensions = akar.extensions
+  return opsi
+}
+
 function rpCocok(rpId, host) {
   const a = String(rpId || '').toLowerCase()
   const b = String(host || '').toLowerCase()
@@ -183,21 +218,28 @@ chrome.runtime.onInstalled.addListener(pulihkanProxy)
 if (punyaProxy()) {
   chrome.webAuthenticationProxy.onCreateRequest.addListener(async (info) => {
     try {
-      const opsi = JSON.parse(info.requestDetailsJson || '{}')
+      const opsi = opsiDari(info.requestDetailsJson)
       const rp = opsi.rp || {}
       const user = opsi.user || {}
-      const t = await originTabAktif()
-      if (!t) throw galatPk('Tab aktif bukan situs web.')
+      const t = await konteksPermintaan(opsi)
+      if (!t) throw galatPk('Tidak ada konteks situs untuk permintaan passkey.')
       if (!rp.id || !rpCocok(rp.id, t.host)) {
-        throw galatPk('Domain permintaan passkey tidak cocok dengan tab aktif.')
+        throw galatPk('Domain permintaan passkey tidak cocok dengan situs pemanggil.')
       }
       if (!opsi.challenge) throw galatPk('Permintaan passkey tanpa challenge.')
       const clientDataJSON = JSON.stringify({
         type: 'webauthn.create',
         challenge: opsi.challenge,
         origin: t.origin,
-        crossOrigin: false,
+        crossOrigin: !!(opsi.extensions && opsi.extensions.remoteDesktopClientOverride && opsi.extensions.remoteDesktopClientOverride.sameOriginWithAncestors === false),
       })
+      /* Situs seperti Google meminta `credProps` untuk tahu passkey-nya
+       * discoverable. Chrome meneruskan clientExtensionResults dari
+       * responseJson apa adanya ke halaman. */
+      const mintaCredProps = !!(opsi.extensions && opsi.extensions.credProps)
+      const excludeIds = Array.isArray(opsi.excludeCredentials)
+        ? opsi.excludeCredentials.map((c) => c && c.id).filter(Boolean)
+        : []
       const jawab = await tanyaHost({
         aksi: 'passkey_buat',
         rpId: rp.id,
@@ -208,13 +250,24 @@ if (punyaProxy()) {
         challenge: opsi.challenge,
         origin: t.origin,
         clientDataJSON,
+        excludeIds,
       })
       if (!jawab.ok || !jawab.data || !jawab.data.respons) {
-        throw galatPk(jawab.galat || 'Passkey tidak dibuat.')
+        throw galatPk(jawab.galat || 'Passkey tidak dibuat.', jawab.galat && /sudah ada/i.test(jawab.galat) ? 'InvalidStateError' : undefined)
+      }
+      let respons = jawab.data.respons
+      if (mintaCredProps) {
+        try {
+          const obj = JSON.parse(respons)
+          obj.clientExtensionResults = Object.assign({}, obj.clientExtensionResults, { credProps: { rk: true } })
+          respons = JSON.stringify(obj)
+        } catch {
+          /* biarkan apa adanya */
+        }
       }
       await chrome.webAuthenticationProxy.completeCreateRequest({
         requestId: info.requestId,
-        responseJson: jawab.data.respons,
+        responseJson: respons,
       })
     } catch (e) {
       try {
@@ -230,12 +283,12 @@ if (punyaProxy()) {
 
   chrome.webAuthenticationProxy.onGetRequest.addListener(async (info) => {
     try {
-      const opsi = JSON.parse(info.requestDetailsJson || '{}')
+      const opsi = opsiDari(info.requestDetailsJson)
       const rpId = opsi.rpId || ''
-      const t = await originTabAktif()
-      if (!t) throw galatPk('Tab aktif bukan situs web.')
+      const t = await konteksPermintaan(opsi)
+      if (!t) throw galatPk('Tidak ada konteks situs untuk permintaan passkey.')
       if (!rpId || !rpCocok(rpId, t.host)) {
-        throw galatPk('Domain permintaan passkey tidak cocok dengan tab aktif.')
+        throw galatPk('Domain permintaan passkey tidak cocok dengan situs pemanggil.')
       }
       if (!opsi.challenge) throw galatPk('Permintaan passkey tanpa challenge.')
       const allowIds = Array.isArray(opsi.allowCredentials)
@@ -245,7 +298,7 @@ if (punyaProxy()) {
         type: 'webauthn.get',
         challenge: opsi.challenge,
         origin: t.origin,
-        crossOrigin: false,
+        crossOrigin: !!(opsi.extensions && opsi.extensions.remoteDesktopClientOverride && opsi.extensions.remoteDesktopClientOverride.sameOriginWithAncestors === false),
       })
       const jawab = await tanyaHost({
         aksi: 'passkey_pakai',

@@ -536,6 +536,7 @@ export default function App() {
     desktop?: boolean
     clientDataJSON?: string
     allowIds?: string[]
+    excludeIds?: string[]
   }
   const [permintaanPk, setPermintaanPk] = useState<PermintaanPasskey | null>(null)
   const pkProses = useRef(false)
@@ -640,6 +641,37 @@ export default function App() {
                   origin: p.origin,
                   androidPackageName: p.caller,
                 }))
+          /* Situs mengirim excludeCredentials berisi passkey yang sudah
+           * terdaftar; kalau SIMPUL sudah menyimpan salah satunya, tolak
+           * seperti authenticator sungguhan (InvalidStateError). */
+          if (p.excludeIds && p.excludeIds.length) {
+            for (const i of vault.items) {
+              if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
+              try {
+                const x = JSON.parse(i.tambahan.passkey) as jb.Passkey
+                if (p.excludeIds.includes(x.id)) {
+                  throw new Error('Passkey untuk akun ini sudah ada di SIMPUL.')
+                }
+              } catch (e) {
+                if (e instanceof Error && /sudah ada/.test(e.message)) throw e
+              }
+            }
+          }
+          /*
+           * Brankas kosong (vault baru): WebAuthn tidak meminta nama brankas,
+           * jadi buat satu brankas bawaan dulu supaya item passkey bisa
+           * disimpan. Tanpa ini simpan gagal "pilih brankas dulu".
+           */
+          let brankasPk = brankasAktif ?? vault.brankas[0] ?? ''
+          if (!brankasPk) {
+            brankasPk = 'Bawaan'
+            try {
+              await jb.buatBrankas(brankasPk, 'kerja', '#2563EB')
+              await vault.muat()
+            } catch {
+              /* biarkan: error simpan akan dilaporkan di bawah */
+            }
+          }
           const pk = await jb.passkeyBuat({
             rp_id: rp.id,
             rp_nama: rp.name ?? '',
@@ -651,7 +683,7 @@ export default function App() {
           })
           const respons = await jb.passkeyRegistrasi(pk, cd)
           const item: Item = {
-            ...jb.itemKosong('passkey', brankasAktif ?? vault.brankas[0] ?? ''),
+            ...jb.itemKosong('passkey', brankasPk),
             judul: rp.name || rp.id,
             email: user.name ?? '',
             domain: [rp.id],
@@ -747,6 +779,7 @@ export default function App() {
           clientDataJSON: string
           credId: string
           allowIds: string[]
+          excludeIds: string[]
         }>('passkey-minta', (ev) => {
           const d = ev.payload
           const requestJson =
@@ -769,6 +802,7 @@ export default function App() {
             desktop: true,
             clientDataJSON: d.clientDataJSON,
             allowIds: d.allowIds ?? [],
+            excludeIds: d.excludeIds ?? [],
           })
         })
         if (batal) un()

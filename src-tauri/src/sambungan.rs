@@ -76,6 +76,8 @@ struct Permintaan {
     cred_id: String,
     #[serde(default, rename = "allowIds")]
     allow_ids: Vec<String>,
+    #[serde(default, rename = "excludeIds")]
+    exclude_ids: Vec<String>,
 }
 
 /// Jawaban antarmuka atas satu permintaan passkey dari peramban.
@@ -272,13 +274,16 @@ fn teks_field(item: &vault_core::Item, kunci: &str) -> Option<String> {
 /// Antarmuka (React) yang memegang brankas dan menandatangani lewat perintah
 /// Tauri; fungsi ini hanya menjembatani permintaan ekstensi ke jendela,
 /// lalu meneruskan jawaban/perintah batal kembali ke ekstensi.
-fn minta_passkey(app: &tauri::AppHandle, kondisi: &Kondisi, muatan: Value) -> Jawaban {
-    match kondisi.vault.lock() {
-        Ok(k) if k.is_some() => {}
-        Ok(_) => return Jawaban::gagal("Brankas terkunci. Buka SIMPUL Pass dulu."),
-        Err(_) => return Jawaban::gagal("brankas tidak bisa dibaca"),
-    }
-
+fn minta_passkey(app: &tauri::AppHandle, _kondisi: &Kondisi, muatan: Value) -> Jawaban {
+    /*
+     * Brankas terkunci TIDAK ditolak di sini (25 Des 2026).
+     *
+     * Situs seperti Google menampilkan "passkey gagal dibuat" bila permintaan
+     * langsung ditolak saat brankas terkunci. Lebih baik jendela SIMPUL
+     * dimunculkan, pemakai membuka kunci di layar Gerbang, lalu alur
+     * konfirmasi yang sama berjalan (App menunggu `vault.gerbang === null`).
+     * Batas tunggu keseluruhan tetap 120 detik.
+     */
     let id = NOMOR_PERMINTAAN.fetch_add(1, Ordering::SeqCst);
     let (kirim, terima) = mpsc::channel();
     {
@@ -556,6 +561,7 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
                 "clientDataJSON": p.client_data_json,
                 "credId": p.cred_id,
                 "allowIds": p.allow_ids,
+                "excludeIds": p.exclude_ids,
             });
             minta_passkey(app, kondisi, muatan)
         }
