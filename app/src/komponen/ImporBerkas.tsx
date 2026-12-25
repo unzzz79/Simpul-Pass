@@ -68,7 +68,10 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
     setGalat('')
     try {
       const h = await jb.jalankanImpor(teks, pilih)
-      setHasil(t('impor.hasil', { masuk: h.masuk, lewat: h.dilewati }))
+      setHasil(
+        t('impor.hasil', { masuk: h.masuk, lewat: h.dilewati }) +
+          (h.digabung ? ' ' + t('impor.digabung.hasil', { n: h.digabung }) : ''),
+      )
       await onSelesai()
       setPratinjau(null)
       setTeks('')
@@ -152,6 +155,9 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
               {pratinjau.duplikat > 0 && (
                 <span className="kb-galat">{t('impor.duplikat', { n: pratinjau.duplikat })}</span>
               )}
+              {(pratinjau.duplikat_beda ?? 0) > 0 && (
+                <span>{t('impor.digabung', { n: pratinjau.duplikat_beda ?? 0 })}</span>
+              )}
               {pratinjau.dilewati > 0 && <span>{t('impor.dilewati', { n: pratinjau.dilewati })}</span>}
             </div>
 
@@ -187,6 +193,11 @@ export function ImporBerkas({ onSelesai, onTutup }: Props) {
                     <span className="impor-jenis">
                       {t(JENIS[b.kategori] ?? 'impor.jenis.lain')}
                     </span>
+                    {b.duplikat_beda && (
+                      <span className="impor-jenis impor-jenis-gabung" title={t('impor.digabung.ket')}>
+                        {t('impor.jenis.gabung')}
+                      </span>
+                    )}
                   </span>
                 </div>
               ))}

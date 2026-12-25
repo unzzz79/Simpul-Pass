@@ -62,9 +62,13 @@ export type BarisPratinjau = {
   indeks: number
   judul: string
   pengguna: string
+  /** username terpisah saat email juga ada (ditampilkan di panel detail) */
+  nama_pengguna?: string
   domain: string[]
   ada_totp: boolean
   duplikat: boolean
+  /** judul+akun sama tetapi isi beda → ditawarkan untuk digabung */
+  duplikat_beda?: boolean
   /** kategori tujuan: login, kartu, identitas, catatan */
   kategori: string
 }
@@ -74,9 +78,10 @@ export type PratinjauImpor = {
   baris: BarisPratinjau[]
   dilewati: number
   duplikat: number
+  duplikat_beda?: number
 }
 
-export type HasilImpor = { masuk: number; dilewati: number }
+export type HasilImpor = { masuk: number; digabung?: number; dilewati: number }
 
 /** Ringkasan pemindahan item impor lama ke brankas asalnya. */
 export type RingkasPindah = {

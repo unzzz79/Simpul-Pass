@@ -1101,9 +1101,17 @@ pub struct BarisPratinjau {
     pub indeks: usize,
     pub judul: String,
     pub pengguna: String,
+    /// username terpisah saat surel juga ada
+    #[serde(default)]
+    pub nama_pengguna: String,
     pub domain: Vec<String>,
     pub ada_totp: bool,
     pub duplikat: bool,
+    /// judul + akun sama, TETAPI isinya beda (sandi/totp/catatan/domain beda).
+    /// Dulu baris seperti ini ikut dibuang (13 baris Proton hilang); sekarang
+    /// ditawarkan untuk digabung, bukan di-skip (Kaka, 25 Des 2026).
+    #[serde(default)]
+    pub duplikat_beda: bool,
     /// kategori tujuan (login, kartu, identitas, catatan)
     pub kategori: String,
 }
@@ -1114,51 +1122,199 @@ pub struct PratinjauImpor {
     pub baris: Vec<BarisPratinjau>,
     pub dilewati: usize,
     pub duplikat: usize,
+    /// baris yang judul+akunnya sudah ada tetapi isinya beda (siap digabung)
+    #[serde(default)]
+    pub duplikat_beda: usize,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct HasilImpor {
     pub masuk: usize,
+    /// baris yang menyatu ke item yang sudah ada (judul+akun sama, isi beda)
+    #[serde(default)]
+    pub digabung: usize,
     pub dilewati: usize,
 }
 
-/// Bandingkan dengan isi brankas: judul + pengguna sama dianggap duplikat.
-fn sudah_ada(vault: &Vault, judul: &str, pengguna: &str) -> bool {
-    let semua = vault.all_items().unwrap_or_default();
-    semua.iter().any(|(_, it)| {
-        let j = it.judul.eq_ignore_ascii_case(judul);
-        let u = it
-            .fields
-            .get("email")
+/// Item di brankas yang judul + penggunanya sama, bila ada.
+fn cari_sama<'a>(semua: &'a [(String, vault_core::Item)], judul: &str, pengguna: &str) -> Option<&'a Item> {
+    semua
+        .iter()
+        .find(|(_, it)| {
+            let j = it.judul.eq_ignore_ascii_case(judul);
+            let u = it
+                .fields
+                .get("email")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .eq_ignore_ascii_case(pengguna);
+            j && u
+        })
+        .map(|(_, it)| it)
+}
+
+
+/// Apakah dua himpunan domain menunjuk situs yang sama (sama persis, atau
+/// salah satu induk dari yang lain). Dipakai untuk memutuskan baris kembar
+/// boleh DIGABUNG: passkey "🔑 PassKey" milik pixiv dan notion tidak boleh
+/// disatukan hanya karena judul+akunnya sama — itu dua situs berbeda.
+fn domain_terkait(a: &[String], b: &[String]) -> bool {
+    if a.is_empty() || b.is_empty() {
+        return true;
+    }
+    let inti = |d: &str| -> String {
+        let mut h = d.trim().to_lowercase();
+        h = h.replace("https://", "").replace("http://", "");
+        h.split('/').next().unwrap_or("").to_string()
+    };
+    a.iter().any(|x| {
+        let x = inti(x);
+        b.iter().any(|y| {
+            let y = inti(y);
+            !x.is_empty() && !y.is_empty() && (x == y || x.ends_with(&format!(".{y}")) || y.ends_with(&format!(".{x}")))
+        })
+    })
+}
+
+/// Boleh digabung ke item yang ada? Situs harus terkait dan sandi tidak
+/// bentrok — dua sandi berbeda untuk judul+akun sama adalah dua kredensial
+/// (mis. akun yang sandinya pernah diganti), keduanya harus tersimpan, jadi
+/// baris itu dibuat sebagai item baru, bukan digabung.
+fn boleh_gabung(sandi_item: &str, b: &vault_core::impor::BarisImpor) -> bool {
+    b.sandi.is_empty() || sandi_item.is_empty() || sandi_item == b.sandi
+}
+
+/// Apakah isi baris CSV sama dengan item yang sudah ada (sandi, totp, catatan,
+/// domain, tambahan). Judul+akun sama tetapi isi beda = bukan duplikat asli —
+/// dulu baris seperti ini ikut terbuang dan datanya hilang.
+fn isi_sama(it: &Item, b: &vault_core::impor::BarisImpor) -> bool {
+    let ambil = |k: &str| -> String {
+        it.fields
+            .get(k)
             .and_then(|v| v.as_str())
             .unwrap_or_default()
-            .eq_ignore_ascii_case(pengguna);
-        j && u
-    })
+            .to_string()
+    };
+    if ambil("sandi") != b.sandi || ambil("totp") != b.totp || ambil("catatan") != b.catatan {
+        return false;
+    }
+    if it.domains != b.domain {
+        return false;
+    }
+    /* tambahan: bandingkan semua kunci yang ada di salah satu sisi */
+    let tambahan_item: std::collections::BTreeMap<String, String> = it
+        .fields
+        .get("tambahan")
+        .and_then(|v| v.as_object())
+        .map(|o| {
+            o.iter()
+                .filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string())))
+                .collect()
+        })
+        .unwrap_or_default();
+    for (k, v) in &b.tambahan {
+        if tambahan_item.get(k).map(String::as_str) != Some(v.as_str()) {
+            return false;
+        }
+    }
+    for k in tambahan_item.keys() {
+        if !b.tambahan.contains_key(k) {
+            return false;
+        }
+    }
+    true
 }
 
 pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauImpor, String> {
     let baca = vault_core::impor::baca(teks).map_err(|e| e.to_string())?;
     let slot = kondisi.vault.lock().map_err(|_| "kunci state rusak")?;
     let vault = slot.as_ref().ok_or("vault terkunci")?;
+    let semua = vault.all_items().unwrap_or_default();
 
     let mut duplikat = 0;
+    let mut duplikat_beda = 0;
+    /*
+     * Baris di dalam BERKAS yang sama juga bisa kembar (judul+akun sama).
+     * Dulu baris kedua langsung dianggap duplikat dan isinya hilang; sekarang
+     * bandingkan isinya dengan baris pertama: sama persis -> duplikat, beda ->
+     * ditandai siap digabung.
+     */
+    let mut sudah: Vec<(String, String, &vault_core::impor::BarisImpor)> = Vec::new();
     let baris = baca
         .baris
         .iter()
         .enumerate()
         .map(|(i, b)| {
-            let d = sudah_ada(vault, &b.judul, &b.pengguna);
+            let kunci = (b.judul.to_lowercase(), b.pengguna.to_lowercase());
+            let mut d_dalam_berkas = false;
+            let mut beda_dalam_berkas = false;
+            let mut awal_domain: Vec<String> = Vec::new();
+            let mut awal_sandi = String::new();
+            if let Some((_, _, awal)) = sudah
+                .iter()
+                .find(|(j, u, _)| *j == kunci.0 && *u == kunci.1)
+            {
+                awal_domain = awal.domain.clone();
+                awal_sandi = awal.sandi.clone();
+                if vault_core::impor::isi_sama_baris(awal, b) {
+                    /* isi sama persis -> duplikat asli */
+                    d_dalam_berkas = true;
+                } else if domain_terkait(&awal.domain, &b.domain) {
+                    /* judul+akun sama, situs sama, isi beda -> gabung */
+                    beda_dalam_berkas = true;
+                }
+                /* selain itu: situs berbeda -> biarkan jadi item baru */
+            } else {
+                sudah.push((kunci.0.clone(), kunci.1.clone(), b));
+            }
+            /*
+             * Dua jenis "sudah ada":
+             *  - isi SAMA persis -> duplikat asli, dilewati (tidak dicentang)
+             *  - judul+akun sama tetapi isi BEDA -> ditawarkan untuk DIGABUNG
+             *    (dicentang seperti baris baru; saat impor, isinya menyatu ke
+             *    item yang ada). Dulu jenis ini ikut dibuang dan datanya
+             *    hilang — 13 baris Proton (Kaka, 25 Des 2026).
+             */
+            let sama = cari_sama(&semua, &b.judul, &b.pengguna);
+            let (d, beda) = match sama {
+                Some(it) if isi_sama(it, b) => (true, false),
+                /* judul+akun sama tapi beda SITUS (passkey pixiv vs notion),
+                   atau sandi bentrok: bukan duplikat — biarkan jadi item baru. */
+                Some(it)
+                    if !domain_terkait(&it.domains, &b.domain)
+                        || !boleh_gabung(
+                            it.fields.get("sandi").and_then(|v| v.as_str()).unwrap_or_default(),
+                            b,
+                        ) =>
+                {
+                    (false, false)
+                }
+                Some(_) => (false, true),
+                None => {
+                    if beda_dalam_berkas
+                        && (!domain_terkait(&awal_domain, &b.domain) || !boleh_gabung(&awal_sandi, b))
+                    {
+                        (false, false)
+                    } else {
+                        (d_dalam_berkas, beda_dalam_berkas)
+                    }
+                }
+            };
             if d {
                 duplikat += 1;
+            }
+            if beda {
+                duplikat_beda += 1;
             }
             BarisPratinjau {
                 indeks: i,
                 judul: b.judul.clone(),
                 pengguna: b.pengguna.clone(),
+                nama_pengguna: b.nama_pengguna.clone(),
                 domain: b.domain.clone(),
                 ada_totp: !b.totp.is_empty(),
                 duplikat: d,
+                duplikat_beda: beda,
                 kategori: b.kategori.clone(),
             }
         })
@@ -1169,7 +1325,110 @@ pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauIm
         baris,
         dilewati: baca.dilewati,
         duplikat,
+        duplikat_beda,
     })
+}
+
+/// Isi tambahan baris CSV menjadi peta ItemUi: tambahan.csv + username
+/// terpisah (kolom username saat email juga ada), masing-masing hanya diisi
+/// bila belum ada dari CSV.
+fn tambahan_baris(b: &vault_core::impor::BarisImpor) -> std::collections::BTreeMap<String, String> {
+    let mut t = b.tambahan.clone();
+    if !b.nama_pengguna.is_empty() && !b.surel.is_empty() {
+        t.entry("pengguna".to_string())
+            .or_insert_with(|| b.nama_pengguna.clone());
+    }
+    t
+}
+
+/// Gabungkan baris CSV ke item yang sudah ada (judul+akun sama, isi beda).
+/// Yang diisi hanya bagian yang KOSONG di item; isi lama tidak ditimpa.
+/// Catatan yang beda disambung; domain digabung; tanggal diambil yang lebih
+/// lama (dibuat) dan lebih baru (diubah). Mengembalikan true bila ada
+/// perubahan.
+fn gabung_item(it: &mut Item, b: &vault_core::impor::BarisImpor) -> bool {
+    let mut berubah = false;
+    let ambil = |it: &Item, k: &str| -> String {
+        it.fields
+            .get(k)
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string()
+    };
+    let tulis = |it: &mut Item, k: &str, v: &str| {
+        it.fields
+            .insert(k.to_string(), serde_json::Value::String(v.to_string()));
+    };
+
+    for (kunci, nilai) in [("sandi", &b.sandi), ("totp", &b.totp)] {
+        if !nilai.is_empty() && ambil(it, kunci).is_empty() {
+            tulis(it, kunci, nilai);
+            berubah = true;
+        }
+    }
+    if !b.catatan.is_empty() {
+        let lama = ambil(it, "catatan");
+        if lama.is_empty() {
+            tulis(it, "catatan", &b.catatan);
+            berubah = true;
+        } else if lama != b.catatan && !lama.contains(&b.catatan) && !b.catatan.contains(&lama) {
+            tulis(it, "catatan", &format!("{lama}\n\n{}", b.catatan));
+            berubah = true;
+        }
+    }
+    for d in &b.domain {
+        if !it.domains.iter().any(|x| x.eq_ignore_ascii_case(d)) {
+            it.domains.push(d.clone());
+            berubah = true;
+        }
+    }
+    /* tambahan: kunci yang belum ada atau masih kosong */
+    let t = tambahan_baris(b);
+    if !t.is_empty() {
+        let mut peta = it
+            .fields
+            .get("tambahan")
+            .and_then(|v| v.as_object())
+            .cloned()
+            .unwrap_or_default();
+        let mut ubah = false;
+        for (k, v) in t {
+            let kosong = peta
+                .get(&k)
+                .and_then(|x| x.as_str())
+                .map(|x| x.trim().is_empty())
+                .unwrap_or(true);
+            if kosong && !v.trim().is_empty() {
+                peta.insert(k, serde_json::Value::String(v));
+                ubah = true;
+            }
+        }
+        if ubah {
+            it.fields.insert(
+                "tambahan".to_string(),
+                serde_json::Value::Object(peta),
+            );
+            berubah = true;
+        }
+    }
+    /* tanggal: dibuat ambil yang paling awal, diubah yang paling akhir */
+    for (kunci, arah_awal) in [("dibuat", true), ("diubah", false)] {
+        let baru = if kunci == "dibuat" { &b.dibuat } else { &b.diubah };
+        if baru.is_empty() {
+            continue;
+        }
+        let lama = ambil(it, kunci);
+        if lama.is_empty() || (arah_awal && baru.as_str() < lama.as_str()) || (!arah_awal && baru.as_str() > lama.as_str()) {
+            tulis(it, kunci, baru);
+            berubah = true;
+        }
+    }
+    /* brankas asal bila item belum punya */
+    if !b.brankas.trim().is_empty() && ambil(it, "brankas").is_empty() {
+        tulis(it, "brankas", b.brankas.trim());
+        berubah = true;
+    }
+    berubah
 }
 
 /// Impor baris CSV peramban.
@@ -1178,6 +1437,10 @@ pub fn pratinjau_impor_inti(kondisi: &Kondisi, teks: &str) -> Result<PratinjauIm
 /// catatan. Bila berkas punya kolom `vault` (Proton), brankas dibuat otomatis
 /// dengan nama itu dan item langsung masuk ke dalamnya; berkas tanpa kolom
 /// vault tetap masuk tanpa brankas seperti sebelumnya.
+///
+/// Baris yang judul+akunnya sudah ada TETAPI isinya beda tidak lagi dibuang:
+/// isinya digabung ke item yang ada (`digabung` di hasil). Yang benar-benar
+/// sama persis dilewati.
 pub fn jalankan_impor_inti(
     kondisi: &Kondisi,
     teks: &str,
@@ -1189,6 +1452,7 @@ pub fn jalankan_impor_inti(
 
     let hari = hari_ini();
     let mut masuk = 0;
+    let mut digabung = 0;
     let mut dilewati = 0;
 
     for indeks in pilih {
@@ -1196,12 +1460,44 @@ pub fn jalankan_impor_inti(
             dilewati += 1;
             continue;
         };
-        if sudah_ada(vault, &b.judul, &b.pengguna) {
-            dilewati += 1;
+
+        /* sudah ada di brankas? (judul + pengguna) */
+        let ada = vault
+            .all_items()
+            .unwrap_or_default()
+            .into_iter()
+            .find(|(_, it)| {
+                it.judul.eq_ignore_ascii_case(&b.judul)
+                    && it
+                        .fields
+                        .get("email")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_default()
+                        .eq_ignore_ascii_case(&b.pengguna)
+                    /* situs beda (passkey pixiv vs notion) atau sandi bentrok
+                       = item lain, bukan bahan gabung */
+                    && domain_terkait(&it.domains, &b.domain)
+                    && boleh_gabung(
+                        it.fields.get("sandi").and_then(|v| v.as_str()).unwrap_or_default(),
+                        b,
+                    )
+            });
+
+        if let Some((id, mut it)) = ada {
+            if isi_sama(&it, b) {
+                dilewati += 1;
+                continue;
+            }
+            if gabung_item(&mut it, b) {
+                vault.update_item(&id, &it).map_err(|e| e.to_string())?;
+                digabung += 1;
+            } else {
+                dilewati += 1;
+            }
             continue;
         }
 
-        let tambahan = b.tambahan.clone();
+        let tambahan = tambahan_baris(b);
 
         // Brankas asal (kolom vault): buat bila belum ada. Nama kembar tanpa
         // beda huruf besar/kecil diabaikan — item tetap masuk ke brankas yang
@@ -1248,8 +1544,16 @@ pub fn jalankan_impor_inti(
             } else {
                 Some(b.totp.clone())
             },
-            diubah: hari.clone(),
-            dibuat: hari.clone(),
+            diubah: if b.diubah.is_empty() {
+                hari.clone()
+            } else {
+                b.diubah.clone()
+            },
+            dibuat: if b.dibuat.is_empty() {
+                hari.clone()
+            } else {
+                b.dibuat.clone()
+            },
             ubah_kali: 0,
             semat: false,
             kecuali_monitor: false,
@@ -1263,7 +1567,11 @@ pub fn jalankan_impor_inti(
     }
 
     simpan(kondisi, vault)?;
-    Ok(HasilImpor { masuk, dilewati })
+    Ok(HasilImpor {
+        masuk,
+        digabung,
+        dilewati,
+    })
 }
 
 /* ---------- rapikan brankas item impor lama ---------- */

@@ -41,12 +41,18 @@ export const MEDAN: Record<string, Medan[]> = {
 
   identitas: [
     { kunci: 'nama_lengkap', label: 'Nama lengkap', bagian: 'Detail pribadi', wajib: true, placeholder: 'Nama Contoh' },
+    { kunci: 'nama_depan', label: 'Nama depan', bagian: 'Detail pribadi', placeholder: 'Rizky' },
+    { kunci: 'nama_tengah', label: 'Nama tengah', bagian: 'Detail pribadi', placeholder: '' },
+    { kunci: 'nama_belakang', label: 'Nama belakang', bagian: 'Detail pribadi', placeholder: 'Padillah' },
     { kunci: 'tgl_lahir', label: 'Tanggal lahir', bagian: 'Detail pribadi', wajib: true, jenis: 'date', placeholder: '12 Mei 1996' },
     { kunci: 'jenis_kelamin', label: 'Jenis kelamin', bagian: 'Detail pribadi', wajib: true, placeholder: 'Laki-laki / Perempuan' },
     { kunci: 'email', label: 'Email', bagian: 'Detail pribadi', wajib: true, jenis: 'email', placeholder: 'aku@contoh.id' },
     { kunci: 'telepon', label: 'No. telepon', bagian: 'Detail pribadi', wajib: true, jenis: 'tel', placeholder: '0812 3456 7890' },
+    { kunci: 'telepon2', label: 'No. telepon kedua', bagian: 'Detail pribadi', jenis: 'tel', placeholder: '' },
 
     { kunci: 'organisasi', label: 'Organisasi', bagian: 'Detail alamat', wajib: true, placeholder: 'PT Contoh Jaya' },
+    { kunci: 'perusahaan', label: 'Perusahaan', bagian: 'Detail alamat', placeholder: 'PT Contoh Jaya' },
+    { kunci: 'jabatan', label: 'Jabatan', bagian: 'Detail alamat', placeholder: 'Kasir' },
     { kunci: 'alamat', label: 'Alamat jalan, P.O Box', bagian: 'Detail alamat', wajib: true, placeholder: 'Jl. Melati No. 5' },
     { kunci: 'kode_pos', label: 'Kode pos', bagian: 'Detail alamat', wajib: true, placeholder: '12345' },
     { kunci: 'kota', label: 'Kota', bagian: 'Detail alamat', wajib: true, placeholder: 'Jakarta Selatan' },
@@ -58,6 +64,7 @@ export const MEDAN: Record<string, Medan[]> = {
     { kunci: 'instagram', label: 'Nama pengguna Instagram', bagian: 'Detail kontak', placeholder: '@rizkyunzzz' },
     { kunci: 'x', label: 'Nama pengguna X', bagian: 'Detail kontak', placeholder: '@rizkyunzzz' },
     { kunci: 'reddit', label: 'Nama pengguna Reddit', bagian: 'Detail kontak', placeholder: 'u/rizkyunzzz' },
+    { kunci: 'facebook', label: 'Nama pengguna Facebook', bagian: 'Detail kontak', placeholder: '' },
   ],
 
   apikey: [
@@ -112,6 +119,8 @@ export const MEDAN: Record<string, Medan[]> = {
     { kunci: 'nomor', label: 'Nomor kartu', placeholder: '4111 1111 1111 1111' },
     { kunci: 'berlaku', label: 'Masa berlaku', placeholder: '09/28' },
     { kunci: 'cvv', label: 'CVV (kode keamanan)', rahasia: true, placeholder: '123' },
+    { kunci: 'jenis_kartu', label: 'Jenis kartu', placeholder: 'Visa' },
+    { kunci: 'pin', label: 'PIN', rahasia: true, placeholder: '' },
   ],
 
   crypto: [

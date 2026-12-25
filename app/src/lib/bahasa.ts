@@ -871,6 +871,25 @@ const TEKS: Record<string, Empat> = {
   'impor.rapikan.selesai': ['{n} item dipindahkan ke brankas asalnya', '{n} items moved to their original vault', '{n} 件を元の保管庫へ移動しました', '已将 {n} 个条目移至原保险库'],
   'impor.rapikan.kosong': ['Tidak ada item lama yang perlu dirapikan', 'No old items need tidying', '整理が必要な既存項目はありません', '没有需要整理的旧条目'],
   'impor.hasil': ['{masuk} item masuk, {lewat} dilewati.', '{masuk} items added, {lewat} skipped.', '{masuk} 件を追加、{lewat} 件を除外。', '已添加 {masuk} 项，跳过 {lewat} 项。'],
+  'impor.digabung': [
+    '{n} baris judul & akunnya sama tetapi isinya beda — akan digabung ke item yang ada',
+    '{n} rows share a title & account but differ in content — will be merged into the existing item',
+    '{n} 行はタイトルとアカウントが同じで内容が異なります — 既存の項目に統合されます',
+    '{n} 行标题与账户相同但内容不同 — 将合并到现有项目',
+  ],
+  'impor.digabung.hasil': [
+    '{n} digabung ke item yang sudah ada.',
+    '{n} merged into existing items.',
+    '{n} 件を既存の項目に統合しました。',
+    '已合并 {n} 项到现有项目。',
+  ],
+  'impor.digabung.ket': [
+    'Judul dan akun sama, isi berbeda: sandi/2FA/catatan baru akan menambah yang kosong.',
+    'Same title and account, different content: new password/2FA/note fills empty fields.',
+    'タイトルとアカウントは同じだが内容が異なる: 空の項目を補います。',
+    '标题和账户相同但内容不同：补齐空白字段。',
+  ],
+  'impor.jenis.gabung': ['Gabung', 'Merge', '統合', '合并'],
 
   /* ---------- sampah ---------- */
   'nav.sampah': ['Sampah', 'Trash', 'ゴミ箱', '回收站'],

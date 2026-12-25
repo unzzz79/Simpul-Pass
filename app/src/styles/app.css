@@ -4203,6 +4203,15 @@ svg.lucide {
   background: var(--surface-2);
 }
 
+/* Penanda baris yang akan DIGABUNG ke item yang sudah ada (judul+akun sama,
+   isi beda) — biru aksen, beda dari pil jenis yang abu. */
+.impor-jenis-gabung {
+  margin-left: 4px;
+  border-color: var(--aksen-garis);
+  background: var(--aksen-muda);
+  color: var(--aksen-teks);
+}
+
 .impor-baris.lewat {
   opacity: 0.5;
 }
