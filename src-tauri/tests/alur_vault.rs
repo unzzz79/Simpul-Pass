@@ -31,6 +31,7 @@ fn item_contoh() -> ItemUi {
         dibuat: String::new(),
         ubah_kali: 0,
         semat: false,
+        kecuali_monitor: false,
         ikon: String::new(),
         tautan: None,
         tambahan: Default::default(),
