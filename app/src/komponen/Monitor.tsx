@@ -78,7 +78,9 @@ export function hitungMonitor(items: Item[]) {
 }
 
 function warnaSkor(skor: number): string {
-  if (skor >= 85) return 'var(--aman)'
+  /* status "Aman" (Kaka, 25 Des 2026): biru aksen, bukan hijau --aman,
+     supaya serasi dengan gradasi busur biru di sebelahnya. */
+  if (skor >= 85) return 'var(--aksen-teks)'
   if (skor >= 65) return 'var(--waspada)'
   return 'var(--bahaya)'
 }
@@ -101,7 +103,7 @@ function Gauge({ nilai, aktif = true }: { nilai: number; aktif?: boolean }) {
    * BUKAN setState tiap bingkai. Dulu lima sub-komponen (gauge + 4 bento)
    * memicu lima re-render React per bingkai, di WebView Android terasa
    * "jegleg"; sekarang nol re-render, sama seperti rasa commit 729290d.
-   * Kurva & durasi tidak berubah: ease-out kubik 900ms.
+   * Durasi 1000 ms (Kaka, 25 Des 2026: sebelumnya 900 ms terasa terlalu cepat), ease-out kubik.
    */
   const busur = useRef<SVGCircleElement>(null)
   const angka = useRef<HTMLSpanElement>(null)
@@ -138,7 +140,7 @@ function Gauge({ nilai, aktif = true }: { nilai: number; aktif?: boolean }) {
     let raf = 0
     const mulai = performance.now()
     const langkah = (w: number) => {
-      const t = Math.min(1, (w - mulai) / 900)
+      const t = Math.min(1, (w - mulai) / 1000)
       const e = 1 - Math.pow(1 - t, 3)
       tulis(nilai * e)
       if (t < 1) raf = requestAnimationFrame(langkah)
@@ -235,7 +237,7 @@ function BentoKartu({
     let raf = 0
     const mulai = performance.now()
     const langkah = (w: number) => {
-      const t = Math.min(1, (w - mulai) / 900)
+      const t = Math.min(1, (w - mulai) / 1000)
       const e = 1 - Math.pow(1 - t, 3)
       tulis(jumlah * e)
       if (t < 1) raf = requestAnimationFrame(langkah)

@@ -8096,34 +8096,40 @@ textarea.galat-medan:focus {
 }
 
 
-/* ---------- peralihan tema: lingkaran menyebar ----------
-   Dulu di sini ada `html.tema-beralih * { transition: ... !important }` yang
-   menyalakan transisi warna pada 490 dari 491 elemen. Dua akibatnya terukur:
-   67 ms hanya untuk menghitung gaya, dan tepi bergaris muncul satu per satu
-   karena tiap elemen menyelesaikan transisinya di waktu yang sedikit berbeda.
-
-   Sekarang pergantiannya lewat View Transitions: satu potret layar lama, satu
-   potret layar baru, disilangkan dengan `clip-path` lingkaran dari titik klik.
-   Tidak ada transisi per elemen. Aturan di bawah hanya mematikan silang-pudar
-   bawaan supaya lingkaran yang kita gambar sendiri yang terlihat. */
-
 /* ---------- peralihan tema ----------
-   View Transition sudah DIBUANG, jadi tidak ada `::view-transition-*` di sini.
+   Dua jalur (Kaka, 25 Des 2026):
+     DESKTOP  circular reveal - View Transition + clip-path circle() 550 ms
+              dari titik klik (useTema.ts). Aturan ::view-transition-* di
+              bawah mematikan silang-pudar bawaan supaya lingkaran kita yang
+              terlihat, dan mengatur lapisan baru di atas yang lama.
+     ANDROID  pudar opacity 220 ms pada .jendela (tanpa potret layar, tanpa
+              raster ulang) - di WebView ponsel potret layar startViewTransition
+              terukur 153-260 ms dan bikin patah-patah.
 
-   Dulu: `clip-path: circle()` di atas View Transition. Lalu dicoba pudar di
-   atas View Transition. Dua-duanya tetap patah-patah di ponsel, karena biaya
-   sebenarnya bukan animasinya melainkan POTRET LAYAR yang diambil
-   `startViewTransition` sebelum animasi boleh mulai.
+   View Transition hanya dipakai di desktop; di Android tidak pernah dipanggil.
+   Cara membedakannya: jembatan native `window.SimpulBilah` (hanya ada di
+   Android), BUKAN lebar layar. */
 
-   Terukur di build produksi, 390x844, CPU di-throttle 8x:
-     dengan View Transition : 27 ms, 153 ms, 260 ms (tidak stabil)
-     tanpa View Transition  : 34 ms, 40 ms, 42 ms (stabil)
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
-   Sekarang peralihannya hanya `opacity` lewat WAAPI di `useTema.ts`
-   (`.jendela`, 220 ms). Jangan menambahkan kembali `::view-transition-*`
-   tanpa mengukur ulang. */
+::view-transition-old(root) {
+  z-index: 1;
+}
 
+::view-transition-new(root) {
+  z-index: 2;
+}
 
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
 
 /* ---------- batang gulir kartu mengambang ----------
    Batang gulir selalu memanjang setinggi kotak gulirnya. Karena itu
@@ -8168,13 +8174,6 @@ textarea.galat-medan:focus {
   background-color: color-mix(in srgb, var(--teks-3) 62%, transparent);
 }
 
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-}
 
 /*
  * Pil tautan manual + tombol lepas.
@@ -10595,8 +10594,10 @@ html {
   cursor: pointer;
 }
 
+/* tanpa garis pembatas antar baris akun (Kaka, 25 Des 2026); pemisah cukup
+   jarak + latar hover, sama seperti daftar item utama */
 .daftar-auth > .auth-baris + .auth-baris {
-  border-top: 1px solid var(--garis);
+  border-top: 0;
 }
 
 .auth-baris:active {
@@ -10631,6 +10632,23 @@ html {
 
 .auth-kode.merah {
   color: var(--bahaya);
+  /* latar pil ikut memerah (Kaka, 25 Des 2026), lembut seperti latar birunya */
+  background: color-mix(in srgb, var(--bahaya) 12%, transparent);
+}
+
+/* Pergantian biru <-> merah beranimasi halus, bukan ganti mendadak di detik
+   ke-10 (Kaka, 25 Des 2026). Hanya warna yang bertransisi supaya teks kode
+   yang berganti tiap 30 detik tidak berkedip. */
+.auth-kode {
+  transition:
+    color 320ms ease,
+    background-color 320ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-kode {
+    transition: none;
+  }
 }
 
 .auth-kode.auth-galat {
@@ -10705,6 +10723,15 @@ html {
   place-items: center;
   flex: none;
   color: var(--aksen);
+  /* warna cincin biru <-> merah ikut memudar halus (Kaka, 25 Des 2026),
+     sama seperti pil kode di baris akun */
+  transition: color 320ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lingkar-hitung {
+    transition: none;
+  }
 }
 
 .lingkar-hitung.merah {

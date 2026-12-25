@@ -75,7 +75,7 @@ export function Auth2FA({
             </p>
           </div>
         </div>
-        <LingkarHitung ukuran={44} />
+        {daftar.length > 0 && <LingkarHitung ukuran={44} />}
       </div>
 
       {daftar.length === 0 ? (

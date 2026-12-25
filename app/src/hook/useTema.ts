@@ -5,8 +5,23 @@ export type Tema = 'terang' | 'gelap' | 'sistem'
 
 const KUNCI = 'simpul-tema'
 
-/** Durasi pudar peralihan tema. Compositor saja, tidak memicu raster ulang. */
+/** Durasi pudar peralihan tema (hanya Android). Compositor saja. */
 const DURASI_PUDAR = 220
+
+/** Durasi lingkaran menyebar (desktop). */
+const DURASI_LINGKAR = 550
+
+/**
+ * Apakah aplikasi sedang berjalan di Android (WebView native).
+ *
+ * Kenapa bukan lebar layar: jendela desktop bisa dipersempit di bawah 700px
+ * dan tetap desktop. Android memasang jembatan native `window.SimpulBilah`
+ * (MainActivity.kt, `onWebViewCreate`) yang TIDAK ada di desktop maupun
+ * peramban - jadi keberadaannya penanda platform yang tepat.
+ */
+function diAndroid(): boolean {
+  return typeof window !== 'undefined' && !!(window as unknown as { SimpulBilah?: unknown }).SimpulBilah
+}
 
 /**
  * Animasi pudar yang sedang berjalan.
@@ -15,7 +30,38 @@ const DURASI_PUDAR = 220
  * setelan) berbagi satu penjaga, dan supaya klik beruntun membatalkan yang
  * lama alih-alih menumpuk lapisan animasi.
  */
-let animasiBerjalan: Animation | null = null
+let animasiLingkarBerjalan: Animation | null = null
+let animasiPudar: Animation | null = null
+let transisiBerjalan: ViewTransition | null = null
+
+/** Pudar 220 ms pada `.jendela` - jalur Android (tanpa potret layar). */
+function pudarJendela() {
+  const wadah = document.querySelector<HTMLElement>('.jendela')
+  if (!wadah) return
+  if (animasiPudar) {
+    try {
+      animasiPudar.cancel()
+    } catch {
+      /* sudah selesai */
+    }
+    animasiPudar = null
+  }
+  /* 0,45 -> 1, bukan 0 -> 1: pudar dari nol membuat latar kosong terlihat
+     sebagai kedipan putih. Animasi di `.jendela`, bukan `<html>`, supaya
+     tidak membuat lapisan selebar layar tiap bingkai. */
+  const animasi = wadah.animate(
+    [{ opacity: 0.45 }, { opacity: 1 }],
+    { duration: DURASI_PUDAR, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+  )
+  animasiPudar = animasi
+  animasi.finished
+    .catch(() => {
+      /* dibatalkan oleh klik berikutnya */
+    })
+    .finally(() => {
+      if (animasiPudar === animasi) animasiPudar = null
+    })
+}
 
 function temaAwal(): Tema {
   const tersimpan = localStorage.getItem(KUNCI)
@@ -87,26 +133,22 @@ export function useTema() {
    * lapisan, bukan 490 transisi.
    */
   /**
-   * Ganti tema: warna dipasang SEKETIKA, lalu seluruh isi dipudarkan singkat.
+   * Ganti tema (Kaka, 25 Des 2026): "Animasi tema dark/light mode di desktop
+   * tetap menggunakan circular effect. Hanya di android yang menggunakan fade
+   * karena efisiensi performance."
    *
-   * Kenapa bukan View Transition lagi (dulu `clip-path: circle()`, lalu
-   * sempat dicoba pudar di atas View Transition): biaya sebenarnya bukan
-   * animasinya, tapi POTRET LAYAR yang diambil `startViewTransition` sebelum
-   * animasi boleh mulai.
-   *
-   * Terukur di build produksi, Chromium 390x844, CPU di-throttle 8x:
-   *   dengan View Transition : 27 ms, lalu 153 ms, lalu 260 ms (tidak stabil)
-   *   tanpa View Transition  : 34 / 40 / 42 ms (stabil)
-   *
-   * Jadi View Transition dibuang. Yang tersisa hanya `opacity` pada wadah -
-   * properti yang dijalankan compositor, tanpa raster ulang sama sekali.
+   * Dua jalur:
+   *  - DESKTOP (Windows/WebView2, juga peramban saat dev): circular reveal,
+   *    View Transition + clip-path circle() 550 ms dari titik klik. Potret
+   *    layar startViewTransition memang berbiaya, tapi di desktop itu tidak
+   *    terasa dan hasilnya justru yang diminta.
+   *  - ANDROID: pudar opacity 220 ms pada `.jendela` - properti compositor,
+   *    tanpa potret layar dan tanpa raster ulang. Di WebView ponsel potret
+   *    layar itulah yang bikin patah-patah (terukur 153-260 ms).
    */
   const gantiTema = (baru: Tema, asal?: { x: number; y: number }) => {
     const berikut = baru === 'sistem' ? temaSistem() : baru
     const akar = document.documentElement
-
-    /* `asal` (titik klik) tidak dipakai lagi: tidak ada lingkaran yang tumbuh. */
-    void asal
 
     if (berikut === akar.dataset.tema) {
       setPilihan(baru)
@@ -114,48 +156,100 @@ export function useTema() {
       return
     }
 
-    /* Warna dipasang lebih dulu supaya tidak ada bingkai dengan warna lama. */
-    akar.dataset.tema = berikut
-    setPilihan(baru)
-    localStorage.setItem(KUNCI, baru)
-
     const kurangiGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (kurangiGerak) return
+    const android = diAndroid()
+
+    const pasang = () => {
+      /* Satu penulisan DOM untuk satu peralihan; menulis dua kali menggambar
+         dua kali (dulu itu "jegleg"). */
+      if (akar.dataset.tema !== berikut) akar.dataset.tema = berikut
+      setPilihan(baru)
+      localStorage.setItem(KUNCI, baru)
+    }
+
+    if (kurangiGerak || (android === false && typeof document.startViewTransition !== 'function')) {
+      pasang()
+      return
+    }
+
+    if (android) {
+      pasang()
+      pudarJendela()
+      return
+    }
+
+    /* ---- desktop: circular reveal ---- */
+    const x = asal?.x ?? window.innerWidth / 2
+    const y = asal?.y ?? window.innerHeight / 2
+    const jariJari = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )
 
     /*
-     * Pudar pada wadah aplikasi, bukan pada <html>: menganimasikan <html>
-     * memaksa lapisan selebar layar dibuat ulang tiap bingkai.
-     *
-     * 0,45 -> 1 dan bukan 0 -> 1: pudar dari nol membuat latar kosong sempat
-     * terlihat sebagai kedipan putih.
+     * Hanya satu transisi boleh hidup. Klik beruntun (tiga kali, jeda 250 ms)
+     * tanpa penjaga ini membuat halaman menggantung: setiap transisi baru
+     * memotret layar saat sebelumnya masih berjalan, potretnya menumpuk di
+     * compositor. Animasi lama dibatalkan, transisi lama di-skip, baru mulai.
      */
-    const wadah = document.querySelector<HTMLElement>('.jendela')
-    if (!wadah) return
-
-    if (animasiBerjalan) {
+    if (animasiLingkarBerjalan) {
       try {
-        animasiBerjalan.cancel()
+        animasiLingkarBerjalan.cancel()
       } catch {
         /* sudah selesai sendiri */
       }
-      animasiBerjalan = null
+      animasiLingkarBerjalan = null
+    }
+    if (transisiBerjalan) {
+      try {
+        transisiBerjalan.skipTransition()
+      } catch {
+        /* sudah selesai sendiri */
+      }
+      transisiBerjalan = null
     }
 
-    const animasi = wadah.animate(
-      [{ opacity: 0.45 }, { opacity: 1 }],
-      { duration: DURASI_PUDAR, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
-    )
-    animasiBerjalan = animasi
-    animasi.finished
+    const transisi = document.startViewTransition(() => {
+      /* DOM ditulis di dalam callback: potret layar baru diambil tepat
+         setelah fungsi ini selesai, jadi atribut harus sudah berganti. */
+      pasang()
+    })
+    transisiBerjalan = transisi
+    transisi.finished
       .catch(() => {
-        /* dibatalkan oleh klik berikutnya; bukan kesalahan */
+        /* dibatalkan; bukan kesalahan */
       })
       .finally(() => {
-        if (animasiBerjalan === animasi) animasiBerjalan = null
+        if (transisiBerjalan === transisi) transisiBerjalan = null
+      })
+
+    transisi.ready
+      .then(() => {
+        const animasi = akar.animate(
+          {
+            clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${jariJari}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: DURASI_LINGKAR,
+            easing: 'cubic-bezier(.25,.46,.45,.94)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+        animasiLingkarBerjalan = animasi
+        animasi.finished
+          .catch(() => {
+            /* dibatalkan oleh klik berikutnya */
+          })
+          .finally(() => {
+            if (animasiLingkarBerjalan === animasi) animasiLingkarBerjalan = null
+          })
+      })
+      .catch(() => {
+        /* transisi dibatalkan, mis. tema diganti lagi sebelum selesai */
       })
   }
 
-  /** Tombol tema: lingkaran tumbuh dari tombol yang ditekan. */
+  /** Tombol tema: lingkaran tumbuh dari tombol yang ditekan (desktop). */
   const balik = (e?: { clientX?: number; clientY?: number; currentTarget?: EventTarget | null }) => {
     const berikut: Tema = tema === 'gelap' ? 'terang' : 'gelap'
     let asal: { x: number; y: number } | undefined

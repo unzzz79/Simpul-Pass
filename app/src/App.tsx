@@ -123,6 +123,9 @@ export default function App() {
   /* ringkasan Monitor untuk subjudul halaman rincian */
   const mRinci = hitungMonitor(vault.items)
 
+  /* ada akun ber-2FA? kalau tidak, lingkaran hitung mundur disembunyikan (Kaka, 25 Des 2026) */
+  const ada2fa = vault.items.some((i) => i.kategori === 'login' && !!i.totp)
+
   const judulHalaman: string | null =
     layar === 'monitor'
       ? t('monitor.judul')
@@ -1101,6 +1104,50 @@ export default function App() {
     />
     </LembarDetail>
   )
+  /*
+   * Properti bersama untuk kartu/lembar brankas.
+   *
+   * Kenapa dihitung sekali di sini: sampai 25 Des 2026 App selalu merender
+   * `LembarBrankasBaru` (lembar penuh ponsel, tanpa bingkai dan tanpa latar
+   * meredup) di SEMUA lebar layar. Di desktop itu bukan kartu di tengah
+   * melainkan isi halaman yang menempel di atas daftar: judul, medan nama,
+   * 60 ikon, 15 warna, dan tombol Simpan berjajar tanpa pembungkus -
+   * "tampilannya tidak layak" (Kaka). `ModalBrankas` dipakai lagi di desktop
+   * (kartu 520px di dalam .tirai-brankas), `LembarBrankasBaru` hanya saat
+   * sempit. Keduanya menerima objek properti yang sama.
+   */
+  const propsBrankas = modalBrankas
+    ? {
+        mode: modalBrankas.mode,
+        ada:
+          modalBrankas.mode === 'ubah'
+            ? vault.brankas.filter((b) => b !== modalBrankas.nama)
+            : vault.brankas,
+        awal:
+          modalBrankas.mode === 'ubah'
+            ? {
+                nama: modalBrankas.nama,
+                ikon: vault.gayaBrankas[modalBrankas.nama]?.ikon ?? 'kerja',
+                warna: vault.gayaBrankas[modalBrankas.nama]?.warna ?? '#2563EB',
+              }
+            : undefined,
+        jumlahItem:
+          modalBrankas.mode === 'ubah'
+            ? vault.items.filter((i) => i.brankas === modalBrankas.nama).length
+            : 0,
+        onSimpan: simpanBrankas,
+        onHapus:
+          modalBrankas.mode === 'ubah'
+            ? async () => {
+                const jadi = await vault.hapusBrankas(modalBrankas.nama)
+                if (jadi && brankasAktif === modalBrankas.nama) setBrankasAktif(null)
+                return jadi
+              }
+            : undefined,
+        onTutup: () => setModalBrankas(null),
+      }
+    : null
+
   return (
     <div
       className={
@@ -1179,7 +1226,7 @@ export default function App() {
         onSaring={setSaring}
         urutNaik={urutNaik}
         onBalikUrut={() => setUrutNaik((v) => !v)}
-        kanan={layar === 'auth' ? <LingkarHitung /> : undefined}
+        kanan={layar === 'auth' && ada2fa ? <LingkarHitung /> : undefined}
         pilihMode={pilihMode}
         onMasukPilih={() => {
           setPilihMode(true)
@@ -1638,41 +1685,10 @@ export default function App() {
         />
       )}
 
-      {modalBrankas && (
-        <LembarBrankasBaru
-          mode={modalBrankas.mode}
-          ada={
-            modalBrankas.mode === 'ubah'
-              ? vault.brankas.filter((b) => b !== modalBrankas.nama)
-              : vault.brankas
-          }
-          awal={
-            modalBrankas.mode === 'ubah'
-              ? {
-                  nama: modalBrankas.nama,
-                  ikon: vault.gayaBrankas[modalBrankas.nama]?.ikon ?? 'kerja',
-                  warna: vault.gayaBrankas[modalBrankas.nama]?.warna ?? '#2563EB',
-                }
-              : undefined
-          }
-          jumlahItem={
-            modalBrankas.mode === 'ubah'
-              ? vault.items.filter((i) => i.brankas === modalBrankas.nama).length
-              : 0
-          }
-          onSimpan={simpanBrankas}
-          onHapus={
-            modalBrankas.mode === 'ubah'
-              ? async () => {
-                  const jadi = await vault.hapusBrankas(modalBrankas.nama)
-                  if (jadi && brankasAktif === modalBrankas.nama) setBrankasAktif(null)
-                  return jadi
-                }
-              : undefined
-          }
-          onTutup={() => setModalBrankas(null)}
-        />
-      )}
+      {modalBrankas && propsBrankas && sempit && <LembarBrankasBaru {...propsBrankas} />}
+
+      {modalBrankas && propsBrankas && !sempit && <ModalBrankas {...propsBrankas} />}
+
 
       {pindah && (
         <PilihBrankas
