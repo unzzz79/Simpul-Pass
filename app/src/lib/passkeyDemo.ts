@@ -23,6 +23,8 @@ export type PasskeyDemo = {
   dibuat: string
   terakhir: string
   cadangan: boolean
+  perangkat?: string
+  dibuat_pada?: string
 }
 
 const TEKS = new TextEncoder()
@@ -139,6 +141,8 @@ export async function buatDemo(opsi: {
   nama_tampil?: string
   cadangan?: boolean
   hari?: string
+  perangkat?: string
+  dibuat_pada?: string
 }): Promise<PasskeyDemo> {
   const rp = opsi.rp_id.trim()
   if (!rp) throw new Error('rp_id passkey kosong')
@@ -168,6 +172,8 @@ export async function buatDemo(opsi: {
     dibuat: opsi.hari ?? '',
     terakhir: '',
     cadangan: !!opsi.cadangan,
+    perangkat: (opsi.perangkat ?? '').trim(),
+    dibuat_pada: (opsi.dibuat_pada ?? '').trim(),
   }
 }
 

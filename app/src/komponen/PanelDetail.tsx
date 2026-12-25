@@ -17,6 +17,7 @@ import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
 import { medanUmum } from '../data/jenis'
 import { Ikon, IKON } from './Ikon'
 import { MenuTambah } from './MenuTambah'
+import { KartuPasskey } from './KartuPasskey'
 
 type Props = {
   item: Item | null
@@ -39,6 +40,8 @@ type Props = {
   onLepasNode: (judul: string) => void
   /** kecualikan / kembalikan akun login dari penilaian Monitor */
   onKecualikan: () => void
+  /** hapus kunci sandi (passkey) dari item ini */
+  onHapusPasskey: () => void
 }
 
 /** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
@@ -57,6 +60,7 @@ export function PanelDetail({
   onBukaNode,
   onLepasNode,
   onKecualikan,
+  onHapusPasskey,
 }: Props) {
   const [menu, setMenu] = useState(false)
   const sempit = useSempit()
@@ -244,6 +248,9 @@ export function PanelDetail({
           )}
         </div>
       </div>
+
+      {/* Kartu kunci sandi (passkey) — berdiri sendiri, paling atas. */}
+      <KartuPasskey item={item} onHapus={onHapusPasskey} />
 
       <div className="kartu">
         {/* Hanya kolom yang benar-benar ada di formulir kategori ini yang

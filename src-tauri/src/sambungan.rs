@@ -78,6 +78,8 @@ struct Permintaan {
     allow_ids: Vec<String>,
     #[serde(default, rename = "excludeIds")]
     exclude_ids: Vec<String>,
+    #[serde(default)]
+    perangkat: String,
 }
 
 /// Jawaban antarmuka atas satu permintaan passkey dari peramban.
@@ -296,6 +298,8 @@ fn minta_passkey(app: &tauri::AppHandle, _kondisi: &Kondisi, muatan: Value) -> J
 
     if let Some(jendela) = app.get_webview_window("main") {
         let _ = jendela.show();
+        /* `unminimize` hanya ada di desktop; di Android cukup show + fokus. */
+        #[cfg(desktop)]
         let _ = jendela.unminimize();
         let _ = jendela.set_focus();
     }
@@ -562,6 +566,7 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
                 "credId": p.cred_id,
                 "allowIds": p.allow_ids,
                 "excludeIds": p.exclude_ids,
+                "perangkat": p.perangkat,
             });
             minta_passkey(app, kondisi, muatan)
         }

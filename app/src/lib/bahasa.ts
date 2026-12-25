@@ -269,6 +269,31 @@ const TEKS: Record<string, Empat> = {
   ],
   'saring.passkey': ['Passkey', 'Passkey', 'パスキー', '通行密钥'],
   'saring.passkey.ket': ['Akun yang mengandung kunci sandi', 'Accounts that hold a passkey', 'パスキーを含むアカウント', '包含通行密钥的账号'],
+
+  /* ---------- kartu kunci sandi (25 Des 2026) ---------- */
+  'passkey.kartu': ['Kunci sandi', 'Passkey', 'パスキー', '通行密钥'],
+  'passkey.nama.pengguna': ['Nama pengguna', 'Username', 'ユーザー名', '用户名'],
+  'passkey.domain': ['Domain', 'Domain', 'ドメイン', '域名'],
+  'passkey.kunci': ['Kunci', 'Key', 'キー', '密钥'],
+  'passkey.kunci.ket': [
+    'ID kredensial — bukan sandi, tidak bisa dipakai masuk langsung',
+    'Credential ID — not a password, cannot be used to sign in directly',
+    '資格情報ID — パスワードではなく、直接ログインには使えません',
+    '凭据 ID — 不是密码，不能直接用于登录',
+  ],
+  'passkey.digunakan': ['Digunakan', 'Used', '使用回数', '已使用'],
+  'passkey.digunakan.n': ['{n} kali', '{n} times', '{n}回', '{n} 次'],
+  'passkey.terakhir': ['Terakhir {t}', 'Last {t}', '最終 {t}', '最近 {t}'],
+  'passkey.perangkat': ['Perangkat', 'Device', 'デバイス', '设备'],
+  'passkey.hapus': ['Hapus kunci sandi', 'Remove passkey', 'パスキーを削除', '删除通行密钥'],
+  'passkey.hapus.judul': ['Hapus kunci sandi?', 'Remove passkey?', 'パスキーを削除しますか？', '删除通行密钥？'],
+  'passkey.hapus.pesan': [
+    'Kunci sandi untuk {s} akan dihapus dari akun ini. Masuk ke situs itu dengan kunci sandi tidak bisa lagi setelahnya.',
+    'The passkey for {s} will be removed from this account. Signing in to that site with a passkey will no longer work.',
+    '{s} のパスキーをこのアカウントから削除します。以降このサイトでパスキーを使ってログインできなくなります。',
+    '将从此账户移除 {s} 的通行密钥。之后将无法再用通行密钥登录该网站。',
+  ],
+  'passkey.kabar.hapus': ['Kunci sandi dihapus', 'Passkey removed', 'パスキーを削除しました', '通行密钥已删除'],
   'daftar.terpilih': ['{n} terpilih', '{n} selected', '{n} 件選択', '已选 {n} 项'],
 
   /* ---------- panel detail ---------- */

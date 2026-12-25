@@ -14,6 +14,7 @@ import * as jb from './jembatan'
 import { jumlahItem, t } from './lib/bahasa'
 import { kabar } from './lib/kabar'
 import { hariSejak } from './lib/format'
+import { bacaPasskey, cariLoginPasangan, cariPasskey, punyaPasskey, semuaPasskey } from './lib/passkey'
 import { ikonBrankas } from './lib/brankas-ikon'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { KartuItem } from './komponen/KartuItem'
@@ -370,7 +371,7 @@ export default function App() {
       if (saring === '2fa' && !i.totp) return false
       if (saring === 'baru3' && hariSejak(i.diubah) > 3) return false
       if (saring === 'baruBaru' && hariSejak(i.dibuat) > 3) return false
-      if (saring === 'passkey' && i.kategori !== 'passkey') return false
+      if (saring === 'passkey' && !punyaPasskey(i)) return false
       if (saring?.startsWith('kat:') && i.kategori !== saring.slice(4)) return false
       if (!q) return true
       return (
@@ -537,6 +538,7 @@ export default function App() {
     clientDataJSON?: string
     allowIds?: string[]
     excludeIds?: string[]
+    perangkat?: string
   }
   const [permintaanPk, setPermintaanPk] = useState<PermintaanPasskey | null>(null)
   const pkProses = useRef(false)
@@ -546,22 +548,13 @@ export default function App() {
     const j = (window as unknown as { SimpulPasskey?: { aturDaftar: (s: string) => void } })
       .SimpulPasskey
     if (!j || vault.gerbang !== null) return
-    const daftar: { id: string; rpId: string; rpNama: string; pengguna: string; tampil: string }[] = []
-    for (const i of vault.items) {
-      if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
-      try {
-        const pk = JSON.parse(i.tambahan.passkey) as jb.Passkey
-        daftar.push({
-          id: pk.id,
-          rpId: pk.rp_id,
-          rpNama: pk.rp_nama || pk.rp_id,
-          pengguna: pk.nama_pengguna || pk.nama_tampil || i.judul,
-          tampil: pk.nama_tampil || '',
-        })
-      } catch {
-        /* kredensial rusak: lewati */
-      }
-    }
+    const daftar = semuaPasskey(vault.items).map(({ item: i, pk }) => ({
+      id: pk.id,
+      rpId: pk.rp_id,
+      rpNama: pk.rp_nama || pk.rp_id,
+      pengguna: pk.nama_pengguna || pk.nama_tampil || i.judul,
+      tampil: pk.nama_tampil || '',
+    }))
     j.aturDaftar(JSON.stringify(daftar))
   }, [vault.gerbang, vault.items])
 
@@ -645,15 +638,9 @@ export default function App() {
            * terdaftar; kalau SIMPUL sudah menyimpan salah satunya, tolak
            * seperti authenticator sungguhan (InvalidStateError). */
           if (p.excludeIds && p.excludeIds.length) {
-            for (const i of vault.items) {
-              if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
-              try {
-                const x = JSON.parse(i.tambahan.passkey) as jb.Passkey
-                if (p.excludeIds.includes(x.id)) {
-                  throw new Error('Passkey untuk akun ini sudah ada di SIMPUL.')
-                }
-              } catch (e) {
-                if (e instanceof Error && /sudah ada/.test(e.message)) throw e
+            for (const { pk: x } of semuaPasskey(vault.items)) {
+              if (p.excludeIds.includes(x.id)) {
+                throw new Error('Passkey untuk akun ini sudah ada di SIMPUL.')
               }
             }
           }
@@ -672,6 +659,7 @@ export default function App() {
               /* biarkan: error simpan akan dilaporkan di bawah */
             }
           }
+          const sekarang = new Date()
           const pk = await jb.passkeyBuat({
             rp_id: rp.id,
             rp_nama: rp.name ?? '',
@@ -679,42 +667,47 @@ export default function App() {
             nama_pengguna: user.name ?? '',
             nama_tampil: user.displayName ?? '',
             cadangan: false,
-            hari: new Date().toISOString().slice(0, 10),
+            hari: sekarang.toISOString().slice(0, 10),
+            perangkat: p.perangkat ?? '',
+            dibuat_pada: sekarang.toISOString(),
           })
           const respons = await jb.passkeyRegistrasi(pk, cd)
-          const item: Item = {
-            ...jb.itemKosong('passkey', brankasPk),
-            judul: rp.name || rp.id,
-            email: user.name ?? '',
-            domain: [rp.id],
-            tambahan: { passkey: JSON.stringify(pk), pengguna: user.name ?? '' },
+          /*
+           * Passkey menempel ke item Login yang sudah ada (domain + akun
+           * sama), persis cara sandi dan TOTP disimpan. Kalau belum ada
+           * item Login pasangannya, buat satu item Login baru — bukan item
+           * berkategori Passkey, supaya satu akun tetap satu baris.
+           */
+          const akunPk = user.name ?? ''
+          const rpIdPk = rp.id
+          const pasangan = cariLoginPasangan(vault.items, rpIdPk, akunPk)
+          if (pasangan) {
+            await vault.simpan({
+              ...pasangan,
+              tambahan: {
+                ...pasangan.tambahan,
+                passkey: JSON.stringify(pk),
+                pengguna: pasangan.tambahan?.pengguna || akunPk,
+              },
+            })
+          } else {
+            const item: Item = {
+              ...jb.itemKosong('login', brankasPk),
+              judul: rp.name || rp.id,
+              email: akunPk,
+              domain: [rp.id],
+              tambahan: { passkey: JSON.stringify(pk), pengguna: akunPk },
+            }
+            await vault.simpan(item)
           }
-          await vault.simpan(item)
           balas(respons)
           selesai()
           kabar(t('passkey.kabar.buat', { s: rp.id }), 'aman')
         } else {
           const rpId = q.rpId ?? ''
-          let item: Item | undefined
-          let pk: jb.Passkey | undefined
-          for (const i of vault.items) {
-            if (i.kategori !== 'passkey' || !i.tambahan?.passkey) continue
-            try {
-              const x = JSON.parse(i.tambahan.passkey) as jb.Passkey
-              const cocokPk = p.credId
-                ? x.id === p.credId
-                : p.allowIds && p.allowIds.length
-                  ? p.allowIds.includes(x.id)
-                  : x.rp_id === rpId
-              if (cocokPk) {
-                item = i
-                pk = x
-                break
-              }
-            } catch {
-              /* lewati */
-            }
-          }
+          const ketemu = cariPasskey(vault.items, rpId, p.credId, p.allowIds ?? [])
+          const item = ketemu?.item
+          const pk = ketemu?.pk
           if (!item || !pk) throw new Error('passkey tidak ditemukan')
           const setuju = await tanyaKonfirmasi(
             t('passkey.judul.pakai'),
@@ -740,7 +733,13 @@ export default function App() {
                 }))
           const hasil = await jb.passkeyAsersi(pk, cd, p.privileged ? p.clientDataHash : undefined)
           const baru = JSON.parse(hasil.passkey) as jb.Passkey
-          await vault.simpan({ ...item, tambahan: { ...item.tambahan, passkey: JSON.stringify(baru) } })
+          await vault.simpan({
+            ...item,
+            tambahan: {
+              ...item.tambahan,
+              passkey: JSON.stringify({ ...baru, terakhir: new Date().toISOString() }),
+            },
+          })
           balas(hasil.respons)
           selesai()
         }
@@ -780,6 +779,7 @@ export default function App() {
           credId: string
           allowIds: string[]
           excludeIds: string[]
+          perangkat?: string
         }>('passkey-minta', (ev) => {
           const d = ev.payload
           const requestJson =
@@ -803,6 +803,7 @@ export default function App() {
             clientDataJSON: d.clientDataJSON,
             allowIds: d.allowIds ?? [],
             excludeIds: d.excludeIds ?? [],
+            perangkat: d.perangkat ?? '',
           })
         })
         if (batal) un()
@@ -1080,6 +1081,23 @@ export default function App() {
       onHubungkan={() => itemAktif && setPilihAkun(itemAktif)}
       onBukaNode={bukaNode}
       onLepasNode={(judul) => itemAktif && void lepasTautan(itemAktif, judul)}
+      onHapusPasskey={() => {
+        if (!itemAktif) return
+        const pk = bacaPasskey(itemAktif)
+        if (!pk) return
+        setKonfirmasi({
+          judul: t('passkey.hapus.judul'),
+          pesan: t('passkey.hapus.pesan', { s: pk.rp_nama || pk.rp_id }),
+          teksYa: t('umum.hapus'),
+          bahaya: true,
+          aksi: async () => {
+            const sisa = { ...itemAktif.tambahan }
+            delete sisa.passkey
+            await vault.simpan({ ...itemAktif, tambahan: sisa })
+            kabar(t('passkey.kabar.hapus'), 'aman')
+          },
+        })
+      }}
     />
     </LembarDetail>
   )

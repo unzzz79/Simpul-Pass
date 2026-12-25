@@ -168,6 +168,29 @@ function opsiDari(teks) {
   return opsi
 }
 
+/** Nama peramban + sistem untuk ditampilkan di popup passkey, mis. "Brave · Windows". */
+async function namaPerangkat() {
+  const ua = navigator.userAgent || ''
+  let browser = 'Chrome'
+  try {
+    if (navigator.brave && (await navigator.brave.isBrave())) browser = 'Brave'
+    else if (/Edg\//.test(ua)) browser = 'Edge'
+    else if (/OPR\//.test(ua)) browser = 'Opera'
+  } catch {
+    /* biarkan Chrome */
+  }
+  const os = /Windows/.test(ua)
+    ? 'Windows'
+    : /Android/.test(ua)
+      ? 'Android'
+      : /Mac OS X|Macintosh/.test(ua)
+        ? 'macOS'
+        : /Linux/.test(ua)
+          ? 'Linux'
+          : ''
+  return os ? `${browser} · ${os}` : browser
+}
+
 function rpCocok(rpId, host) {
   const a = String(rpId || '').toLowerCase()
   const b = String(host || '').toLowerCase()
@@ -251,6 +274,7 @@ if (punyaProxy()) {
         origin: t.origin,
         clientDataJSON,
         excludeIds,
+        perangkat: await namaPerangkat(),
       })
       if (!jawab.ok || !jawab.data || !jawab.data.respons) {
         throw galatPk(jawab.galat || 'Passkey tidak dibuat.', jawab.galat && /sudah ada/i.test(jawab.galat) ? 'InvalidStateError' : undefined)

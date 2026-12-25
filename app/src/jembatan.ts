@@ -42,6 +42,8 @@ export type Passkey = {
   dibuat: string
   terakhir: string
   cadangan: boolean
+  perangkat?: string
+  dibuat_pada?: string
 }
 
 export type Status = {
@@ -366,6 +368,8 @@ export async function passkeyBuat(opsi: {
   nama_tampil?: string
   cadangan?: boolean
   hari?: string
+  perangkat?: string
+  dibuat_pada?: string
 }): Promise<Passkey> {
   if (!DI_TAURI) return buatDemo(opsi)
   return JSON.parse(
@@ -378,6 +382,8 @@ export async function passkeyBuat(opsi: {
         nama_tampil: opsi.nama_tampil ?? '',
         cadangan: opsi.cadangan ?? false,
         hari: opsi.hari ?? '',
+        perangkat: opsi.perangkat ?? '',
+        dibuat_pada: opsi.dibuat_pada ?? '',
       },
     }),
   )

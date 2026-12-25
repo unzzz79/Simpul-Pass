@@ -57,6 +57,12 @@ pub struct Passkey {
     /// Backed up / backup eligible (flag BE/BS WebAuthn).
     #[serde(default)]
     pub cadangan: bool,
+    /// Peramban + sistem yang mendaftarkan passkey, mis. "Brave · Windows".
+    #[serde(default)]
+    pub perangkat: String,
+    /// Waktu dibuat lengkap (ISO 8601). Kosong = hanya tanggal di `dibuat`.
+    #[serde(default)]
+    pub dibuat_pada: String,
 }
 
 /// Masukan saat membuat kredensial baru dari permintaan situs.
@@ -71,6 +77,10 @@ pub struct OpsiBuat {
     pub cadangan: bool,
     /// Tanggal hari ini (YYYY-MM-DD).
     pub hari: String,
+    /// Peramban + sistem yang mendaftarkan (opsional).
+    pub perangkat: String,
+    /// Waktu lengkap ISO 8601 (opsional).
+    pub dibuat_pada: String,
 }
 
 fn sha256(data: &[u8]) -> [u8; 32] {
@@ -214,6 +224,8 @@ pub fn buat(opsi: &OpsiBuat) -> Result<Passkey> {
         dibuat: opsi.hari.clone(),
         terakhir: String::new(),
         cadangan: opsi.cadangan,
+        perangkat: opsi.perangkat.trim().to_string(),
+        dibuat_pada: opsi.dibuat_pada.trim().to_string(),
     })
 }
 
@@ -374,6 +386,8 @@ mod tests {
             nama_tampil: "Contoh".into(),
             cadangan: true,
             hari: "2026-12-23".into(),
+            perangkat: "Brave · Windows".into(),
+            dibuat_pada: "2026-12-23T09:38:00Z".into(),
         }
     }
 

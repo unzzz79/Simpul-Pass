@@ -1445,6 +1445,8 @@ pub fn passkey_buat(opsi: serde_json::Value) -> Result<String, String> {
         nama_tampil: opsi["nama_tampil"].as_str().unwrap_or("").to_string(),
         cadangan: opsi["cadangan"].as_bool().unwrap_or(false),
         hari: opsi["hari"].as_str().unwrap_or("").to_string(),
+        perangkat: opsi["perangkat"].as_str().unwrap_or("").to_string(),
+        dibuat_pada: opsi["dibuat_pada"].as_str().unwrap_or("").to_string(),
     };
     let pk = vault_core::passkey::buat(&o).map_err(|e| e.to_string())?;
     serde_json::to_string(&pk).map_err(|e| e.to_string())

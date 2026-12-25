@@ -48,6 +48,7 @@ import {
   Star,
   Sun,
   Tag,
+  User,
   Trash2,
   X,
   Zap,
@@ -155,4 +156,5 @@ export const IKON = {
   silang: X,
   bulan: Moon,
   matahari: Sun,
+  orang: User,
 }
