@@ -1324,11 +1324,9 @@ export default function App() {
       <Kepala
         cari={cari}
         onCari={setCari}
-        /* ekstensi hanya membaca: tombol Buat disembunyikan (26 Des 2026) */
-        onBuat={jb.DI_EKSTENSI ? undefined : tombolBuat}
+        onBuat={tombolBuat}
         onNode={jb.DI_EKSTENSI ? undefined : () => ubah({ tampilan: 'node' })}
         kecil={
-          jb.DI_EKSTENSI ? undefined : (
           <>
             <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
               {/* kepala kartu memakai kelas yang sama dengan sidebar, supaya
@@ -1428,7 +1426,6 @@ export default function App() {
               </button>
             </MenuKecil>
           </>
-          )
         }
       />
 
@@ -1465,8 +1462,6 @@ export default function App() {
           }}
           jumlahSampah={vault.sampah.length}
           onSetelan={() => setLayar('setelan')}
-          /* ekstensi: hanya baca — sembunyikan yang mengubah data */
-          ringkas={jb.DI_EKSTENSI}
         />
 
         {layar === 'brankas' && (

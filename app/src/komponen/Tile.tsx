@@ -3,6 +3,8 @@ import { cariKategori } from '../data/kategori'
 import { namaKategori } from '../lib/bahasa'
 import { faviconDomain } from '../lib/ikon'
 import { Ikon, IKON } from './Ikon'
+import { Logo } from './Logo'
+import { DI_EKSTENSI } from '../jembatan'
 
 type Props = {
   kategori: string
@@ -61,6 +63,11 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
           style={{ objectFit: 'contain', borderRadius: 4 }}
           onError={() => setGagal(true)}
         />
+      ) : DI_EKSTENSI ? (
+        /* Ekstensi memakai logo aplikasi, bukan ikon kategori (26 Des 2026).
+           Kaka minta thumbnail-nya SIMPUL, supaya daftar di popup langsung
+           dikenali sebagai SIMPUL Pass dan tidak tertukar dengan ikon situs. */
+        <Logo ukuran={besar ? 26 : 20} />
       ) : (
         <Ikon ikon={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
       )}

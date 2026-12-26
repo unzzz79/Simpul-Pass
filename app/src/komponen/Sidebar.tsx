@@ -6,6 +6,7 @@ import { LogoPadat } from './LogoPadat'
 import { DUKUNGAN } from '../lib/dukungan'
 import { Dukungan } from './Dukungan'
 import { ikonBrankas, warnaBrankas } from '../lib/brankas-ikon'
+import { DI_EKSTENSI } from '../jembatan'
 import { jumlahItem, t } from '../lib/bahasa'
 
 export type GayaBrankas = { ikon: string; warna: string }
@@ -28,16 +29,6 @@ type Props = {
   onMonitor?: () => void
   onSampah: () => void
   jumlahSampah: number
-  /**
-   * Mode ringkas untuk jendela ekstensi (26 Des 2026): sembunyikan semua yang
-   * tidak bisa dipakai di peramban — Monitor, Sampah, dukung, promosi
-   * seluler, tambah/ubah brankas, dan Setelan.
-   *
-   * Bukan sekadar kosmetik: ekstensi hanya diizinkan MEMBACA brankas
-   * (`IZIN_EKSTENSI` di Rust). Tombol yang mengubah data akan gagal, jadi
-   * lebih baik tidak ditampilkan sama sekali.
-   */
-  ringkas?: boolean
   layar: 'brankas' | 'monitor' | 'setelan' | 'sampah'
 }
 
@@ -58,7 +49,6 @@ export function Sidebar({
   onSampah,
   jumlahSampah,
   layar,
-  ringkas = false,
 }: Props) {
   const jumlah = (nama: string) => items.filter((i) => i.brankas === nama).length
   const [bukaDukungan, setBukaDukungan] = useState(false)
@@ -67,11 +57,9 @@ export function Sidebar({
     <nav className="sidebar">
       <div className="judul-bagian">
         {t('nav.brankas')}
-        {!ringkas && (
-          <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title={t('nav.brankas.baru')}>
-            <Ikon ikon={IKON.tambah} size={13} />
-          </button>
-        )}
+        <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title={t('nav.brankas.baru')}>
+          <Ikon ikon={IKON.tambah} size={13} />
+        </button>
       </div>
 
       <div className="daftar-nav">
@@ -142,20 +130,18 @@ export function Sidebar({
           </button>
         )}
 
-        {!ringkas && (
-          <button
-            className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')}
-            onClick={onSampah}
-          >
-            <span className="ikon-kat">
-              <Ikon ikon={IKON.sampah} size={16} />
-            </span>
-            {t('nav.sampah')}
-            <span className="jumlah">{jumlahSampah || ''}</span>
-          </button>
-        )}
+        <button
+          className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')}
+          onClick={onSampah}
+        >
+          <span className="ikon-kat">
+            <Ikon ikon={IKON.sampah} size={16} />
+          </span>
+          {t('nav.sampah')}
+          <span className="jumlah">{jumlahSampah || ''}</span>
+        </button>
 
-        {!ringkas && DUKUNGAN.length > 0 && (
+        {DUKUNGAN.length > 0 && (
           <button
             className="nav-item"
             title={t('nav.dukung')}
@@ -178,8 +164,9 @@ export function Sidebar({
           {t('nav.kunci')}
         </button>
 
-        {/* promosi aplikasi Android: tidak relevan di dalam peramban */}
-        {!ringkas && (
+        {/* promosi aplikasi Android: tidak relevan di dalam peramban
+            (tampilan Android tetap tidak dipakai di ekstensi, 26 Des 2026) */}
+        {!DI_EKSTENSI && (
           <button className="nav-item" disabled title={t("nav.seluler")} style={{ opacity: 0.6 }}>
             <span className="ikon-kat">
               <Ikon ikon={IKON.ponsel} size={16} />

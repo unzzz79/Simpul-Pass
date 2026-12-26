@@ -98,6 +98,17 @@ body {
 /* ---------- keadaan brankas terkunci ---------- */
 
 /*
+ * Logo SIMPUL di kepala popup (26 Des 2026).
+ *
+ * `app.css` menyembunyikan `.merek` di bawah 900px dan menggantinya dengan
+ * `.merek-kecil` (deretan tombol menu). Popup 780px kena aturan itu, jadi logo
+ * hilang sama sekali. Kaka minta logonya kembali; tombol menunya tetap ada.
+ */
+.ekst-akar .merek {
+  display: flex;
+}
+
+/*
  * Cincin dan angka hitung mundur 2FA disembunyikan di ekstensi (26 Des 2026).
  *
  * Bukan sekadar rapi. Cincinnya SVG dengan `strokeDashoffset` yang berubah tiap
