@@ -60,6 +60,96 @@ chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
     return true
   }
 
+  /*
+   * Jendela ekstensi = bundel aplikasi yang sama (26 Des 2026).
+   *
+   * Halaman popup memanggil `invoke('...')` seperti di dalam Tauri; jembatan
+   * tiruan di `aplikasi/` mengubahnya menjadi pesan ini, lalu diteruskan ke
+   * aplikasi lewat native messaging. Daftar perintah yang boleh dijawab
+   * ditentukan di Rust (`IZIN_EKSTENSI`), bukan di sini.
+   */
+  if (pesan.sumber === 'simpul-perintah') {
+    chrome.runtime.sendNativeMessage(
+      HOST,
+      { aksi: 'perintah', perintah: pesan.perintah, args: pesan.args ?? {} },
+      (jawaban) => {
+        if (chrome.runtime.lastError) {
+          balas({ ok: false, galat: chrome.runtime.lastError.message })
+          return
+        }
+        balas(jawaban ?? { ok: false, galat: 'Tidak ada jawaban dari SIMPUL.' })
+      },
+    )
+    return true
+  }
+
+  /* Bilah bawah popup: keadaan sambungan + jumlah item. */
+  if (pesan.sumber === 'simpul-keadaan') {
+    chrome.runtime.sendNativeMessage(HOST, { aksi: 'status' }, (status) => {
+      if (chrome.runtime.lastError || !status?.ok) {
+        balas({ terbuka: false, jumlah: 0 })
+        return
+      }
+      if (!status.data?.terbuka) {
+        balas({ terbuka: false, jumlah: 0 })
+        return
+      }
+      chrome.runtime.sendNativeMessage(
+        HOST,
+        { aksi: 'perintah', perintah: 'daftar_item', args: {} },
+        (daftar) => {
+          if (chrome.runtime.lastError || !daftar?.ok) {
+            balas({ terbuka: true, jumlah: 0 })
+            return
+          }
+          balas({ terbuka: true, jumlah: (daftar.data ?? []).length })
+        },
+      )
+    })
+    return true
+  }
+
+  /* "Isi di situs ini" tanpa memilih baris: pakai akun pertama yang cocok. */
+  if (pesan.sumber === 'simpul-isi-tab') {
+    chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+      if (!tab?.id || !tab.url) {
+        balas({ ok: false, galat: 'Tab aktif tidak terbaca.' })
+        return
+      }
+      let host = ''
+      try {
+        host = new URL(tab.url).hostname.replace(/^www\./, '')
+      } catch {
+        balas({ ok: false, galat: 'Halaman ini tidak bisa diisi.' })
+        return
+      }
+      chrome.runtime.sendNativeMessage(HOST, { aksi: 'cari', domain: host }, (jawab) => {
+        if (chrome.runtime.lastError || !jawab?.ok) {
+          balas({ ok: false, galat: jawab?.galat ?? 'Gagal membaca brankas.' })
+          return
+        }
+        const daftar = jawab.data?.item ?? []
+        const akun = daftar.find((a) => a.punyaSandi) ?? daftar[0]
+        if (!akun) {
+          balas({ ok: false, galat: `Tidak ada akun untuk ${host}.` })
+          return
+        }
+        chrome.tabs.sendMessage(
+          tab.id,
+          { sumber: 'simpul-popup', aksi: 'isi', id: akun.id },
+          (hasil) => {
+            if (chrome.runtime.lastError || !hasil?.ok) {
+              balas({ ok: false, galat: 'Halaman ini tidak bisa diisi. Muat ulang lalu coba lagi.' })
+              return
+            }
+            balas({ ok: true })
+          },
+        )
+      })
+    })
+    return true
+  }
+
   if (pesan.sumber !== 'simpul-isi') return false
 
   chrome.runtime.sendNativeMessage(HOST, pesan.isi, (jawaban) => {

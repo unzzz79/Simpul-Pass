@@ -4,6 +4,35 @@ Status: **stage 1**: fills the username, password, and 2FA code when you click
 the icon in the password field. There is no "save new password" prompt yet, and
 no passkey support yet.
 
+## The extension window is the application itself
+
+The toolbar popup is not a separate screen. It loads `bridge/extension/aplikasi/`,
+which is the React application built straight from `app/src` — the same
+`App.tsx`, the same components, the same `app.css`. Cards, buttons, spacing, and
+typography are identical to the desktop window because they *are* the desktop
+window, only narrowed to 780×580 (the Chromium popup limit).
+
+```powershell
+cd app
+npm run build:ekstensi      # regenerate bridge/extension/aplikasi
+```
+
+How the application runs outside Tauri: `app/src/ekstensi/jembatan.ts` installs a
+stand-in `window.__TAURI_INTERNALS__` before the application module is evaluated.
+Every `invoke('…')` from `jembatan.ts` is then forwarded as
+`{aksi:'perintah', perintah, args}` over native messaging, and answered by
+`jalankan_izin()` in `src-tauri/src/sambungan.rs` using the same `*_inti`
+functions as the desktop window.
+
+Commands that need a real Tauri window or a file on disk (vault backup, attachment
+preview, passkey proxy, vault creation) are refused there with a plain message;
+everything else — listing, revealing, editing, trash, import, 2FA — is the same
+code path.
+
+The extension-only strip at the bottom (connection status, Passkey toggle, "Isi di
+situs ini") is the single addition; it lives in `app/src/styles/ekstensi.css` and
+adds no styling rules that override application components.
+
 ## How it works
 
 The browser does not allow an outside application to read a web page. So the path
@@ -52,6 +81,7 @@ Then in the browser:
 1. open `brave://extensions` (or `chrome://extensions`, `edge://extensions`)
 2. turn on **Developer mode**
 3. **Load unpacked** → pick the `bridge/extension` folder
+   (run `npm run build:ekstensi` inside `app/` first, so `aplikasi/` exists)
 4. close and reopen the browser
 
 The extension ID must be `enjifmknnbbfpbmehdppkkabgacghbgj` (pinned through the
@@ -89,7 +119,10 @@ first.
 - On pages that split the email and password steps (e.g. Google), the icon in
   the email field only fills the email; the password follows in the next step.
 - There is no prompt to save a new password after a successful sign-in.
-- Passkeys are not supported yet.
+- Passkeys only partly: the toggle appears, but the proxy path is still untested
+  against a real relying party.
+- The extension window cannot create a new vault, restore a backup, or preview
+  attachments — those need the desktop window and say so.
 
 ## Tests already run
 

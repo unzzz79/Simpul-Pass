@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "periksa-desain": "node ../scripts/periksa-desain.mjs",
-    "cek:bahasa": "node scripts/cek-bahasa.mjs"
+    "cek:bahasa": "node scripts/cek-bahasa.mjs",
+    "build:ekstensi": "vite build --config vite.ekstensi.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

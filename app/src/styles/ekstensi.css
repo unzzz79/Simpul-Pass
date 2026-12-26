@@ -1,0 +1,143 @@
+/* Jendela ekstensi: pembungkus tipis di sekitar aplikasi.
+
+   Semua bentuk — kartu, tombol, baris, chip — datang dari `app.css` karena
+   yang dirender memang komponen aplikasi. Berkas ini hanya mengatur:
+     · ukuran jendela popup (780×580, batas Chromium 800×600),
+     · satu bilah bawah khas ekstensi (status, passkey, isi di situs ini),
+     · nada gelap/terang mengikuti tema aplikasi, bukan prefers-color-scheme.
+
+   Tidak ada aturan tampilan yang menimpa komponen aplikasi. */
+
+html,
+body,
+#akar {
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  width: 780px;
+  /* popup Chromium maksimum 600px; 580 menyisakan ruang bilah bawah */
+  height: 580px;
+  overflow: hidden;
+}
+
+body {
+  overflow: hidden;
+}
+
+.ekst-akar {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  background: var(--latar);
+  color: var(--teks);
+  font-family: var(--font-ui);
+  font-size: var(--huruf-dasar);
+}
+
+.ekst-aplikasi {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* tombol minimize/maksimalkan/tutup milik jendela Tauri: tidak berlaku di
+   popup peramban (popup menutup sendiri saat kehilangan fokus) */
+.ekst-akar .bilah-jendela {
+  display: none;
+}
+
+/* jendela aplikasi mengisi tingginya sendiri; tanpa ini `.jendela` 100% dari 0 */
+.ekst-aplikasi > .jendela {
+  height: 100%;
+}
+
+/* ---------- bilah bawah khas ekstensi ---------- */
+
+.ekst-bilah {
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  padding: 0 var(--jarak-3);
+  min-height: 42px;
+  border-top: 1px solid var(--garis);
+  background: var(--surface);
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  flex: none;
+}
+
+.ekst-titik {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--teks-lemah);
+  flex: none;
+}
+
+.ekst-titik.siap {
+  background: var(--aman);
+}
+
+.ekst-titik.terkunci {
+  background: var(--waspada);
+}
+
+.ekst-titik.mati {
+  background: var(--bahaya);
+}
+
+.ekst-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ekst-passkey {
+  margin-left: auto;
+  flex: none;
+  height: 26px;
+  padding: 0 11px;
+  font: inherit;
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  background: transparent;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ekst-passkey:hover {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-teks);
+}
+
+.ekst-passkey.aktif {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-teks);
+  background: var(--aksen-muda);
+}
+
+.ekst-isi {
+  flex: none;
+  height: 30px;
+  padding: 0 var(--jarak-3);
+  font-size: var(--huruf-kecil);
+}
+
+.ekst-isi:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* tombol passkey mendorong "Isi" ke kanan; saat passkey tidak didukung,
+   "Isi" yang mengambil alih jarak itu */
+.ekst-passkey + .ekst-isi {
+  margin-left: 0;
+}
+
+.ekst-bilah > .ekst-isi:first-of-type {
+  margin-left: auto;
+}

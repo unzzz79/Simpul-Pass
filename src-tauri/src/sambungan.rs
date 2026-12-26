@@ -55,6 +55,13 @@ struct Permintaan {
     /// kata kunci dari kotak cari di popup ekstensi
     #[serde(default)]
     kata: String,
+    /* ---- jendela aplikasi di dalam ekstensi ---- */
+    /// nama perintah Tauri yang diminta (lihat IZIN_EKSTENSI)
+    #[serde(default)]
+    perintah: String,
+    /// argumen perintah, apa adanya dari `invoke`
+    #[serde(default)]
+    args: Value,
     /* ---- passkey (webAuthenticationProxy) ---- */
     #[serde(default)]
     challenge: String,
@@ -570,7 +577,251 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
             });
             minta_passkey(app, kondisi, muatan)
         }
+        /*
+         * Ekstensi menjalankan antarmuka aplikasi yang sama (26 Des 2026).
+         *
+         * Popup ekstensi tidak lagi menggambar ulang daftar dan panel rincian
+         * dengan CSS tiruan: bundel React aplikasi dimuat apa adanya, dan
+         * setiap `invoke` dari dalamnya diteruskan ke sini. Jadi bentuk kartu,
+         * tombol, jarak, dan tipografinya persis sama dengan jendela desktop —
+         * bukan disamakan secara manual.
+         *
+         * Yang ditolak hanya perintah yang butuh jendela Tauri atau berkas di
+         * disk (cadangan, pratinjau lampiran, passkey). Sisanya memakai fungsi
+         * `*_inti` yang sama dengan jendela desktop, jadi tidak ada logika
+         * kedua yang bisa menyimpang.
+         */
+        "perintah" => perintah_izin(kondisi, &p.perintah, &p.args),
         lain => Jawaban::gagal(format!("aksi tidak dikenal: {lain}")),
+    }
+}
+
+/*
+ * Perintah aplikasi yang boleh dijalankan dari jendela ekstensi.
+ *
+ * Jendela ekstensi adalah bundel React aplikasi yang SAMA, jadi ia memakai
+ * perintah yang sama pula. Yang TIDAK masuk daftar hanya perintah yang butuh
+ * jendela Tauri sungguhan (pratinjau lampiran) atau berkas di disk komputer
+ * (cadangan). Semua perintah lain dijalankan lewat fungsi `*_inti` yang sama
+ * dengan yang dipakai jendela desktop — tidak ada logika kedua di sini.
+ */
+fn jalankan_izin(
+    kondisi: &Kondisi,
+    nama: &str,
+    args: &Value,
+) -> Result<Value, String> {
+    let teks = |kunci: &str| -> String {
+        args.get(kunci)
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string()
+    };
+    match nama {
+        /* ---------- baca ---------- */
+        "status_vault" => Ok(serde_json::to_value(crate::perintah::status_inti(kondisi))
+            .map_err(|e| e.to_string())?),
+        "daftar_item" => Ok(serde_json::to_value(
+            crate::perintah::daftar_inti(kondisi).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "daftar_brankas" => Ok(serde_json::to_value(
+            crate::perintah::brankas_inti(kondisi).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "daftar_gaya_brankas" => Ok(serde_json::to_value(
+            crate::perintah::gaya_brankas_inti(kondisi).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "daftar_sampah" => Ok(serde_json::to_value(
+            crate::perintah::sampah_inti(kondisi).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "kode_2fa" => Ok(serde_json::to_value(
+            crate::perintah::kode_inti(&teks("seed")).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "info_pratinjau" => Ok(Value::Null),
+
+        /* ---------- buka / kunci ---------- */
+        "periksa_kunci" => Ok(Value::Bool(
+            crate::perintah::periksa_kunci_inti(kondisi, &teks("password"))
+                .map_err(|e| e.to_string())?,
+        )),
+        "buka_vault" => Ok(serde_json::to_value(
+            crate::perintah::buka_inti(kondisi, &teks("password")).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "kunci_vault" => {
+            crate::perintah::kunci_inti(kondisi).map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+
+        /* ---------- tulis item ---------- */
+        "tambah_item" => {
+            let item: crate::perintah::ItemUi = serde_json::from_value(
+                args.get("item").cloned().unwrap_or(Value::Null),
+            )
+            .map_err(|e| format!("item tidak sah: {e}"))?;
+            Ok(Value::String(
+                crate::perintah::tambah_inti(kondisi, item).map_err(|e| e.to_string())?,
+            ))
+        }
+        "ubah_item" => {
+            let item: crate::perintah::ItemUi = serde_json::from_value(
+                args.get("item").cloned().unwrap_or(Value::Null),
+            )
+            .map_err(|e| format!("item tidak sah: {e}"))?;
+            crate::perintah::ubah_inti(kondisi, &teks("id"), item).map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+        "hapus_item" => {
+            crate::perintah::buang_inti(kondisi, &teks("id")).map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+        "pulihkan_item" => {
+            crate::perintah::ambil_dari_sampah_inti(kondisi, &teks("id"))
+                .map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+        "hapus_permanen" => {
+            crate::perintah::hapus_permanen_inti(kondisi, &teks("id"))
+                .map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+        "ganti_sandi" => {
+            crate::perintah::ganti_inti(kondisi, &teks("lama"), &teks("baru"))
+                .map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+
+        /* ---------- brankas ---------- */
+        "buat_brankas" => Ok(serde_json::to_value(
+            crate::perintah::buat_brankas_gaya_inti(
+                kondisi,
+                &teks("nama"),
+                args.get("ikon").and_then(|v| v.as_str()).map(str::to_string),
+                args.get("warna").and_then(|v| v.as_str()).map(str::to_string),
+            )
+            .map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "ubah_brankas" => Ok(serde_json::to_value(
+            crate::perintah::ubah_brankas_inti(
+                kondisi,
+                &teks("lama"),
+                &teks("baru"),
+                &teks("ikon"),
+                &teks("warna"),
+            )
+            .map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "hapus_brankas" => Ok(serde_json::to_value(
+            crate::perintah::hapus_brankas_inti(kondisi, &teks("nama"))
+                .map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "ubah_gaya_brankas" => {
+            crate::perintah::ubah_gaya_inti(
+                kondisi,
+                &teks("nama"),
+                &teks("ikon"),
+                &teks("warna"),
+            )
+            .map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+        "hitung_item_brankas" => Ok(Value::from(
+            crate::perintah::jumlah_item_brankas_inti(kondisi, &teks("nama"))
+                .map_err(|e| e.to_string())? as u64,
+        )),
+
+        /* ---------- impor ---------- */
+        "pratinjau_impor" => Ok(serde_json::to_value(
+            crate::perintah::pratinjau_impor_inti(kondisi, &teks("teks"))
+                .map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+        "jalankan_impor" => {
+            let pilih: Vec<usize> = args
+                .get("pilih")
+                .and_then(|v| v.as_array())
+                .map(|a| a.iter().filter_map(|x| x.as_u64().map(|n| n as usize)).collect())
+                .unwrap_or_default();
+            Ok(serde_json::to_value(
+                crate::perintah::jalankan_impor_inti(kondisi, &teks("teks"), &pilih)
+                    .map_err(|e| e.to_string())?,
+            )
+            .map_err(|e| e.to_string())?)
+        }
+        "pindahkan_impor" => Ok(serde_json::to_value(
+            crate::perintah::pindahkan_impor_inti(
+                kondisi,
+                &teks("teks"),
+                args.get("uji").and_then(|v| v.as_bool()).unwrap_or(false),
+            )
+            .map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?),
+
+        /* ---------- lampiran ---------- */
+        "tambah_lampiran" => {
+            let nama_berkas = teks("nama");
+            let isi = teks("isiB64");
+            Ok(serde_json::to_value(
+                crate::perintah::tambah_lampiran_inti(
+                    kondisi,
+                    &teks("itemId"),
+                    &nama_berkas,
+                    &isi,
+                    Some(teks("tipe").as_str()),
+                )
+                    .map_err(|e| e.to_string())?,
+            )
+            .map_err(|e| e.to_string())?)
+        }
+        "baca_lampiran" => Ok(Value::String(
+            crate::perintah::baca_lampiran_inti(kondisi, &teks("id")).map_err(|e| e.to_string())?,
+        )),
+        "baca_lampiran_kecil" => Ok(Value::String(
+            crate::perintah::baca_lampiran_kecil_inti(kondisi, &teks("id"))
+                .map_err(|e| e.to_string())?,
+        )),
+        "hapus_lampiran" => {
+            crate::perintah::hapus_lampiran_inti(kondisi, &teks("itemId"), &teks("id"))
+                .map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+
+        /* ---------- tautan ---------- */
+        "buka_tautan" => {
+            crate::perintah::buka_tautan(teks("url")).map_err(|e| e.to_string())?;
+            Ok(Value::Null)
+        }
+
+        /*
+         * Perintah yang butuh jendela/berkas komputer sengaja ditolak di sini:
+         * jendela ekstensi tidak punya jendela Tauri maupun izin menulis ke
+         * folder pengguna. Aplikasi desktop tetap satu-satunya jalur cadangan.
+         */
+        "simpan_lampiran" | "buka_pratinjau_lampiran" | "cadangkan_vault"
+        | "siapkan_cadangan" | "siapkan_cadangan_berkas" | "periksa_cadangan"
+        | "pulihkan_cadangan" | "hapus_vault" | "minta_buka_baru" | "buat_vault"
+        | "buat_vault_frasa" | "pulihkan_vault" | "pulihkan_vault_ganti_kunci"
+        | "buat_frasa" | "periksa_frasa" | "cocokkan_frasa" | "ganti_frasa"
+        | "passkey_buat" | "passkey_registrasi" | "passkey_asersi" | "passkey_jawab" => {
+            Err(format!("perintah ini hanya bisa dijalankan di aplikasi SIMPUL: {nama}"))
+        }
+
+        lain => Err(format!("perintah tidak dikenal: {lain}")),
+    }
+}
+
+/// Teruskan satu perintah aplikasi dari jendela ekstensi.
+fn perintah_izin(kondisi: &Kondisi, nama: &str, args: &Value) -> Jawaban {
+    match jalankan_izin(kondisi, nama, args) {
+        Ok(v) => Jawaban::sukses(v),
+        Err(e) => Jawaban::gagal(e),
     }
 }
 
