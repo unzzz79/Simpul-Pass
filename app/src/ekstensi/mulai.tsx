@@ -193,12 +193,19 @@ function Ekstensi() {
     return (
       <div className="ekst-akar">
         <div className="ekst-kunci">
-          <img className="ekst-kunci-logo" src="../icon128.png" alt="SIMPUL" />
+          <div className="ekst-kunci-lambang">
+            <img src="../logo-warna.svg" alt="SIMPUL" width="40" height="40" />
+          </div>
           <div className="ekst-kunci-nama">SIMPUL Pass</div>
+          {/*
+            Satu kalimat saja (26 Des 2026): "Buka Simpul untuk menggunakan
+            ekstensi ini". Tidak ada kolom kata sandi master di sini — membuka
+            brankas hanya boleh di aplikasi.
+          */}
           <p className="ekst-kunci-ket">
             {keadaan === 'mati'
-              ? 'Aplikasi SIMPUL belum berjalan. Buka aplikasinya untuk melihat brankas.'
-              : 'Brankas terkunci. Buka aplikasinya, lalu buka kunci di sana — isi brankas muncul di sini sendiri.'}
+              ? 'Aplikasi SIMPUL belum berjalan.'
+              : 'Buka Simpul untuk menggunakan ekstensi ini.'}
           </p>
           <button
             type="button"
@@ -208,7 +215,7 @@ function Ekstensi() {
               chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
             }}
           >
-            Buka aplikasi SIMPUL
+            Buka Simpul
           </button>
         </div>
         <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />

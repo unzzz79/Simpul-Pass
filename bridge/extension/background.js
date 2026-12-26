@@ -61,6 +61,64 @@ chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
   }
 
   /*
+   * CACHE DAFTAR DI MEMORI SERVICE WORKER (26 Des 2026).
+   *
+   * Proton Pass terasa ringan karena popup-nya tidak memanggil apa pun saat
+   * dibuka: isinya datang dari salinan terenkripsi di dalam peramban. Kita
+   * tidak bisa menyalin isi brankas ke peramban (itu melanggar model
+   * keamanan SIMPUL), tetapi kita bisa menghindari PROSES BARU tiap popup:
+   * hasil `daftar_item` disimpan di memori service worker dan dipakai ulang.
+   *
+   * Aturan cache:
+   *   · hanya metadata daftar (judul, pengguna, domain, kategori) — TIDAK ada
+   *     sandi, TIDAK ada seed 2FA. Sandi tetap hanya lewat `rinci`.
+   *   · dibuang saat brankas dikunci, saat item ditambah/ubah/hapus, dan
+   *     paling lama 60 detik (supaya perubahan dari jendela aplikasi ikut
+   *     terlihat walau pemberitahuannya terlewat).
+   *   · service worker mati = cache hilang, dan itu tidak apa-apa.
+   */
+  if (pesan.sumber === 'simpul-daftar-cache') {
+    ;(async () => {
+      const sekarang = Date.now()
+      if (cacheDaftar && sekarang - cacheDaftar.waktu < UMUR_CACHE && !pesan.paksa) {
+        balas({ ok: true, dariCache: true, ...cacheDaftar })
+        return
+      }
+      chrome.runtime.sendNativeMessage(
+        HOST,
+        { aksi: 'perintah', perintah: 'muat_awal', args: {} },
+        (jawaban) => {
+          if (chrome.runtime.lastError) {
+            balas({ ok: false, galat: chrome.runtime.lastError.message })
+            return
+          }
+          if (!jawaban?.ok) {
+            balas({ ok: false, galat: jawaban?.galat ?? 'Gagal membaca brankas.' })
+            return
+          }
+          cacheDaftar = {
+            waktu: Date.now(),
+            item: jawaban.data?.item ?? [],
+            brankas: jawaban.data?.brankas ?? [],
+            status: jawaban.data?.status ?? null,
+            gaya: jawaban.data?.gaya ?? {},
+            sampah: jawaban.data?.sampah ?? [],
+          }
+          balas({ ok: true, dariCache: false, ...cacheDaftar })
+        },
+      )
+    })()
+    return true
+  }
+
+  /* Brankas berubah / dikunci: buang cache supaya popup berikutnya segar. */
+  if (pesan.sumber === 'simpul-lupakan-cache') {
+    cacheDaftar = null
+    balas({ ok: true })
+    return false
+  }
+
+  /*
    * Jendela ekstensi = bundel aplikasi yang sama (26 Des 2026).
    *
    * Halaman popup memanggil `invoke('...')` seperti di dalam Tauri; jembatan
@@ -69,6 +127,8 @@ chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
    * ditentukan di Rust (`IZIN_EKSTENSI`), bukan di sini.
    */
   if (pesan.sumber === 'simpul-perintah') {
+    /* perintah yang mengubah data: cache daftar tidak lagi benar */
+    if (PERINTAH_UBAH.has(pesan.perintah)) cacheDaftar = null
     chrome.runtime.sendNativeMessage(
       HOST,
       { aksi: 'perintah', perintah: pesan.perintah, args: pesan.args ?? {} },
@@ -169,6 +229,16 @@ chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
 /* ================================================================ */
 
 const KUNCI_PASSKEY = 'passkeyAktif'
+
+/* cache daftar (lihat blok 'simpul-daftar-cache'); hilang saat worker mati */
+const UMUR_CACHE = 60_000
+let cacheDaftar = null
+
+/* perintah yang mengubah isi brankas — cache harus dibuang setelahnya */
+const PERINTAH_UBAH = new Set([
+  'tambah_item', 'ubah_item', 'hapus_item', 'pulihkan_item', 'hapus_permanen',
+  'buka_vault', 'kunci_vault', 'ganti_sandi', 'jalankan_impor', 'pindahkan_impor',
+])
 
 function punyaProxy() {
   return !!(chrome.webAuthenticationProxy && chrome.webAuthenticationProxy.attach)

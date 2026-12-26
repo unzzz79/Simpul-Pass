@@ -5,7 +5,7 @@
  * `DI_TAURI` saat modulnya dimuat. Urutan impor di `mulai.tsx` menentukan ini:
  * `import './pasang'` ditaruh lebih dulu.
  */
-import { pasangJembatan } from './jembatan'
+import { isiCacheAwal, pasangJembatan } from './jembatan'
 
 pasangJembatan()
 
@@ -26,3 +26,17 @@ try {
 } catch {
   document.documentElement.dataset.tema = 'terang'
 }
+
+/*
+ * Cache daftar diambil lebih dulu (26 Des 2026).
+ *
+ * Di jendela desktop, lima perintah saat mount tidak terasa karena Rust
+ * dipanggil langsung. Di popup, tiap perintah menyalakan satu proses
+ * `simpul-host.exe` — itu yang membuat popup terasa berat. `background.js`
+ * menyimpan hasil `muat_awal` di memori service worker; setelah diisi di sini,
+ * `invoke('daftar_item')` dan kawan-kawannya dijawab dari memori tanpa proses.
+ *
+ * Kalau host lambat atau mati, `mulai.tsx` tetap memanggil perintah seperti
+ * biasa — cache hanya jalan pintas, bukan syarat.
+ */
+void isiCacheAwal()

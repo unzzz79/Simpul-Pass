@@ -8,25 +8,44 @@
 
    Tidak ada aturan tampilan yang menimpa komponen aplikasi. */
 
+/*
+ * UKURAN JENDELA ditentukan `body`, bukan `html` (26 Des 2026).
+ *
+ * Chromium menentukan besar popup dari ukuran ISI halaman. Kalau yang dipatok
+ * `html` (780x540) sementara `body` hanya 100%, viewport popup bisa lebih
+ * sempit dari dokumen — akibatnya isi terpotong di kanan (teks "…menggunakan
+ * ekstensi ini" hilang) dan blok di tengah terlihat bergeser.
+ *
+ * Dengan `body` yang dipatok dan `html` mengikuti isi, dokumen = viewport,
+ * tidak ada pemotongan, dan `place-items: center` benar-benar menengahkan.
+ */
 html,
 body,
 #akar {
-  height: 100%;
   margin: 0;
 }
 
 html {
-  /* 800x600 = batas maksimum popup Chromium (26 Des 2026). Karena 800 pas,
-     jendela ini kembali menjadi popup biasa yang menempel di ikon toolbar —
-     tidak perlu peluncur jendela terpisah. */
-  width: 800px;
-  /* popup Chromium maksimum 600px; 580 menyisakan ruang bilah bawah */
-  height: 580px;
+  /* jangan memaksa lebar: biarkan mengikuti body */
   overflow: hidden;
 }
 
+/*
+ * Ukuran popup 780x540 (26 Des 2026).
+ *
+ * Popup 800x580 hanya memberi viewport 784x541 setelah bingkai jendela, jadi
+ * 800x580 membuat 39px terakhir (kaki popup) berada di luar layar. 780x540
+ * masuk seluruhnya di viewport popup yang sesungguhnya.
+ */
 body {
+  width: 780px;
+  height: 540px;
   overflow: hidden;
+}
+
+#akar {
+  width: 100%;
+  height: 100%;
 }
 
 .ekst-akar {
@@ -68,9 +87,27 @@ body {
   background: var(--latar);
 }
 
-.ekst-kunci-logo {
-  width: 64px;
-  height: 64px;
+/*
+ * Logo penuh warna di pelat putih + bayangan, sama seperti kepala popup versi
+ * sebelumnya: logo SIMPUL biru di atas latar terang menyatu tanpa pelat.
+ */
+.ekst-kunci-lambang {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.14),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+/* daftar panjang: biar peramban melewati baris di luar layar (26 Des 2026).
+   Satu aturan, tanpa JS — sama efeknya dengan menggambar bertahap, dan tidak
+   mengubah komponen aplikasi. */
+.ekst-akar .baris {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 62px;
 }
 
 .ekst-kunci-nama {
