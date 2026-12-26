@@ -81,11 +81,30 @@ export function useVault() {
     }
   }, [])
 
+  /**
+   * Muat seluruh isi brankas lewat satu perintah (`muat_awal`).
+   *
+   * Hanya dipakai jendela ekstensi. `muat()` di atas memanggil lima perintah
+   * terpisah; di dalam Tauri itu murah, tetapi dari popup tiap perintah
+   * menyalakan satu `simpul-host.exe`, sehingga popup tampil kosong ±1,5 detik.
+   */
+  const muatAwal = async () => {
+    const d = await jb.muatAwal()
+    setItems(d.item)
+    setDaftarBrankas(d.brankas)
+    setGayaBrankas(d.gaya ?? {})
+    setSampah(d.sampah)
+    setIdBrankas(d.status.id_brankas)
+    setFrasaDibuat(d.status.frasa_dibuat ?? '')
+    setLokasi(d.status.lokasi)
+  }
+
   // tentukan layar awal: buat brankas, buka, atau langsung masuk
   useEffect(() => {
     if (!jb.DI_TAURI) return
-    /* jendela ekstensi: daftar dimuat langsung, status menyusul */
-    if (jb.DI_EKSTENSI) void muat()
+    /* jendela ekstensi: semua isi brankas diambil dalam SATU perintah
+     (`muat_awal`), bukan lima — tiap perintah menyalakan satu proses host */
+    if (jb.DI_EKSTENSI) void muatAwal()
     jb.statusVault()
       .then((s) => {
         setIdBrankas(s.id_brankas)

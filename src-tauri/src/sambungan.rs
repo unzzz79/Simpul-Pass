@@ -641,6 +641,30 @@ fn jalankan_izin(
     };
     match nama {
         /* ---------- baca ---------- */
+        /*
+         * Satu perintah untuk semua yang dibutuhkan jendela ekstensi saat
+         * dibuka (26 Des 2026).
+         *
+         * Tiap perintah dari ekstensi menyalakan satu proses `simpul-host.exe`
+         * karena native messaging memang begitu. Jendela aplikasi memanggil
+         * lima perintah saat mount (item, brankas, status, gaya, sampah) —
+         * jadi lima proses, dan popup sempat tampil kosong ±1,5 detik. Satu
+         * perintah ini mengembalikan kelimanya sekaligus: satu proses.
+         */
+        "muat_awal" => {
+            let item = crate::perintah::daftar_inti(kondisi).map_err(|e| e.to_string())?;
+            let brankas = crate::perintah::brankas_inti(kondisi).map_err(|e| e.to_string())?;
+            let status = crate::perintah::status_inti(kondisi);
+            let gaya = crate::perintah::gaya_brankas_inti(kondisi).map_err(|e| e.to_string())?;
+            let sampah = crate::perintah::sampah_inti(kondisi).map_err(|e| e.to_string())?;
+            Ok(json!({
+                "item": item,
+                "brankas": brankas,
+                "status": status,
+                "gaya": gaya,
+                "sampah": sampah,
+            }))
+        }
         "status_vault" => Ok(serde_json::to_value(crate::perintah::status_inti(kondisi))
             .map_err(|e| e.to_string())?),
         "daftar_item" => Ok(serde_json::to_value(

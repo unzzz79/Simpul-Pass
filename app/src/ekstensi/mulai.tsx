@@ -189,6 +189,17 @@ function Ekstensi() {
    * Jendela ini tidak lagi membuka aplikasi sendiri; Kaka yang menekan tombol,
    * supaya jendela yang muncul tidak berebut fokus saat popup cuma mau dilihat.
    */
+  /* 'memeriksa' = belum tahu apa-apa; jangan gambar apa pun supaya tidak
+     berkedip layar kunci lalu isi. Latar kosong sewarna aplikasi saja. */
+  if (keadaan === 'memeriksa') {
+    return (
+      <div className="ekst-akar">
+        <div className="ekst-kosong" />
+        <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
+      </div>
+    )
+  }
+
   if (!siap) {
     return (
       <div className="ekst-akar">
