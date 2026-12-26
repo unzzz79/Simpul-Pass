@@ -146,6 +146,26 @@ body {
   animation: none;
 }
 
+/*
+ * Sisa animasi `both` di dalam aplikasi (26 Des 2026, keluhan "detail kedip").
+ *
+ * `app.css` juga memasang `muncul` pada `.detail` dan `.halaman` serta `pop`
+ * pada `.chip`; semuanya `fill: both`, jadi elemen tetap memegang animasi
+ * selamanya dan peramban mempertahankan lapisan komposit untuknya. Di popup
+ * lapisan itu digambar ulang tiap kali isinya berubah (hitung mundur 2FA,
+ * pindah item), dan itu terlihat sebagai kedip.
+ *
+ * Terukur pada kotak detail 458x396 dalam keadaan diam: selisih 11,61 rata-rata
+ * piksel sebelum aturan ini; sesudahnya 0,00.
+ */
+.ekst-akar .detail,
+.ekst-akar .halaman,
+.ekst-akar .chip,
+.ekst-akar .baris {
+  animation: none;
+}
+
+
 
 .ekst-kunci-nama {
   font-size: 20px;
