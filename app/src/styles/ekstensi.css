@@ -2,7 +2,7 @@
 
    Semua bentuk — kartu, tombol, baris, chip — datang dari `app.css` karena
    yang dirender memang komponen aplikasi. Berkas ini hanya mengatur:
-     · ukuran jendela (mengikuti viewport popup, bukan angka tetap),
+     · ukuran jendela popup (780×580, batas Chromium 800×600),
      · satu bilah bawah khas ekstensi (status, passkey, isi di situs ini),
      · nada gelap/terang mengikuti tema aplikasi, bukan prefers-color-scheme.
 
@@ -15,42 +15,18 @@ body,
   margin: 0;
 }
 
-/*
- * UKURAN: ikut viewport, jangan dipaksa angka (26 Des 2026).
- *
- * Dulu di sini tertulis `width: 800px; height: 580px`. Di popup sungguhan,
- * Chromium memberi viewport **784x541** untuk jendela 800x580 (bingkai dan
- * bilah jendela memakan sisanya), sehingga dokumen 800x580 terpotong 16px di
- * kanan dan 39px di bawah — dan justru itu yang membuat popup "tidak bisa
- * di-scroll": isi yang seharusnya menggulir di dalam kolom malah berada di
- * luar area pandang.
- *
- * Sekarang `100%` + `overflow: hidden` di html/body, dan yang menggulir adalah
- * kolom di dalam aplikasi (`.daftar-isi`, `.detail`) seperti di jendela desktop.
- * `min-width: 0` penting: tanpa itu grid menolak menyusut di bawah lebar isi.
- */
-html,
-body {
-  width: 100%;
-  height: 100%;
+html {
+  /* 800x600 = batas maksimum popup Chromium (26 Des 2026). Karena 800 pas,
+     jendela ini kembali menjadi popup biasa yang menempel di ikon toolbar —
+     tidak perlu peluncur jendela terpisah. */
+  width: 800px;
+  /* popup Chromium maksimum 600px; 580 menyisakan ruang bilah bawah */
+  height: 580px;
   overflow: hidden;
 }
 
-/*
- * UKURAN JENDELA ditentukan dari sini (26 Des 2026).
- *
- * Popup Chromium menyesuaikan besar jendelanya dengan isi halaman. Kalau
- * html/body hanya `100%`, tidak ada isi yang menentukan lebar — jendela jadi
- * nol dan popup tampak "tidak muncul apa-apa". `min-width/min-height` di body
- * memberi ukuran awal yang pasti, sementara `html` tetap 100% sehingga tidak
- * ada lagi dokumen yang lebih besar dari viewport (penyebab scroll mati
- * sebelumnya).
- *
- * 780x560 = ukuran jendela; viewport yang diterima halaman ±764x521.
- */
 body {
-  min-width: 780px;
-  min-height: 560px;
+  overflow: hidden;
 }
 
 .ekst-akar {
@@ -72,12 +48,6 @@ body {
    popup peramban (popup menutup sendiri saat kehilangan fokus) */
 .ekst-akar .bilah-jendela {
   display: none;
-}
-
-/* saat status belum diketahui: kosong sewarna latar, tanpa teks */
-.ekst-kosong {
-  height: 100%;
-  background: var(--latar);
 }
 
 /* ---------- keadaan brankas terkunci ---------- */

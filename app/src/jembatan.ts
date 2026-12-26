@@ -199,22 +199,6 @@ export const gantiFrasa = (frasa: string) => invoke<void>('ganti_frasa', { frasa
 export const bukaVault = (password: string) => invoke<Status>('buka_vault', { password })
 export const kunciVault = () => invoke<void>('kunci_vault')
 export const daftarItem = () => invoke<Item[]>('daftar_item')
-
-/**
- * Semua isi brankas dalam satu perintah — hanya untuk jendela ekstensi.
- *
- * Dipakai `muatAwal()` di `useVault`. Lihat `muat_awal` di `sambungan.rs`:
- * satu perintah = satu proses host, bukan lima.
- */
-export type MuatAwal = {
-  item: Item[]
-  brankas: string[]
-  status: Status
-  gaya: Record<string, Gaya>
-  sampah: ItemSampah[]
-}
-
-export const muatAwal = () => invoke<MuatAwal>('muat_awal')
 export const tambahItem = (item: Item) => invoke<string>('tambah_item', { item })
 export const ubahItem = (id: string, item: Item) => invoke<void>('ubah_item', { id, item })
 export const hapusItem = (id: string) => invoke<void>('hapus_item', { id })

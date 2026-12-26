@@ -10,7 +10,7 @@
  * desktop.
  */
 
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
@@ -167,23 +167,6 @@ function Ekstensi() {
    * jendela terasa tidak bisa dipakai. Sekarang begitu terbuka, polling
    * berhenti dan App tidak pernah dilepas lagi.
    */
-  /*
-   * Kalau tidak ada jawaban sama sekali, JANGAN tinggalkan layar kosong
-   * (26 Des 2026 — Kaka: "ga muncul apa apa").
-   *
-   * `keadaan` mulai dari 'memeriksa' dan hanya berubah setelah
-   * `simpul-keadaan` dijawab. Kalau service worker ekstensi belum bangun atau
-   * host tidak menjawab, popup tampil kosong selamanya. Jaring ini memaksa
-   * layar "Buka aplikasi SIMPUL" muncul setelah 1,2 detik tanpa jawaban.
-   */
-  useEffect(() => {
-    if (keadaan !== 'memeriksa') return
-    const jaring = window.setTimeout(() => {
-      setKeadaan((k) => (k === 'memeriksa' ? 'mati' : k))
-    }, 1200)
-    return () => window.clearTimeout(jaring)
-  }, [keadaan])
-
   useEffect(() => {
     if (siap) return
     periksa()
@@ -193,58 +176,6 @@ function Ekstensi() {
       window.clearInterval(jam)
       window.removeEventListener('focus', periksa)
     }
-  }, [siap])
-
-  /*
-   * Jangan tampilkan apa pun sebelum daftar benar-benar terisi (26 Des 2026).
-   *
-   * `App` menggambar keadaan kosong ("Brankas masih kosong") lalu berganti
-   * menjadi daftar setelah `muat_awal` menjawab — di popup itu terbaca sebagai
-   * kedipan isi. Selama belum ada satu baris pun, bingkai aplikasi dibuat
-   * transparan; begitu baris pertama muncul, dipudarkan masuk 120 ms.
-   */
-  const wadahApp = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!siap) return
-    const el = wadahApp.current
-    if (!el) return
-    let selesai = false
-
-    /*
-     * Tampilkan bingkai aplikasi secepat mungkin, JANGAN menunggu daftar.
-     *
-     * Percobaan pertama menunggu `.baris` muncul; akibatnya kalau pemuatan
-     * gagal (host tidak menjawab) atau brankas kosong, popup tampak tidak
-     * terbuka sama sekali — persis keluhan Kaka. Sekarang ada tiga jalan
-     * keluar, mana pun yang lebih dulu: baris/keadaan kosong muncul, atau
-     * 300 ms habis. Lebih baik tampil sedikit kosong lalu terisi daripada
-     * tidak tampil.
-     */
-    const tampilkan = () => {
-      if (selesai) return
-      selesai = true
-      el.style.opacity = '1'
-    }
-    el.style.transition = 'opacity 120ms ease-out'
-
-    const cek = () => {
-      if (selesai) return
-      if (el.querySelector('.baris, .kosong-awal, .kosong, .monitor-baris, .kartu')) {
-        tampilkan()
-        return
-      }
-      if (performance.now() - mulai > 300) {
-        tampilkan()
-        return
-      }
-      requestAnimationFrame(cek)
-    }
-    const mulai = performance.now()
-    cek()
-
-    /* jaring terakhir: apa pun yang terjadi, jangan biarkan transparan */
-    const jaring = window.setTimeout(tampilkan, 700)
-    return () => window.clearTimeout(jaring)
   }, [siap])
 
   /*
@@ -258,20 +189,6 @@ function Ekstensi() {
    * Jendela ini tidak lagi membuka aplikasi sendiri; Kaka yang menekan tombol,
    * supaya jendela yang muncul tidak berebut fokus saat popup cuma mau dilihat.
    */
-  /* 'memeriksa' = belum tahu apa-apa; jangan gambar apa pun supaya tidak
-     berkedip layar kunci lalu isi. Latar kosong sewarna aplikasi saja. */
-  if (keadaan === 'memeriksa') {
-    return (
-      <div className="ekst-akar">
-        <div className="ekst-kunci">
-          <img className="ekst-kunci-logo" src="../icon128.png" alt="SIMPUL" />
-          <div className="ekst-kunci-nama">SIMPUL Pass</div>
-        </div>
-        <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
-      </div>
-    )
-  }
-
   if (!siap) {
     return (
       <div className="ekst-akar">
@@ -301,7 +218,7 @@ function Ekstensi() {
 
   return (
     <div className="ekst-akar">
-      <div className="ekst-aplikasi" ref={wadahApp} style={{ opacity: 0 }}>
+      <div className="ekst-aplikasi">
         <AppModul />
       </div>
       <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
