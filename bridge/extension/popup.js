@@ -66,6 +66,56 @@ const rinciPanel = el('rinciPanel')
 const rinciKosong = el('rinciKosong')
 const rinciTanda = el('rinciTanda')
 
+/* ------------------------------------------------------------------ */
+/* Tema                                                                */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Tema dipaksa lewat `data-tema` di <html> (26 Des 2026). Tanpa nilai,
+ * popup ikut setelan sistem seperti sebelumnya; tombol di kepala mengganti
+ * antara terang dan gelap dan mengingat pilihannya.
+ */
+const KUNCI_TEMA = 'simpul-tema-popup'
+
+const IKON_MATAHARI =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/>' +
+  '<path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>'
+
+const IKON_BULAN =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
+
+function temaSekarang() {
+  const dipaksa = document.documentElement.getAttribute('data-tema')
+  if (dipaksa === 'gelap' || dipaksa === 'terang') return dipaksa
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang'
+}
+
+function gambarTombolTema() {
+  /* ikon menunjukkan tema yang akan DIPILIH, bukan yang sedang aktif */
+  const berikutnya = temaSekarang() === 'gelap' ? 'terang' : 'gelap'
+  const tombol = el('btnTema')
+  tombol.innerHTML = berikutnya === 'gelap' ? IKON_BULAN : IKON_MATAHARI
+  tombol.title = berikutnya === 'gelap' ? 'Ganti ke tema gelap' : 'Ganti ke tema terang'
+}
+
+function pasangTema() {
+  let simpan = null
+  try {
+    simpan = localStorage.getItem(KUNCI_TEMA)
+  } catch {
+    /* localStorage bisa dilarang; popup tetap jalan tanpa ingatan tema */
+  }
+  if (simpan === 'gelap' || simpan === 'terang') {
+    document.documentElement.setAttribute('data-tema', simpan)
+  }
+  gambarTombolTema()
+}
+
+pasangTema()
+
 let domainTab = ''
 let semuaItem = []
 let sorot = -1
@@ -445,6 +495,17 @@ el('btnTindakan').addEventListener('click', () => {
 el('btnBuka').addEventListener('click', () => {
   chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
   window.close()
+})
+
+el('btnTema').addEventListener('click', () => {
+  const berikutnya = temaSekarang() === 'gelap' ? 'terang' : 'gelap'
+  document.documentElement.setAttribute('data-tema', berikutnya)
+  try {
+    localStorage.setItem(KUNCI_TEMA, berikutnya)
+  } catch {
+    /* tanpa localStorage tema hanya berlaku sampai popup ditutup */
+  }
+  gambarTombolTema()
 })
 
 el('btnBuat').addEventListener('click', () => {

@@ -4,45 +4,51 @@
     <meta charset="utf-8" />
     <title>SIMPUL Pass</title>
     <!--
-      Popup ekstensi: versi mini aplikasi, dua kolom.
+      Popup ekstensi: versi mini aplikasi.
 
-      Kiri  : kepala, kolom cari, chip kategori, daftar akun, status.
-      Kanan : panel rincian akun yang sedang dipilih.
+      Tata letak (26 Des 2026):
 
-      Daftar tidak lagi berpindah layar. Memilih satu akun hanya mengisi kolom
-      kanan, sehingga daftar tetap terlihat dan pemakaian tinggal satu klik.
+        ┌───────────────────────────────────────────────┐
+        │ [logo] [ kolom cari ..... ] [tema] [Buka app] │  <- kepala, penuh
+        ├──────────────────┬────────────────────────────┤
+        │ chip kategori    │                            │
+        │ daftar akun      │  panel rincian (desktop)   │
+        │ status kaki      │                            │
+        └──────────────────┴────────────────────────────┘
+
+      Kepala membentang kiri ke kanan karena dua kolom di bawahnya sama
+      penting; kolom cari pindah ke sini supaya daftar dapat seluruh tinggi.
     -->
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <div class="peti">
+      <!-- ================= kepala: selebar popup ================= -->
+      <header class="kepala">
+        <div class="tanda" title="SIMPUL Pass">
+          <img src="logo-warna.svg" alt="SIMPUL Pass" width="26" height="26" />
+        </div>
+
+        <div class="cari-bungkus">
+          <svg class="cari-ikon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.5" y1="16.5" x2="21" y2="21" />
+          </svg>
+          <input id="cari" class="cari" type="text" placeholder="Cari akun"
+                 autocomplete="off" spellcheck="false" />
+        </div>
+
+        <button class="btn-kecil" id="btnTema" title="Ganti tema" aria-label="Ganti tema"></button>
+
+        <button class="btn-app" id="btnBuka" title="Buka aplikasi SIMPUL Pass">Buka app</button>
+
+        <!-- status untuk pembaca layar; teks yang terlihat ada di kaki -->
+        <span class="sub" id="sub" hidden></span>
+      </header>
+
       <!-- ================= kolom kiri: daftar ================= -->
       <section class="sisi" id="sisiDaftar">
-        <header class="kepala">
-          <div class="tanda">
-            <img src="icon32.png" alt="" width="20" height="20" />
-          </div>
-          <div class="judul-kepala">
-            <div class="nama">SIMPUL Pass</div>
-            <div class="sub" id="sub">Menghubungkan&hellip;</div>
-          </div>
-          <button class="btn-kecil" id="btnBuat" title="Buat item baru">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-          </button>
-          <button class="btn-kecil" id="btnBuka" title="Buka aplikasi SIMPUL Pass">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" />
-              <line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
-          </button>
-        </header>
-
         <div class="keadaan" id="keadaan" hidden>
           <div class="keadaan-ikon" id="keadaanIkon"></div>
           <div class="keadaan-judul" id="keadaanJudul"></div>
@@ -51,16 +57,6 @@
         </div>
 
         <div class="isi" id="isi" hidden>
-          <div class="cari-bungkus">
-            <svg class="cari-ikon" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <line x1="16.5" y1="16.5" x2="21" y2="21" />
-            </svg>
-            <input id="cari" class="cari" type="text" placeholder="Cari akun" autocomplete="off"
-                   spellcheck="false" />
-          </div>
-
           <div class="chip-baris" id="chipBaris" role="tablist" aria-label="Saring kategori"></div>
 
           <div class="daftar" id="daftar" role="listbox" aria-label="Daftar akun"></div>
@@ -79,7 +75,7 @@
         </footer>
       </section>
 
-      <!-- ================= kolom kanan: rincian ================= -->
+      <!-- ================= kolom kanan: rincian, bentuk desktop ================= -->
       <section class="sisi sisi-rinci" id="sisiRinci">
         <div class="rinci-kosong" id="rinciKosong">
           <div class="rinci-kosong-ikon" id="rinciKosongIkon"></div>
@@ -88,12 +84,21 @@
         </div>
 
         <div class="rinci-panel" id="rinciPanel" hidden>
-          <header class="kepala kepala-rinci">
+          <header class="rinci-kepala">
             <div class="tanda tanda-kategori" id="rinciTanda"></div>
-            <div class="judul-kepala">
-              <div class="nama nama-rinci" id="rinciJudul">&mdash;</div>
-              <div class="sub" id="rinciKategori">&mdash;</div>
+            <div class="rinci-judul-kepala">
+              <h2 class="rinci-judul" id="rinciJudul">&mdash;</h2>
+              <div class="rinci-bawah">
+                <span class="rinci-pil" id="rinciKategori">&mdash;</span>
+              </div>
             </div>
+            <button class="btn-kecil" id="btnBuat" title="Buat item baru">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
           </header>
 
           <div class="rinci-isi" id="rinciIsi"></div>
