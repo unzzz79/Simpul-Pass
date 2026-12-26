@@ -139,7 +139,7 @@ function BilahEkstensi() {
  */
 function Ekstensi() {
   const [siap, setSiap] = useState(false)
-  const [mati, setMati] = useState(false)
+  const [gagal, setGagal] = useState(0)
 
   useEffect(() => {
     let hidup = true
@@ -147,11 +147,14 @@ function Ekstensi() {
       chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
         if (!hidup) return
         if (!jawab) {
-          setMati(true)
+          /* Tidak ada jawaban sama sekali. Bisa berarti aplikasi mati, bisa
+           * juga ekstensi baru dimuat ulang sebagian (service worker lama
+           * belum mengenal pesan ini). Dihitung, bukan langsung diputus. */
+          setGagal((n) => n + 1)
           setSiap(false)
           return
         }
-        setMati(false)
+        setGagal(0)
         setSiap(!!jawab.terbuka)
       })
     }
@@ -171,17 +174,20 @@ function Ekstensi() {
         <div className="ekst-tunggu">
           <img className="ekst-tunggu-logo" src="../icon128.png" alt="" />
           <div className="ekst-tunggu-judul">
-            {mati ? 'Aplikasi SIMPUL tidak berjalan' : 'Brankas terkunci'}
+            {gagal > 2 ? 'Aplikasi SIMPUL tidak menjawab' : 'Brankas terkunci'}
           </div>
           <p className="ekst-tunggu-ket">
-            {mati
-              ? 'Buka aplikasi SIMPUL di komputer, lalu buka kunci di sana.'
+            {gagal > 2
+              ? 'Pastikan aplikasi SIMPUL berjalan. Kalau sudah, muat ulang ekstensi ini di halaman pengaturan ekstensi peramban.'
               : 'Buka kunci di aplikasi SIMPUL. Setelah brankas terbuka, isinya muncul di sini sendiri.'}
           </p>
           <button
             type="button"
             className="btn btn-utama"
-            onClick={() => chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })}
+            onClick={() => {
+              setGagal(0)
+              chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
+            }}
           >
             Buka aplikasi
           </button>

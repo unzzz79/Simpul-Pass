@@ -60,6 +60,20 @@ fn lokasi_vault(_app: &tauri::AppHandle) -> std::path::PathBuf {
 }
 
 pub fn run_dengan(baru: bool) {
+    /*
+     * Satu jendela saja (26 Des 2026).
+     *
+     * Ekstensi punya tombol "Buka aplikasi" yang menjalankan simpul.exe; dulu
+     * setiap klik menghasilkan jendela baru dan hanya yang pertama memegang
+     * jembatan, jadi jendela lain tampak kosong dan menjawab galat. Sekarang
+     * proses kedua menyerahkan permintaan ke jendela yang sudah ada lalu
+     * berhenti sebelum jendela apa pun dibuat.
+     */
+    #[cfg(desktop)]
+    if crate::sambungan::alihkan_ke_instance_lama(baru) {
+        return;
+    }
+
     MINTA_BARU.store(baru, std::sync::atomic::Ordering::SeqCst);
     tauri::Builder::default()
         .setup(|app| {

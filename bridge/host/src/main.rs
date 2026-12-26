@@ -116,6 +116,19 @@ fn berkas_aplikasi() -> Option<PathBuf> {
 /// Dipakai popup saat brankas terkunci atau aplikasi mati. Ini satu-satunya
 /// aksi yang tidak diteruskan ke aplikasi — karena aplikasinya yang belum ada.
 fn buka_aplikasi(baru: bool) -> serde_json::Value {
+    /*
+     * Kalau aplikasi sudah hidup, jangan menjalankan proses kedua (26 Des 2026).
+     *
+     * Dulu setiap klik "Buka aplikasi" menambah jendela baru, dan hanya jendela
+     * pertama yang memegang jembatan — sisanya tampil kosong lalu ditutup.
+     * Sekarang permintaan `fokus` dikirim ke jendela yang ada; proses baru
+     * hanya dijalankan kalau tidak ada yang menjawab.
+     */
+    let fokus = teruskan(&serde_json::json!({ "aksi": "fokus", "baru": baru }));
+    if fokus.get("ok").and_then(|v| v.as_bool()) == Some(true) {
+        return fokus;
+    }
+
     let Some(exe) = berkas_aplikasi() else {
         return serde_json::json!({
             "ok": false,

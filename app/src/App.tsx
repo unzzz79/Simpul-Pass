@@ -319,6 +319,42 @@ export default function App() {
       .catch(() => {})
   }, [vault.gerbang, vault.brankas.length])
 
+  /* gerbang dibaca dari ref supaya pendengar peristiwa tidak perlu dipasang
+     ulang tiap kali brankas dibuka/dikunci */
+  const gerbangRef = useRef(vault.gerbang)
+  gerbangRef.current = vault.gerbang
+
+  /*
+   * Permintaan yang sama datang dari instance KEDUA (26 Des 2026).
+   *
+   * Sekarang hanya ada satu jendela; simpul.exe yang dijalankan lagi tidak
+   * membuka jendela baru, melainkan mengirim `--baru` ke jendela ini lewat
+   * peristiwa `buka-baru`. Tanpa pendengar ini, tombol + di ekstensi berhenti
+   * bekerja setelah aplikasi hidup.
+   */
+  useEffect(() => {
+    if (!jb.DI_TAURI) return
+    let lepas: (() => void) | undefined
+    let batal = false
+    void (async () => {
+      try {
+        const { listen } = await import('@tauri-apps/api/event')
+        const un = await listen('buka-baru', () => {
+          if (gerbangRef.current !== null) return
+          setKartu({ awal: null, mulai: 'kategori' })
+        })
+        if (batal) un()
+        else lepas = un
+      } catch {
+        /* bukan lingkungan Tauri */
+      }
+    })()
+    return () => {
+      batal = true
+      lepas?.()
+    }
+  }, [])
+
   const itemAktif = vault.items.find((i) => i.id === dipilih) ?? vault.items[0] ?? null
 
   /*

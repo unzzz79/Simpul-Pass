@@ -62,6 +62,9 @@ struct Permintaan {
     /// argumen perintah, apa adanya dari `invoke`
     #[serde(default)]
     args: Value,
+    /// instance kedua minta formulir item baru dibuka di jendela yang sudah ada
+    #[serde(default)]
+    baru: bool,
     /* ---- passkey (webAuthenticationProxy) ---- */
     #[serde(default)]
     challenge: String,
@@ -341,6 +344,26 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
         "status" => {
             let terbuka = kondisi.vault.lock().map(|g| g.is_some()).unwrap_or(false);
             Jawaban::sukses(json!({ "terbuka": terbuka, "versi": 1 }))
+        }
+        /*
+         * Dipanggil instance yang baru dijalankan (26 Des 2026).
+         *
+         * Sebelum ini, setiap klik "Buka aplikasi" di ekstensi menjalankan
+         * simpul.exe baru, jadi jendela bertumpuk dan hanya jendela pertama
+         * yang memegang jembatan. Sekarang instance baru hanya meminta jendela
+         * yang sudah ada tampil ke depan lalu keluar (lihat
+         * `alihkan_ke_instance_lama`).
+         */
+        "fokus" => {
+            if let Some(jendela) = app.get_webview_window("main") {
+                let _ = jendela.unminimize();
+                let _ = jendela.show();
+                let _ = jendela.set_focus();
+            }
+            if p.baru {
+                let _ = app.emit("buka-baru", ());
+            }
+            Jawaban::sukses(json!(null))
         }
         "cari" => {
             if p.domain.trim().is_empty() {
@@ -953,6 +976,41 @@ impl Drop for PenjagaBerkas {
 ///
 /// Diperiksa dengan mencoba menyambung ke port di berkas. Kalau tersambung,
 /// instance lama masih hidup, dan instance baru tidak boleh menimpa berkas.
+/// Minta instance yang sudah berjalan menampilkan jendelanya, lalu keluar.
+///
+/// Dipanggil di awal `run_dengan` sebelum jendela dibuat. `true` berarti sudah
+/// ada aplikasi hidup: proses ini harus berhenti, bukan membuka jendela kedua.
+///
+/// Yang dipakai bukan kunci berkas, melainkan jembatan yang memang sudah ada —
+/// kalau jembatan menjawab, berarti aplikasi hidup dan brankasnya bisa dipakai.
+/// Kalau berkas jembatan basi (port mati), jawabannya `false` dan proses ini
+/// berjalan normal.
+pub fn alihkan_ke_instance_lama(baru: bool) -> bool {
+    let Ok(teks) = std::fs::read_to_string(berkas_jembatan()) else {
+        return false;
+    };
+    let Ok(meta) = serde_json::from_str::<Value>(&teks) else {
+        return false;
+    };
+    let port = meta.get("port").and_then(|v| v.as_u64()).unwrap_or(0);
+    let token = meta.get("token").and_then(|v| v.as_str()).unwrap_or("");
+    if port == 0 || port > u16::MAX as u64 || token.is_empty() {
+        return false;
+    }
+    let alamat = std::net::SocketAddr::from((Ipv4Addr::LOCALHOST, port as u16));
+    let Ok(mut aliran) = TcpStream::connect_timeout(&alamat, Duration::from_millis(400)) else {
+        return false;
+    };
+    let _ = aliran.set_read_timeout(Some(Duration::from_secs(3)));
+    let permintaan = json!({ "aksi": "fokus", "token": token, "baru": baru });
+    if writeln!(aliran, "{permintaan}").is_err() {
+        return false;
+    }
+    let mut jawab = String::new();
+    let _ = BufReader::new(aliran).read_line(&mut jawab);
+    jawab.contains("\"ok\":true")
+}
+
 fn sudah_ada_jembatan() -> bool {
     let Ok(teks) = std::fs::read_to_string(berkas_jembatan()) else {
         return false;
