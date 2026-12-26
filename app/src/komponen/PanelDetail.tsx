@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
 import { DI_EKSTENSI, bukaTautan } from '../jembatan'
@@ -45,6 +45,76 @@ type Props = {
 }
 
 /** Panel kanan: kepala item, menu titik tiga, lalu empat kartu. */
+/**
+ * Baris 2FA / TOTP — punya waktu sendiri.
+ *
+ * Hitung mundur berdetak tiap detik, dan sebelumnya hook-nya dipanggil di
+ * `PanelDetail`: setiap detik SELURUH panel (kartu, semua field, daftar
+ * lampiran) ikut dirender ulang. Di jendela desktop itu tidak terasa; di popup
+ * 540px efeknya terlihat sebagai kedip pada panel rincian.
+ *
+ * Sekarang hanya komponen ini yang dirender ulang tiap detik. `memo` menjaga
+ * agar induk tidak menggambar ulang dia saat tidak berubah.
+ */
+const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
+  const { kode, sisa, galat } = useTotp(seed)
+  const [kilau, setKilau] = useState(false)
+
+  useEffect(() => {
+    if (!kode) return
+    setKilau(true)
+    const t = window.setTimeout(() => setKilau(false), 450)
+    return () => window.clearTimeout(t)
+  }, [kode])
+
+  const salin = (teks: string) => void salinAman(teks)
+
+  return (
+    <div className="field">
+      <span className="ikon-field">
+        <Ikon ikon={IKON.perisai} size={17} />
+      </span>
+      <div className="isi-field">
+        <div className="label">2FA / TOTP</div>
+        <div className="nilai totp-baris">
+          <span className={kilau ? 'mono totp-angka kilau' : 'mono totp-angka'}>
+            {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
+          </span>
+          <svg className="totp-lingkaran" viewBox="0 0 36 36" aria-hidden="true">
+            <circle className="jejak" cx="18" cy="18" r="15" />
+            <circle
+              className="isi"
+              cx="18"
+              cy="18"
+              r="15"
+              transform="rotate(-90 18 18)"
+              strokeDasharray={2 * Math.PI * 15}
+              strokeDashoffset={2 * Math.PI * 15 * (1 - Math.max(0, Math.min(30, sisa)) / 30)}
+            />
+          </svg>
+          <span className="totp-sisa">{sisa}s</span>
+          <span className="aksi-field">
+            <button
+              className="btn-ikon"
+              onClick={() => kode && salin(kode)}
+              aria-label={t('detail.salin.2fa')}
+              disabled={!kode}
+              title={kode ? t('detail.salin.2fa') : galat || t('detail.2fa.galat')}
+            >
+              <Ikon ikon={IKON.salin} size={15} />
+            </button>
+          </span>
+        </div>
+        {!kode && galat && (
+          <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
+            {t('detail.2fa.galat')} {galat}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+})
+
 export function PanelDetail({
   item,
   items,
@@ -89,19 +159,6 @@ export function PanelDetail({
   const [tagBuka, setTagBuka] = useState(true)
   const [menuTambah, setMenuTambah] = useState(false)
   const tombolTambah = useRef<HTMLButtonElement>(null)
-
-  // TOTP dihitung di sini, bukan di App: kalau di App, setiap detik seluruh
-  // pohon (termasuk ratusan baris daftar) ikut dirender ulang.
-  const { kode, sisa, galat: galatTotp } = useTotp(item?.totp)
-
-  // beri kilau singkat tiap kode 2FA berganti (tiap 30 detik, bukan tiap detik)
-  const [kilau, setKilau] = useState(false)
-  useEffect(() => {
-    if (!kode) return
-    setKilau(true)
-    const t = window.setTimeout(() => setKilau(false), 450)
-    return () => window.clearTimeout(t)
-  }, [kode])
 
   useEffect(() => {
     setTampilSandi(false)
@@ -446,50 +503,7 @@ export function PanelDetail({
         </div>
         )}
 
-        {item.totp && (
-          <div className="field">
-            <span className="ikon-field">
-              <Ikon ikon={IKON.perisai} size={17} />
-            </span>
-            <div className="isi-field">
-              <div className="label">2FA / TOTP</div>
-              <div className="nilai totp-baris">
-                <span className={kilau ? 'mono totp-angka kilau' : 'mono totp-angka'}>
-                  {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
-                </span>
-                <svg className="totp-lingkaran" viewBox="0 0 36 36" aria-hidden="true">
-                  <circle className="jejak" cx="18" cy="18" r="15" />
-                  <circle
-                    className="isi"
-                    cx="18"
-                    cy="18"
-                    r="15"
-                    transform="rotate(-90 18 18)"
-                    strokeDasharray={2 * Math.PI * 15}
-                    strokeDashoffset={2 * Math.PI * 15 * (1 - Math.max(0, Math.min(30, sisa)) / 30)}
-                  />
-                </svg>
-                <span className="totp-sisa">{sisa}s</span>
-                <span className="aksi-field">
-                  <button
-                    className="btn-ikon"
-                    onClick={() => kode && salin(kode)}
-                    aria-label={t('detail.salin.2fa')}
-                    disabled={!kode}
-                    title={kode ? t('detail.salin.2fa') : galatTotp || t('detail.2fa.galat')}
-                  >
-                    <Ikon ikon={IKON.salin} size={15} />
-                  </button>
-                </span>
-              </div>
-              {!kode && galatTotp && (
-                <p className="wajib-kurang" role="alert" style={{ margin: 0 }}>
-                  {t('detail.2fa.galat')} {galatTotp}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+        {item.totp && <BarisTotp seed={item.totp} />}
 
         {/* Kolom buatan sendiri: ditaruh tepat di atas catatan, memakai
             bentuk baris yang sama dengan medan template supaya bergaris

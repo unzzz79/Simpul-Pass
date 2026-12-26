@@ -48,19 +48,45 @@ body {
   height: 100%;
 }
 
+/*
+ * `min-height: 0` WAJIB (26 Des 2026, temuan Rea).
+ *
+ * Grid memakai track `minmax(0, 1fr)`, tetapi tanpa `min-height: 0` di
+ * container-nya tinggi track dihitung dari KONTEN, bukan dari viewport: dengan
+ * 271 item track jadi ribuan piksel, container melewati tinggi popup, dan
+ * penggulir di dalam kolom (`.daftar-isi`, `.detail`) tidak pernah aktif —
+ * gejalanya "daftar tidak bisa di-scroll, padahal scrollbar tidak muncul".
+ *
+ * Satu baris ini yang membuat kolom bisa menyusut dan scrollbar hidup.
+ */
 .ekst-akar {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
+  min-height: 0;
   background: var(--latar);
   color: var(--teks);
   font-family: var(--font-ui);
   font-size: var(--huruf-dasar);
 }
 
+/*
+ * Rantai `min-height: 0` harus utuh dari atas ke bawah: container grid ->
+ * pembungkus -> `.jendela` -> `.isi` -> kolom. Satu level yang lupa membuat
+ * seluruh rantai gagal dan penggulir mati lagi.
+ */
 .ekst-aplikasi {
   min-height: 0;
+  min-width: 0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ekst-aplikasi > * {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
 }
 
 /* tombol minimize/maksimalkan/tutup milik jendela Tauri: tidak berlaku di
@@ -220,4 +246,24 @@ body {
 
 .ekst-bilah > .ekst-isi:first-of-type {
   margin-left: auto;
+}
+
+/*
+ * Rantai `min-height: 0` di dalam aplikasi, khusus ekstensi (26 Des 2026).
+ *
+ * `.jendela` (grid: header 1fr) dan `.isi` (grid: semat + daftar/detail) di
+ * app.css tidak menulis `min-height: 0`. Di jendela desktop itu tidak terasa
+ * karena tingginya besar; di popup 540px track-nya membesar mengikuti isi dan
+ * penggulir kolom mati. Aturannya dibatasi `.ekst-akar` supaya tampilan
+ * desktop tidak berubah sama sekali.
+ */
+.ekst-akar .jendela,
+.ekst-akar .isi,
+.ekst-akar .daftar,
+.ekst-akar .detail {
+  min-height: 0;
+}
+
+.ekst-akar .detail {
+  overflow-y: auto;
 }

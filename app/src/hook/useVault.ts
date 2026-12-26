@@ -84,8 +84,14 @@ export function useVault() {
   // tentukan layar awal: buat brankas, buka, atau langsung masuk
   useEffect(() => {
     if (!jb.DI_TAURI) return
-    /* jendela ekstensi: daftar dimuat langsung, status menyusul */
-    if (jb.DI_EKSTENSI) void muat()
+    /*
+     * JANGAN memuat daftar di sini juga (26 Des 2026).
+     *
+     * Di ekstensi `gerbang` mulai dari null, jadi efek di bawah (`if (gerbang
+     * === null) muat()`) sudah menjalankannya. Dulu keduanya jalan: dua
+     * `daftar_item` berbarengan, dua setState berurutan, dua render — salah
+     * satu sumber kedip di popup.
+     */
     jb.statusVault()
       .then((s) => {
         setIdBrankas(s.id_brankas)

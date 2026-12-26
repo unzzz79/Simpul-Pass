@@ -10,7 +10,7 @@
  * desktop.
  */
 
-import { StrictMode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
@@ -233,8 +233,14 @@ function Ekstensi() {
   )
 }
 
-createRoot(document.getElementById('akar')!).render(
-  <StrictMode>
-    <Ekstensi />
-  </StrictMode>,
-)
+/*
+ * TANPA StrictMode (26 Des 2026, temuan Rea).
+ *
+ * StrictMode sengaja menjalankan efek dua kali untuk menemukan efek yang tidak
+ * bersih. Di jendela desktop itu tidak berbahaya karena Rust dipanggil
+ * langsung; di popup setiap efek berarti satu proses `simpul-host.exe`, jadi
+ * dobel efek = dobel proses = popup berkedip dan berat saat diuji dengan
+ * `vite dev`. Bundel produksi tidak dobel, tetapi ongkos membuangnya nol dan
+ * gejalanya membingungkan kalau muncul lagi.
+ */
+createRoot(document.getElementById('akar')!).render(<Ekstensi />)
