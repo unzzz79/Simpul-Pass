@@ -189,23 +189,45 @@ function Ekstensi() {
   const wadahApp = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!siap) return
-    let lepas = false
+    const el = wadahApp.current
+    if (!el) return
+    let selesai = false
+
+    /*
+     * Tampilkan bingkai aplikasi secepat mungkin, JANGAN menunggu daftar.
+     *
+     * Percobaan pertama menunggu `.baris` muncul; akibatnya kalau pemuatan
+     * gagal (host tidak menjawab) atau brankas kosong, popup tampak tidak
+     * terbuka sama sekali — persis keluhan Kaka. Sekarang ada tiga jalan
+     * keluar, mana pun yang lebih dulu: baris/keadaan kosong muncul, atau
+     * 300 ms habis. Lebih baik tampil sedikit kosong lalu terisi daripada
+     * tidak tampil.
+     */
+    const tampilkan = () => {
+      if (selesai) return
+      selesai = true
+      el.style.opacity = '1'
+    }
+    el.style.transition = 'opacity 120ms ease-out'
+
     const cek = () => {
-      if (lepas) return
-      const el = wadahApp.current
-      if (!el) return
-      if (el.querySelector('.baris') || el.querySelector('.brankas-kosong, .kosong')) {
-        el.style.opacity = '1'
-        el.style.transition = 'opacity 120ms ease-out'
-        lepas = true
+      if (selesai) return
+      if (el.querySelector('.baris, .kosong-awal, .kosong, .monitor-baris, .kartu')) {
+        tampilkan()
+        return
+      }
+      if (performance.now() - mulai > 300) {
+        tampilkan()
         return
       }
       requestAnimationFrame(cek)
     }
+    const mulai = performance.now()
     cek()
-    return () => {
-      lepas = true
-    }
+
+    /* jaring terakhir: apa pun yang terjadi, jangan biarkan transparan */
+    const jaring = window.setTimeout(tampilkan, 700)
+    return () => window.clearTimeout(jaring)
   }, [siap])
 
   /*
