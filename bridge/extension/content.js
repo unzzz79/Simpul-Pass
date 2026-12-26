@@ -265,16 +265,18 @@ const GAYA = `
   .simpul-notif[data-sibuk="1"] .simpul-tombol { opacity: .6; pointer-events: none; }
 
   /* ---- isi kartu: satu baris bergaya daftar item ---- */
-  .simpul-kartu-baris {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 0;
-  }
-  .simpul-kartu-baris + .simpul-kartu-baris {
+  .simpul-kartu-blok + .simpul-kartu-blok {
     border-top: 1px solid #eef2f7;
+    margin-top: 4px;
   }
   .simpul-kartu-label {
-    flex: none; width: 74px; font-size: 11px; font-weight: 600;
-    letter-spacing: .02em; text-transform: uppercase; color: #8a94a6;
+    padding-top: 8px;
+    font-size: 10.5px; font-weight: 650;
+    letter-spacing: .06em; text-transform: uppercase; color: #8a94a6;
+  }
+  .simpul-kartu-baris {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 0 8px;
   }
   .simpul-kartu-tile {
     flex: none; width: 30px; height: 30px; border-radius: 9px;
@@ -864,14 +866,17 @@ async function tawarkanSimpan() {
 
   /* satu baris bergaya daftar item: tile ikon, nama akun, sandi tersembunyi */
   const baris = (akun, sandi, label) => {
-    const bungkus = document.createElement('div')
-    bungkus.className = 'simpul-kartu-baris'
+    const luar = document.createElement('div')
+    luar.className = 'simpul-kartu-blok'
     if (label) {
+      /* label duduk di ATAS baris akun, bukan di kolom kiri */
       const l = document.createElement('div')
       l.className = 'simpul-kartu-label'
       l.textContent = label
-      bungkus.appendChild(l)
+      luar.appendChild(l)
     }
+    const bungkus = document.createElement('div')
+    bungkus.className = 'simpul-kartu-baris'
     const tile = document.createElement('span')
     tile.className = 'simpul-kartu-tile'
     const gambar = document.createElement('img')
@@ -920,7 +925,8 @@ async function tawarkanSimpan() {
     sandiBaris.append(nilai, mata)
     teks.append(nama, sandiBaris)
     bungkus.append(tile, teks)
-    return bungkus
+    luar.appendChild(bungkus)
+    return luar
   }
 
   const domain = document.createElement('div')
