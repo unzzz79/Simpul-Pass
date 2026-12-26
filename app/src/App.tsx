@@ -1531,7 +1531,8 @@ export default function App() {
           </div>
         )}
 
-        {layar === 'rincian' && (
+        {/* Turunan Monitor: tidak pernah dirender di ekstensi (26 Des 2026). */}
+        {layar === 'rincian' && !jb.DI_EKSTENSI && (
           <div className="kolom-penuh">
             <RincianRisiko
               jenis={rinciRisiko}
@@ -1542,13 +1543,13 @@ export default function App() {
           </div>
         )}
 
-        {layar === 'auth' && (
+        {layar === 'auth' && !jb.DI_EKSTENSI && (
           <div className="kolom-penuh">
             <Auth2FA items={vault.items} onKembali={() => setLayar('monitor')} />
           </div>
         )}
 
-        {layar === 'hitam' && (
+        {layar === 'hitam' && !jb.DI_EKSTENSI && (
           <div className="kolom-penuh">
             <Dikecualikan
               items={vault.items}
