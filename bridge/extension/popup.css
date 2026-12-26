@@ -1,0 +1,757 @@
+/* Popup ekstensi SIMPUL.
+ *
+ * Lebar 360px: cukup untuk judul akun + nama pengguna + lencana, tidak lebih.
+ * Token disalin dari app/src/styles/tokens.css — bukan diimpor, karena popup
+ * ekstensi tidak punya bundler. Kalau token aplikasi berubah, ubah juga di
+ * sini. Sengaja tidak ada gradien, kaca buram, atau bayangan tebal: sama
+ * dengan aturan desain aplikasi.
+ */
+
+:root {
+  --latar: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --garis: #e5e7eb;
+  --garis-halus: #f1f5f9;
+  --teks: #111827;
+  --teks-2: #565f6b;
+  --teks-3: #6b7280;
+  --teks-lemah: #8b95a5;
+  --surface-3: #e2e8f0;
+  --aksen-latar: #1f4fd8;
+  --aksen-teks: #1f4fd8;
+  --aksen-muda: #eef2fe;
+  --aksen-garis: #c3d0f7;
+  --cincin: 0 0 0 3px rgba(31, 79, 216, 0.18);
+  --aman: #059669;
+  --waspada: #d97706;
+  --bahaya: #dc2626;
+  --di-aksen: #ffffff;
+
+  --huruf: 13px;
+  --huruf-mikro: 11.5px;
+  --sudut-kontrol: 8px;
+  --sudut-panel: 13px;
+  --sudut-kartu: 21px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --latar: #0f1219;
+    --surface: #161a23;
+    --surface-2: #1e2430;
+    --garis: #262d3a;
+    --garis-halus: #1e2430;
+    --teks: #f1f3f7;
+    --teks-2: #b8c1cf;
+    --teks-3: #9aa4b5;
+    --teks-lemah: #76818f;
+    --surface-3: #2a3140;
+    --aksen-latar: #1f4fd8;
+    --aksen-teks: #5b82e8;
+    --aksen-muda: #182142;
+    --aksen-garis: #2e4585;
+    --cincin: 0 0 0 3px rgba(91, 130, 232, 0.32);
+    --aman: #34d399;
+    --waspada: #fbbf24;
+    --bahaya: #f87171;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * `hidden` harus menang atas aturan kelas.
+ *
+ * `[hidden]` dari stylesheet peramban hanya `display: none` dengan
+ * spesifisitas rendah, jadi `.konteks { display: flex }` mengalahkannya dan
+ * panel yang seharusnya tersembunyi tetap tampil.
+ */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  /*
+   * Dua kolom: daftar 380px + rincian 380px.
+   * 760 masih di bawah batas popup Chromium (800px), dan angka 380 yang
+   * sama dengan lebar versi satu kolom supaya daftar tidak berubah rupa.
+   */
+  width: 760px;
+  /* tanpa ini scrollbar vertikal 9px memakan lebar dan memunculkan
+     scrollbar horizontal yang tidak perlu */
+  overflow-x: hidden;
+  background: var(--latar);
+  color: var(--teks);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text',
+    'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif;
+  font-size: var(--huruf);
+  line-height: 1.45;
+}
+
+body {
+  max-height: 580px;
+}
+
+/*
+ * `peti` adalah bingkai dua kolom. `min-height: 0` pada tiap jalur wajib:
+ * tanpa itu kolom menolak menyusut dan daftar yang panjang mendorong
+ * seluruh popup melewati 560px.
+ */
+.peti {
+  display: grid;
+  grid-template-columns: 380px 380px;
+  height: 580px;
+  overflow: hidden;
+}
+
+.sisi {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* pemisah antar kolom: garis peran netral, bukan aksen */
+.sisi-rinci {
+  border-left: 1px solid var(--garis);
+  background: var(--latar);
+}
+
+/* ---------- kepala ---------- */
+
+.kepala {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--garis);
+  background: var(--surface);
+  flex: none;
+}
+
+.tanda {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--aksen-latar);
+  border-radius: 10px;
+  flex: none;
+  overflow: hidden;
+}
+
+.tanda img {
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+.judul-kepala {
+  min-width: 0;
+  flex: 1;
+}
+
+.nama {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--teks-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-kecil {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--teks-3);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex: none;
+  transition: color 130ms ease, background-color 130ms ease;
+}
+
+.btn-kecil:hover {
+  color: var(--aksen-teks);
+  background: var(--aksen-muda);
+}
+
+.btn-kecil:focus-visible,
+.chip:focus-visible,
+.btn-utama:focus-visible,
+.kaki-passkey:focus-visible,
+.akun:focus-visible {
+  outline: none;
+  box-shadow: var(--cincin);
+}
+
+/* ---------- isi ---------- */
+
+.isi {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.konteks {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 15px 0;
+  flex: none;
+}
+
+.konteks-label {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+}
+
+.konteks-domain {
+  font-size: var(--huruf-mikro);
+  font-weight: 600;
+  color: var(--aksen-teks);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cari-bungkus {
+  position: relative;
+  padding: 12px 16px 8px;
+  flex: none;
+}
+
+.cari-ikon {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-42%);
+  color: var(--teks-3);
+  pointer-events: none;
+}
+
+.cari {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px 0 36px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--teks);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 130ms ease, background-color 130ms ease;
+}
+
+.cari::placeholder {
+  color: var(--teks-3);
+}
+
+.cari:focus {
+  background: var(--surface);
+  border-color: var(--aksen-teks);
+}
+
+/* ---------- daftar ---------- */
+
+.daftar {
+  overflow-y: auto;
+  padding: 2px 8px 10px;
+  min-height: 0;
+}
+
+.daftar::-webkit-scrollbar {
+  width: 9px;
+}
+
+.daftar::-webkit-scrollbar-thumb {
+  background: var(--garis);
+  border-radius: 999px;
+  border: 2px solid var(--latar);
+}
+
+.akun {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.akun:hover,
+.akun.sorot {
+  background: var(--aksen-muda);
+}
+
+.akun:focus-visible {
+  outline: 2px solid var(--aksen-teks);
+  outline-offset: -2px;
+}
+
+/* huruf pertama judul sebagai lambang: tidak perlu gambar, tetap bisa dibedakan */
+.akun-tanda {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sudut-kontrol);
+  background: var(--surface-2);
+  color: var(--teks-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  flex: none;
+}
+
+/*
+ * Judul dan nama pengguna WAJIB blok.
+ *
+ * Keduanya `<span>` (bukan div) supaya bisa dipakai di dalam tombol tanpa
+ * HTML tak sah, dan span bersifat inline — tanpa `display: block` keduanya
+ * menyambung jadi satu baris panjang: "contoh.panjang@example.com".
+ */
+.akun-teks {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.akun-judul {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.akun-pengguna {
+  display: block;
+  font-size: 12px;
+  color: var(--teks-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.akun-lencana {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--aksen-muda);
+  color: var(--aksen-teks);
+  flex: none;
+}
+
+/* ---------- keadaan khusus ---------- */
+
+.keadaan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  padding: 34px 30px;
+  flex: 1;
+  justify-content: center;
+}
+
+.keadaan-ikon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sudut-panel);
+  background: var(--surface-2);
+  color: var(--teks-3);
+}
+
+.keadaan-judul {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.keadaan-teks {
+  font-size: 12px;
+  color: var(--teks-3);
+  max-width: 27ch;
+}
+
+.btn-utama {
+  margin-top: 5px;
+  height: 36px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--di-aksen);
+  background: var(--aksen-latar);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.btn-utama:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- kosong ---------- */
+
+.kosong {
+  padding: 26px 22px 34px;
+  text-align: center;
+}
+
+.kosong-judul {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.kosong-teks {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  margin-top: 3px;
+}
+
+/* ---------- kaki ---------- */
+
+.kaki {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-top: 1px solid var(--garis);
+  background: var(--surface);
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  flex: none;
+}
+
+.titik {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--teks-3);
+  flex: none;
+}
+
+.titik.aman {
+  background: var(--aman);
+}
+
+.titik.waspada {
+  background: var(--waspada);
+}
+
+.titik.bahaya {
+  background: var(--bahaya);
+}
+
+/* ================= versi mini aplikasi ================= */
+
+/* ---------- chip kategori ---------- */
+
+.chip-baris {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+
+.chip-baris::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--garis);
+  background: var(--surface);
+  color: var(--teks-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.chip:hover {
+  background: var(--surface-2);
+}
+
+.chip.aktif {
+  background: var(--aksen-muda);
+  border-color: var(--aksen-teks);
+  color: var(--aksen-teks);
+}
+
+/* ---------- tile kategori (mengganti huruf awal) ---------- */
+
+/*
+ * Ukuran 30px, warna diambil dari kategori lewat variabel sebaris: satu
+ * aturan melayani 19 kategori tanpa menduplikasi warna di sini.
+ */
+.akun-tanda {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--tile-latar, var(--surface-2));
+  color: var(--tile-warna, var(--teks-2));
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: none;
+  overflow: hidden;
+}
+
+/* ikon unggahan / gambar: pelat putih, sebab favicon umumnya monokrom */
+.akun-tanda.gambar {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--garis);
+}
+
+.akun-tanda img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ---------- panel rincian ---------- */
+
+.kepala-rinci {
+  gap: 12px;
+}
+
+.rinci-isi {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 8px 12px;
+  min-height: 0;
+}
+
+.rinci-baris {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+}
+
+.rinci-baris:hover {
+  background: var(--surface-2);
+}
+
+.rinci-teks {
+  min-width: 0;
+}
+
+.rinci-label {
+  font-size: 11.5px;
+  color: var(--teks-3);
+}
+
+.rinci-nilai {
+  font-size: 13px;
+  color: var(--teks);
+  word-break: break-word;
+}
+
+.rinci-nilai.mono {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.rinci-aksi {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+
+.rinci-kaki {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--garis);
+  background: var(--surface);
+  flex: none;
+}
+
+.btn-utama.lebar {
+  width: 100%;
+  margin-top: 0;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.btn-rinci {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--teks-3);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.btn-rinci:hover {
+  background: var(--surface-2);
+  color: var(--aksen-teks);
+}
+
+/* ---------- kolom kanan: panel rincian ---------- */
+
+/*
+ * Panel tidak meluncur masuk. Di dua kolom, daftar tetap di tempatnya dan
+ * pemilihan baris sudah cukup memberi umpan balik; animasi geser hanya akan
+ * membuat kolom kanan terasa berkedip tiap ganti akun.
+ */
+.rinci-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  animation: rinci-muncul 150ms ease-out;
+}
+
+@keyframes rinci-muncul {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
+
+.rinci-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  height: 100%;
+  padding: 30px 34px;
+}
+
+.rinci-kosong-ikon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sudut-panel);
+  background: var(--surface-2);
+  color: var(--teks-3);
+}
+
+.rinci-kosong-judul {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rinci-kosong-teks {
+  font-size: var(--huruf-mikro);
+  color: var(--teks-3);
+  max-width: 30ch;
+}
+
+/* baris akun yang sedang dibuka di kolom kanan */
+.akun.dipilih {
+  background: var(--aksen-muda);
+}
+
+.akun.dipilih .akun-judul {
+  color: var(--aksen-teks);
+}
+
+/*
+ * Tanda kategori di kepala rincian: tile 30px dengan warna kategori, sama
+ * seperti di daftar. Warnanya diisi lewat variabel sebaris dari popup.js.
+ */
+.tanda-kategori {
+  background: var(--tile-latar, var(--surface-2));
+  color: var(--tile-warna, var(--teks-2));
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.tanda-kategori img {
+  filter: none;
+}
+
+.nama-rinci {
+  letter-spacing: 0;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rinci-panel {
+    animation-duration: 1ms;
+  }
+}
+
+/* Tombol penyedia passkey di kaki popup (25 Des 2026). */
+.kaki-passkey {
+  margin-left: auto;
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  height: 24px;
+  color: var(--teks-3);
+  background: transparent;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  padding: 0 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 130ms ease, border-color 130ms ease, background-color 130ms ease;
+}
+
+.kaki-passkey:hover {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-teks);
+}
+
+.kaki-passkey.aktif {
+  color: var(--aksen-teks);
+  border-color: var(--aksen-teks);
+  background: var(--aksen-muda);
+}

@@ -13,7 +13,7 @@
     "webAuthenticationProxy"
   ],
   "action": {
-    "default_popup": "aplikasi/ekstensi.html",
+    "default_popup": "popup.html",
     "default_title": "SIMPUL Pass",
     "default_icon": {
       "16": "icon16.png",

@@ -1,0 +1,538 @@
+/**
+ * Popup ekstensi SIMPUL — versi mini aplikasi.
+ *
+ * Alur:
+ *   1. tanya status ke jembatan
+ *   2. minta daftar item (tanpa sandi)
+ *   3. pemakai menyaring (cari / chip kategori) lalu membuka satu akun
+ *   4. panel rincian meminta sandi HANYA untuk item itu (`rinci`)
+ *   5. tombol "Isi di situs ini" menyuruh content script mengisi, popup menutup
+ *
+ * Sandi tidak pernah ikut dalam `daftar`. Ia hanya berpindah lewat `rinci`
+ * (satu item, setelah barisnya ditekan) dan lewat `isi` ke content script.
+ */
+
+const HOST = 'id.simpul.jembatan'
+
+/** rupa kategori: disalin dari app/src/data/kategori.ts */
+const KATEGORI = {
+  login:      ['Login', '#2563EB', '#EFF6FF'],
+  catatan:    ['Catatan', '#64748B', '#E2E8F0'],
+  identitas:  ['Identitas', '#4F46E5', '#E0E7FF'],
+  katasandi:  ['Kata sandi', '#0891B2', '#CFFAFE'],
+  apikey:     ['API Key', '#9333EA', '#F3E8FF'],
+  lisensi:    ['Software lisensi', '#0D9488', '#CCFBF1'],
+  basisdata:  ['Basis data', '#4F46E5', '#E0E7FF'],
+  server:     ['Server', '#475569', '#E2E8F0'],
+  ssh:        ['Kunci SSH', '#B91C1C', '#FEE2E2'],
+  wifi:       ['WiFi', '#0D9488', '#CCFBF1'],
+  bank:       ['Akun bank', '#059669', '#D1FAE5'],
+  kartu:      ['Kartu kredit', '#7C3AED', '#EDE9FE'],
+  crypto:     ['Wallet crypto', '#EA580C', '#FFEDD5'],
+  sim:        ['Surat izin mengemudi', '#0284C7', '#E0F2FE'],
+  medis:      ['Rekam medis', '#DC2626', '#FEE2E2'],
+  keanggotaan:['Keanggotaan', '#DB2777', '#FCE7F3'],
+  paspor:     ['Paspor', '#1D4ED8', '#DBEAFE'],
+  hadiah:     ['Program hadiah', '#D97706', '#FEF3C7'],
+  ssn:        ['Nomor jaminan sosial', '#7C3AED', '#EDE9FE'],
+  kontak:     ['Kontak', '#DB2777', '#FCE7F3'],
+}
+
+/** kirim satu permintaan ke host native */
+function tanya(isi) {
+  return new Promise((selesai) => {
+    try {
+      chrome.runtime.sendNativeMessage(HOST, isi, (jawaban) => {
+        if (chrome.runtime.lastError) {
+          selesai({ ok: false, galat: chrome.runtime.lastError.message })
+          return
+        }
+        selesai(jawaban ?? { ok: false, galat: 'Tidak ada jawaban dari SIMPUL.' })
+      })
+    } catch (e) {
+      selesai({ ok: false, galat: String(e) })
+    }
+  })
+}
+
+const el = (id) => document.getElementById(id)
+const keadaan = el('keadaan')
+const isi = el('isi')
+const daftar = el('daftar')
+const kotakCari = el('cari')
+const kosong = el('kosong')
+const chipBaris = el('chipBaris')
+const rinciPanel = el('rinciPanel')
+const rinciKosong = el('rinciKosong')
+const rinciTanda = el('rinciTanda')
+
+let domainTab = ''
+let semuaItem = []
+let sorot = -1
+let kategoriAktif = ''
+let akunAktif = null
+
+/* ------------------------------------------------------------------ */
+/* Menggambar                                                          */
+/* ------------------------------------------------------------------ */
+
+function rupa(kategori) {
+  const k = KATEGORI[kategori]
+  return k ? { nama: k[0], warna: k[1], latar: k[2] } : { nama: kategori || 'Lainnya', warna: '#64748B', latar: '#E2E8F0' }
+}
+
+function inisial(judul) {
+  const t = (judul || '?').trim()
+  return t ? t[0].toUpperCase() : '?'
+}
+
+/** chip: Semua + tiap kategori yang benar-benar ada isinya */
+function gambarChip() {
+  chipBaris.textContent = ''
+
+  const ada = new Map()
+  for (const a of semuaItem) ada.set(a.kategori || 'login', (ada.get(a.kategori || 'login') || 0) + 1)
+
+  const buat = (id, label) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'chip' + (kategoriAktif === id ? ' aktif' : '')
+    b.textContent = label
+    b.setAttribute('role', 'tab')
+    b.setAttribute('aria-selected', String(kategoriAktif === id))
+    b.addEventListener('click', () => {
+      kategoriAktif = kategoriAktif === id ? '' : id
+      gambarChip()
+      gambarDaftar()
+    })
+    chipBaris.append(b)
+  }
+
+  buat('', 'Semua')
+  for (const [id, jumlah] of ada) {
+    if (jumlah === 0) continue
+    buat(id, rupa(id).nama)
+  }
+}
+
+function gambarDaftar() {
+  daftar.textContent = ''
+  sorot = -1
+
+  const tampil = kategoriAktif
+    ? semuaItem.filter((a) => (a.kategori || 'login') === kategoriAktif)
+    : semuaItem
+
+  if (!tampil.length) {
+    kosong.hidden = false
+    el('kosongTeks').textContent = kotakCari.value.trim()
+      ? 'Tidak ada akun yang cocok dengan kata itu.'
+      : kategoriAktif
+        ? 'Tidak ada akun di kategori ini.'
+        : 'Brankas belum berisi akun.'
+    return
+  }
+  kosong.hidden = true
+
+  for (const akun of tampil) {
+    const r = rupa(akun.kategori)
+
+    const b = document.createElement('button')
+    b.className = 'akun' + (akunAktif && akunAktif.id === akun.id ? ' dipilih' : '')
+    b.type = 'button'
+    b.setAttribute('role', 'option')
+    b.setAttribute('aria-selected', String(!!akunAktif && akunAktif.id === akun.id))
+    b.dataset.id = akun.id
+
+    const tanda = document.createElement('span')
+    const gambar = akun.ikon || (akun.domain ? 'https://' + akun.domain + '/favicon.ico' : '')
+    if (gambar) {
+      tanda.className = 'akun-tanda gambar'
+      const img = document.createElement('img')
+      img.src = gambar
+      img.alt = ''
+      img.addEventListener('error', () => {
+        /* favicon gagal: jatuh ke tile kategori, jangan biarkan kotak kosong */
+        tanda.className = 'akun-tanda'
+        tanda.textContent = inisial(akun.judul)
+      })
+      tanda.append(img)
+    } else {
+      tanda.className = 'akun-tanda'
+      tanda.textContent = inisial(akun.judul)
+    }
+    tanda.style.setProperty('--tile-warna', r.warna)
+    tanda.style.setProperty('--tile-latar', r.latar)
+
+    const teks = document.createElement('span')
+    teks.className = 'akun-teks'
+    const judul = document.createElement('span')
+    judul.className = 'akun-judul'
+    judul.textContent = akun.judul || akun.domain || 'Tanpa judul'
+    const pengguna = document.createElement('span')
+    pengguna.className = 'akun-pengguna'
+    pengguna.textContent = akun.pengguna || 'tanpa nama pengguna'
+    teks.append(judul, pengguna)
+
+    b.append(tanda, teks)
+
+    if (akun.cocokDomain) {
+      const lencana = document.createElement('span')
+      lencana.className = 'akun-lencana'
+      lencana.textContent = 'situs ini'
+      b.append(lencana)
+    } else if (akun.punya2fa) {
+      const lencana = document.createElement('span')
+      lencana.className = 'akun-lencana'
+      lencana.textContent = '2FA'
+      b.append(lencana)
+    }
+
+    b.addEventListener('click', () => bukaRinci(akun))
+    daftar.append(b)
+  }
+}
+
+function perbaruiSorot() {
+  const anak = [...daftar.children]
+  anak.forEach((a, i) => a.classList.toggle('sorot', i === sorot))
+  if (sorot >= 0 && anak[sorot]) anak[sorot].scrollIntoView({ block: 'nearest' })
+}
+
+/* ------------------------------------------------------------------ */
+/* Panel rincian                                                       */
+/* ------------------------------------------------------------------ */
+
+function ikonJalur(d) {
+  return (
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'
+  )
+}
+
+const IKON_SALIN = ikonJalur(
+  '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+)
+const IKON_MATA = ikonJalur(
+  '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+)
+
+function baris(label, nilai, opsi) {
+  const o = opsi || {}
+  const b = document.createElement('div')
+  b.className = 'rinci-baris'
+
+  const teks = document.createElement('div')
+  teks.className = 'rinci-teks'
+  const l = document.createElement('div')
+  l.className = 'rinci-label'
+  l.textContent = label
+  const v = document.createElement('div')
+  v.className = 'rinci-nilai' + (o.mono ? ' mono' : '')
+  v.textContent = o.tersembunyi ? '•'.repeat(10) : nilai
+  teks.append(l, v)
+
+  const aksi = document.createElement('div')
+  aksi.className = 'rinci-aksi'
+
+  if (o.tersembunyi) {
+    const mata = document.createElement('button')
+    mata.type = 'button'
+    mata.className = 'btn-rinci'
+    mata.innerHTML = IKON_MATA
+    mata.title = 'Tampilkan'
+    mata.addEventListener('click', () => {
+      const tampil = v.textContent !== '•'.repeat(10)
+      v.textContent = tampil ? '•'.repeat(10) : nilai
+      mata.title = tampil ? 'Tampilkan' : 'Sembunyikan'
+    })
+    aksi.append(mata)
+  }
+
+  if (nilai) {
+    const salin = document.createElement('button')
+    salin.type = 'button'
+    salin.className = 'btn-rinci'
+    salin.innerHTML = IKON_SALIN
+    salin.title = 'Salin'
+    salin.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(nilai)
+        salin.style.color = 'var(--aman)'
+        setTimeout(() => (salin.style.color = ''), 900)
+      } catch {
+        el('statusKaki').textContent = 'Gagal menyalin.'
+      }
+    })
+    aksi.append(salin)
+  }
+
+  b.append(teks, aksi)
+  return b
+}
+
+async function bukaRinci(akun) {
+  akunAktif = akun
+  const jawab = await tanya({ aksi: 'rinci', id: akun.id })
+  if (!jawab.ok) {
+    el('statusKaki').textContent = jawab.galat ?? 'Gagal membuka akun.'
+    return
+  }
+
+  const d = jawab.data ?? {}
+  const r = rupa(d.kategori)
+
+  el('rinciJudul').textContent = d.judul || akun.judul
+  el('rinciKategori').textContent = r.nama
+
+  const wadah = el('rinciIsi')
+  wadah.textContent = ''
+
+  if (d.pengguna) wadah.append(baris('Email atau nama pengguna', d.pengguna))
+  if (d.sandi) wadah.append(baris('Kata sandi', d.sandi, { mono: true, tersembunyi: true }))
+  if (d.kode) wadah.append(baris('Kode 2FA', d.kode, { mono: true }))
+  if (d.domain) wadah.append(baris('Situs web', d.domain))
+  if (d.catatan) wadah.append(baris('Catatan', d.catatan))
+  if (d.tag?.length) wadah.append(baris('Tag', d.tag.join(', ')))
+
+  /* tanda kategori di kepala rincian memakai warna akun yang dibuka */
+  rinciTanda.textContent = inisial(d.judul || akun.judul)
+  rinciTanda.style.setProperty('--tile-warna', r.warna)
+  rinciTanda.style.setProperty('--tile-latar', r.latar)
+
+  rinciKosong.hidden = true
+  rinciPanel.hidden = false
+
+  /* sorot baris yang sedang terbuka, tanpa menggambar ulang seluruh daftar */
+  for (const b of daftar.children) b.classList.remove('dipilih')
+  const indeks = [...daftar.children].findIndex((b) => b.dataset.id === akun.id)
+  if (indeks >= 0) {
+    const baris = daftar.children[indeks]
+    baris.classList.add('dipilih')
+    baris.setAttribute('aria-selected', 'true')
+  }
+}
+
+function kembali() {
+  rinciPanel.hidden = true
+  rinciKosong.hidden = false
+  akunAktif = null
+  for (const b of daftar.children) {
+    b.classList.remove('dipilih')
+    b.setAttribute('aria-selected', 'false')
+  }
+  kotakCari.focus()
+}
+
+/* ------------------------------------------------------------------ */
+/* Aksi                                                                */
+/* ------------------------------------------------------------------ */
+
+async function isiDiSitus() {
+  if (!akunAktif) return
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  if (!tab?.id) {
+    el('statusKaki').textContent = 'Tidak ada tab aktif.'
+    return
+  }
+
+  chrome.tabs.sendMessage(
+    tab.id,
+    { sumber: 'simpul-popup', aksi: 'isi', id: akunAktif.id },
+    (jawab) => {
+      if (chrome.runtime.lastError || !jawab?.ok) {
+        el('statusKaki').textContent =
+          'Halaman ini tidak bisa diisi. Muat ulang halaman lalu coba lagi.'
+        return
+      }
+      window.close()
+    },
+  )
+}
+
+async function muat() {
+  const status = await tanya({ aksi: 'status' })
+
+  if (!status.ok) {
+    tampilKeadaan(
+      'Aplikasi SIMPUL tidak berjalan. Buka aplikasinya, lalu tekan tombol di bawah.',
+      'Buka SIMPUL',
+    )
+    return
+  }
+
+  if (!status.data?.terbuka) {
+    tampilKeadaan(
+      'Brankas terkunci. Buka kuncinya di aplikasi SIMPUL, lalu coba lagi.',
+      'Buka SIMPUL',
+    )
+    return
+  }
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  try {
+    const url = new URL(tab?.url ?? '')
+    domainTab = url.hostname.replace(/^www\./, '')
+  } catch {
+    domainTab = ''
+  }
+
+  await ambilDaftar()
+  tampilIsi()
+}
+
+async function ambilDaftar() {
+  const jawab = await tanya({
+    aksi: 'daftar',
+    domain: domainTab,
+    kata: kotakCari.value.trim(),
+  })
+
+  if (!jawab.ok) {
+    semuaItem = []
+    gambarChip()
+    gambarDaftar()
+    el('statusKaki').textContent = jawab.galat ?? 'Gagal membaca brankas.'
+    el('titik').className = 'titik bahaya'
+    return
+  }
+
+  semuaItem = jawab.data?.item ?? []
+  /* kategori yang sedang disaring bisa habis setelah pencarian baru */
+  if (kategoriAktif && !semuaItem.some((a) => (a.kategori || 'login') === kategoriAktif)) {
+    kategoriAktif = ''
+  }
+  gambarChip()
+  gambarDaftar()
+
+  const cocok = semuaItem.filter((a) => a.cocokDomain).length
+  el('titik').className = 'titik aman'
+  el('statusKaki').textContent = cocok
+    ? `${cocok} akun untuk situs ini, ${semuaItem.length} total`
+    : `${semuaItem.length} akun`
+  el('sub').textContent = 'Brankas terbuka'
+}
+
+function tampilKeadaan(teks, labelTombol) {
+  keadaan.hidden = false
+  isi.hidden = true
+  el('keadaanJudul').textContent = 'Brankas belum siap'
+  el('keadaanTeks').textContent = teks
+  el('btnTindakan').textContent = labelTombol
+  el('keadaanIkon').innerHTML = ikonJalur(
+    '<rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  )
+  el('titik').className = 'titik waspada'
+  el('statusKaki').textContent = 'Menunggu aplikasi'
+  el('sub').textContent = 'Belum terhubung'
+}
+
+function tampilIsi() {
+  keadaan.hidden = true
+  isi.hidden = false
+  kotakCari.focus()
+}
+
+/* ------------------------------------------------------------------ */
+/* Kejadian                                                            */
+/* ------------------------------------------------------------------ */
+
+el('btnTindakan').addEventListener('click', () => {
+  chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
+  window.close()
+})
+
+el('btnBuka').addEventListener('click', () => {
+  chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
+  window.close()
+})
+
+el('btnBuat').addEventListener('click', () => {
+  chrome.runtime.sendMessage({ sumber: 'simpul-buat-item' })
+  window.close()
+})
+
+el('btnIsi').addEventListener('click', isiDiSitus)
+
+let jedaCari = 0
+kotakCari.addEventListener('input', () => {
+  clearTimeout(jedaCari)
+  jedaCari = setTimeout(ambilDaftar, 130)
+})
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && akunAktif) {
+    e.preventDefault()
+    kembali()
+    return
+  }
+  if (isi.hidden) return
+
+  const jumlah = daftar.children.length
+
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    if (!jumlah) return
+    sorot = e.key === 'ArrowDown' ? Math.min(sorot + 1, jumlah - 1) : Math.max(sorot - 1, 0)
+    perbaruiSorot()
+    return
+  }
+
+  if (e.key === 'Enter') {
+    const anak = daftar.children[sorot >= 0 ? sorot : 0]
+    if (anak) {
+      e.preventDefault()
+      anak.click()
+    }
+  }
+})
+
+/* ikon kolom kanan saat belum ada akun dipilih */
+el('rinciKosongIkon').innerHTML = ikonJalur(
+  '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+)
+
+/* ------------------------------------------------------------------ */
+/* Penyedia passkey (25 Des 2026)                                      */
+/* ------------------------------------------------------------------ */
+
+const btnPasskey = el('btnPasskey')
+
+async function muatPasskey() {
+  if (!btnPasskey) return
+  let keadaan = { didukung: false, aktif: false }
+  try {
+    keadaan = (await chrome.runtime.sendMessage({ sumber: 'simpul-passkey-status' })) || keadaan
+  } catch {
+    /* service worker sedang bangun */
+  }
+  if (!keadaan.didukung) {
+    btnPasskey.hidden = true
+    return
+  }
+  btnPasskey.hidden = false
+  btnPasskey.classList.toggle('aktif', !!keadaan.aktif)
+  btnPasskey.textContent = keadaan.aktif ? 'Passkey: SIMPUL' : 'Passkey: mati'
+  btnPasskey.title = keadaan.aktif
+    ? 'SIMPUL Pass sedang menjadi penyedia passkey. Klik untuk mematikan.'
+    : 'Klik supaya SIMPUL Pass menjadi penyedia passkey di peramban ini.'
+}
+
+btnPasskey?.addEventListener('click', async () => {
+  const sekarang = (await chrome.runtime.sendMessage({ sumber: 'simpul-passkey-status' })) || {}
+  btnPasskey.disabled = true
+  try {
+    const r = await chrome.runtime.sendMessage({ sumber: 'simpul-passkey', nyala: !sekarang.aktif })
+    if (!r || !r.ok) {
+      el('statusKaki').textContent = (r && r.galat) || 'Gagal mengatur passkey.'
+    }
+  } catch (e) {
+    el('statusKaki').textContent = String(e)
+  }
+  btnPasskey.disabled = false
+  await muatPasskey()
+})
+
+muatPasskey()
+
+muat()
