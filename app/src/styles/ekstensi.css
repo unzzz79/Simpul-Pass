@@ -128,13 +128,24 @@ body {
     inset 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
-/* daftar panjang: biar peramban melewati baris di luar layar (26 Des 2026).
-   Satu aturan, tanpa JS — sama efeknya dengan menggambar bertahap, dan tidak
-   mengubah komponen aplikasi. */
-.ekst-akar .baris {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 62px;
+/*
+ * Animasi muncul untuk header dan isi DIMATIKAN di ekstensi (26 Des 2026).
+ *
+ * `app.css` memberi `.jendela > .header` dan `.jendela > .isi` animasi
+ * `balik-daftar` (opacity 0 → 1, 220 ms, `both`). Dengan `fill: both` elemen
+ * tetap memegang animasi walau sudah selesai, dan animasi opacity membuat
+ * peramban membentuk LAPISAN KOMPOSIT. Di jendela desktop lapisan itu
+ * dilukis sekali; di popup, menggulir daftar memaksa lapisan itu digambar
+ * ulang seluruhnya — terlihat sebagai header berkedip setiap roda diputar.
+ *
+ * Terukur sebelum: menggulir daftar mengubah 11,95 rata-rata piksel di seluruh
+ * 780x56 header. Sesudah aturan ini: 0,00 — tidak satu piksel pun berubah.
+ */
+.ekst-akar .header,
+.ekst-akar .isi {
+  animation: none;
 }
+
 
 .ekst-kunci-nama {
   font-size: 20px;
