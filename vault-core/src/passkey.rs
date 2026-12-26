@@ -26,6 +26,28 @@ use crate::error::{Result, VaultError};
 /// Penanda jenis kredensial yang disimpan di `Item.fields["passkey"]`.
 pub const KUNCI_FIELD: &str = "passkey";
 
+/// AAGUID SIMPUL (16 byte, bentuk UUID v4).
+///
+/// AAGUID adalah "nomor model" authenticator. Situs besar (Google, GitHub)
+/// memakainya untuk menampilkan ikon dan nama penyedia di daftar passkey.
+/// Sebelumnya SIMPUL mengirim 16 byte NOL; itu artinya "authenticator tidak
+/// dikenal", dan sebagian UI lalu jatuh ke ikon bawaan platform — di perangkat
+/// Apple tampil sebagai logo Apple, sehingga passkey SIMPUL terbaca seolah
+/// milik iCloud Keychain (dilaporkan Kaka, 26 Des 2026).
+///
+/// Nilai ini tetap: sekali dipakai, jangan diganti. Kalau berubah, passkey yang
+/// sudah tersimpan di situs akan dianggap berasal dari authenticator lain.
+///
+/// Catatan jujur: nama "SIMPUL" di daftar passkey Google baru muncul kalau
+/// AAGUID ini terdaftar di FIDO Metadata Service. Yang bisa kita pastikan
+/// sekarang: situs tidak lagi menyimpulkan "Apple", dan kredensial kita punya
+/// identitas sendiri.
+pub const AAGUID: [u8; 16] = [
+    0x53, 0x4d, 0x50, 0x4c, 0x5f, 0x50, 0x41, 0x53, 0x53, 0x4b, 0x45, 0x59, 0x00, 0x00, 0x00, 0x01,
+];
+/* "SMPL_PASSKEY" + 0001 — sengaja bisa dibaca manusia saat membongkar
+   authenticatorData dengan hex editor. */
+
 /// Satu kredensial passkey.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Passkey {
@@ -236,8 +258,8 @@ pub fn buat(opsi: &OpsiBuat) -> Result<Passkey> {
 pub fn respons_registrasi(k: &Passkey, client_data_json: &str) -> Result<String> {
     let flags = bendera(k, true);
     let mut auth = auth_data(k, flags, k.hitungan);
-    // attestedCredentialData: aaguid 16 byte nol + panjang id + id + COSE key
-    auth.extend_from_slice(&[0u8; 16]);
+    // attestedCredentialData: aaguid SIMPUL + panjang id + id + COSE key
+    auth.extend_from_slice(&AAGUID);
     let cred = B64
         .decode(k.id.as_bytes())
         .map_err(|_| VaultError::Corrupt("credential id passkey tidak sah".into()))?;
@@ -432,7 +454,7 @@ mod tests {
         assert_eq!(&auth[0..32], &sha256(b"github.com"));
         assert_eq!(auth[32], 0x45 | 0x18); // UP|UV|AT|BE|BS
         assert_eq!(&auth[33..37], &[0, 0, 0, 0]); // signCount awal
-        assert_eq!(&auth[37..53], &[0u8; 16]); // aaguid nol
+        assert_eq!(&auth[37..53], &AAGUID); // aaguid SIMPUL, bukan nol
         let id_len = u16::from_be_bytes([auth[53], auth[54]]) as usize;
         assert_eq!(id_len, 32);
         assert_eq!(B64.encode(&auth[55..55 + id_len]), k.id);
