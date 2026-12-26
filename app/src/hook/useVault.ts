@@ -27,7 +27,15 @@ const GAYA_DEMO: Record<string, jb.Gaya> = {
  * browser dipakai data contoh di memori supaya tampilan bisa dipelajari.
  */
 export function useVault() {
-  const [gerbang, setGerbang] = useState<Gerbang>('buka')
+  /*
+   * Di jendela ekstensi layar kunci tidak pernah digambar (26 Des 2026).
+   *
+   * `App` di sana hanya dipasang setelah `status_vault` bilang terbuka, jadi
+   * nilai awal `'buka'` cuma menghasilkan satu bingkai berisi `Gerbang` —
+   * itulah "login sesaat lalu menghilang" yang Kaka lihat. Mulai dari `null`
+   * membuat bingkai pertama sudah berisi daftar.
+   */
+  const [gerbang, setGerbang] = useState<Gerbang>(jb.DI_EKSTENSI ? null : 'buka')
 
   /*
    * Kata sandi master yang baru saja dipakai membuka.
@@ -76,6 +84,8 @@ export function useVault() {
   // tentukan layar awal: buat brankas, buka, atau langsung masuk
   useEffect(() => {
     if (!jb.DI_TAURI) return
+    /* jendela ekstensi: daftar dimuat langsung, status menyusul */
+    if (jb.DI_EKSTENSI) void muat()
     jb.statusVault()
       .then((s) => {
         setIdBrankas(s.id_brankas)

@@ -1088,6 +1088,16 @@ export default function App() {
    * menutup atau memindahkan jendela saat brankas masih terkunci. Seluruh
    * layar dipakai sebagai area seret, tombol jendela menempel di kanan atas.
    */
+  /*
+   * Di jendela ekstensi layar kunci tidak pernah digambar (26 Des 2026).
+   *
+   * `useVault` mulai dari `gerbang: 'buka'` lalu menanyakannya ke Rust; di
+   * antara dua saat itu `Gerbang` sempat tergambar sekejap — itulah "login
+   * sesaat lalu menghilang" yang Kaka lihat. Jendela ekstensi hanya dipasang
+   * setelah brankas terbuka, jadi cabang ini cukup kosong.
+   */
+  if (vault.gerbang !== null && jb.DI_EKSTENSI) return null
+
   if (vault.gerbang !== null)
     return (
       <div className="layar-kunci" data-tauri-drag-region="deep">

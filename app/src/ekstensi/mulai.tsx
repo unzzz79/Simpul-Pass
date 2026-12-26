@@ -140,10 +140,7 @@ function Ekstensi() {
          * bisa hilang saat service worker ekstensi baru bangun. */
         setGagal((n) => {
           const baru = n + 1
-          if (baru >= 2) {
-            setSiap(false)
-            setKeadaan('mati')
-          }
+          if (baru >= 2) setKeadaan('mati')
           return baru
         })
         return
@@ -161,21 +158,25 @@ function Ekstensi() {
   }
 
   /*
-   * Diperiksa berkala selama jendela terbuka — bukan hanya sampai siap.
+   * Diperiksa HANYA selama brankas belum terbuka (26 Des 2026).
    *
-   * Brankas bisa dikunci dari jendela aplikasi, dan jendela ini harus ikut
-   * kosong saat itu. Biayanya satu pesan native tiap 5 detik; itu jauh lebih
-   * murah daripada menampilkan isi brankas yang sudah terkunci.
+   * Dulu poll 5 detik jalan terus. Tiap poll memanggil native messaging, dan
+   * satu jawaban yang hilang sempat menjatuhkan `siap` ke false — akibatnya
+   * `<App/>` dilepas lalu dipasang ulang tiap beberapa detik. Itulah "masih
+   * kedip" yang Kaka lihat: layar berkedip, isi daftar kembali ke atas, dan
+   * jendela terasa tidak bisa dipakai. Sekarang begitu terbuka, polling
+   * berhenti dan App tidak pernah dilepas lagi.
    */
   useEffect(() => {
+    if (siap) return
     periksa()
-    const jam = window.setInterval(periksa, 5000)
+    const jam = window.setInterval(periksa, 2000)
     window.addEventListener('focus', periksa)
     return () => {
       window.clearInterval(jam)
       window.removeEventListener('focus', periksa)
     }
-  }, [])
+  }, [siap])
 
   /*
    * Tidak ada kolom kata sandi master di jendela ini (26 Des 2026).
