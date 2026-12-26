@@ -1324,9 +1324,11 @@ export default function App() {
       <Kepala
         cari={cari}
         onCari={setCari}
-        onBuat={tombolBuat}
+        /* ekstensi hanya membaca: tombol Buat disembunyikan (26 Des 2026) */
+        onBuat={jb.DI_EKSTENSI ? undefined : tombolBuat}
         onNode={jb.DI_EKSTENSI ? undefined : () => ubah({ tampilan: 'node' })}
         kecil={
+          jb.DI_EKSTENSI ? undefined : (
           <>
             <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
               {/* kepala kartu memakai kelas yang sama dengan sidebar, supaya
@@ -1398,10 +1400,12 @@ export default function App() {
 
             <MenuKecil ikon={IKON.daftarCentang} label={t('nav.menu')} lebar={232}>
               <div className="menu-kecil-judul">{t('nav.menu')}</div>
-              <button className={'nav-item' + (layar === 'monitor' ? ' aktif' : '')} onClick={() => setLayar('monitor')}>
-                <span className="ikon-kat"><Ikon ikon={IKON.monitor} size={15} /></span>
-                <span className="nav-teks"><span className="nav-nama">{t('nav.monitor')}</span></span>
-              </button>
+              {!jb.DI_EKSTENSI && (
+                <button className={'nav-item' + (layar === 'monitor' ? ' aktif' : '')} onClick={() => setLayar('monitor')}>
+                  <span className="ikon-kat"><Ikon ikon={IKON.monitor} size={15} /></span>
+                  <span className="nav-teks"><span className="nav-nama">{t('nav.monitor')}</span></span>
+                </button>
+              )}
               <button className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')} onClick={() => { setSampahDariMonitor(false); setLayar('sampah') }}>
                 <span className="ikon-kat"><Ikon ikon={IKON.sampah} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.sampah')}</span></span>
@@ -1424,6 +1428,7 @@ export default function App() {
               </button>
             </MenuKecil>
           </>
+          )
         }
       />
 
@@ -1451,13 +1456,17 @@ export default function App() {
           onUbahBrankas={(nama) => setModalBrankas({ mode: 'ubah', nama })}
           onKunci={() => void vault.kunci()}
           onTema={balikTema}
-          onMonitor={() => setLayar('monitor')}
+          /* Monitor tidak ada di ekstensi (26 Des 2026): tanpa prop ini
+             tombolnya tidak dirender sama sekali. */
+          onMonitor={jb.DI_EKSTENSI ? undefined : () => setLayar('monitor')}
           onSampah={() => {
             setSampahDariMonitor(false)
             setLayar('sampah')
           }}
           jumlahSampah={vault.sampah.length}
           onSetelan={() => setLayar('setelan')}
+          /* ekstensi: hanya baca — sembunyikan yang mengubah data */
+          ringkas={jb.DI_EKSTENSI}
         />
 
         {layar === 'brankas' && (
@@ -1498,7 +1507,8 @@ export default function App() {
 
         {layar !== 'brankas' && sempit && lapisDetail}
 
-        {layar === 'monitor' && (
+        {/* Ekstensi: Monitor tidak pernah dirender (26 Des 2026). */}
+        {layar === 'monitor' && !jb.DI_EKSTENSI && (
           <div className="kolom-penuh">
             <Monitor
               items={vault.items}
@@ -1635,6 +1645,7 @@ export default function App() {
               setBahasa={gantiBahasa}
               onImporSelesai={vault.muat}
               frasaDibuat={vault.frasaDibuat}
+              ringkas={jb.DI_EKSTENSI}
               onKembali={() => setLayar('brankas')}
             />
           </div>

@@ -296,7 +296,10 @@ export function PanelDetail({
               >
                 <Ikon ikon={IKON.sampah} size={15} /> {t('detail.sampah')}
               </button>
-              {item.kategori === 'login' && (
+              {/* "Kecualikan dari Monitor" hanya berarti kalau Monitor ada.
+                  Di ekstensi Monitor tidak dipakai, jadi butir ini hilang
+                  (26 Des 2026). */}
+              {item.kategori === 'login' && !DI_EKSTENSI && (
                 <button
                   onClick={() => {
                     setMenu(false)

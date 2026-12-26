@@ -33,6 +33,15 @@ type Props = {
   onKembali: () => void
   /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
   frasaDibuat?: string
+  /**
+   * Mode ringkas untuk jendela ekstensi (26 Des 2026).
+   *
+   * Ekstensi hanya diizinkan MEMBACA brankas (`IZIN_EKSTENSI` di Rust), jadi
+   * semua kartu yang menulis — frasa pemulihan, impor, cadangkan, pulihkan,
+   * ganti sandi, hapus brankas — disembunyikan. Yang tetap ada: keamanan
+   * (autokunci, durasi klip), tampilan (tema, bahasa), dan lokasi berkas.
+   */
+  ringkas?: boolean
   /** sidik jari (Android): sensor ada & sidik terdaftar */
   sidikTersedia?: boolean
   /** sidik jari sedang aktif (sandi tersimpan) */
@@ -112,6 +121,7 @@ function opsiKlip() {
 /** Halaman Setelan: keamanan, tampilan, data, dan tentang. */
 export function Pengaturan({
   frasaDibuat,
+  ringkas = false,
   pengaturan,
   ubah,
   temaPilihan,
@@ -307,6 +317,7 @@ export function Pengaturan({
 
       </div>
 
+      {!ringkas && (
       <div className="kartu">
         <h4>
           <Ikon ikon={IKON.kunciKecil} size={18} /> {t('setelan.frasa')}
@@ -346,6 +357,7 @@ export function Pengaturan({
         </div>
         {frasaPesan && <p style={{ color: 'var(--bahaya)', fontSize: 12 }}>{frasaPesan}</p>}
       </div>
+      )}
 
       <div className="kartu">
         <h4>
@@ -385,6 +397,7 @@ export function Pengaturan({
       </div>
 
 
+      {!ringkas && (
       <div className="kartu">
         <h4>
           <Ikon ikon={IKON.dokumen} size={18} /> {t('impor.judul')}
@@ -399,6 +412,7 @@ export function Pengaturan({
           </button>
         </div>
       </div>
+      )}
 
       <div className="kartu">
         <h4>
@@ -418,6 +432,7 @@ export function Pengaturan({
           </span>
         </div>
 
+        {!ringkas && (
         <div className="set-baris">
           <div>
             <div className="set-label">{t('setelan.cadangkan')}</div>
@@ -429,7 +444,9 @@ export function Pengaturan({
             <Ikon ikon={IKON.salin} size={14} /> {t('setelan.cadangkan.tombol')}
           </button>
         </div>
+        )}
 
+        {!ringkas && (
         <div className="set-baris">
           <div>
             <div className="set-label">{t('pulih.judul')}</div>
@@ -440,7 +457,9 @@ export function Pengaturan({
             <Ikon ikon={IKON.pulihkan} size={14} /> {t('pulih.buka')}
           </button>
         </div>
+        )}
 
+        {!ringkas && (
         <form onSubmit={ganti} className="set-baris" style={{ alignItems: 'flex-end' }}>
           <div style={{ flex: 1 }}>
             <div className="set-label">{t('setelan.ganti.sandi')}</div>
@@ -516,8 +535,10 @@ export function Pengaturan({
             {sibuk ? t('umum.menyimpan') : t('setelan.ganti.tombol')}
           </button>
         </form>
+        )}
       </div>
 
+      {!ringkas && (
       <div className="kartu kartu-bahaya">
         <h4>
           <Ikon ikon={IKON.sampah} size={18} className="ikon-bahaya" /> {t('setelan.hapus')}
@@ -545,8 +566,9 @@ export function Pengaturan({
           </button>
         </div>
       </div>
+      )}
 
-      {tanyaHapus && (
+      {!ringkas && tanyaHapus && (
         <Konfirmasi
           judul={t('setelan.hapus.tanya.judul')}
           pesan={t('setelan.hapus.tanya.pesan')}

@@ -23,9 +23,21 @@ type Props = {
   onKunci: () => void
   onTema: () => void
   onSetelan: () => void
-  onMonitor: () => void
+  /** tampilkan tombol Monitor. Kosong/false = disembunyikan (ekstensi,
+   *  26 Des 2026: Monitor dan semua turunannya tidak dipakai di peramban) */
+  onMonitor?: () => void
   onSampah: () => void
   jumlahSampah: number
+  /**
+   * Mode ringkas untuk jendela ekstensi (26 Des 2026): sembunyikan semua yang
+   * tidak bisa dipakai di peramban — Monitor, Sampah, dukung, promosi
+   * seluler, tambah/ubah brankas, dan Setelan.
+   *
+   * Bukan sekadar kosmetik: ekstensi hanya diizinkan MEMBACA brankas
+   * (`IZIN_EKSTENSI` di Rust). Tombol yang mengubah data akan gagal, jadi
+   * lebih baik tidak ditampilkan sama sekali.
+   */
+  ringkas?: boolean
   layar: 'brankas' | 'monitor' | 'setelan' | 'sampah'
 }
 
@@ -46,6 +58,7 @@ export function Sidebar({
   onSampah,
   jumlahSampah,
   layar,
+  ringkas = false,
 }: Props) {
   const jumlah = (nama: string) => items.filter((i) => i.brankas === nama).length
   const [bukaDukungan, setBukaDukungan] = useState(false)
@@ -54,9 +67,11 @@ export function Sidebar({
     <nav className="sidebar">
       <div className="judul-bagian">
         {t('nav.brankas')}
-        <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title={t('nav.brankas.baru')}>
-          <Ikon ikon={IKON.tambah} size={13} />
-        </button>
+        {!ringkas && (
+          <button className="btn-ikon" style={{ width: 22, height: 22 }} onClick={onBrankasBaru} title={t('nav.brankas.baru')}>
+            <Ikon ikon={IKON.tambah} size={13} />
+          </button>
+        )}
       </div>
 
       <div className="daftar-nav">
@@ -114,28 +129,33 @@ export function Sidebar({
       </div>
 
       <div className="kaki-sidebar">
-        <button
-          className={'nav-item' + (layar === 'monitor' ? ' aktif' : '')}
-          onClick={onMonitor}
-        >
-          <span className="ikon-kat">
-            <Ikon ikon={IKON.monitor} size={16} />
-          </span>
-          {t('nav.monitor')}
-        </button>
+        {/* Monitor hanya ada di aplikasi desktop (26 Des 2026). */}
+        {onMonitor && (
+          <button
+            className={'nav-item' + (layar === 'monitor' ? ' aktif' : '')}
+            onClick={onMonitor}
+          >
+            <span className="ikon-kat">
+              <Ikon ikon={IKON.monitor} size={16} />
+            </span>
+            {t('nav.monitor')}
+          </button>
+        )}
 
-        <button
-          className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')}
-          onClick={onSampah}
-        >
-          <span className="ikon-kat">
-            <Ikon ikon={IKON.sampah} size={16} />
-          </span>
-          {t('nav.sampah')}
-          <span className="jumlah">{jumlahSampah || ''}</span>
-        </button>
+        {!ringkas && (
+          <button
+            className={'nav-item' + (layar === 'sampah' ? ' aktif' : '')}
+            onClick={onSampah}
+          >
+            <span className="ikon-kat">
+              <Ikon ikon={IKON.sampah} size={16} />
+            </span>
+            {t('nav.sampah')}
+            <span className="jumlah">{jumlahSampah || ''}</span>
+          </button>
+        )}
 
-        {DUKUNGAN.length > 0 && (
+        {!ringkas && DUKUNGAN.length > 0 && (
           <button
             className="nav-item"
             title={t('nav.dukung')}
@@ -158,15 +178,18 @@ export function Sidebar({
           {t('nav.kunci')}
         </button>
 
-        <button className="nav-item" disabled title={t("nav.seluler")} style={{ opacity: 0.6 }}>
-          <span className="ikon-kat">
-            <Ikon ikon={IKON.ponsel} size={16} />
-          </span>
-          {t('nav.seluler')}
-          <span className="jumlah">
-            <Ikon ikon={IKON.panah} size={13} />
-          </span>
-        </button>
+        {/* promosi aplikasi Android: tidak relevan di dalam peramban */}
+        {!ringkas && (
+          <button className="nav-item" disabled title={t("nav.seluler")} style={{ opacity: 0.6 }}>
+            <span className="ikon-kat">
+              <Ikon ikon={IKON.ponsel} size={16} />
+            </span>
+            {t('nav.seluler')}
+            <span className="jumlah">
+              <Ikon ikon={IKON.panah} size={13} />
+            </span>
+          </button>
+        )}
 
         <button className="nav-item" onClick={onTema}>
           <span className="ikon-kat">
@@ -175,6 +198,8 @@ export function Sidebar({
           {tema === 'gelap' ? t('nav.terang') : t('nav.gelap')}
         </button>
 
+        {/* Setelan TETAP ada di ekstensi: di situ bahasa dan tema dipilih,
+            dan keduanya tetap berguna di dalam peramban. */}
         <button
           className={'nav-item' + (layar === 'setelan' ? ' aktif' : '')}
           onClick={onSetelan}

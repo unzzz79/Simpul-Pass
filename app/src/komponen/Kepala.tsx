@@ -7,7 +7,9 @@ import { t } from '../lib/bahasa'
 type Props = {
   cari: string
   onCari: (nilai: string) => void
-  onBuat: () => void
+  /** tombol Buat. Kosong = tidak ditampilkan (ekstensi hanya membaca,
+   *  26 Des 2026) */
+  onBuat?: () => void
   /** pindah ke tampilan node (kanvas). Kosong = tombolnya tidak ditampilkan
    *  (jendela ekstensi, 26 Des 2026) */
   onNode?: () => void
@@ -49,9 +51,11 @@ export function Kepala({ cari, onCari, onBuat, onNode, kecil }: Props) {
             <Ikon ikon={IKON.simpul} size={14} /> {t('kepala.node')}
           </button>
         )}
-        <button className="btn btn-utama" onClick={onBuat}>
-          <Ikon ikon={IKON.tambah} size={14} /> {t('umum.buat')}
-        </button>
+        {onBuat && (
+          <button className="btn btn-utama" onClick={onBuat}>
+            <Ikon ikon={IKON.tambah} size={14} /> {t('umum.buat')}
+          </button>
+        )}
       </div>
 
       <BilahJendela />
