@@ -36,6 +36,23 @@ body {
   overflow: hidden;
 }
 
+/*
+ * UKURAN JENDELA ditentukan dari sini (26 Des 2026).
+ *
+ * Popup Chromium menyesuaikan besar jendelanya dengan isi halaman. Kalau
+ * html/body hanya `100%`, tidak ada isi yang menentukan lebar — jendela jadi
+ * nol dan popup tampak "tidak muncul apa-apa". `min-width/min-height` di body
+ * memberi ukuran awal yang pasti, sementara `html` tetap 100% sehingga tidak
+ * ada lagi dokumen yang lebih besar dari viewport (penyebab scroll mati
+ * sebelumnya).
+ *
+ * 780x560 = ukuran jendela; viewport yang diterima halaman ±764x521.
+ */
+body {
+  min-width: 780px;
+  min-height: 560px;
+}
+
 .ekst-akar {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;

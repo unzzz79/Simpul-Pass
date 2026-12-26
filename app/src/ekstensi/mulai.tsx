@@ -167,6 +167,23 @@ function Ekstensi() {
    * jendela terasa tidak bisa dipakai. Sekarang begitu terbuka, polling
    * berhenti dan App tidak pernah dilepas lagi.
    */
+  /*
+   * Kalau tidak ada jawaban sama sekali, JANGAN tinggalkan layar kosong
+   * (26 Des 2026 — Kaka: "ga muncul apa apa").
+   *
+   * `keadaan` mulai dari 'memeriksa' dan hanya berubah setelah
+   * `simpul-keadaan` dijawab. Kalau service worker ekstensi belum bangun atau
+   * host tidak menjawab, popup tampil kosong selamanya. Jaring ini memaksa
+   * layar "Buka aplikasi SIMPUL" muncul setelah 1,2 detik tanpa jawaban.
+   */
+  useEffect(() => {
+    if (keadaan !== 'memeriksa') return
+    const jaring = window.setTimeout(() => {
+      setKeadaan((k) => (k === 'memeriksa' ? 'mati' : k))
+    }, 1200)
+    return () => window.clearTimeout(jaring)
+  }, [keadaan])
+
   useEffect(() => {
     if (siap) return
     periksa()
@@ -246,7 +263,10 @@ function Ekstensi() {
   if (keadaan === 'memeriksa') {
     return (
       <div className="ekst-akar">
-        <div className="ekst-kosong" />
+        <div className="ekst-kunci">
+          <img className="ekst-kunci-logo" src="../icon128.png" alt="SIMPUL" />
+          <div className="ekst-kunci-nama">SIMPUL Pass</div>
+        </div>
         <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
       </div>
     )
