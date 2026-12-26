@@ -236,7 +236,7 @@ const GAYA = `
    */
   .simpul-notif {
     position: fixed; z-index: 2147483647; pointer-events: auto;
-    top: 16px; right: 16px; width: 340px; padding: 14px;
+    top: 16px; right: 16px; width: 360px; padding: 14px;
     border: 1px solid #e2e8f0; border-radius: 14px;
     background: #ffffff; color: #0f172a;
     box-shadow: 0 18px 40px -12px rgba(15,23,42,.45), 0 2px 8px rgba(15,23,42,.08);
@@ -263,7 +263,56 @@ const GAYA = `
   .simpul-tombol-biasa { background: #ffffff; color: #334155; border-color: #d8dee7; }
   .simpul-tombol-biasa:hover { background: #f1f5f9; }
   .simpul-notif[data-sibuk="1"] .simpul-tombol { opacity: .6; pointer-events: none; }
+
+  /* ---- isi kartu: satu baris bergaya daftar item ---- */
+  .simpul-kartu-baris {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+  }
+  .simpul-kartu-baris + .simpul-kartu-baris {
+    border-top: 1px solid #eef2f7;
+  }
+  .simpul-kartu-label {
+    flex: none; width: 74px; font-size: 11px; font-weight: 600;
+    letter-spacing: .02em; text-transform: uppercase; color: #8a94a6;
+  }
+  .simpul-kartu-tile {
+    flex: none; width: 30px; height: 30px; border-radius: 9px;
+    display: grid; place-items: center; overflow: hidden;
+    background: #ffffff; box-shadow: inset 0 0 0 1px #e2e8f0;
+  }
+  .simpul-kartu-tile img { width: 18px; height: 18px; object-fit: contain; }
+  .simpul-kartu-tile svg { width: 16px; height: 16px; display: block; }
+  .simpul-kartu-teks { min-width: 0; flex: 1 1 auto; }
+  .simpul-kartu-akun {
+    font-size: 13px; font-weight: 600; color: #0f172a;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .simpul-kartu-sandi { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+  .simpul-kartu-nilai {
+    font-size: 12px; color: #64748b; letter-spacing: .06em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .simpul-kartu-nilai.terbuka { letter-spacing: 0; font-family: ui-monospace, monospace; }
+  .simpul-kartu-mata {
+    flex: none; width: 20px; height: 20px; padding: 0;
+    display: grid; place-items: center;
+    border: 0; border-radius: 5px; background: transparent;
+    color: #64748b; cursor: pointer;
+  }
+  .simpul-kartu-mata:hover { background: #f1f5f9; color: #0f172a; }
+  .simpul-kartu-mata svg { width: 14px; height: 14px; display: block; }
+  .simpul-kartu-domain {
+    padding: 2px 0 0; font-size: 11.5px; color: #8a94a6;
+  }
 `
+
+/* Ikon mata untuk tombol lihat/sembunyikan sandi di kartu notifikasi. */
+const IKON_MATA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.6-6.5 9.5-6.5S21.5 12 21.5 12s-3.6 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.9"/></svg>`
+const IKON_MATA_CORET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.8A9.9 9.9 0 0 1 12 5.5c5.9 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.6"/><path d="M6.3 8.1A17 17 0 0 0 2.5 12S6.1 18.5 12 18.5c1 0 1.9-.2 2.8-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`
+/* Ikon kunci sebagai ganti favicon kalau domain tidak punya ikon. */
+const IKON_KUNCI = `<svg viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3m-3 3 3 3m-6 0 2 2"/></svg>`
 
 const tuan = document.createElement('div')
 // wadah nol-ukuran: anak-anaknya position: fixed, jadi tampil di atas halaman
@@ -794,7 +843,10 @@ async function tawarkanSimpan() {
   const kartu = document.createElement('div')
   kartu.className = 'simpul-notif'
   kartu.setAttribute('role', 'dialog')
-  kartu.setAttribute('aria-label', perbarui ? 'Perbarui sandi di SIMPUL' : 'Simpan login di SIMPUL')
+  kartu.setAttribute(
+    'aria-label',
+    perbarui ? 'Perbarui sandi di SIMPUL' : 'Simpan info login di SIMPUL',
+  )
 
   const kepala = document.createElement('div')
   kepala.className = 'simpul-notif-kepala'
@@ -803,22 +855,91 @@ async function tawarkanSimpan() {
   logo.innerHTML = IKON
   const judul = document.createElement('span')
   judul.className = 'simpul-notif-judul'
-  judul.textContent = perbarui ? 'Perbarui sandi di SIMPUL?' : 'Simpan login di SIMPUL?'
+  judul.textContent = perbarui
+    ? 'Perbarui info login di SIMPUL?'
+    : 'Simpan info login di SIMPUL?'
   kepala.append(logo, judul)
 
-  const teks = document.createElement('p')
-  teks.className = 'simpul-notif-teks'
   const situs = data.domain || location.hostname
+
+  /* satu baris bergaya daftar item: tile ikon, nama akun, sandi tersembunyi */
+  const baris = (akun, sandi, label) => {
+    const bungkus = document.createElement('div')
+    bungkus.className = 'simpul-kartu-baris'
+    if (label) {
+      const l = document.createElement('div')
+      l.className = 'simpul-kartu-label'
+      l.textContent = label
+      bungkus.appendChild(l)
+    }
+    const tile = document.createElement('span')
+    tile.className = 'simpul-kartu-tile'
+    const gambar = document.createElement('img')
+    gambar.alt = ''
+    gambar.referrerPolicy = 'no-referrer'
+    gambar.src = `https://${situs}/favicon.ico`
+    gambar.addEventListener('error', () => {
+      gambar.remove()
+      tile.innerHTML = IKON_KUNCI
+    })
+    tile.appendChild(gambar)
+
+    const teks = document.createElement('div')
+    teks.className = 'simpul-kartu-teks'
+    const nama = document.createElement('div')
+    nama.className = 'simpul-kartu-akun'
+    nama.textContent = akun || '(tanpa nama pengguna)'
+
+    const sandiBaris = document.createElement('div')
+    sandiBaris.className = 'simpul-kartu-sandi'
+    const nilai = document.createElement('span')
+    nilai.className = 'simpul-kartu-nilai'
+    nilai.textContent = '••••••••'
+    const mata = document.createElement('button')
+    mata.type = 'button'
+    mata.className = 'simpul-kartu-mata'
+    mata.title = 'Lihat sandi'
+    mata.setAttribute('aria-label', 'Lihat sandi')
+    mata.innerHTML = IKON_MATA
+    let tampil = false
+    mata.addEventListener('click', async () => {
+      tampil = !tampil
+      if (tampil) {
+        /* `sandi` boleh berupa fungsi: sandi lama diambil dari brankas hanya
+         * saat diminta, supaya tidak pernah ada di DOM sebelum diklik. */
+        const isi = typeof sandi === 'function' ? await sandi() : sandi
+        nilai.textContent = isi || '(kosong)'
+      } else {
+        nilai.textContent = '••••••••'
+      }
+      nilai.classList.toggle('terbuka', tampil)
+      mata.innerHTML = tampil ? IKON_MATA_CORET : IKON_MATA
+      mata.title = tampil ? 'Sembunyikan sandi' : 'Lihat sandi'
+      mata.setAttribute('aria-label', mata.title)
+    })
+    sandiBaris.append(nilai, mata)
+    teks.append(nama, sandiBaris)
+    bungkus.append(tile, teks)
+    return bungkus
+  }
+
+  const domain = document.createElement('div')
+  domain.className = 'simpul-kartu-domain'
+  domain.textContent = `Domain: ${situs}`
+
   if (perbarui) {
-    teks.innerHTML = ''
-    const b1 = document.createElement('b')
-    b1.textContent = penggunaLama || data.pengguna || situs
-    teks.append(b1, document.createTextNode(` sudah tersimpan untuk ${situs}, tapi sandinya berbeda. Perbarui sandi yang tersimpan?`))
+    /* Bandingkan: baris lama membaca brankas lewat `isi` hanya ketika tombol
+     * mata di klik, jadi sandi tersimpan tidak pernah mendarat di DOM halaman
+     * sebelum pemakai memintanya. */
+    const ambilLama = async () => {
+      if (!id) return ''
+      const lama = await tanya({ aksi: 'isi', id })
+      return lama.ok ? lama.data?.sandi ?? '' : ''
+    }
+    kartu.append(kepala, baris(penggunaLama || data.pengguna, ambilLama, 'Tersimpan'))
+    kartu.append(baris(data.pengguna || penggunaLama, data.sandi, 'Baru'), domain)
   } else {
-    teks.innerHTML = ''
-    const b1 = document.createElement('b')
-    b1.textContent = data.pengguna || situs
-    teks.append(b1, document.createTextNode(` akan disimpan untuk ${situs}.`))
+    kartu.append(kepala, baris(data.pengguna, data.sandi), domain)
   }
 
   const aksi = document.createElement('div')
@@ -833,35 +954,53 @@ async function tawarkanSimpan() {
     tutupNotif()
   })
 
+  /* jalankan satu aksi tulis, lalu ubah kartu jadi keadaan selesai */
+  const jalankan = (tombol, jenis, teksSukses) => {
+    tombol.addEventListener('click', async () => {
+      kartu.dataset.sibuk = '1'
+      const hasil = await tanya({
+        aksi: jenis,
+        id: jenis === 'simpan_login' ? '' : id ?? '',
+        judul: data.judul,
+        domain: data.domain,
+        pengguna: data.pengguna,
+        sandi: data.sandi,
+      })
+      if (!hasil.ok) {
+        kartu.dataset.sibuk = '0'
+        judul.textContent =
+          hasil.galat === 'brankas terkunci'
+            ? 'Buka kunci SIMPUL dulu'
+            : 'Gagal menyimpan'
+        return
+      }
+      tulisTertunda(null)
+      judul.textContent = teksSukses
+      aksi.remove()
+      window.setTimeout(tutupNotif, 1400)
+    })
+  }
+
   const simpan = document.createElement('button')
   simpan.type = 'button'
   simpan.className = 'simpul-tombol simpul-tombol-utama'
-  simpan.textContent = perbarui ? 'Perbarui' : 'Simpan'
-  simpan.addEventListener('click', async () => {
-    kartu.dataset.sibuk = '1'
-    const hasil = await tanya({
-      aksi: perbarui ? 'perbarui_sandi' : 'simpan_login',
-      id: id ?? '',
-      judul: data.judul,
-      domain: data.domain,
-      pengguna: data.pengguna,
-      sandi: data.sandi,
-    })
-    if (!hasil.ok) {
-      kartu.dataset.sibuk = '0'
-      judul.textContent = hasil.galat === 'brankas terkunci'
-        ? 'Buka kunci SIMPUL dulu'
-        : 'Gagal menyimpan'
-      return
-    }
-    tulisTertunda(null)
-    judul.textContent = perbarui ? 'Sandi diperbarui' : 'Login disimpan'
-    aksi.remove()
-    window.setTimeout(tutupNotif, 1400)
-  })
+  simpan.textContent = perbarui ? 'Update' : 'Simpan'
+  jalankan(simpan, perbarui ? 'perbarui_sandi' : 'simpan_login',
+    perbarui ? 'Sandi diperbarui' : 'Login disimpan')
 
   aksi.append(nanti, simpan)
-  kartu.append(kepala, teks, aksi)
+
+  if (perbarui) {
+    /* akun kedua di situs yang sama: simpan sebagai item baru, jangan timpa */
+    const baru = document.createElement('button')
+    baru.type = 'button'
+    baru.className = 'simpul-tombol simpul-tombol-biasa'
+    baru.textContent = 'Buat baru'
+    jalankan(baru, 'simpan_login', 'Login baru disimpan')
+    aksi.appendChild(baru)
+  }
+
+  kartu.appendChild(aksi)
   akar.appendChild(kartu)
   notifAktif = kartu
 }
