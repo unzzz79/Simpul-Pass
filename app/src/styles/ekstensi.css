@@ -247,6 +247,28 @@ body {
   }
 }
 
+/*
+ * Dropdown saring dan kartu menu TIDAK dianimasikan di popup (26 Des 2026).
+ *
+ * Dua kali dicoba dihidupkan (`pop` 140 ms untuk dropdown saring, `kartu-masuk`
+ * 140 ms untuk kartu titik tiga) dan dua kali Kaka melihat hasilnya sebagai
+ * kedutan / "memuat ulang terus". Sebabnya: keyframe-nya mulai dari opacity 0,
+ * dan animasi itu milik elemen yang bisa dipasang ulang saat induknya dirender
+ * — tiap kali begitu, kartu memudar dari nol lagi. Terukur di popup: animasi
+ * `pop` berhenti di currentTime 0 dengan opacity 0 dan tidak pernah maju.
+ *
+ * Nilai tambahnya kecil: kartu muncul tepat di bawah kursor, tidak perlu
+ * diperkenalkan. Jadi di popup kartu tampil langsung.
+ *
+ * `.menu-kecil-kartu` dirender lewat portal ke <body>, di luar `.ekst-akar`,
+ * jadi aturan mati global tidak menjangkaunya — karena itu kelas `ekst` dipasang
+ * di <html> oleh titik masuk ekstensi dan dipakai di sini.
+ */
+.ekst .menu-kecil-kartu,
+.ekst .menu-kecil-kartu.pergi {
+  animation: none !important;
+}
+
 .ekst-akar .detail-isi.ganti {
   animation: detail-masuk 140ms ease !important;
 }
@@ -257,8 +279,7 @@ body {
   background: var(--latar);
 }
 
-.ekst-akar .menu,
-.ekst-akar .saring-menu,
+/* dropdown saring: tanpa animasi di popup — lihat catatan di atas */
 .ekst-akar .menu-kepala {
   animation: pop 140ms cubic-bezier(0.2, 0.8, 0.3, 1) !important;
 }
