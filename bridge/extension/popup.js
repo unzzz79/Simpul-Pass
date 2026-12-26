@@ -14,29 +14,13 @@
 
 const HOST = 'id.simpul.jembatan'
 
-/** rupa kategori: disalin dari app/src/data/kategori.ts */
-const KATEGORI = {
-  login:      ['Login', '#2563EB', '#EFF6FF'],
-  catatan:    ['Catatan', '#64748B', '#E2E8F0'],
-  identitas:  ['Identitas', '#4F46E5', '#E0E7FF'],
-  katasandi:  ['Kata sandi', '#0891B2', '#CFFAFE'],
-  apikey:     ['API Key', '#9333EA', '#F3E8FF'],
-  lisensi:    ['Software lisensi', '#0D9488', '#CCFBF1'],
-  basisdata:  ['Basis data', '#4F46E5', '#E0E7FF'],
-  server:     ['Server', '#475569', '#E2E8F0'],
-  ssh:        ['Kunci SSH', '#B91C1C', '#FEE2E2'],
-  wifi:       ['WiFi', '#0D9488', '#CCFBF1'],
-  bank:       ['Akun bank', '#059669', '#D1FAE5'],
-  kartu:      ['Kartu kredit', '#7C3AED', '#EDE9FE'],
-  crypto:     ['Wallet crypto', '#EA580C', '#FFEDD5'],
-  sim:        ['Surat izin mengemudi', '#0284C7', '#E0F2FE'],
-  medis:      ['Rekam medis', '#DC2626', '#FEE2E2'],
-  keanggotaan:['Keanggotaan', '#DB2777', '#FCE7F3'],
-  paspor:     ['Paspor', '#1D4ED8', '#DBEAFE'],
-  hadiah:     ['Program hadiah', '#D97706', '#FEF3C7'],
-  ssn:        ['Nomor jaminan sosial', '#7C3AED', '#EDE9FE'],
-  kontak:     ['Kontak', '#DB2777', '#FCE7F3'],
-}
+/*
+ * Ikon & warna kategori dibaca dari ikon.js (window.SIMPUL_IKON), yang
+ * digenerate dari lucide milik aplikasi. Dulu di sini ada salinan tabel warna
+ * dan huruf awal judul sebagai lambang; huruf itu tidak dipakai lagi — Kaka
+ * minta ikon kategori Login seperti di desktop.
+ */
+const IKON_KAT = window.SIMPUL_IKON || { KATEGORI: {}, svgKategori: () => '', rupaKategori: () => ({ nama: 'Lainnya', warna: '#64748B', latar: '#E2E8F0' }) }
 
 /** kirim satu permintaan ke host native */
 function tanya(isi) {
@@ -126,14 +110,13 @@ let akunAktif = null
 /* Menggambar                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Rupa kategori: nama, warna ikon, latar tile.
+ * Kategori tak dikenal jatuh ke Login, sama seperti aplikasi (`KATEGORI[0]`).
+ */
 function rupa(kategori) {
-  const k = KATEGORI[kategori]
-  return k ? { nama: k[0], warna: k[1], latar: k[2] } : { nama: kategori || 'Lainnya', warna: '#64748B', latar: '#E2E8F0' }
-}
-
-function inisial(judul) {
-  const t = (judul || '?').trim()
-  return t ? t[0].toUpperCase() : '?'
+  const k = IKON_KAT.rupaKategori(kategori)
+  return { nama: k.nama, warna: k.warna, latar: k.latar }
 }
 
 /** chip: Semua + tiap kategori yang benar-benar ada isinya */
@@ -194,22 +177,30 @@ function gambarDaftar() {
     b.setAttribute('aria-selected', String(!!akunAktif && akunAktif.id === akun.id))
     b.dataset.id = akun.id
 
+    /*
+     * Tile: gambar kalau ada, ikon kategori kalau tidak (26 Des 2026).
+     *
+     * Dulu tanpa gambar tile berisi huruf awal judul. Kaka minta ikon kategori
+     * — bentuknya sama dengan aplikasi desktop dan langsung memberi tahu jenis
+     * itemnya. Gambar unggahan tetap didahulukan; favicon jaringan TIDAK
+     * diambil (270 permintaan bikin popup berat dan berkedip).
+     */
     const tanda = document.createElement('span')
-    const gambar = akun.ikon || (akun.domain ? 'https://' + akun.domain + '/favicon.ico' : '')
-    if (gambar) {
+    if (akun.ikon) {
       tanda.className = 'akun-tanda gambar'
       const img = document.createElement('img')
-      img.src = gambar
+      img.src = akun.ikon
       img.alt = ''
       img.addEventListener('error', () => {
-        /* favicon gagal: jatuh ke tile kategori, jangan biarkan kotak kosong */
+        /* gambar rusak: jatuh ke ikon kategori, jangan kotak kosong */
         tanda.className = 'akun-tanda'
-        tanda.textContent = inisial(akun.judul)
+        tanda.textContent = ''
+        tanda.innerHTML = IKON_KAT.svgKategori(akun.kategori, 18)
       })
       tanda.append(img)
     } else {
       tanda.className = 'akun-tanda'
-      tanda.textContent = inisial(akun.judul)
+      tanda.innerHTML = IKON_KAT.svgKategori(akun.kategori, 18)
     }
     tanda.style.setProperty('--tile-warna', r.warna)
     tanda.style.setProperty('--tile-latar', r.latar)
@@ -267,10 +258,18 @@ const IKON_MATA = ikonJalur(
   '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
 )
 
+/**
+ * Satu field di panel rincian — bentuk `.field` aplikasi desktop:
+ * ikon di kiri, label kecil di atas nilai, tombol aksi di kanan.
+ */
 function baris(label, nilai, opsi) {
   const o = opsi || {}
   const b = document.createElement('div')
   b.className = 'rinci-baris'
+
+  const ikon = document.createElement('span')
+  ikon.className = 'ikon-field'
+  ikon.innerHTML = IKON_KAT.svgIkon(o.ikon || 'dunia', 17)
 
   const teks = document.createElement('div')
   teks.className = 'rinci-teks'
@@ -317,7 +316,7 @@ function baris(label, nilai, opsi) {
     aksi.append(salin)
   }
 
-  b.append(teks, aksi)
+  b.append(ikon, teks, aksi)
   return b
 }
 
@@ -338,15 +337,24 @@ async function bukaRinci(akun) {
   const wadah = el('rinciIsi')
   wadah.textContent = ''
 
-  if (d.pengguna) wadah.append(baris('Email atau nama pengguna', d.pengguna))
-  if (d.sandi) wadah.append(baris('Kata sandi', d.sandi, { mono: true, tersembunyi: true }))
-  if (d.kode) wadah.append(baris('Kode 2FA', d.kode, { mono: true }))
-  if (d.domain) wadah.append(baris('Situs web', d.domain))
-  if (d.catatan) wadah.append(baris('Catatan', d.catatan))
-  if (d.tag?.length) wadah.append(baris('Tag', d.tag.join(', ')))
+  /*
+   * Urutan dan ikon mengikuti panel detail desktop: pengguna, sandi, 2FA,
+   * situs, catatan, tag. Semua dibungkus satu kartu (`.rinci-kartu`) supaya
+   * bentuknya sama dengan `.kartu` di aplikasi.
+   */
+  const kartu = document.createElement('div')
+  kartu.className = 'rinci-kartu'
+  if (d.pengguna) kartu.append(baris('Email atau nama pengguna', d.pengguna, { ikon: 'surat' }))
+  if (d.sandi) kartu.append(baris('Kata sandi', d.sandi, { mono: true, tersembunyi: true, ikon: 'kunciKecil' }))
+  if (d.kode) kartu.append(baris('Kode 2FA', d.kode, { mono: true, ikon: 'jam' }))
+  if (d.domain) kartu.append(baris('Situs web', d.domain, { ikon: 'dunia' }))
+  if (d.catatan) kartu.append(baris('Catatan', d.catatan, { ikon: 'catatan' }))
+  if (d.tag?.length) kartu.append(baris('Tag', d.tag.join(', '), { ikon: 'tag' }))
+  if (kartu.children.length) wadah.append(kartu)
 
   /* tanda kategori di kepala rincian memakai warna akun yang dibuka */
-  rinciTanda.textContent = inisial(d.judul || akun.judul)
+  /* tile kepala rincian: ikon kategori, sama dengan daftar */
+  rinciTanda.innerHTML = IKON_KAT.svgKategori(d.kategori || akun.kategori, 22)
   rinciTanda.style.setProperty('--tile-warna', r.warna)
   rinciTanda.style.setProperty('--tile-latar', r.latar)
 
@@ -497,15 +505,55 @@ el('btnBuka').addEventListener('click', () => {
   window.close()
 })
 
+/*
+ * Ganti tema dengan efek MELINGKAR (26 Des 2026).
+ *
+ * View Transitions membuat tema baru muncul sebagai lingkaran yang melebar
+ * dari tombol tema — bukan seluruh popup berkedip. Kalau peramban tidak
+ * mendukung (atau pemakai meminta gerak dikurangi), tema berganti langsung;
+ * fungsinya tidak boleh bergantung pada animasi.
+ */
 el('btnTema').addEventListener('click', () => {
   const berikutnya = temaSekarang() === 'gelap' ? 'terang' : 'gelap'
-  document.documentElement.setAttribute('data-tema', berikutnya)
-  try {
-    localStorage.setItem(KUNCI_TEMA, berikutnya)
-  } catch {
-    /* tanpa localStorage tema hanya berlaku sampai popup ditutup */
+  const tombol = el('btnTema')
+
+  const ganti = () => {
+    document.documentElement.setAttribute('data-tema', berikutnya)
+    try {
+      localStorage.setItem(KUNCI_TEMA, berikutnya)
+    } catch {
+      /* tanpa localStorage tema hanya berlaku sampai popup ditutup */
+    }
+    gambarTombolTema()
   }
-  gambarTombolTema()
+
+  const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!document.startViewTransition || kurangiGerak) {
+    ganti()
+    tombol.classList.add('mutar')
+    setTimeout(() => tombol.classList.remove('mutar'), 340)
+    return
+  }
+
+  const kotak = tombol.getBoundingClientRect()
+  const x = kotak.left + kotak.width / 2
+  const y = kotak.top + kotak.height / 2
+
+  const transisi = document.startViewTransition(ganti)
+  transisi.ready.then(() => {
+    /* jari-jari sampai sudut terjauh supaya lingkaran menutup seluruh popup */
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      {
+        duration: 380,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        pseudoElement: '::view-transition-new(root)',
+      },
+    )
+  })
+  tombol.classList.add('mutar')
+  setTimeout(() => tombol.classList.remove('mutar'), 420)
 })
 
 el('btnBuat').addEventListener('click', () => {

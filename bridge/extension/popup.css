@@ -7,100 +7,148 @@
  * dengan aturan desain aplikasi.
  */
 
+/*
+ * Token desain — SALINAN app/src/styles/tokens.css.
+ *
+ * Popup ekstensi tidak punya bundler, jadi nilainya disalin. Yang penting:
+ * nama dan nilainya harus sama dengan aplikasi, kalau tidak warna popup
+ * menyimpang dari desktop (keluhan Kaka: "warna ga sama kayak token kita").
+ * Kalau token aplikasi berubah, ubah juga di sini.
+ */
 :root {
-  --latar: #f8fafc;
+  /* permukaan */
+  --latar: #f7fafe;
   --surface: #ffffff;
+  --sidebar: var(--latar);
   --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
   --garis: #e5e7eb;
   --garis-halus: #f1f5f9;
+  --garis-layang: #c3ccd9;
+
+  /* teks */
   --teks: #111827;
+  --ikon: #5d6673;
   --teks-2: #565f6b;
   --teks-3: #6b7280;
   --teks-lemah: #8b95a5;
-  --surface-3: #e2e8f0;
+
+  /* aksen */
+  --aksen: #1f4fd8;
   --aksen-latar: #1f4fd8;
   --aksen-teks: #1f4fd8;
+  --aksen-tekan: #173fb0;
   --aksen-muda: #eef2fe;
   --aksen-garis: #c3d0f7;
-  --cincin: 0 0 0 3px rgba(31, 79, 216, 0.18);
+
+  /* status */
   --aman: #059669;
   --waspada: #d97706;
   --bahaya: #dc2626;
+  --bahaya-latar: #dc2626;
+
+  /* bayangan & garis kartu */
+  --kartu-latar: var(--surface);
+  --kartu-garis: rgba(255, 255, 255, 0.8);
+  --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.06);
+  --bayang-menu: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --bayang-naik: 0 16px 40px -12px rgba(15, 23, 42, 0.28);
+  --cincin: 0 0 0 3px rgba(31, 79, 216, 0.18);
   --di-aksen: #ffffff;
 
-  --huruf: 13px;
-  --huruf-mikro: 11.5px;
+  /* tipografi & jarak */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text',
+    'Segoe UI', 'Yu Gothic UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', monospace;
+
+  --jarak-1: 4px;
+  --jarak-2: 8px;
+  --jarak-3: 13px;
+  --jarak-4: 21px;
+
+  --huruf-mikro: 12px;
+  --huruf-kecil: 12.5px;
+  --huruf-dasar: 14px;
+  --huruf-sedang: 17px;
+  --huruf-besar: 22px;
+
+  --tebal-judul: 650;
+  --tebal-label: 600;
+
   --sudut-kontrol: 8px;
   --sudut-panel: 13px;
   --sudut-kartu: 21px;
+  --sudut-pil: 999px;
+
+  /* ukuran tetap popup */
+  --huruf: 14px;
+  --pad-kartu: 15px 19px;
 }
 
-/*
- * Tema bisa dipaksa lewat tombol di kepala (26 Des 2026): `data-tema` di <html>.
- * Tanpa paksaan, ikut setelan sistem seperti sebelumnya.
- */
+/* tema gelap — salinan tokens.css :root[data-tema='gelap'] */
 :root[data-tema='gelap'] {
   --latar: #0f1219;
   --surface: #161a23;
+  --sidebar: var(--latar);
   --surface-2: #1e2430;
+  --surface-3: #2a3140;
   --garis: #262d3a;
   --garis-halus: #1e2430;
+  --garis-layang: #3d4a63;
+
   --teks: #f1f3f7;
+  --ikon: #a8b3c4;
   --teks-2: #b8c1cf;
   --teks-3: #9aa4b5;
   --teks-lemah: #76818f;
-  --surface-3: #2a3140;
+
+  --aksen: #5b82e8;
   --aksen-latar: #1f4fd8;
   --aksen-teks: #5b82e8;
+  --aksen-tekan: #4c7be8;
   --aksen-muda: #182142;
   --aksen-garis: #2e4585;
-  --cincin: 0 0 0 3px rgba(91, 130, 232, 0.32);
+
   --aman: #34d399;
   --waspada: #fbbf24;
   --bahaya: #f87171;
+  --bahaya-latar: #dc2626;
+
+  --kartu-latar: var(--surface);
+  --kartu-garis: var(--kartu-latar);
+  --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  --bayang-menu: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --bayang-naik: 0 18px 44px -12px rgba(0, 0, 0, 0.62);
+  --cincin: 0 0 0 3px rgba(91, 130, 232, 0.32);
 }
 
-:root[data-tema='terang'] {
-  --latar: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --garis: #e5e7eb;
-  --garis-halus: #f1f5f9;
-  --teks: #111827;
-  --teks-2: #565f6b;
-  --teks-3: #6b7280;
-  --teks-lemah: #8b95a5;
-  --surface-3: #e2e8f0;
-  --aksen-latar: #1f4fd8;
-  --aksen-teks: #1f4fd8;
-  --aksen-muda: #eef2fe;
-  --aksen-garis: #c3d0f7;
-  --cincin: 0 0 0 3px rgba(31, 79, 216, 0.18);
-  --aman: #059669;
-  --waspada: #d97706;
-  --bahaya: #dc2626;
-}
-
+/* ikut sistem kalau pemakai belum memilih tema sendiri */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema='terang']) {
+  :root:not([data-tema]) {
     --latar: #0f1219;
     --surface: #161a23;
+    --sidebar: var(--latar);
     --surface-2: #1e2430;
+    --surface-3: #2a3140;
     --garis: #262d3a;
     --garis-halus: #1e2430;
+    --garis-layang: #3d4a63;
     --teks: #f1f3f7;
+    --ikon: #a8b3c4;
     --teks-2: #b8c1cf;
     --teks-3: #9aa4b5;
     --teks-lemah: #76818f;
-    --surface-3: #2a3140;
-    --aksen-latar: #1f4fd8;
+    --aksen: #5b82e8;
     --aksen-teks: #5b82e8;
+    --aksen-tekan: #4c7be8;
     --aksen-muda: #182142;
     --aksen-garis: #2e4585;
-    --cincin: 0 0 0 3px rgba(91, 130, 232, 0.32);
     --aman: #34d399;
     --waspada: #fbbf24;
     --bahaya: #f87171;
+    --kartu-garis: var(--kartu-latar);
+    --bayang-kartu: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    --cincin: 0 0 0 3px rgba(91, 130, 232, 0.32);
   }
 }
 
@@ -199,9 +247,11 @@ body {
   min-width: 0;
   min-height: 0;
   height: 100%;
+  background: var(--surface);
 }
 
 /* pemisah antar kolom: garis peran netral, bukan aksen */
+/* kolom rincian memakai --latar, seperti `.detail` menempel di halaman */
 .sisi-rinci {
   border-left: 1px solid var(--garis);
   background: var(--latar);
@@ -377,10 +427,18 @@ body {
 
 /* ---------- daftar ---------- */
 
+/*
+ * Daftar berlatar PUTIH (--surface), bukan abu (26 Des 2026).
+ *
+ * Kaka: "latar item list pakai putih bukan abu". Sama dengan `.daftar` di
+ * aplikasi desktop — kolom daftar adalah permukaan putih, sementara halaman di
+ * sekelilingnya memakai --latar.
+ */
 .daftar {
   overflow-y: auto;
   padding: 2px 8px 10px;
   min-height: 0;
+  background: var(--surface);
 }
 
 .daftar::-webkit-scrollbar {
@@ -638,16 +696,31 @@ body {
  * Ukuran 30px, warna diambil dari kategori lewat variabel sebaris: satu
  * aturan melayani 19 kategori tanpa menduplikasi warna di sini.
  */
+/*
+ * Tile 32px seperti `.tile` aplikasi, dengan cincin dalam dari warna ikon.
+ *
+ * Latar pastel kategori hanya 1,09:1 terhadap putih, jadi tanpa cincin kotaknya
+ * lenyap dan ikon tampak mengambang. `color-mix` memakai warna kategorinya
+ * sendiri, jadi satu aturan berlaku untuk 19 kategori.
+ */
 .akun-tanda {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sudut-kontrol);
+  display: grid;
+  place-items: center;
   background: var(--tile-latar, var(--surface-2));
-  color: var(--tile-warna, var(--teks-2));
-  font-size: 12px;
-  font-weight: 650;
-  text-transform: none;
+  color: var(--tile-warna, var(--aksen-teks));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+  flex: none;
   overflow: hidden;
+}
+
+/* mode gelap: pastel menyilaukan, jadi dicampur ke permukaan gelap */
+:root[data-tema='gelap'] .akun-tanda {
+  background: color-mix(in srgb, var(--tile-warna, #5b82e8) 22%, var(--surface));
+  color: color-mix(in srgb, var(--tile-warna, #5b82e8) 62%, #e8edfb);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
 }
 
 /* ikon unggahan / gambar: pelat putih, sebab favicon umumnya monokrom */
@@ -660,6 +733,13 @@ body {
   width: 18px;
   height: 18px;
   object-fit: contain;
+  display: block;
+}
+
+/* ikon kategori di tile: stroke ikut warna kategori, ukuran 18 seperti desktop */
+.akun-tanda svg {
+  width: 18px;
+  height: 18px;
   display: block;
 }
 
@@ -699,8 +779,9 @@ body {
 
 .rinci-judul {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  /* --huruf-besar (22px) seperti `.detail-kepala h2` aplikasi */
+  font-size: var(--huruf-besar);
+  font-weight: var(--tebal-judul);
   letter-spacing: -0.01em;
   line-height: 1.25;
   white-space: nowrap;
@@ -743,38 +824,74 @@ body {
   gap: 14px;
 }
 
-/* satu bagian: label kecil di atas, nilai di bawah */
+/*
+ * KARTU field — sama dengan `.kartu` di app.css: permukaan, sudut 21px,
+ * bayangan tipis, bantalan 15/19. Sebelumnya field mengambang tanpa kartu,
+ * sehingga panel terlihat berbeda dari desktop (Kaka poin 4).
+ */
+.rinci-kartu {
+  background: var(--kartu-latar);
+  border: 1px solid var(--kartu-garis);
+  border-radius: var(--sudut-kartu);
+  box-shadow: var(--bayang-kartu);
+  padding: var(--pad-kartu);
+}
+
+/*
+ * Satu field — bentuk `.field` app.css:
+ *   [ikon 17px]  label (12px) / nilai (17px)          [aksi]
+ * Garis pemisah antar-field memakai --garis-halus, bukan tiap field punya
+ * kotak sendiri; ini yang membuat kartu terlihat rapi seperti desktop.
+ */
 .rinci-baris {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  /* tombol salin sejajar tengah blok: cocok untuk satu baris maupun dua */
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--jarak-3);
+  padding: 8px 0;
+}
+
+.rinci-baris + .rinci-baris {
+  border-top: 1px solid var(--garis-halus);
+}
+
+.ikon-field {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ikon);
+}
+
+.ikon-field svg {
+  display: block;
 }
 
 .rinci-teks {
   min-width: 0;
+  flex: 1;
 }
 
 .rinci-label {
-  font-size: 11.5px;
-  font-weight: 550;
+  font-size: var(--huruf-mikro);
+  font-weight: 500;
   color: var(--teks-3);
   margin-bottom: 3px;
 }
 
 .rinci-nilai {
-  font-size: 13.5px;
+  font-size: var(--huruf-sedang);
   color: var(--teks);
   line-height: 1.45;
-  word-break: break-word;
-  /* nilai panjang tidak memaksa kolom melebar */
+  display: flex;
+  align-items: center;
+  gap: var(--jarak-2);
+  flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
 
 .rinci-nilai.mono {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: var(--huruf-dasar);
   letter-spacing: 0.06em;
 }
 
@@ -898,8 +1015,34 @@ body {
   filter: brightness(1.08);
 }
 
+/*
+ * Tombol tema (26 Des 2026): diberi garis tepi supaya terbaca sebagai tombol,
+ * dan ikonnya berputar-setengah saat ditekan (efek melingkar) — perubahan tema
+ * terasa sebagai satu gerakan, bukan kilatan warna.
+ */
+#btnTema {
+  /* --garis (#e5e7eb) hanya 1.24:1 terhadap putih — tidak terbaca sebagai
+     tombol. --garis-layang (#c3ccd9) 1.62:1, batasnya jelas tapi tetap tenang. */
+  border: 1px solid var(--garis-layang);
+  border-radius: 9px;
+  width: 30px;
+  height: 30px;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+#btnTema:hover {
+  background: var(--surface-2);
+  border-color: var(--aksen-garis);
+  color: var(--aksen-teks);
+}
+
 #btnTema svg {
   display: block;
+  transition: transform 340ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+#btnTema.mutar svg {
+  transform: rotate(180deg) scale(0.9);
 }
 
 /* Tombol penyedia passkey di kaki popup (25 Des 2026). */
@@ -929,4 +1072,25 @@ body {
   color: var(--aksen-teks);
   border-color: var(--aksen-teks);
   background: var(--aksen-muda);
+}
+
+
+/* ---------- transisi tema melingkar (View Transitions) ---------- */
+
+/*
+ * Tanpa ini, transisi bawaan memudarkan SELURUH dokumen (silang) dan lingkaran
+ * yang kita animasikan tidak terlihat. Yang kita mau: hanya lapisan baru yang
+ * muncul sebagai lingkaran melebar dari tombol tema.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #btnTema svg,
+  #btnTema {
+    transition: none;
+  }
 }
