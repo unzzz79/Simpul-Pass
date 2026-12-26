@@ -215,6 +215,80 @@ body {
   animation: kartu-pergi 100ms ease-in forwards !important;
 }
 
+/*
+ * Animasi gulir-saja yang diminta balik (26 Des 2026, ronde 2):
+ *
+ *   · panel detail memudar halus saat item yang dipilih berganti
+ *   · kartu dropdown/menu (saring, titik tiga, kartu mengambang) mem-pop
+ *   · kolom nama pengguna membuka/menutup dengan tinggi yang ikut tumbuh
+ *   · kolom kustom email/username masuk & keluar dengan mekar-menyusut
+ *   · label kolom bertukar dengan silang-pudar
+ *
+ * Semuanya TANPA `fill-mode: both` di panel detail. Itu bukan detail kecil:
+ * `both` menahan lapisan komposit setelah animasi selesai, dan lapisan itulah
+ * yang membuat header/detail berkedip saat daftar digulir. Dengan fill bawaan
+ * (`none`) elemen kembali ke gaya normalnya setelah 180 ms — efek fade tetap
+ * terlihat, lapisan komposit dilepas.
+ */
+/*
+ * Fade ganti-item: HANYA opasitas, tanpa `translateY`.
+ *
+ * Versi pertama memakai `@keyframes muncul` (fade + geser 4 px). Geseran itu
+ * terbaca sebagai kedutan di panel yang isinya panjang dan bisa digulir, dan
+ * kalau yang dipilih sedang di tengah guliran, isinya terlihat melompat.
+ * Opasitas saja cukup untuk memberi kesan "isi berganti halus".
+ */
+@keyframes detail-masuk {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ekst-akar .detail-isi.ganti {
+  animation: detail-masuk 140ms ease !important;
+}
+
+/* Latar tenang selama pemeriksaan pertama: tidak ada teks, tidak ada tombol,
+   supaya popup tidak melukis dua tampilan berbeda dalam satu kali buka. */
+.ekst-akar.ekst-tunggu {
+  background: var(--latar);
+}
+
+.ekst-akar .menu,
+.ekst-akar .saring-menu,
+.ekst-akar .menu-kepala {
+  animation: pop 140ms cubic-bezier(0.2, 0.8, 0.3, 1) !important;
+}
+
+.ekst-akar .identitas-extra.masuk {
+  animation: identitas-masuk 260ms cubic-bezier(0.2, 0.8, 0.3, 1) both !important;
+}
+
+.ekst-akar .identitas-extra.keluar {
+  animation: identitas-keluar 180ms cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+
+.ekst-akar .label-tukar > span {
+  transition: opacity 160ms ease !important;
+}
+
+.ekst-akar .medan-satu.medan-baru {
+  animation: medan-muncul 220ms cubic-bezier(0.2, 0.8, 0.3, 1) !important;
+}
+
+.ekst-akar .medan-satu.medan-keluar {
+  animation: medan-keluar 180ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+
+/* kilau tepi isian saat kolom baru dibuka, sama seperti di desktop */
+.ekst-akar .medan-satu.medan-baru .input,
+.ekst-akar .identitas-extra.masuk .input {
+  animation: isian-sorot 700ms ease-out !important;
+}
+
 .ekst-kunci-nama {
   font-size: 20px;
   font-weight: 650;

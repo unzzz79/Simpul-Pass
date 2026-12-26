@@ -59,6 +59,31 @@ type Props = {
 const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
   const { kode, sisa, galat } = useTotp(seed)
   const [kilau, setKilau] = useState(false)
+  /*
+   * 5 detik terakhir: angka kode memerah (diminta Kaka, 26 Des 2026).
+   *
+   * Sengaja TIDAK memakai `sisa <= 5` mentah-mentah sebagai satu-satunya
+   * sumber. Di ekstensi ticker per detik sudah dimatikan supaya gulir tidak
+   * tersendat, jadi `sisa` hanya berubah tiap 30 detik. Karena itu warna
+   * dijadwalkan satu kali dengan setTimeout: satu render per jendela 30 detik,
+   * bukan satu render per detik. Di desktop yang masih berdetak tiap detik,
+   * nilainya tetap ikut karena efek ini jalan ulang setiap `sisa` berubah.
+   */
+  const [kritis, setKritis] = useState(false)
+
+  useEffect(() => {
+    if (!kode) {
+      setKritis(false)
+      return
+    }
+    if (sisa <= 5) {
+      setKritis(true)
+      return
+    }
+    setKritis(false)
+    const t = window.setTimeout(() => setKritis(true), (sisa - 5) * 1000)
+    return () => window.clearTimeout(t)
+  }, [kode, sisa])
 
   useEffect(() => {
     if (!kode) return
@@ -77,7 +102,11 @@ const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
       <div className="isi-field">
         <div className="label">2FA / TOTP</div>
         <div className="nilai totp-baris">
-          <span className={kilau ? 'mono totp-angka kilau' : 'mono totp-angka'}>
+          <span
+            className={
+              'mono totp-angka' + (kilau ? ' kilau' : '') + (kritis ? ' kritis' : '')
+            }
+          >
             {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
           </span>
           <svg className="totp-lingkaran" viewBox="0 0 36 36" aria-hidden="true">
@@ -115,6 +144,16 @@ const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
   )
 })
 
+/**
+ * Id item yang terakhir ditampilkan panel detail.
+ *
+ * Dipakai untuk membedakan "panel baru dipasang karena popup dibuka" dari
+ * "panel dipasang ulang karena Kaka memilih item lain". Tanpa ini kedua
+ * kejadian tampak sama bagi CSS, dan fade-nya ikut jalan saat popup pertama
+ * dibuka — terlihat sebagai kedipan.
+ */
+let idTerakhir: string | null = null
+
 export function PanelDetail({
   item,
   items,
@@ -132,6 +171,25 @@ export function PanelDetail({
   onKecualikan,
   onHapusPasskey,
 }: Props) {
+  /*
+   * Fade ganti-item hanya saat item BERGANTI, bukan saat panel pertama lahir.
+   *
+   * App memberi `key={item.id}` pada PanelDetail, jadi tiap pilih item
+   * komponennya dipasang ulang — animasi di CSS otomatis jalan lagi. Itu yang
+   * kita mau untuk pergantian, tapi salah untuk pemasangan pertama: begitu
+   * popup dibuka dan brankas selesai dimuat, panel detail langsung memudar
+   * dari kosong — Kaka melihatnya sebagai "berkedip saat pertama dibuka".
+   *
+   * Penandanya disimpan di tingkat modul, bukan ref, justru karena komponen
+   * ini dipasang ulang setiap kali item berganti.
+   */
+  const [animasi] = useState(() => {
+    const kini = item?.id ?? null
+    const beda = idTerakhir !== null && idTerakhir !== kini
+    idTerakhir = kini
+    return beda
+  })
+
   /*
    * Jendela ekstensi tidak punya tampilan node (26 Des 2026).
    *
@@ -193,6 +251,13 @@ export function PanelDetail({
 
   return (
     <div className="detail">
+      {/* Pembungkus dalam untuk animasi ganti-item.
+          Animasi TIDAK boleh dipasang di `.detail` sendiri: elemen itu yang
+          menggulir (`overflow-y: auto`). `transform` pada wadah gulir membuat
+          ia jadi containing block, dan selama 180 ms animasi berjalan gulir di
+          dalamnya terasa kedut. Jadi fade-nya dipasang di pembungkus ini,
+          sementara wadah gulirnya tetap tenang. (26 Des 2026) */}
+      <div className={'detail-isi' + (animasi ? ' ganti' : '')}>
       <div className="detail-kepala">
         <div className="detail-judul">
           <h2 title={item.judul}>{item.judul}</h2>
@@ -726,6 +791,7 @@ export function PanelDetail({
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

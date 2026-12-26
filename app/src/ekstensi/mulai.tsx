@@ -15,12 +15,21 @@ import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
 import AppModul from '../App'
+import { siapkanIkon } from '../lib/ikon-simpan'
 import '@fontsource-variable/inter/wght.css'
 import '../styles/tokens.css'
 import '../styles/app.css'
 import '../styles/ekstensi.css'
 
 type Keadaan = 'memeriksa' | 'siap' | 'terkunci' | 'mati'
+
+/**
+ * Apakah brankas pernah terbuka di sesi popup ini.
+ *
+ * Disimpan di tingkat modul karena `Ekstensi` bisa dipasang ulang; nilainya
+ * hanya dipakai untuk memutuskan apakah layar kunci boleh digambar.
+ */
+let pernahTerbuka = false
 
 function BilahEkstensi({ keadaan, jumlah }: { keadaan: Keadaan; jumlah: number }) {
   const [pasKey, setPasKey] = useState<{ didukung: boolean; aktif: boolean }>({
@@ -123,6 +132,8 @@ function Ekstensi() {
   const [jumlah, setJumlah] = useState(0)
   const [siap, setSiap] = useState(false)
   const [gagal, setGagal] = useState(0)
+  /* penanda modul: begitu pernah siap, layar kunci tidak boleh muncul lagi */
+  const [pernahSiap] = useState(() => pernahTerbuka)
 
   /*
    * Status diperiksa HANYA selama brankas belum siap (26 Des 2026).
@@ -148,6 +159,7 @@ function Ekstensi() {
       setGagal(0)
       setJumlah(jawab.jumlah ?? 0)
       if (jawab.terbuka) {
+        pernahTerbuka = true
         setKeadaan('siap')
         setSiap(true)
         return
@@ -189,6 +201,20 @@ function Ekstensi() {
    * Jendela ini tidak lagi membuka aplikasi sendiri; Kaka yang menekan tombol,
    * supaya jendela yang muncul tidak berebut fokus saat popup cuma mau dilihat.
    */
+  /*
+   * Jangan gambar apa pun sebelum pemeriksaan pertama selesai (26 Des 2026).
+   *
+   * Popup ini lahir, langsung menggambar layar "Buka Simpul untuk menggunakan
+   * ekstensi ini", lalu 1–1,5 detik kemudian menggambar aplikasi. Dua lukisan
+   * berturut-turut itulah yang Kaka lihat sebagai "panel detail berkedip saat
+   * pertama kali dibuka": mata menangkap layar kunci sekilas, lalu isinya
+   * berganti. Sekarang selama `memeriksa` yang pertama, yang digambar hanya
+   * latar kosong seukuran popup — satu lukisan, lalu langsung isi yang benar.
+   */
+  if (keadaan === 'memeriksa' && !pernahSiap) {
+    return <div className="ekst-akar ekst-tunggu" />
+  }
+
   if (!siap) {
     return (
       <div className="ekst-akar">
@@ -244,3 +270,7 @@ function Ekstensi() {
  * gejalanya membingungkan kalau muncul lagi.
  */
 createRoot(document.getElementById('akar')!).render(<Ekstensi />)
+
+/* Muat peta thumbnail ikon lebih awal, sebelum daftar selesai dimuat, supaya
+   baris pertama sudah memakai ikon tersimpan dan tidak menunggu unduhan. */
+siapkanIkon()

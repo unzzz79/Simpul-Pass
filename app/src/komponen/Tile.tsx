@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { cariKategori } from '../data/kategori'
 import { namaKategori } from '../lib/bahasa'
-import { faviconDomain } from '../lib/ikon'
+import { faviconDomain, tandaiFaviconGagal, faviconGagal } from '../lib/ikon'
 import { Ikon, IKON } from './Ikon'
-import { Logo } from './Logo'
-import { DI_EKSTENSI } from '../jembatan'
 
 type Props = {
   kategori: string
@@ -60,14 +58,20 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
           alt=""
           width={ukuran - 12}
           height={ukuran - 12}
+          /* `lazy` + `decoding="async"`: hanya favicon yang benar-benar terlihat
+             yang diunduh dan di-decode. Tanpa ini, 173 gambar sekaligus membuat
+             gulir popup tersendat (terukur 174 ms median, 18 dari 22 bingkai
+             di atas 24 ms). */
+          loading="lazy"
+          decoding="async"
           style={{ objectFit: 'contain', borderRadius: 4 }}
-          onError={() => setGagal(true)}
+          onError={() => {
+            /* domain yang gagal diingat sekali saja; tanpa ini tiap baris yang
+               digulir masuk mencoba lagi dan menggambar ulang (berat di popup) */
+            if (!ikon) tandaiFaviconGagal(domain)
+            setGagal(true)
+          }}
         />
-      ) : DI_EKSTENSI ? (
-        /* Ekstensi memakai logo aplikasi, bukan ikon kategori (26 Des 2026).
-           Kaka minta thumbnail-nya SIMPUL, supaya daftar di popup langsung
-           dikenali sebagai SIMPUL Pass dan tidak tertukar dengan ikon situs. */
-        <Logo ukuran={besar ? 26 : 20} />
       ) : (
         <Ikon ikon={k?.ikon ?? IKON.simpul} size={besar ? 22 : 16} />
       )}

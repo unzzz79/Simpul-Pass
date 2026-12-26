@@ -2577,6 +2577,14 @@ select.input {
   animation: kilau 450ms ease;
 }
 
+/*
+ * 5 detik terakhir: kode memerah supaya terlihat harus segera dipakai
+ * (26 Des 2026). Warnanya memakai token bahaya, sama dengan peringatan lain.
+ */
+.totp-angka.kritis {
+  color: var(--bahaya);
+}
+
 @keyframes muncul {
   from {
     opacity: 0;
@@ -2649,8 +2657,16 @@ select.input {
 }
 
 .chip .tile img {
-  width: 12px !important;
-  height: 12px !important;
+  /* Ikon mengisi penuh lingkarannya, bukan 12px di tengah 18px. Dengan ukuran
+     lama, sisa ruang di sekeliling gambar ikut menentukan posisi optik, dan
+     favicon yang gambarnya asimetris (huruf, glyph) terbaca "tidak di tengah".
+     Dipenuhi + dipotong bulat, jadi pusat gambar = pusat lingkaran.
+     (Kaka, 26 Des 2026) */
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
 }
 
 .chip .tile svg {
