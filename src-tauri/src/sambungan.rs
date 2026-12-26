@@ -55,6 +55,17 @@ struct Permintaan {
     /// kata kunci dari kotak cari di popup ekstensi
     #[serde(default)]
     kata: String,
+    /* ---- notifikasi simpan login (26 Des 2026) ---- */
+    /// nama pengguna/email yang baru dipakai login di halaman
+    #[serde(default)]
+    pengguna: String,
+    /// sandi yang baru diketik di halaman. Hanya dipakai untuk dibandingkan
+    /// dengan yang tersimpan, dan TIDAK PERNAH dikembalikan ke halaman.
+    #[serde(default)]
+    sandi: String,
+    /// judul halaman, dipakai sebagai judul item baru
+    #[serde(default)]
+    judul: String,
     /* ---- jendela aplikasi di dalam ekstensi ---- */
     /// nama perintah Tauri yang diminta (lihat IZIN_EKSTENSI)
     #[serde(default)]
@@ -338,6 +349,147 @@ fn minta_passkey(app: &tauri::AppHandle, _kondisi: &Kondisi, muatan: Value) -> J
     }
 }
 
+/*
+ * Keputusan "simpan atau perbarui" untuk notifikasi login.
+ *
+ * Dipisah dari `layani` supaya bisa diuji tanpa brankas: masukannya daftar
+ * item apa adanya, keluarannya tanda. Aturannya:
+ *   · utamakan akun dengan domain DAN nama pengguna yang sama
+ *   · kalau nama pengguna baru (belum pernah ada), tapi domainnya sudah punya
+ *     akun, tetap dianggap "baru" — dua akun di satu situs itu wajar
+ *   · sandi hanya dipakai untuk memutuskan sama/beda, tidak pernah keluar
+ */
+fn putuskan_simpan(
+    daftar: &[(String, vault_core::Item)],
+    domain: &str,
+    pengguna: &str,
+    sandi: &str,
+) -> Option<(String, bool, String)> {
+    let cari = pengguna.trim().to_lowercase();
+    daftar
+        .iter()
+        .filter(|(_, item)| item.domains.iter().any(|d| domain_cocok(d, domain)))
+        .find_map(|(id, item)| {
+            let email = teks_field(item, "email")
+                .or_else(|| teks_field(item, "pengguna"))
+                .unwrap_or_default();
+            /* nama pengguna kosong: halaman tidak menyediakan kolomnya, jadi
+             * domain saja yang jadi patokan */
+            if !cari.is_empty() && email.trim().to_lowercase() != cari {
+                return None;
+            }
+            let sandi_lama = teks_field(item, "sandi").unwrap_or_default();
+            let sama = sandi_lama == sandi;
+            Some((id.clone(), sama, email))
+        })
+}
+
+/// Jawaban `periksa_simpan`: `{ada, id, sama, perbarui, penggunaLama}`.
+/// Dipisah supaya bisa diuji tanpa jendela Tauri.
+pub fn periksa_simpan_inti(
+    kondisi: &Kondisi,
+    domain: &str,
+    pengguna: &str,
+    sandi: &str,
+) -> Result<Value, String> {
+    let kunci = kondisi.vault.lock().map_err(|_| "brankas tidak bisa dibaca")?;
+    let vault = kunci.as_ref().ok_or("brankas terkunci")?;
+    let daftar = vault
+        .all_items()
+        .map_err(|e| format!("gagal membaca item: {e}"))?;
+    Ok(match putuskan_simpan(&daftar, domain, pengguna, sandi) {
+        Some((id, sama, email)) => json!({
+            "ada": true,
+            "id": id,
+            "sama": sama,
+            "perbarui": !sama,
+            "penggunaLama": email,
+        }),
+        None => json!({ "ada": false, "perbarui": false, "sama": false }),
+    })
+}
+
+/// Tulis login baru dari halaman. Mengembalikan id item.
+pub fn simpan_login_inti(
+    kondisi: &Kondisi,
+    judul: &str,
+    domain: &str,
+    pengguna: &str,
+    sandi: &str,
+) -> Result<String, String> {
+    let brankas = crate::perintah::brankas_inti(kondisi)
+        .ok()
+        .and_then(|b| b.into_iter().next())
+        .unwrap_or_else(|| "Pribadi".to_string());
+    let judul = if judul.trim().is_empty() {
+        domain
+    } else {
+        judul.trim()
+    };
+    let item = crate::perintah::ItemUi {
+        kategori: "login".into(),
+        judul: judul.to_string(),
+        email: Some(pengguna.to_string()),
+        sandi: Some(sandi.to_string()),
+        domain: vec![domain.to_string()],
+        brankas,
+        ..Default::default()
+    };
+    crate::perintah::tambah_inti(kondisi, item)
+}
+
+/// Ganti sandi satu item, tanpa menyentuh isian lain.
+pub fn perbarui_sandi_inti(kondisi: &Kondisi, id: &str, sandi: &str) -> Result<(), String> {
+    if id.trim().is_empty() {
+        return Err("id kosong".into());
+    }
+    let mut ui = {
+        let kunci = kondisi.vault.lock().map_err(|_| "brankas tidak bisa dibaca")?;
+        let vault = kunci.as_ref().ok_or("brankas terkunci")?;
+        let item = vault
+            .get_item(id)
+            .map_err(|e| format!("item tidak ditemukan: {e}"))?;
+        crate::perintah::dari_item_publik(id, &item)
+    };
+    ui.sandi = Some(sandi.to_string());
+    crate::perintah::ubah_inti(kondisi, id, ui)
+}
+
+/// Pintasan uji untuk aksi jembatan tanpa `AppHandle`.
+///
+/// `layani` butuh `&tauri::AppHandle` hanya untuk memancarkan peristiwa ke
+/// jendela. Uji memakai versi `_inti` yang sama, jadi tidak ada jalur kedua
+/// yang bisa menyimpang dari yang dipakai aplikasi.
+pub fn layani_uji(kondisi: &Kondisi, permintaan: Value) -> Result<Value, String> {
+    let aksi = permintaan
+        .get("aksi")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
+    let teks = |k: &str| {
+        permintaan
+            .get(k)
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string()
+    };
+    match aksi {
+        "periksa_simpan" => {
+            periksa_simpan_inti(kondisi, &teks("domain"), &teks("pengguna"), &teks("sandi"))
+        }
+        "simpan_login" => simpan_login_inti(
+            kondisi,
+            &teks("judul"),
+            &teks("domain"),
+            &teks("pengguna"),
+            &teks("sandi"),
+        )
+        .map(|id| json!({ "id": id })),
+        "perbarui_sandi" => perbarui_sandi_inti(kondisi, &teks("id"), &teks("sandi"))
+            .map(|_| json!({ "id": teks("id") })),
+        lain => Err(format!("aksi uji tidak dikenal: {lain}")),
+    }
+}
+
 /// Jalankan satu permintaan. Semua akses ke brankas lewat satu tempat ini.
 fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban {
     match p.aksi.as_str() {
@@ -568,6 +720,53 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
 
             Jawaban::sukses(json!({ "item": hasil }))
         }
+        /*
+         * Notifikasi simpan login (26 Des 2026, permintaan Kaka).
+         *
+         * Skrip isi halaman menanyakan ini setiap kali ada login baru. Jawaban
+         * menentukan kartu mana yang tampil:
+         *   · belum ada akun dengan nama pengguna itu di domain ini  -> simpan
+         *   · ada, dan sandinya sama persis                          -> `sama`
+         *   · ada, sandinya berbeda                                  -> perbarui
+         *
+         * Sandi dibandingkan DI SINI, di dalam proses aplikasi, dan tidak
+         * pernah dikembalikan ke halaman. Halaman hanya menerima tanda.
+         */
+        "periksa_simpan" => match periksa_simpan_inti(kondisi, &p.domain, &p.pengguna, &p.sandi) {
+            Ok(v) => Jawaban::sukses(v),
+            Err(e) => Jawaban::gagal(e),
+        },
+        /*
+         * Simpan login baru dari halaman (26 Des 2026, permintaan Kaka).
+         *
+         * Yang disimpan: judul halaman, domain, nama pengguna, sandi. Kategori
+         * selalu `login` karena inilah bentuknya. Brankas: yang terakhir
+         * dipakai, atau brankas pertama — halaman tidak tahu soal brankas, dan
+         * menanyakan itu di kartu 340 px terlalu ramai.
+         */
+        "simpan_login" => {
+            match simpan_login_inti(kondisi, &p.judul, &p.domain, &p.pengguna, &p.sandi) {
+                Ok(id) => {
+                    let _ = app.emit("data-berubah", ());
+                    Jawaban::sukses(json!({ "id": id }))
+                }
+                Err(e) => Jawaban::gagal(e),
+            }
+        }
+        /*
+         * Perbarui sandi akun yang sudah ada (26 Des 2026).
+         *
+         * Hanya sandi yang diganti; email, judul, brankas, dan isian lain
+         * dibiarkan apa adanya supaya kartu kecil di halaman tidak bisa
+         * merusak data lain.
+         */
+        "perbarui_sandi" => match perbarui_sandi_inti(kondisi, &p.id, &p.sandi) {
+            Ok(()) => {
+                let _ = app.emit("data-berubah", ());
+                Jawaban::sukses(json!({ "id": p.id }))
+            }
+            Err(e) => Jawaban::gagal(e),
+        },
         /* ---- passkey dari ekstensi (webAuthenticationProxy) ---- */
         "passkey_buat" | "passkey_pakai" => {
             if p.rp_id.trim().is_empty() {
@@ -1098,6 +1297,8 @@ fn sudah_ada_jembatan() -> bool {
 #[cfg(test)]
 mod uji {
     use super::*;
+    use vault_core::Item;
+
 
     #[test]
     fn domain_dibersihkan() {
@@ -1135,5 +1336,68 @@ mod uji {
         assert!(!domain_cocok("bukancontoh.id", "contoh.id"));
         assert!(!domain_cocok("contoh.id.evil.com", "contoh.id"));
         assert!(!domain_cocok("", "contoh.id"));
+    }
+
+    /// Dua helper di bawah menyusun item tiruan untuk uji `putuskan_simpan`.
+    fn item_uji(judul: &str, domain: &str, email: &str, sandi: &str) -> (String, Item) {
+        let mut f = serde_json::Map::new();
+        f.insert("email".into(), json!(email));
+        f.insert("sandi".into(), json!(sandi));
+        (
+            judul.to_lowercase(),
+            Item {
+                kategori: "login".into(),
+                judul: judul.into(),
+                fields: f,
+                domains: vec![domain.into()],
+                ..Default::default()
+            },
+        )
+    }
+
+    #[test]
+    fn simpan_login_baru_kalau_belum_ada() {
+        assert_eq!(putuskan_simpan(&[], "contoh.id", "a@contoh.id", "x"), None);
+    }
+
+    #[test]
+    fn simpan_login_tawarkan_perbarui_kalau_sandi_beda() {
+        let daftar = vec![item_uji("Contoh", "contoh.id", "a@contoh.id", "lama")];
+        let (id, sama, email) =
+            putuskan_simpan(&daftar, "login.contoh.id", "A@Contoh.id", "baru").unwrap();
+        assert_eq!(id, "contoh");
+        assert!(!sama, "sandi beda: kartu harus menawarkan perbarui");
+        assert_eq!(email, "a@contoh.id");
+    }
+
+    #[test]
+    fn simpan_login_tidak_menawarkan_apa_apa_kalau_sandi_sama() {
+        let daftar = vec![item_uji("Contoh", "contoh.id", "a@contoh.id", "sama")];
+        let (_, sama, _) = putuskan_simpan(&daftar, "contoh.id", "a@contoh.id", "sama").unwrap();
+        assert!(sama, "sandi sama: kartu tidak perlu tampil");
+    }
+
+    #[test]
+    fn simpan_login_akun_lain_di_domain_sama_dianggap_baru() {
+        let daftar = vec![item_uji("Contoh", "contoh.id", "a@contoh.id", "sandi-a")];
+        assert_eq!(
+            putuskan_simpan(&daftar, "contoh.id", "b@contoh.id", "sandi-b"),
+            None,
+            "email beda di situs sama = akun kedua, bukan pembaruan"
+        );
+    }
+
+    #[test]
+    fn simpan_login_domain_lain_tidak_ikut_terbawa() {
+        let daftar = vec![item_uji("Lain", "lain.id", "a@contoh.id", "lama")];
+        assert_eq!(putuskan_simpan(&daftar, "contoh.id", "a@contoh.id", "baru"), None);
+    }
+
+    #[test]
+    fn simpan_login_tanpa_nama_pengguna_pakai_domain() {
+        /* Situs tanpa kolom email: kartu tetap muncul, patokannya domain. */
+        let daftar = vec![item_uji("Contoh", "contoh.id", "a@contoh.id", "lama")];
+        let (_, sama, _) = putuskan_simpan(&daftar, "contoh.id", "", "baru").unwrap();
+        assert!(!sama);
     }
 }

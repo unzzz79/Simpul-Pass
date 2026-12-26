@@ -226,6 +226,43 @@ const GAYA = `
   .simpul-akun span { font-size: 11.5px; color: #6b7280; }
   .simpul-pesan { padding: 9px 8px; color: #6b7280; }
   .simpul-galat { padding: 9px 8px; color: #b91c1c; }
+
+  /*
+   * Kartu pemberitahuan gaya Proton (26 Des 2026, permintaan Kaka):
+   * muncul di pojok kanan atas halaman, bukan di dalam popup ekstensi.
+   *   · .simpul-notif        — kartu "Simpan login?" / "Perbarui sandi?"
+   *   · .simpul-notif-passkey — kartu "Masuk dengan kunci sandi"
+   * Keduanya memakai bayangan yang sama supaya terbaca satu keluarga.
+   */
+  .simpul-notif {
+    position: fixed; z-index: 2147483647; pointer-events: auto;
+    top: 16px; right: 16px; width: 340px; padding: 14px;
+    border: 1px solid #e2e8f0; border-radius: 14px;
+    background: #ffffff; color: #0f172a;
+    box-shadow: 0 18px 40px -12px rgba(15,23,42,.45), 0 2px 8px rgba(15,23,42,.08);
+    font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    animation: simpul-muncul .18s ease-out;
+  }
+  @keyframes simpul-muncul {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .simpul-notif-kepala { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .simpul-notif-logo { width: 20px; height: 20px; flex: none; }
+  .simpul-notif-logo svg { width: 20px; height: 20px; display: block; }
+  .simpul-notif-judul { font-weight: 650; font-size: 13.5px; }
+  .simpul-notif-teks { color: #475569; font-size: 12.5px; margin: 0 0 10px; word-break: break-word; }
+  .simpul-notif-teks b { color: #0f172a; font-weight: 600; }
+  .simpul-notif-aksi { display: flex; gap: 8px; justify-content: flex-end; }
+  .simpul-tombol {
+    padding: 7px 12px; border-radius: 9px; border: 1px solid transparent;
+    font: inherit; font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .simpul-tombol-utama { background: #2563eb; color: #ffffff; }
+  .simpul-tombol-utama:hover { background: #1d4ed8; }
+  .simpul-tombol-biasa { background: #ffffff; color: #334155; border-color: #d8dee7; }
+  .simpul-tombol-biasa:hover { background: #f1f5f9; }
+  .simpul-notif[data-sibuk="1"] .simpul-tombol { opacity: .6; pointer-events: none; }
 `
 
 const tuan = document.createElement('div')
@@ -564,6 +601,277 @@ window.addEventListener('scroll', () => {
 // Kolom yang sudah difokus sebelum skrip ini jalan (mis. ekstensi di-reload).
 if (document.activeElement instanceof HTMLInputElement) {
   tampilkanIkon(document.activeElement)
+}
+
+/* ------------------------------------------------------------------ */
+/* Notifikasi simpan login (gaya Proton)                               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Kaka, 26 Des 2026: "saran simpan info login juga pas kita daftar login baru
+ * di situs manapun", dan "selalu muncul otomatis, dan bila email atau nama
+ * pengguna sama di situs itu namun sandi berbeda tawarkan opsi pembaharuan
+ * sandi".
+ *
+ * Cara kerjanya:
+ *   1. Formulir diamati. Sandi dibaca HANYA saat form dikirim, tidak pernah
+ *      tiap ketikan, dan nilainya tidak pernah dikirim ke halaman — yang
+ *      dikirim ke aplikasi hanya saat pemakai menekan "Simpan".
+ *   2. Situs sering mengganti halaman setelah login (redirect). Karena itu
+ *      nilai yang tertangkap dititipkan ke `sessionStorage` (per-origin) dan
+ *      kartunya digambar ulang setelah halaman baru siap.
+ *   3. Jenis kartu diputuskan aplikasi, bukan skrip ini: skrip menanyakan
+ *      "sudah ada akun dengan pengguna ini di domain ini?" lalu memilih teks
+ *      "Simpan login" atau "Perbarui sandi".
+ */
+const KUNCI_SIMPAN = 'simpul:simpan-login'
+
+function bacaTertunda() {
+  try {
+    const mentah = sessionStorage.getItem(KUNCI_SIMPAN)
+    return mentah ? JSON.parse(mentah) : null
+  } catch {
+    return null
+  }
+}
+
+function tulisTertunda(v) {
+  try {
+    if (v) sessionStorage.setItem(KUNCI_SIMPAN, JSON.stringify(v))
+    else sessionStorage.removeItem(KUNCI_SIMPAN)
+  } catch {
+    /* mode privasi ketat: kartu tetap tampil di halaman ini saja */
+  }
+}
+
+/** Kolom sandi di form ini yang benar-benar terisi. */
+function sandiTerisi(form) {
+  const lingkup = form ?? document
+  return [...lingkup.querySelectorAll('input[type="password"]')].find(
+    (el) => el.value && el.value.length >= 1,
+  )
+}
+
+/** Nama pengguna yang sedang dipakai, dari kolom pasangan atau kolom sendiri. */
+function penggunaTerisi(sandi) {
+  const dariPasangan = sandi ? kolomPengguna(sandi) : null
+  if (dariPasangan?.value) return dariPasangan.value
+  const sendiri = kolomPenggunaSendiri().find((el) => el.value)
+  return sendiri?.value ?? ''
+}
+
+/*
+ * Tangkap pengiriman formulir.
+ *
+ * `submit` tidak cukup: banyak situs mengirim lewat `fetch` tanpa memicu
+ * submit, dan tombol login kadang bukan type=submit. Karena itu didengar juga
+ * klik pada tombol di dalam form DAN penekanan Enter di kolom sandi.
+ */
+let tertangkap = false
+
+function tangkap(sandi, alasan) {
+  if (tertangkap) return
+  const sandiNilai = sandi?.value
+  if (!sandiNilai) return
+  tertangkap = true
+  window.setTimeout(() => (tertangkap = false), 1500)
+
+  const data = {
+    pengguna: penggunaTerisi(sandi),
+    sandi: sandiNilai,
+    domain: location.hostname,
+    judul: document.title.replace(/\s*[-|·].*$/, '').trim() || location.hostname,
+    waktu: Date.now(),
+    alasan: alasan ?? 'kirim',
+  }
+  tulisTertunda(data)
+  /* beri waktu halaman melakukan redirect; kalau tidak redirect, kartu tampil
+   * di halaman ini juga */
+  window.setTimeout(() => tawarkanSimpan(), 400)
+}
+
+document.addEventListener(
+  'submit',
+  (e) => {
+    const form = e.target
+    if (!(form instanceof HTMLFormElement)) return
+    const sandi = sandiTerisi(form)
+    if (sandi) tangkap(sandi, 'submit')
+  },
+  true,
+)
+
+document.addEventListener(
+  'click',
+  (e) => {
+    const t = e.target
+    if (!(t instanceof Element)) return
+    const tombol = t.closest('button, input[type="submit"], [role="button"]')
+    if (!tombol) return
+    /* Hanya tombol yang memang mengirim formulir. Tombol "tampilkan sandi"
+     * atau ikon mata jangan sampai dianggap login. */
+    const teks = (tombol.textContent || tombol.value || '').trim()
+    const kirim =
+      tombol.type === 'submit' ||
+      /^(masuk|login|log ?in|sign ?in|lanjut|lanjutkan|continue|next|berikutnya|submit)$/i.test(teks)
+    if (!kirim) return
+    const sandi = sandiTerisi(tombol.closest('form') ?? document)
+    if (sandi) tangkap(sandi, 'klik')
+  },
+  true,
+)
+
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key !== 'Enter') return
+    const t = e.target
+    if (!(t instanceof HTMLInputElement) || t.type !== 'password') return
+    tangkap(t, 'enter')
+  },
+  true,
+)
+
+/** Apakah situs ini jelas halaman pendaftaran (bukan login)? */
+function halamanDaftar() {
+  const teks = `${location.pathname} ${document.title}`.toLowerCase()
+  if (/(sign[-_]?up|register|daftar|create[-_]?account|join)/.test(teks)) return true
+  const tombol = [...document.querySelectorAll('button, input[type="submit"]')]
+  return tombol.some((b) => /^(daftar|sign\s?up|register|buat akun|create account)$/i.test(
+    (b.textContent || b.value || '').trim(),
+  ))
+}
+
+let notifAktif = null
+/* Halaman kerap memuat formulir login di dalam iframe (mis. widget SSO).
+ * Kartunya hanya digambar di bingkai utama supaya tidak muncul berkali-kali. */
+const bingkaiUtama = (() => {
+  try {
+    return window.top === window
+  } catch {
+    return false
+  }
+})()
+
+function tutupNotif() {
+  notifAktif?.remove()
+  notifAktif = null
+}
+
+/** Minta aplikasi memutuskan: akun baru, atau perbarui sandi akun yang ada. */
+function tanyaSimpan(data) {
+  return tanya({
+    aksi: 'periksa_simpan',
+    domain: data.domain,
+    pengguna: data.pengguna,
+    sandi: data.sandi,
+  })
+}
+
+async function tawarkanSimpan() {
+  if (!bingkaiUtama) return
+  const data = bacaTertunda()
+  if (!data) return
+  /* sudah lewat 10 menit: bukan lagi login yang baru */
+  if (Date.now() - (data.waktu ?? 0) > 10 * 60 * 1000) {
+    tulisTertunda(null)
+    return
+  }
+  if (notifAktif?.isConnected) return
+
+  const jawab = await tanyaSimpan(data)
+  if (!jawab.ok) {
+    /* brankas terkunci: jangan ganggu, simpanan tetap tertunda sampai nanti */
+    return
+  }
+  const { id, perbarui, penggunaLama } = jawab.data ?? {}
+  if (!perbarui && !halamanDaftar() && jawab.data?.sama) {
+    /* sandi sudah tersimpan persis sama: tidak perlu ditawarkan lagi */
+    tulisTertunda(null)
+    return
+  }
+
+  const kartu = document.createElement('div')
+  kartu.className = 'simpul-notif'
+  kartu.setAttribute('role', 'dialog')
+  kartu.setAttribute('aria-label', perbarui ? 'Perbarui sandi di SIMPUL' : 'Simpan login di SIMPUL')
+
+  const kepala = document.createElement('div')
+  kepala.className = 'simpul-notif-kepala'
+  const logo = document.createElement('span')
+  logo.className = 'simpul-notif-logo'
+  logo.innerHTML = IKON
+  const judul = document.createElement('span')
+  judul.className = 'simpul-notif-judul'
+  judul.textContent = perbarui ? 'Perbarui sandi di SIMPUL?' : 'Simpan login di SIMPUL?'
+  kepala.append(logo, judul)
+
+  const teks = document.createElement('p')
+  teks.className = 'simpul-notif-teks'
+  const situs = data.domain || location.hostname
+  if (perbarui) {
+    teks.innerHTML = ''
+    const b1 = document.createElement('b')
+    b1.textContent = penggunaLama || data.pengguna || situs
+    teks.append(b1, document.createTextNode(` sudah tersimpan untuk ${situs}, tapi sandinya berbeda. Perbarui sandi yang tersimpan?`))
+  } else {
+    teks.innerHTML = ''
+    const b1 = document.createElement('b')
+    b1.textContent = data.pengguna || situs
+    teks.append(b1, document.createTextNode(` akan disimpan untuk ${situs}.`))
+  }
+
+  const aksi = document.createElement('div')
+  aksi.className = 'simpul-notif-aksi'
+
+  const nanti = document.createElement('button')
+  nanti.type = 'button'
+  nanti.className = 'simpul-tombol simpul-tombol-biasa'
+  nanti.textContent = 'Nanti'
+  nanti.addEventListener('click', () => {
+    tulisTertunda(null)
+    tutupNotif()
+  })
+
+  const simpan = document.createElement('button')
+  simpan.type = 'button'
+  simpan.className = 'simpul-tombol simpul-tombol-utama'
+  simpan.textContent = perbarui ? 'Perbarui' : 'Simpan'
+  simpan.addEventListener('click', async () => {
+    kartu.dataset.sibuk = '1'
+    const hasil = await tanya({
+      aksi: perbarui ? 'perbarui_sandi' : 'simpan_login',
+      id: id ?? '',
+      judul: data.judul,
+      domain: data.domain,
+      pengguna: data.pengguna,
+      sandi: data.sandi,
+    })
+    if (!hasil.ok) {
+      kartu.dataset.sibuk = '0'
+      judul.textContent = hasil.galat === 'brankas terkunci'
+        ? 'Buka kunci SIMPUL dulu'
+        : 'Gagal menyimpan'
+      return
+    }
+    tulisTertunda(null)
+    judul.textContent = perbarui ? 'Sandi diperbarui' : 'Login disimpan'
+    aksi.remove()
+    window.setTimeout(tutupNotif, 1400)
+  })
+
+  aksi.append(nanti, simpan)
+  kartu.append(kepala, teks, aksi)
+  akar.appendChild(kartu)
+  notifAktif = kartu
+}
+
+/* Kartu digambar ulang saat halaman selesai dimuat: setelah redirect, skrip
+ * ini jalan lagi di halaman baru dan `sessionStorage` masih membawa datanya. */
+if (document.readyState === 'complete') {
+  window.setTimeout(tawarkanSimpan, 600)
+} else {
+  window.addEventListener('load', () => window.setTimeout(tawarkanSimpan, 600), { once: true })
 }
 
 /* ------------------------------------------------------------------ */

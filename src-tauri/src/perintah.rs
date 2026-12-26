@@ -246,6 +246,13 @@ fn ke_item(ui: &ItemUi) -> Item {
     }
 }
 
+/// Bentuk ItemUi dari item tersimpan. Dipakai modul lain yang perlu membaca
+/// satu item penuh (mis. perbarui sandi dari halaman) tanpa menyalin logika
+/// pemetaan field.
+pub fn dari_item_publik(id: &str, item: &Item) -> ItemUi {
+    dari_item(id, item)
+}
+
 fn dari_item(id: &str, item: &Item) -> ItemUi {
     let ambil = |k: &str| -> Option<String> {
         item.fields
