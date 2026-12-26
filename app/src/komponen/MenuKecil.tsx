@@ -36,6 +36,26 @@ export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) 
   const [pos, setPos] = useState({ kiri: 8, atas: 8 })
   const tombol = useRef<HTMLButtonElement>(null)
 
+  /*
+   * Posisi dihitung SEBELUM kartu digambar (26 Des 2026).
+   *
+   * Dulu posisi hanya dihitung di `useEffect` yang berjalan setelah bingkai
+   * pertama dilukis. Di jendela desktop selisihnya tidak terlihat karena
+   * halamannya sudah berat; di popup ekstensi kartu sempat tampil sekejap di
+   * pojok kiri atas (posisi awalnya 8,8) sebelum melompat ke bawah tombolnya.
+   *
+   * Sekarang nilai awal state dibaca langsung dari kotak tombol saat klik,
+   * jadi bingkai pertama sudah di tempat yang benar.
+   */
+  const ukur = () => {
+    const r = tombol.current?.getBoundingClientRect()
+    if (!r) return { kiri: 8, atas: 8 }
+    return {
+      kiri: Math.max(8, Math.min(r.left, window.innerWidth - lebar - 8)),
+      atas: r.bottom + 6,
+    }
+  }
+
   // hanya satu kartu yang boleh terbuka: membuka satu menutup yang lain
   useEffect(() => {
     const tutup = () => setBuka(false)
@@ -45,13 +65,7 @@ export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) 
 
   useEffect(() => {
     if (!buka) return
-    const r = tombol.current?.getBoundingClientRect()
-    if (r) {
-      setPos({
-        kiri: Math.max(8, Math.min(r.left, window.innerWidth - lebar - 8)),
-        atas: r.bottom + 6,
-      })
-    }
+    setPos(ukur())
     const tutup = (e: MouseEvent) => {
       // kartu dirender lewat portal ke <body>, jadi bukan keturunan .menu-kecil.
       // Tanpa menyebut .menu-kecil-kartu di sini, mousedown di dalam kartu
@@ -80,7 +94,11 @@ export function MenuKecil({ ikon, label, lebar = 264, kelas, children }: Props) 
         title={label}
         onClick={() => {
           const bukaBaru = !buka
-          if (bukaBaru) window.dispatchEvent(new Event('simpul:tutup-menu-kecil'))
+          if (bukaBaru) {
+            window.dispatchEvent(new Event('simpul:tutup-menu-kecil'))
+            /* ukur dulu, baru gambar: tanpa ini kartu lahir di pojok 8,8 */
+            setPos(ukur())
+          }
           setBuka(bukaBaru)
         }}
       >

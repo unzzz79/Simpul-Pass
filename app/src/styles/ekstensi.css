@@ -166,6 +166,7 @@ body {
  * sebelum aturan ini, 0,00 sesudahnya; panel detail 458x396 dari 11,61 ke 0,00.
  *
  * Pembatasan pada `.ekst-akar` penting: tampilan desktop tidak tersentuh.
+ * Pengecualian yang aman ada di blok berikutnya.
  */
 .ekst-akar *,
 .ekst-akar *::before,
@@ -174,6 +175,44 @@ body {
   transition: none !important;
   /* guliran "halus" bawaan juga membatalkan pemotongan tiap bingkai */
   scroll-behavior: auto !important;
+}
+
+/*
+ * Animasi yang AMAN di popup dihidupkan lagi (26 Des 2026, permintaan Kaka).
+ *
+ * Mematikan semuanya dulu memang menyembuhkan kedip, tetapi terlalu kasar:
+ * yang bersalah hanya animasi ber-`fill: both` pada elemen besar/bergulir
+ * (header, isi, baris daftar, detail). Blok ini mengembalikan yang pendek dan
+ * hanya berjalan pada kartu yang baru muncul:
+ *
+ *   · tinggi kartu item berubah mulus saat pindah dari daftar kategori ke
+ *     formulir — `transition` pada `.isi-kartu-item.terukur` (280 ms)
+ *   · `.langkah-masuk` — isi formulir masuk 6 px + pudar (200 ms)
+ *   · `.kartu-kategori-pilih` — kartu kategori masuk bertingkat (320 ms)
+ *   · `.menu-kecil-kartu` — kartu menu/brankas mengambang (140 ms)
+ *
+ * Kartu menu sebenarnya dirender lewat portal ke <body>, di luar `.ekst-akar`,
+ * jadi tidak kena aturan mati — tetapi didaftarkan di sini supaya tetap jalan
+ * kalau suatu saat portalnya dipindah ke dalam pohon aplikasi.
+ */
+.ekst-akar .isi-kartu-item.terukur {
+  transition: height 280ms cubic-bezier(0.2, 0.8, 0.3, 1) !important;
+}
+
+.ekst-akar .langkah-masuk {
+  animation: langkah-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both !important;
+}
+
+.ekst-akar .kartu-kategori-pilih {
+  animation: kategori-masuk 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards !important;
+}
+
+.ekst-akar .menu-kecil-kartu {
+  animation: kartu-masuk 140ms cubic-bezier(0.2, 0.8, 0.3, 1) !important;
+}
+
+.ekst-akar .menu-kecil-kartu.pergi {
+  animation: kartu-pergi 100ms ease-in forwards !important;
 }
 
 .ekst-kunci-nama {
