@@ -10,7 +10,7 @@
  * desktop.
  */
 
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
@@ -179,6 +179,36 @@ function Ekstensi() {
   }, [siap])
 
   /*
+   * Jangan tampilkan apa pun sebelum daftar benar-benar terisi (26 Des 2026).
+   *
+   * `App` menggambar keadaan kosong ("Brankas masih kosong") lalu berganti
+   * menjadi daftar setelah `muat_awal` menjawab — di popup itu terbaca sebagai
+   * kedipan isi. Selama belum ada satu baris pun, bingkai aplikasi dibuat
+   * transparan; begitu baris pertama muncul, dipudarkan masuk 120 ms.
+   */
+  const wadahApp = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!siap) return
+    let lepas = false
+    const cek = () => {
+      if (lepas) return
+      const el = wadahApp.current
+      if (!el) return
+      if (el.querySelector('.baris') || el.querySelector('.brankas-kosong, .kosong')) {
+        el.style.opacity = '1'
+        el.style.transition = 'opacity 120ms ease-out'
+        lepas = true
+        return
+      }
+      requestAnimationFrame(cek)
+    }
+    cek()
+    return () => {
+      lepas = true
+    }
+  }, [siap])
+
+  /*
    * Tidak ada kolom kata sandi master di jendela ini (26 Des 2026).
    *
    * Membuka brankas tetap hanya boleh di aplikasi SIMPUL — mengetik kata sandi
@@ -229,7 +259,7 @@ function Ekstensi() {
 
   return (
     <div className="ekst-akar">
-      <div className="ekst-aplikasi">
+      <div className="ekst-aplikasi" ref={wadahApp} style={{ opacity: 0 }}>
         <AppModul />
       </div>
       <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />

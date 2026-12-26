@@ -209,7 +209,7 @@ export const daftarItem = () => invoke<Item[]>('daftar_item')
 export type MuatAwal = {
   item: Item[]
   brankas: string[]
-  status: StatusVault
+  status: Status
   gaya: Record<string, Gaya>
   sampah: ItemSampah[]
 }
