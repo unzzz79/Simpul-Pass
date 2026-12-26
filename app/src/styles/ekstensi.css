@@ -98,6 +98,19 @@ body {
 /* ---------- keadaan brankas terkunci ---------- */
 
 /*
+ * Cincin dan angka hitung mundur 2FA disembunyikan di ekstensi (26 Des 2026).
+ *
+ * Bukan sekadar rapi. Cincinnya SVG dengan `strokeDashoffset` yang berubah tiap
+ * detik, dan setiap perubahan itu melukis ulang barisnya. Saat daftar digulir,
+ * lukis ulang itu bertabrakan dengan guliran — terasa sebagai kedet-kedet, dan
+ * hanya muncul kalau panel detail menampilkan TOTP. Kodenya tetap ada dan tetap
+ * bisa disalin; yang hilang hanya detak visualnya.
+ */
+.ekst-akar .totp-lingkaran,
+.ekst-akar .totp-sisa {
+  display: none;
+}
+/*
  * Tidak ada kolom kata sandi di sini (26 Des 2026). Yang tampil hanya logo,
  * satu kalimat penjelasan, dan tombol untuk membuka aplikasi. Kata sandi
  * master tetap hanya boleh diketik di aplikasi SIMPUL.

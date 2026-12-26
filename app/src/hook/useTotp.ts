@@ -45,6 +45,31 @@ export function useTotp(seed: string | null | undefined) {
     }
 
     void ambil()
+    /*
+     * Ekstensi TIDAK berdetak tiap detik (26 Des 2026).
+     *
+     * Di popup, setiap detik `sisa` berubah -> BarisTotp dirender ulang -> cincin
+     * SVG (strokeDashoffset) dilukis ulang. Saat daftar digulir, lukis ulang
+     * itu bertabrakan dengan guliran dan terasa sebagai kedet-kedet — hanya
+     * muncul kalau panel detail menampilkan TOTP. Kaka minta animasinya hilang.
+     *
+     * Jadi di sini kode hanya diambil ulang saat jendela 30 detik habis, lewat
+     * satu setTimeout. Nol render per detik; angka dan cincinnya disembunyikan
+     * lewat CSS (`ekstensi.css`).
+     */
+    if (jb.DI_EKSTENSI) {
+      let jadwal = 0
+      const putar = async () => {
+        await ambil()
+        if (!hidup) return
+        jadwal = window.setTimeout(() => void putar(), (Number(sisaDetik()) + 0.5) * 1000)
+      }
+      jadwal = window.setTimeout(() => void putar(), (Number(sisaDetik()) + 0.5) * 1000)
+      return () => {
+        hidup = false
+        window.clearTimeout(jadwal)
+      }
+    }
     const t = setInterval(() => {
       setSisa((s) => {
         if (s <= 1) {
