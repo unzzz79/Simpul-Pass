@@ -83,20 +83,89 @@ function kolomPenggunaSendiri() {
   return hasil
 }
 
-/** Kolom kode 2FA, dipakai setelah sandi terisi. */
+/*
+ * Kolom kode 2FA.
+ *
+ * Dulu hanya dipakai untuk mengisi otomatis SETELAH sandi terisi, dan
+ * pengenalnya cuma beberapa pola. Sekarang kolom ini juga memunculkan ikon
+ * SIMPUL sendiri (Kaka, 26 Des 2026), jadi pengenalannya diperluas: situs
+ * memakai nama yang macam-macam — otp, totp, mfa, 2fa, token, verif, kode,
+ * passcode — dan sebagian memecah jadi enam kotak satu angka.
+ */
+const POLA_OTP = /(otp|totp|mfa|2fa|twofa|verif|passcode|kode|auth|token|code)/i
+const POLA_BUKAN_OTP = /(zip|postal|country|promo|coupon|discount|search|cari|phone|telp|nama|name|user|email)/i
+
+function kandidatOtp() {
+  return [...document.querySelectorAll('input')].filter((el) => {
+    if (!siap(el)) return false
+    if (el.type === 'password' || el.type === 'email' || el.type === 'search') return false
+    if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio') return false
+    const auto = el.getAttribute('autocomplete') ?? ''
+    if (/one-time-code/i.test(auto)) return true
+    const tanda = `${auto} ${el.name ?? ''} ${el.id ?? ''} ${el.getAttribute('aria-label') ?? ''
+      } ${el.placeholder ?? ''}`
+    if (POLA_BUKAN_OTP.test(tanda)) return false
+    if (POLA_OTP.test(tanda) && (el.inputMode === 'numeric' || Number(el.maxLength) <= 8)) return true
+    /* enam kotak satu angka tanpa nama yang jelas */
+    if (Number(el.maxLength) === 1 && el.inputMode === 'numeric') return true
+    return false
+  })
+}
+
 function kolomOtp() {
-  const penanda = [
-    'input[autocomplete="one-time-code"]',
-    'input[name*="otp" i]',
-    'input[id*="otp" i]',
-    'input[name*="code" i]',
-    'input[inputmode="numeric"]',
-  ]
-  for (const pola of penanda) {
-    const el = [...document.querySelectorAll(pola)].find(siap)
-    if (el) return el
+  const daftar = kandidatOtp()
+  /* utamakan yang benar-benar bertanda one-time-code */
+  const tegas = daftar.find((el) => /one-time-code/i.test(el.getAttribute('autocomplete') ?? ''))
+  return tegas ?? daftar[0] ?? null
+}
+
+/** Kolom ini termasuk kolom kode 2FA? */
+function kolomOtpCocok(el) {
+  return kandidatOtp().includes(el)
+}
+
+/**
+ * Isi kode ke kolom OTP, termasuk bentuk enam kotak satu angka.
+ * Mengembalikan true bila ada yang terisi.
+ */
+function isiOtp(kolom, kode) {
+  const angka = String(kode ?? '').replace(/\D/g, '')
+  if (!kolom || !angka) return false
+
+  if (Number(kolom.maxLength) === 1) {
+    const lingkup = kolom.form ?? kolom.parentElement?.parentElement ?? document
+    const kotak = [...lingkup.querySelectorAll('input')].filter(
+      (x) => siap(x) && Number(x.maxLength) === 1,
+    )
+    if (kotak.length >= angka.length) {
+      kotak.slice(0, angka.length).forEach((k, i) => isiNilai(k, angka[i]))
+      return true
+    }
   }
-  return null
+  isiNilai(kolom, angka)
+  return true
+}
+
+/* Akun yang terakhir dipakai mengisi login di tab ini.
+ * Disimpan di sessionStorage supaya bertahan saat situs pindah halaman ke
+ * layar "masukkan kode" — di situlah kolom OTP biasanya muncul. */
+const KUNCI_AKUN = 'simpul:akun-terakhir'
+
+function simpanAkunTerakhir(id, pengguna) {
+  try {
+    sessionStorage.setItem(KUNCI_AKUN, JSON.stringify({ id, pengguna: pengguna ?? '' }))
+  } catch {
+    /* mode privasi ketat: abaikan, ikon tetap menampilkan daftar akun */
+  }
+}
+
+function akunTerakhir() {
+  try {
+    const mentah = sessionStorage.getItem(KUNCI_AKUN)
+    return mentah ? JSON.parse(mentah) : null
+  } catch {
+    return null
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -178,7 +247,11 @@ function pasangIkon(konteks) {
   const b = document.createElement('button')
   b.className = 'simpul-ikon'
   b.type = 'button'
-  b.title = konteks.sandi ? 'Isi dari SIMPUL' : 'Isi nama pengguna dari SIMPUL'
+  b.title = konteks.otp
+    ? 'Isi kode 2FA dari SIMPUL'
+    : konteks.sandi
+      ? 'Isi dari SIMPUL'
+      : 'Isi nama pengguna dari SIMPUL'
   b.setAttribute('aria-label', b.title)
   b.innerHTML = IKON
   b.addEventListener('click', (e) => {
@@ -213,6 +286,19 @@ function posisikanPanel(panel, ikon) {
   panel.style.top = `${Math.round(r.bottom + 6)}px`
 }
 
+/** Pesan galat kecil di bawah kolom, menggantikan panel pilihan. */
+function tampilGalat(ikon, teks) {
+  tutupPanel()
+  const panel = document.createElement('div')
+  panel.className = 'simpul-panel'
+  const p = document.createElement('div')
+  p.className = 'simpul-galat'
+  p.textContent = teks
+  panel.appendChild(p)
+  akar.appendChild(panel)
+  posisikanPanel(panel, ikon)
+}
+
 async function buka(ikon, konteks) {
   if (ikon.dataset.sibuk === '1') return
   tutupPanel()
@@ -237,12 +323,32 @@ async function buka(ikon, konteks) {
     return
   }
 
-  const daftar = jawab.data?.item ?? []
+  let daftar = jawab.data?.item ?? []
+
+  /*
+   * Kolom 2FA: hanya akun yang punya kode. Bila akun yang tadi dipakai login
+   * ada di daftar, langsung isi tanpa memilih — inilah yang diminta Kaka:
+   * web minta kode, klik logo SIMPUL, kode masuk berdasarkan akun login tadi.
+   */
+  if (konteks.otp) {
+    daftar = daftar.filter((a) => a.punya2fa)
+    const terakhir = akunTerakhir()
+    if (terakhir?.id) {
+      const pakaiLangsung = daftar.find((a) => a.id === terakhir.id)
+      if (pakaiLangsung) {
+        await pakai(pakaiLangsung.id, konteks, ikon, panel)
+        return
+      }
+    }
+  }
+
   if (!daftar.length) {
     const p = document.createElement('div')
     p.className = 'simpul-pesan'
     const situs = location.hostname || 'halaman ini'
-    p.textContent = `Tidak ada akun untuk ${situs}.`
+    p.textContent = konteks.otp
+      ? `Tidak ada akun ber-2FA untuk ${situs}.`
+      : `Tidak ada akun untuk ${situs}.`
     panel.appendChild(p)
     akar.appendChild(panel)
     posisikanPanel(panel, ikon)
@@ -252,7 +358,12 @@ async function buka(ikon, konteks) {
   if (daftar.length > 1) {
     const judul = document.createElement('div')
     judul.className = 'simpul-judul'
-    judul.textContent = 'Pilih akun'
+    judul.textContent = konteks.otp ? 'Pilih akun untuk kode 2FA' : 'Pilih akun'
+    panel.appendChild(judul)
+  } else if (konteks.otp) {
+    const judul = document.createElement('div')
+    judul.className = 'simpul-judul'
+    judul.textContent = 'Kode 2FA'
     panel.appendChild(judul)
   }
 
@@ -280,15 +391,35 @@ async function buka(ikon, konteks) {
   posisikanPanel(panel, ikon)
 }
 
-async function pakai(id, konteks, ikon) {
+async function pakai(id, konteks, ikon, panelLama) {
   ikon.dataset.sibuk = '1'
   const jawab = await tanya({ aksi: 'isi', id })
   ikon.dataset.sibuk = '0'
+
+  /* Kolom 2FA: cukup kodenya, jangan sentuh kolom lain. */
+  if (konteks.otp) {
+    panelLama?.remove()
+    if (!jawab.ok) {
+      tampilGalat(ikon, jawab.galat ?? 'Gagal menghubungi SIMPUL.')
+      return
+    }
+    const kodeSaja = jawab.data?.kode
+    if (!kodeSaja) {
+      tampilGalat(ikon, 'Akun ini tidak punya kode 2FA.')
+      return
+    }
+    if (!isiOtp(konteks.otp, kodeSaja)) {
+      tampilGalat(ikon, 'Kolom kode tidak ditemukan.')
+    }
+    return
+  }
+
   if (!jawab.ok) {
     console.warn('[SIMPUL]', jawab.galat)
     return
   }
   const { pengguna, sandi, kode } = jawab.data ?? {}
+  simpanAkunTerakhir(id, pengguna)
 
   /*
    * Kolom pasangan dicari saat pengisian, bukan saat ikon dipasang: situs
@@ -306,7 +437,7 @@ async function pakai(id, konteks, ikon) {
   if (kolomSandiAktif && sandi) isiNilai(kolomSandiAktif, sandi)
   if (kode) {
     const otp = kolomOtp()
-    if (otp && otp !== kolomNama && otp !== kolomSandiAktif) isiNilai(otp, kode)
+    if (otp && otp !== kolomNama && otp !== kolomSandiAktif) isiOtp(otp, kode)
   }
 }
 
@@ -326,6 +457,10 @@ let timerSembunyi = null
 function konteksUntuk(kolom) {
   if (kolom.type === 'password') {
     return { sandi: kolom, pengguna: kolomPengguna(kolom) ?? null }
+  }
+  /* dicek sebelum kolom pengguna: kolom kode bisa saja bernama "userCode" */
+  if (kolomOtpCocok(kolom)) {
+    return { otp: kolom }
   }
   if (kolomPenggunaSendiri().includes(kolom)) {
     return { sandi: null, pengguna: kolom }
@@ -369,7 +504,13 @@ document.addEventListener(
     const el = e.target
     if (!(el instanceof HTMLInputElement)) return
     if (akar.contains(el)) return
-    if (el.type !== 'password' && !kolomPenggunaSendiri().includes(el)) return
+    if (
+      el.type !== 'password' &&
+      !kolomPenggunaSendiri().includes(el) &&
+      !kolomOtpCocok(el)
+    ) {
+      return
+    }
     tampilkanIkon(el)
   },
   true,
