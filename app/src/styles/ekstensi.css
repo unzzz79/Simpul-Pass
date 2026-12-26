@@ -16,7 +16,10 @@ body,
 }
 
 html {
-  width: 865px;
+  /* 800x600 = batas maksimum popup Chromium (26 Des 2026). Karena 800 pas,
+     jendela ini kembali menjadi popup biasa yang menempel di ikon toolbar —
+     tidak perlu peluncur jendela terpisah. */
+  width: 800px;
   /* popup Chromium maksimum 600px; 580 menyisakan ruang bilah bawah */
   height: 580px;
   overflow: hidden;
