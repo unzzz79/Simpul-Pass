@@ -517,6 +517,18 @@ const TEKS: Record<string, Empat> = {
     '画面の表示言語を選びます。',
     '选择界面语言。',
   ],
+  'setelan.thumbnail': [
+    'Thumbnail ikon domain',
+    'Domain icon thumbnails',
+    'ドメインアイコンのサムネイル',
+    '域名图标缩略图',
+  ],
+  'setelan.thumbnail.ket': [
+    'Matikan untuk memakai ikon kategori pada semua item.',
+    'Turn off to use category icons on every item.',
+    'オフにすると全項目でカテゴリアイコンを使います。',
+    '关闭后所有项目改用分类图标。',
+  ],
   'setelan.data': ['Data', 'Data', 'データ', '数据'],
   'setelan.lokasi': ['Lokasi brankas', 'Vault location', '保管庫の場所', '保险库位置'],
   'setelan.lokasi.ket': [

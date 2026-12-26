@@ -1143,6 +1143,18 @@ input[type='password']::-webkit-textfield-decoration-container {
   font-weight: 400;
 }
 
+/*
+ * Ikon judul kartu di halaman Setelan: biru aksen, sama di desktop, ekstensi,
+ * dan ponsel (Kaka, 27 Des 2026 — versi Android sudah begini lebih dulu).
+ * Khusus baris "Hapus brankas" tetap merah karena itu tindakan merusak.
+ */
+.halaman-setelan .kartu h4 svg {
+  color: var(--aksen-teks);
+}
+.halaman-setelan .kartu h4 svg.ikon-bahaya {
+  color: var(--bahaya);
+}
+
 .field {
   display: flex;
   align-items: center;
@@ -4326,11 +4338,17 @@ svg.lucide {
   color: var(--bahaya);
 }
 
-/* teks kabar (toast) memakai biru aksen (Kaka, 19 Des 2026) */
+/* teks kabar (toast) memakai warna teks biasa; ikonnya biru aksen
+ * (Kaka, 27 Des 2026: latar putih, teks hitam, ikon biru, berbayang) */
 .kabar,
 .kabar-aman,
 .kabar-bahaya {
+  color: var(--teks);
+}
+
+.kabar svg {
   color: var(--aksen-teks);
+  flex: none;
 }
 
 @keyframes kabar-masuk {

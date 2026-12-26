@@ -394,6 +394,26 @@ export function Pengaturan({
             onPilih={(v) => setBahasa(v as Bahasa)}
           />
         </div>
+
+        {/*
+          Thumbnail ikon domain (Kaka, 27 Des 2026). Bawaan nyala, sama seperti
+          perilaku sebelumnya; dimatikan berarti semua baris memakai ikon
+          kategori dan tidak ada favicon yang diunduh.
+        */}
+        <div className="set-baris saklar-baris">
+          <div>
+            <div className="set-label">{t('setelan.thumbnail')}</div>
+            <div className="label">{t('setelan.thumbnail.ket')}</div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={pengaturan.thumbnail}
+            aria-label={t('setelan.thumbnail')}
+            className={'saklar' + (pengaturan.thumbnail ? ' aktif' : '')}
+            onClick={() => ubah({ thumbnail: !pengaturan.thumbnail })}
+          />
+        </div>
       </div>
 
 

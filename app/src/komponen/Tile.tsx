@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { cariKategori } from '../data/kategori'
 import { namaKategori } from '../lib/bahasa'
-import { faviconDomain, tandaiFaviconGagal, faviconGagal } from '../lib/ikon'
+import { faviconDomain, tandaiFaviconGagal } from '../lib/ikon'
+import { thumbnailAktif } from '../hook/usePengaturan'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -27,8 +28,16 @@ export function Tile({ kategori, ikon, domain, besar }: Props) {
     setGagal(false)
   }, [ikon, domain])
 
-  const favicon = !ikon ? faviconDomain(domain) : null
-  const pakaiGambar = Boolean(ikon) || Boolean(favicon && !gagal)
+  /*
+   * Saklar "Thumbnail ikon domain" di Setelan (Kaka, 27 Des 2026).
+   *
+   * Saat dimatikan, semua baris memakai ikon kategori: tidak ada favicon yang
+   * diunduh, tidak ada ikon unggahan yang dipakai. Ini bukan preferensi kosmetik
+   * belaka — mematikannya membuat daftar nol permintaan jaringan.
+   */
+  const bolehThumbnail = thumbnailAktif()
+  const favicon = !ikon && bolehThumbnail ? faviconDomain(domain) : null
+  const pakaiGambar = bolehThumbnail && (Boolean(ikon) || Boolean(favicon && !gagal))
 
   /* Ikon bergambar (favicon atau unggahan) memakai pelat putih netral, bukan
      latar pastel kategori: favicon umumnya monokrom — terukur 6 dari 15 situs
