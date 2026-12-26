@@ -129,43 +129,28 @@ body {
 }
 
 /*
- * Animasi muncul untuk header dan isi DIMATIKAN di ekstensi (26 Des 2026).
+ * SEMUA animasi dan transisi dimatikan di ekstensi (26 Des 2026).
  *
- * `app.css` memberi `.jendela > .header` dan `.jendela > .isi` animasi
- * `balik-daftar` (opacity 0 → 1, 220 ms, `both`). Dengan `fill: both` elemen
- * tetap memegang animasi walau sudah selesai, dan animasi opacity membuat
- * peramban membentuk LAPISAN KOMPOSIT. Di jendela desktop lapisan itu
- * dilukis sekali; di popup, menggulir daftar memaksa lapisan itu digambar
- * ulang seluruhnya — terlihat sebagai header berkedip setiap roda diputar.
+ * Bukan sekadar soal selera. Di popup, animasi ber-`fill: both` membuat
+ * peramban mempertahankan lapisan komposit untuk elemennya, dan lapisan itu
+ * digambar ulang setiap kali isinya berubah — itulah kedip pada header dan
+ * panel detail. Transisi pada `.baris` (transform 0.12s, background 0.14s)
+ * juga membuat tiap baris yang lewat di bawah kursor saat daftar digulir
+ * memicu lukis ulang, sehingga guliran terasa tersendat.
  *
- * Terukur sebelum: menggulir daftar mengubah 11,95 rata-rata piksel di seluruh
- * 780x56 header. Sesudah aturan ini: 0,00 — tidak satu piksel pun berubah.
+ * Diukur: header 780x56 berubah 11,95 rata-rata piksel tiap roda diputar
+ * sebelum aturan ini, 0,00 sesudahnya; panel detail 458x396 dari 11,61 ke 0,00.
+ *
+ * Pembatasan pada `.ekst-akar` penting: tampilan desktop tidak tersentuh.
  */
-.ekst-akar .header,
-.ekst-akar .isi {
-  animation: none;
+.ekst-akar *,
+.ekst-akar *::before,
+.ekst-akar *::after {
+  animation: none !important;
+  transition: none !important;
+  /* guliran "halus" bawaan juga membatalkan pemotongan tiap bingkai */
+  scroll-behavior: auto !important;
 }
-
-/*
- * Sisa animasi `both` di dalam aplikasi (26 Des 2026, keluhan "detail kedip").
- *
- * `app.css` juga memasang `muncul` pada `.detail` dan `.halaman` serta `pop`
- * pada `.chip`; semuanya `fill: both`, jadi elemen tetap memegang animasi
- * selamanya dan peramban mempertahankan lapisan komposit untuknya. Di popup
- * lapisan itu digambar ulang tiap kali isinya berubah (hitung mundur 2FA,
- * pindah item), dan itu terlihat sebagai kedip.
- *
- * Terukur pada kotak detail 458x396 dalam keadaan diam: selisih 11,61 rata-rata
- * piksel sebelum aturan ini; sesudahnya 0,00.
- */
-.ekst-akar .detail,
-.ekst-akar .halaman,
-.ekst-akar .chip,
-.ekst-akar .baris {
-  animation: none;
-}
-
-
 
 .ekst-kunci-nama {
   font-size: 20px;

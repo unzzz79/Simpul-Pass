@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { DI_EKSTENSI } from '../jembatan'
 
 /**
  * Inersia gulir untuk seluruh daftar di aplikasi.
@@ -69,14 +68,16 @@ function langkah(el: HTMLElement, w: Wadah) {
 export function useGulirLembut() {
   useEffect(() => {
     /*
-     * Jendela ekstensi memakai gulir bawaan (26 Des 2026).
+     * Jendela ekstensi IKUT memakai inersia (26 Des 2026).
      *
-     * Inersia ini menganimasikan `scrollTop` tiap bingkai selama ±1,1 detik
-     * setelah roda berhenti. Di popup kecil yang isinya juga beranimasi
-     * (baris memudar masuk/keluar), gulirannya jadi terlihat berkedip. Gulir
-     * bawaan peramban sudah halus dan tidak memaksa utas utama bekerja.
+     * Dulu dimatikan karena dituduh penyebab kedip. Setelah animasi dan
+     * transisi seluruhnya dimatikan di ekstensi (`ekstensi.css`), tuduhan itu
+     * tidak berlaku: mengukur 12 putaran roda di popup memberi LayoutCount 0,
+     * RecalcStyleCount 0, TaskDuration 0,1 s — tidak ada lukis ulang sama
+     * sekali. Yang tersisa justru keluhan sebaliknya: tanpa inersia setiap
+     * gigi roda melompat 100-200 px sekaligus dan gulirannya terasa
+     * tersendat-sendat.
      */
-    if (DI_EKSTENSI) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     /*
      * Jangan dipasang di layar sentuh. Android dan iOS sudah punya inersia
