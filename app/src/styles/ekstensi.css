@@ -52,11 +52,49 @@ body {
   height: 100%;
 }
 
-/* ---------- keadaan brankas terkunci: tidak ada layar login ---------- */
+/* ---------- keadaan brankas terkunci ---------- */
 
-.ekst-kosong {
+/*
+ * Tidak ada kolom kata sandi di sini (26 Des 2026). Yang tampil hanya logo,
+ * satu kalimat penjelasan, dan tombol untuk membuka aplikasi. Kata sandi
+ * master tetap hanya boleh diketik di aplikasi SIMPUL.
+ */
+.ekst-kunci {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
   height: 100%;
+  padding: 24px;
+  text-align: center;
   background: var(--latar);
+}
+
+.ekst-kunci-logo {
+  width: 64px;
+  height: 64px;
+}
+
+.ekst-kunci-nama {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--teks);
+}
+
+.ekst-kunci-ket {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--teks-3);
+  text-wrap: balance;
+}
+
+.ekst-kunci-tombol {
+  margin-top: 8px;
+  height: 38px;
+  padding: 0 18px;
 }
 
 /* ---------- bilah bawah khas ekstensi ---------- */

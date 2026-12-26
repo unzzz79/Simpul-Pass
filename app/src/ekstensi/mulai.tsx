@@ -10,7 +10,7 @@
  * desktop.
  */
 
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
@@ -178,25 +178,38 @@ function Ekstensi() {
   }, [])
 
   /*
-   * Tidak ada halaman login di jendela ini (26 Des 2026).
+   * Tidak ada kolom kata sandi master di jendela ini (26 Des 2026).
    *
-   * Kaka meminta halaman buka-kunci hilang sama sekali: jendela ekstensi bukan
-   * tempat mengetik kata sandi master, dan layar besar bertuliskan "brankas
-   * terkunci" hanya menambah satu langkah. Jadi saat brankas terkunci yang
-   * ditampilkan hanya latar kosong + bilah bawah; aplikasi desktop dibawa ke
-   * depan satu kali supaya Kaka bisa membuka kuncinya di sana.
+   * Membuka brankas tetap hanya boleh di aplikasi SIMPUL — mengetik kata sandi
+   * master di dalam halaman peramban bukan tempatnya. Tetapi layar kosong
+   * melompong juga membingungkan, jadi yang ditampilkan: logo, penjelasan satu
+   * baris, dan tombol "Buka aplikasi SIMPUL".
+   *
+   * Jendela ini tidak lagi membuka aplikasi sendiri; Kaka yang menekan tombol,
+   * supaya jendela yang muncul tidak berebut fokus saat popup cuma mau dilihat.
    */
-  const dibukaOtomatis = useRef(false)
-  useEffect(() => {
-    if (siap || gagal > 2 || dibukaOtomatis.current) return
-    dibukaOtomatis.current = true
-    chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
-  }, [siap, gagal])
-
   if (!siap) {
     return (
       <div className="ekst-akar">
-        <div className="ekst-kosong" />
+        <div className="ekst-kunci">
+          <img className="ekst-kunci-logo" src="../icon128.png" alt="SIMPUL" />
+          <div className="ekst-kunci-nama">SIMPUL Pass</div>
+          <p className="ekst-kunci-ket">
+            {keadaan === 'mati'
+              ? 'Aplikasi SIMPUL belum berjalan. Buka aplikasinya untuk melihat brankas.'
+              : 'Brankas terkunci. Buka aplikasinya, lalu buka kunci di sana — isi brankas muncul di sini sendiri.'}
+          </p>
+          <button
+            type="button"
+            className="btn btn-utama ekst-kunci-tombol"
+            onClick={() => {
+              setGagal(0)
+              chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
+            }}
+          >
+            Buka aplikasi SIMPUL
+          </button>
+        </div>
         <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
       </div>
     )
