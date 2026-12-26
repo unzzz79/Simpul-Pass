@@ -123,7 +123,74 @@ function BilahEkstensi() {
   )
 }
 
+/*
+ * Jendela ekstensi TIDAK punya layar buka-kunci sendiri.
+ *
+ * `App` py terbuka menampilkan `Gerbang` (kolom kata sandi master) begitu
+ * `status_vault` bilang terkunci. Dulu itu tidak sampai terjadi karena popup
+ * hanya menampilkan daftar; sekarang popup memuat aplikasi utuh, jadi tanpa
+ * penjaga ini Kaka akan diminta mengetik kata sandi master di dalam halaman
+ * peramban — bukan hanya merepotkan, tapi juga menaruh sandi master di tempat
+ * yang tidak semestinya.
+ *
+ * Aturannya: jendela ini hanya mengikuti aplikasi desktop. Kalau brankas
+ * terkunci, tampilkan ajakan membuka aplikasi dan periksa ulang tiap dua detik
+ * sampai terbuka. Begitu terbuka, `App` baru dipasang dan memuat itemnya.
+ */
 function Ekstensi() {
+  const [siap, setSiap] = useState(false)
+  const [mati, setMati] = useState(false)
+
+  useEffect(() => {
+    let hidup = true
+    const periksa = () => {
+      chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
+        if (!hidup) return
+        if (!jawab) {
+          setMati(true)
+          setSiap(false)
+          return
+        }
+        setMati(false)
+        setSiap(!!jawab.terbuka)
+      })
+    }
+    periksa()
+    const jam = window.setInterval(periksa, 2000)
+    window.addEventListener('focus', periksa)
+    return () => {
+      hidup = false
+      window.clearInterval(jam)
+      window.removeEventListener('focus', periksa)
+    }
+  }, [])
+
+  if (!siap) {
+    return (
+      <div className="ekst-akar">
+        <div className="ekst-tunggu">
+          <img className="ekst-tunggu-logo" src="../icon128.png" alt="" />
+          <div className="ekst-tunggu-judul">
+            {mati ? 'Aplikasi SIMPUL tidak berjalan' : 'Brankas terkunci'}
+          </div>
+          <p className="ekst-tunggu-ket">
+            {mati
+              ? 'Buka aplikasi SIMPUL di komputer, lalu buka kunci di sana.'
+              : 'Buka kunci di aplikasi SIMPUL. Setelah brankas terbuka, isinya muncul di sini sendiri.'}
+          </p>
+          <button
+            type="button"
+            className="btn btn-utama"
+            onClick={() => chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })}
+          >
+            Buka aplikasi
+          </button>
+        </div>
+        <BilahEkstensi />
+      </div>
+    )
+  }
+
   return (
     <div className="ekst-akar">
       <div className="ekst-aplikasi">
