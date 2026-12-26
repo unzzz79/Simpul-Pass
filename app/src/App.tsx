@@ -110,6 +110,7 @@ export default function App() {
   }, [vault.gerbang])
   /* fade singkat setiap ganti halaman; kelas dilepas setelah animasi selesai */
   useEffect(() => {
+    if (jb.DI_EKSTENSI) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const wadah = document.querySelector('.isi')
     if (!wadah) return

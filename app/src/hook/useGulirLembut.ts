@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { DI_EKSTENSI } from '../jembatan'
 
 /**
  * Inersia gulir untuk seluruh daftar di aplikasi.
@@ -67,6 +68,15 @@ function langkah(el: HTMLElement, w: Wadah) {
 
 export function useGulirLembut() {
   useEffect(() => {
+    /*
+     * Jendela ekstensi memakai gulir bawaan (26 Des 2026).
+     *
+     * Inersia ini menganimasikan `scrollTop` tiap bingkai selama ±1,1 detik
+     * setelah roda berhenti. Di popup kecil yang isinya juga beranimasi
+     * (baris memudar masuk/keluar), gulirannya jadi terlihat berkedip. Gulir
+     * bawaan peramban sudah halus dan tidak memaksa utas utama bekerja.
+     */
+    if (DI_EKSTENSI) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     /*
      * Jangan dipasang di layar sentuh. Android dan iOS sudah punya inersia

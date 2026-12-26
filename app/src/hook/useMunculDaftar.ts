@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { DI_EKSTENSI } from '../jembatan'
 
 /**
  * Fade slide up untuk baris daftar, mengikuti pola demo Rea:
@@ -55,6 +56,17 @@ const SELEKTOR = [
 
 export function useMunculDaftar() {
   useEffect(() => {
+    /*
+     * Jendela ekstensi tidak memakai animasi muncul (26 Des 2026).
+     *
+     * Pengamat ini memudarkan baris yang keluar dari pandangan lalu
+     * memunculkannya lagi saat digulir balik. Di halaman aplikasi itu halus
+     * karena yg bergulir adalah isi halaman yang tinggi; di popup 580px dengan
+     * daftar 269 baris, hampir setiap guliran memicu puluhan baris berubah
+     * opacity — itulah "kedip-kedip" yang Kaka lihat. Tanpa animasi, daftar
+     * langsung tergambar dan gulirnya ringan.
+     */
+    if (DI_EKSTENSI) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     if (typeof IntersectionObserver !== 'function') return
     const akar = document.documentElement

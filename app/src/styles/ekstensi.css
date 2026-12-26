@@ -16,7 +16,7 @@ body,
 }
 
 html {
-  width: 780px;
+  width: 865px;
   /* popup Chromium maksimum 600px; 580 menyisakan ruang bilah bawah */
   height: 580px;
   overflow: hidden;
@@ -52,37 +52,11 @@ body {
   height: 100%;
 }
 
-/* ---------- keadaan menunggu brankas dibuka di aplikasi ---------- */
+/* ---------- keadaan brankas terkunci: tidak ada layar login ---------- */
 
-.ekst-tunggu {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--jarak-2);
-  padding: var(--jarak-5);
-  text-align: center;
+.ekst-kosong {
   height: 100%;
-}
-
-.ekst-tunggu-logo {
-  width: 56px;
-  height: 56px;
-  opacity: 0.9;
-}
-
-.ekst-tunggu-judul {
-  font-size: var(--huruf-besar);
-  font-weight: 600;
-  color: var(--teks);
-}
-
-.ekst-tunggu-ket {
-  margin: 0;
-  max-width: 34ch;
-  font-size: var(--huruf-kecil);
-  line-height: 1.5;
-  color: var(--teks-3);
-  text-wrap: balance;
+  background: var(--latar);
 }
 
 /* ---------- bilah bawah khas ekstensi ---------- */

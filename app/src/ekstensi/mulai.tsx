@@ -10,7 +10,7 @@
  * desktop.
  */
 
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
@@ -136,10 +136,14 @@ function Ekstensi() {
   const periksa = () => {
     chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
       if (!jawab) {
+        /* Dua jawaban hilang berturut-turut baru dianggap mati: satu jawaban
+         * bisa hilang saat service worker ekstensi baru bangun. */
         setGagal((n) => {
           const baru = n + 1
-          if (baru >= 3) setSiap(false)
-          setKeadaan(baru >= 3 ? 'mati' : 'memeriksa')
+          if (baru >= 2) {
+            setSiap(false)
+            setKeadaan('mati')
+          }
           return baru
         })
         return
@@ -156,45 +160,43 @@ function Ekstensi() {
     })
   }
 
+  /*
+   * Diperiksa berkala selama jendela terbuka — bukan hanya sampai siap.
+   *
+   * Brankas bisa dikunci dari jendela aplikasi, dan jendela ini harus ikut
+   * kosong saat itu. Biayanya satu pesan native tiap 5 detik; itu jauh lebih
+   * murah daripada menampilkan isi brankas yang sudah terkunci.
+   */
   useEffect(() => {
     periksa()
-  }, [])
-
-  /* selama belum terbuka: cek tiap 3 detik + saat jendela kembali fokus */
-  useEffect(() => {
-    if (siap) return
-    const jam = window.setInterval(periksa, 3000)
+    const jam = window.setInterval(periksa, 5000)
     window.addEventListener('focus', periksa)
     return () => {
       window.clearInterval(jam)
       window.removeEventListener('focus', periksa)
     }
-  }, [siap])
+  }, [])
+
+  /*
+   * Tidak ada halaman login di jendela ini (26 Des 2026).
+   *
+   * Kaka meminta halaman buka-kunci hilang sama sekali: jendela ekstensi bukan
+   * tempat mengetik kata sandi master, dan layar besar bertuliskan "brankas
+   * terkunci" hanya menambah satu langkah. Jadi saat brankas terkunci yang
+   * ditampilkan hanya latar kosong + bilah bawah; aplikasi desktop dibawa ke
+   * depan satu kali supaya Kaka bisa membuka kuncinya di sana.
+   */
+  const dibukaOtomatis = useRef(false)
+  useEffect(() => {
+    if (siap || gagal > 2 || dibukaOtomatis.current) return
+    dibukaOtomatis.current = true
+    chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
+  }, [siap, gagal])
 
   if (!siap) {
     return (
       <div className="ekst-akar">
-        <div className="ekst-tunggu">
-          <img className="ekst-tunggu-logo" src="../icon128.png" alt="" />
-          <div className="ekst-tunggu-judul">
-            {gagal > 2 ? 'Aplikasi SIMPUL tidak menjawab' : 'Brankas terkunci'}
-          </div>
-          <p className="ekst-tunggu-ket">
-            {gagal > 2
-              ? 'Pastikan aplikasi SIMPUL berjalan. Kalau sudah, muat ulang ekstensi ini di halaman pengaturan ekstensi peramban.'
-              : 'Buka kunci di aplikasi SIMPUL. Setelah brankas terbuka, isinya muncul di sini sendiri.'}
-          </p>
-          <button
-            type="button"
-            className="btn btn-utama"
-            onClick={() => {
-              setGagal(0)
-              chrome.runtime.sendMessage({ sumber: 'simpul-buka-app' })
-            }}
-          >
-            Buka aplikasi
-          </button>
-        </div>
+        <div className="ekst-kosong" />
         <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
       </div>
     )
