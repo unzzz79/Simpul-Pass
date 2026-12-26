@@ -89,6 +89,36 @@ export function useVault() {
     if (gerbang === null) void muat()
   }, [gerbang, muat])
 
+  /*
+   * Brankas dibuka/dikunci dari jendela lain (26 Des 2026).
+   *
+   * Jendela ekstensi memakai brankas yang sama. Tanpa pendengar ini, membuka
+   * brankas dari popup tidak melepas layar kunci di jendela desktop — dan
+   * sebaliknya. Yang dibaca ulang hanya status, bukan isinya: isi tetap lewat
+   * peristiwa `data-berubah`.
+   */
+  useEffect(() => {
+    if (!jb.DI_TAURI) return
+    let lepas: (() => void) | undefined
+    let batal = false
+    void (async () => {
+      try {
+        const { listen } = await import('@tauri-apps/api/event')
+        const un = await listen<boolean>('brankas-berubah', (ev) => {
+          setGerbang(ev.payload ? null : 'buka')
+        })
+        if (batal) un()
+        else lepas = un
+      } catch {
+        /* bukan lingkungan Tauri */
+      }
+    })()
+    return () => {
+      batal = true
+      lepas?.()
+    }
+  }, [])
+
   const bukaDengan = async (sandi: string, jumlahKata = 12) => {
     setSibuk(true)
     setGalat('')

@@ -105,6 +105,15 @@ export type InfoCadangan = {
 export const DI_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 /**
+ * Berjalan di dalam popup ekstensi peramban (26 Des 2026).
+ *
+ * Dipasang `ekstensi/pasang.ts`. Dipakai untuk mematikan hal-hal yang hanya
+ * masuk akal di jendela desktop selebar 1240px — terutama tampilan node.
+ */
+export const DI_EKSTENSI =
+  typeof window !== 'undefined' && '__SIMPUL_EKSTENSI__' in window
+
+/**
  * Apakah aplikasi diluncurkan dengan `--baru` (tombol + di popup ekstensi)?
  *
  * Sekali pakai: memanggilnya mengosongkan bendera, jadi jendela berikutnya

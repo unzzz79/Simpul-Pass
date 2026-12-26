@@ -10,7 +10,7 @@
  * desktop.
  */
 
-import { StrictMode, useCallback, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 /* WAJIB paling awal: memasang jembatan sebelum `jembatan.ts` dievaluasi. */
 import './pasang'
@@ -22,32 +22,13 @@ import '../styles/ekstensi.css'
 
 type Keadaan = 'memeriksa' | 'siap' | 'terkunci' | 'mati'
 
-function BilahEkstensi() {
-  const [keadaan, setKeadaan] = useState<Keadaan>('memeriksa')
-  const [jumlah, setJumlah] = useState(0)
+function BilahEkstensi({ keadaan, jumlah }: { keadaan: Keadaan; jumlah: number }) {
   const [pasKey, setPasKey] = useState<{ didukung: boolean; aktif: boolean }>({
     didukung: false,
     aktif: false,
   })
   const [pesan, setPesan] = useState('')
   const [sibuk, setSibuk] = useState(false)
-
-  const periksa = useCallback(() => {
-    chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
-      if (chrome.runtime.lastError || !jawab) {
-        setKeadaan('mati')
-        return
-      }
-      setKeadaan(jawab.terbuka ? 'siap' : 'terkunci')
-      setJumlah(jawab.jumlah ?? 0)
-    })
-  }, [])
-
-  useEffect(() => {
-    periksa()
-    const jam = window.setInterval(periksa, 5000)
-    return () => window.clearInterval(jam)
-  }, [periksa])
 
   useEffect(() => {
     chrome.runtime.sendMessage({ sumber: 'simpul-passkey-status' }, (jawab) => {
@@ -138,35 +119,57 @@ function BilahEkstensi() {
  * sampai terbuka. Begitu terbuka, `App` baru dipasang dan memuat itemnya.
  */
 function Ekstensi() {
+  const [keadaan, setKeadaan] = useState<Keadaan>('memeriksa')
+  const [jumlah, setJumlah] = useState(0)
   const [siap, setSiap] = useState(false)
   const [gagal, setGagal] = useState(0)
 
+  /*
+   * Status diperiksa HANYA selama brankas belum siap (26 Des 2026).
+   *
+   * Sebelumnya poll 2 detik jalan terus dan tiap poll memanggil native
+   * messaging, yang berarti menyalakan simpul-host.exe baru — popup jadi berat
+   * dan berkedip karena `siap` sempat jatuh ke false tiap kali satu jawaban
+   * hilang. Sekarang: setelah siap, polling berhenti; kalau jawaban hilang,
+   * butuh tiga kegagalan berturut-turut sebelum layar berganti.
+   */
+  const periksa = () => {
+    chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
+      if (!jawab) {
+        setGagal((n) => {
+          const baru = n + 1
+          if (baru >= 3) setSiap(false)
+          setKeadaan(baru >= 3 ? 'mati' : 'memeriksa')
+          return baru
+        })
+        return
+      }
+      setGagal(0)
+      setJumlah(jawab.jumlah ?? 0)
+      if (jawab.terbuka) {
+        setKeadaan('siap')
+        setSiap(true)
+        return
+      }
+      setKeadaan('terkunci')
+      setSiap(false)
+    })
+  }
+
   useEffect(() => {
-    let hidup = true
-    const periksa = () => {
-      chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
-        if (!hidup) return
-        if (!jawab) {
-          /* Tidak ada jawaban sama sekali. Bisa berarti aplikasi mati, bisa
-           * juga ekstensi baru dimuat ulang sebagian (service worker lama
-           * belum mengenal pesan ini). Dihitung, bukan langsung diputus. */
-          setGagal((n) => n + 1)
-          setSiap(false)
-          return
-        }
-        setGagal(0)
-        setSiap(!!jawab.terbuka)
-      })
-    }
     periksa()
-    const jam = window.setInterval(periksa, 2000)
+  }, [])
+
+  /* selama belum terbuka: cek tiap 3 detik + saat jendela kembali fokus */
+  useEffect(() => {
+    if (siap) return
+    const jam = window.setInterval(periksa, 3000)
     window.addEventListener('focus', periksa)
     return () => {
-      hidup = false
       window.clearInterval(jam)
       window.removeEventListener('focus', periksa)
     }
-  }, [])
+  }, [siap])
 
   if (!siap) {
     return (
@@ -192,7 +195,7 @@ function Ekstensi() {
             Buka aplikasi
           </button>
         </div>
-        <BilahEkstensi />
+        <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
       </div>
     )
   }
@@ -202,7 +205,7 @@ function Ekstensi() {
       <div className="ekst-aplikasi">
         <AppModul />
       </div>
-      <BilahEkstensi />
+      <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
     </div>
   )
 }

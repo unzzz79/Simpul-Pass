@@ -614,7 +614,7 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
          * `*_inti` yang sama dengan jendela desktop, jadi tidak ada logika
          * kedua yang bisa menyimpang.
          */
-        "perintah" => perintah_izin(kondisi, &p.perintah, &p.args),
+        "perintah" => perintah_izin(app, kondisi, &p.perintah, &p.args),
         lain => Jawaban::gagal(format!("aksi tidak dikenal: {lain}")),
     }
 }
@@ -841,11 +841,53 @@ fn jalankan_izin(
 }
 
 /// Teruskan satu perintah aplikasi dari jendela ekstensi.
-fn perintah_izin(kondisi: &Kondisi, nama: &str, args: &Value) -> Jawaban {
+fn perintah_izin(app: &tauri::AppHandle, kondisi: &Kondisi, nama: &str, args: &Value) -> Jawaban {
     match jalankan_izin(kondisi, nama, args) {
-        Ok(v) => Jawaban::sukses(v),
+        Ok(v) => {
+            /*
+             * Perubahan dari jendela ekstensi harus terlihat di jendela desktop
+             * (26 Des 2026). Kaka menambah akun di popup, jendela aplikasi tetap
+             * menampilkan daftar lama karena daftarnya hanya dimuat sekali saat
+             * brankas dibuka. Peristiwa ini meminta jendela itu memuat ulang.
+             */
+            if mengubah_data(nama) {
+                let _ = app.emit("data-berubah", ());
+            }
+            /*
+             * Buka/kunci lewat jendela ekstensi juga mengubah brankas yang
+             * sedang ditampilkan aplikasi (26 Des 2026). Tanpa peristiwa ini,
+             * jendela desktop tetap di layar kunci walau brankasnya sudah
+             * terbuka — dan item yang ditambah dari popup tidak akan muncul.
+             */
+            if nama == "buka_vault" || nama == "kunci_vault" {
+                let terbuka = kondisi.vault.lock().map(|g| g.is_some()).unwrap_or(false);
+                let _ = app.emit("brankas-berubah", terbuka);
+            }
+            Jawaban::sukses(v)
+        }
         Err(e) => Jawaban::gagal(e),
     }
+}
+
+/// Perintah yang mengubah isi brankas.
+fn mengubah_data(nama: &str) -> bool {
+    matches!(
+        nama,
+        "tambah_item"
+            | "ubah_item"
+            | "hapus_item"
+            | "pulihkan_item"
+            | "hapus_permanen"
+            | "ganti_sandi"
+            | "buat_brankas"
+            | "ubah_brankas"
+            | "hapus_brankas"
+            | "ubah_gaya_brankas"
+            | "jalankan_impor"
+            | "tambah_lampiran"
+            | "hapus_lampiran"
+            | "pindahkan_impor"
+    )
 }
 
 fn tangani(app: &tauri::AppHandle, kondisi: &Kondisi, token: &str, aliran: TcpStream) {

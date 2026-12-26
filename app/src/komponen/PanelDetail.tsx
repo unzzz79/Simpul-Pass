@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { medanKategori } from '../data/jenis'
 import type { Item } from '../hook/useVault'
-import { bukaTautan } from '../jembatan'
+import { DI_EKSTENSI, bukaTautan } from '../jembatan'
 import { keUrl, tanggalIndo } from '../lib/format'
 import { salin as salinAman } from '../lib/klip'
 import { bagianMedan, labelMedan, t } from '../lib/bahasa'
@@ -62,6 +62,16 @@ export function PanelDetail({
   onKecualikan,
   onHapusPasskey,
 }: Props) {
+  /*
+   * Jendela ekstensi tidak punya tampilan node (26 Des 2026).
+   *
+   * Pil node dan pil tautan hanya jalan pintas ke item lain lewat kanvas —
+   * di popup 780px kanvasnya tidak ada, jadi pil itu jadi jebakan: diklik,
+   * tidak terjadi apa-apa. Disembunyikan; tag tetap tampil karena itu data.
+   */
+  const nodeTampil = DI_EKSTENSI ? [] : (item?.nodes ?? [])
+  const tautanTampil = DI_EKSTENSI ? [] : (item?.tautan ?? [])
+
   const [menu, setMenu] = useState(false)
   const sempit = useSempit()
   const [tampilSandi, setTampilSandi] = useState(false)
@@ -568,9 +578,10 @@ export function PanelDetail({
           >
             <Ikon ikon={IKON.tag} size={15} /> {t('detail.tag')}
             <span className="kanan">
-              {(item.nodes?.length ?? 0) + item.tags.length > 0
-                ? `${(item.nodes?.length ?? 0) + item.tags.length} ${t('detail.terhubung')}`
-                : ''}
+              {(() => {
+                const jumlah = nodeTampil.length + tautanTampil.length + item.tags.length
+                return jumlah > 0 ? `${jumlah} ${t('detail.terhubung')}` : ''
+              })()}
               <Ikon
                 ikon={IKON.panahBawah}
                 size={14}
@@ -590,7 +601,7 @@ export function PanelDetail({
                 * berikutnya. `tautan` milik pemakai, jadi hanya pil ini yang
                 * mendapat tombol silang.
                 */}
-              {(item.tautan ?? []).map((n, i) => (
+              {tautanTampil.map((n, i) => (
                 <span
                   key={`tautan-${n}`}
                   className={`pil pil-node pil-klik pil-wrap warna-${i % 4}`}
@@ -615,7 +626,7 @@ export function PanelDetail({
                   </button>
                 </span>
               ))}
-              {(item.nodes ?? []).map((n, i) => (
+              {nodeTampil.map((n, i) => (
                 <button
                   key={`node-${n}`}
                   type="button"
@@ -633,16 +644,18 @@ export function PanelDetail({
                   {tag}
                 </span>
               ))}
-              <button
-                ref={tombolTambah}
-                type="button"
-                className={'pil pil-tambah' + (menuTambah ? ' terbuka' : '')}
-                aria-haspopup="menu"
-                aria-expanded={menuTambah}
-                onClick={() => setMenuTambah((v) => !v)}
-              >
-                <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.node')}
-              </button>
+              {!DI_EKSTENSI && (
+                <button
+                  ref={tombolTambah}
+                  type="button"
+                  className={'pil pil-tambah' + (menuTambah ? ' terbuka' : '')}
+                  aria-haspopup="menu"
+                  aria-expanded={menuTambah}
+                  onClick={() => setMenuTambah((v) => !v)}
+                >
+                  <Ikon ikon={IKON.tambah} size={12} /> {t('detail.tambah.node')}
+                </button>
+              )}
               {menuTambah && (
                 <MenuTambah
                   jangkar={tombolTambah.current}

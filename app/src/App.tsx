@@ -72,7 +72,16 @@ export default function App() {
   useUjungGulir()
   useModeNavigasi()
 
-  const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>('tampil')
+  /*
+   * Di jendela ekstensi splash dilewati (26 Des 2026).
+   *
+   * Popup dibuka-tutup puluhan kali sehari dan animasi 760 ms itu terbaca
+   * sebagai kedipan, bukan pembukaan. Di desktop tetap ada karena menutupi
+   * jeda memuat brankas yang memang nyata.
+   */
+  const [splash, setSplash] = useState<'tampil' | 'keluar' | 'selesai'>(
+    jb.DI_EKSTENSI ? 'selesai' : 'tampil',
+  )
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
   /* Sampah dibuka dari menu Monitor: back kembali ke Monitor, bukan Brankas */
@@ -293,6 +302,7 @@ export default function App() {
 
 
   useEffect(() => {
+    if (jb.DI_EKSTENSI) return
     const a = setTimeout(() => setSplash('keluar'), LAMA_SPLASH)
     const b = setTimeout(() => setSplash('selesai'), LAMA_SPLASH + LAMA_MEMUDAR)
     return () => {
@@ -323,6 +333,37 @@ export default function App() {
      ulang tiap kali brankas dibuka/dikunci */
   const gerbangRef = useRef(vault.gerbang)
   gerbangRef.current = vault.gerbang
+
+  /*
+   * Isi brankas berubah dari jendela lain (26 Des 2026).
+   *
+   * Jendela ekstensi memakai brankas yang sama; tanpa pendengar ini, akun yang
+   * ditambahkan dari popup tidak muncul di jendela desktop sampai aplikasi
+   * ditutup. `muat` stabil (useCallback tanpa dependensi), jadi aman dipasang
+   * sekali.
+   */
+  useEffect(() => {
+    if (!jb.DI_TAURI) return
+    let lepas: (() => void) | undefined
+    let batal = false
+    void (async () => {
+      try {
+        const { listen } = await import('@tauri-apps/api/event')
+        const un = await listen('data-berubah', () => {
+          if (gerbangRef.current !== null) return
+          void vault.muat()
+        })
+        if (batal) un()
+        else lepas = un
+      } catch {
+        /* bukan lingkungan Tauri */
+      }
+    })()
+    return () => {
+      batal = true
+      lepas?.()
+    }
+  }, [])
 
   /*
    * Permintaan yang sama datang dari instance KEDUA (26 Des 2026).
@@ -1273,7 +1314,7 @@ export default function App() {
         cari={cari}
         onCari={setCari}
         onBuat={tombolBuat}
-        onNode={() => ubah({ tampilan: 'node' })}
+        onNode={jb.DI_EKSTENSI ? undefined : () => ubah({ tampilan: 'node' })}
         kecil={
           <>
             <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
@@ -1589,7 +1630,7 @@ export default function App() {
         )}
       </div>
 
-      {pengaturan.tampilan === 'node' && (
+      {!jb.DI_EKSTENSI && pengaturan.tampilan === 'node' && (
         <KanvasNode
           items={vault.items}
           cari={cari}
