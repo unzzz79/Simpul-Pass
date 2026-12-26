@@ -1,3 +1,5 @@
+import { DI_EKSTENSI } from '../jembatan'
+
 /** Membaca gambar pilihan pemakai lalu mengecilkannya jadi ikon 64×64 (PNG data URL). */
 export async function bacaIkon(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) {
@@ -26,8 +28,21 @@ export async function bacaIkon(file: File): Promise<string> {
   return kanvas.toDataURL('image/png')
 }
 
-/** Tebak URL favicon dari domain item. Tidak memakai layanan pihak ketiga. */
+/**
+ * Tebak URL favicon dari domain item. Tidak memakai layanan pihak ketiga.
+ *
+ * Di jendela ekstensi favicon TIDAK diambil (26 Des 2026).
+ *
+ * Aplikasi desktop boleh memuat 270 favicon dari jaringan karena jendelanya
+ * dibuka sekali dan lama. Popup ekstensi dibuka-tutup puluhan kali sehari;
+ * 270 permintaan jaringan di dalamnya membuat popup berat dan berkedip, karena
+ * setiap favicon yang gagal memanggil `setGagal` dan menggambar ulang barisnya.
+ * Tanpa favicon, baris memakai ikon kategori yang sudah ada di bundel — nol
+ * permintaan jaringan. Kaka melihat bedanya sebagai "uji coba lancar, yang
+ * terpasang kedip".
+ */
 export function faviconDomain(domain?: string): string | null {
+  if (DI_EKSTENSI) return null
   if (!domain) return null
   const bersih = domain.replace(/^https?:\/\//i, '').replace(/\/.*$/, '')
   if (!bersih.includes('.')) return null

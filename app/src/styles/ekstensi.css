@@ -50,11 +50,6 @@ body {
   display: none;
 }
 
-/* jendela aplikasi mengisi tingginya sendiri; tanpa ini `.jendela` 100% dari 0 */
-.ekst-aplikasi > .jendela {
-  height: 100%;
-}
-
 /* ---------- keadaan brankas terkunci ---------- */
 
 /*
