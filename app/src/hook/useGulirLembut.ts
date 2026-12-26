@@ -1,12 +1,11 @@
 import { useEffect } from 'react'
 
 /**
- * Inersia gulir untuk seluruh daftar di aplikasi.
+ * Inersia gulir untuk daftar item dan panel detail.
  *
- * Satu pendengar global di `document`, bukan hook per komponen: gulir terjadi
- * di banyak wadah (sidebar, daftar item, Setelan, Monitor, detail, isi kartu
- * mengambang) dan jumlahnya berubah-ubah. Pendengar mencari wadah bergulir
- * terdekat dari kursor, jadi wadah baru otomatis ikut.
+ * Satu pendengar global di `document`, bukan hook per komponen: supaya wadah
+ * baru otomatis ikut tanpa memasang hook di tiap komponen. Yang menentukan
+ * boleh atau tidak adalah kelasnya — lihat `BOLEH`.
  *
  * Nilai mengikuti demo Rea: glide 0.04, pengali 2.5. Artinya satu klik roda
  * 60 px meluncur sejauh 150 px target dan masih bergerak sekitar 1,1 detik
@@ -24,8 +23,23 @@ const AMBANG = 0.4
 
 type Wadah = { target: number; pos: number; frame: number }
 
+/**
+ * Wadah yang BOLEH memakai inersia: hanya daftar item dan panel detail
+ * (perintah Kaka, 26 Des 2026: "scroll inertia hanya berlaku di halaman daftar
+ * item dan detail, yang lainnya hapus").
+ *
+ * Alasannya masuk akal: dua wadah itu yang isinya panjang dan sering digulir.
+ * Sidebar, Setelan, Monitor, dan kartu mengambang isinya pendek atau berupa
+ * kontrol — di sana inersia justru membuat kursor terasa lepas dari jari.
+ */
+const BOLEH = ['daftar-isi', 'detail']
+
 const wadah = new WeakMap<HTMLElement, Wadah>()
 let aktif: { el: HTMLElement; w: Wadah } | null = null
+
+function bolehInersia(el: HTMLElement) {
+  return BOLEH.some((k) => el.classList.contains(k))
+}
 
 function bisaGulir(el: HTMLElement) {
   return el.scrollHeight - el.clientHeight > 1
@@ -35,7 +49,7 @@ function bisaGulir(el: HTMLElement) {
 function cariWadah(target: EventTarget | null): HTMLElement | null {
   let el = target as HTMLElement | null
   while (el && el !== document.body) {
-    if (el instanceof HTMLElement && bisaGulir(el)) {
+    if (el instanceof HTMLElement && bisaGulir(el) && bolehInersia(el)) {
       const gaya = getComputedStyle(el)
       if (gaya.overflowY === 'auto' || gaya.overflowY === 'scroll') return el
     }
