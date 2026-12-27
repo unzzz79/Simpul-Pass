@@ -1914,6 +1914,10 @@ select.input {
  * terlihat lebih rapat daripada kartu Keamanan/Tampilan.
  */
 .set-kepala {
+  /* jarak judul kartu -> judul menu harus sama dengan kartu yang memakai
+     `.set-baris` (14px margin h4 + 14px padding baris). Tanpa padding atas,
+     kartu Frasa pemulihan hanya 14px sementara Keamanan 29px (Kaka, 27 Des) */
+  padding-top: 14px;
   padding-bottom: 14px;
 }
 
