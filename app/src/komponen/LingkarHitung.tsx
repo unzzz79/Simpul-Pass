@@ -15,9 +15,18 @@ import { useEffect, useRef } from 'react'
  * memang turun. Attribute SVG ditulis langsung lewat ref supaya tidak memicu
  * render React 60 kali per detik.
  */
-export function LingkarHitung({ ukuran = 40 }: { ukuran?: number }) {
+export function LingkarHitung({
+  ukuran = 40,
+  tebal = 5,
+  angka = true,
+}: {
+  ukuran?: number
+  tebal?: number
+  /** sembunyikan angka di tengah (dipakai panel detail: angkanya sudah ada) */
+  angka?: boolean
+}) {
   const lingkaran = useRef<SVGCircleElement>(null)
-  const angka = useRef<HTMLSpanElement>(null)
+  const teks = useRef<HTMLSpanElement>(null)
   const wadah = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
@@ -27,26 +36,25 @@ export function LingkarHitung({ ukuran = 40 }: { ukuran?: number }) {
       const sisaMs = 30000 - (Date.now() % 30000)
       const sisa = Math.max(1, Math.ceil(sisaMs / 1000))
       if (lingkaran.current) {
-        const tebal = Number(lingkaran.current.getAttribute('data-tebal') ?? 5)
         const r = (ukuran - tebal) / 2
         const keliling = 2 * Math.PI * r
         const isi = Math.max(0, Math.min(1, sisaMs / 30000)) * keliling
         lingkaran.current.setAttribute('stroke-dasharray', `${isi} ${keliling}`)
       }
-      if (angka.current && angka.current.textContent !== String(sisa)) {
-        angka.current.textContent = String(sisa)
+      if (teks.current && teks.current.textContent !== String(sisa)) {
+        teks.current.textContent = String(sisa)
       }
       if (wadah.current) {
-        wadah.current.classList.toggle('merah', sisaMs <= 10000)
+        /* 5 detik terakhir, sama dengan warna kode 2FA (Kaka, 28 Des 2026) */
+        wadah.current.classList.toggle('merah', sisaMs <= 5000)
         wadah.current.setAttribute('aria-label', `${sisa} dtk`)
       }
       raf = requestAnimationFrame(tulis)
     }
     raf = requestAnimationFrame(tulis)
     return () => cancelAnimationFrame(raf)
-  }, [ukuran])
+  }, [ukuran, tebal])
 
-  const tebal = 5
   const jari = (ukuran - tebal) / 2
   const keliling = 2 * Math.PI * jari
   const sisaAwal = Math.max(1, Math.ceil((30000 - (Date.now() % 30000)) / 1000))
@@ -70,7 +78,6 @@ export function LingkarHitung({ ukuran = 40 }: { ukuran?: number }) {
         />
         <circle
           ref={lingkaran}
-          data-tebal={tebal}
           cx={ukuran / 2}
           cy={ukuran / 2}
           r={jari}
@@ -83,9 +90,11 @@ export function LingkarHitung({ ukuran = 40 }: { ukuran?: number }) {
           transform={`rotate(-90 ${ukuran / 2} ${ukuran / 2})`}
         />
       </svg>
-      <span ref={angka} className="lingkar-angka">
-        {sisaAwal}
-      </span>
+      {angka && (
+        <span ref={teks} className="lingkar-angka">
+          {sisaAwal}
+        </span>
+      )}
     </span>
   )
 }

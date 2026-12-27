@@ -2498,6 +2498,12 @@ select.input {
   gap: var(--jarak-2);
 }
 
+/* cincin di panel detail memakai warna teks aksen, sama dengan kode di
+   sebelahnya, supaya saat memerah keduanya senada (Kaka, 28 Des 2026) */
+.totp-baris .lingkar-hitung {
+  color: var(--aksen-teks);
+}
+
 .totp-lingkaran {
   width: 15px;
   height: 15px;
@@ -2786,6 +2792,10 @@ select.input {
   left: 0;
   z-index: 40;
   min-width: 300px;
+  /* daftar kategori membuat menunya panjang: batasi dan biarkan bergulir */
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 5px;
   border-radius: var(--sudut-panel);
   background: var(--surface);
@@ -2795,6 +2805,23 @@ select.input {
   gap: 1px;
   animation: pop 140ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
   transform-origin: top left;
+}
+
+/* garis pemisah antara filter bawaan dan daftar kategori */
+.saring-garis {
+  height: 1px;
+  margin: 4px 6px;
+  border: 0;
+  background: var(--garis);
+}
+
+.saring-kat-ikon {
+  display: inline-flex;
+  flex: none;
+}
+
+:root[data-tema='gelap'] .saring-kat-ikon {
+  filter: brightness(1.28);
 }
 
 .saring-menu button {

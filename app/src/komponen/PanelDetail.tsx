@@ -18,6 +18,7 @@ import { medanUmum } from '../data/jenis'
 import { Ikon, IKON } from './Ikon'
 import { MenuTambah } from './MenuTambah'
 import { KartuPasskey } from './KartuPasskey'
+import { LingkarHitung } from './LingkarHitung'
 
 type Props = {
   item: Item | null
@@ -76,12 +77,20 @@ const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
       setKritis(false)
       return
     }
-    if (sisa <= 5) {
+    /*
+     * Ambang dihitung dari jam dinding, bukan dari `sisa` yang berupa
+     * bilangan bulat. Dengan `(sisa - 5) * 1000` teks bisa memerah sampai
+     * satu detik lebih lambat daripada cincin di sebelahnya, karena `sisa`
+     * dibulatkan ke atas (5.001 terbaca "6"). Selisih itu terlihat sebagai
+     * cincin merah tapi angka masih biru (Kaka, 28 Des 2026).
+     */
+    const sisaMs = 30000 - (Date.now() % 30000)
+    if (sisaMs <= 5000) {
       setKritis(true)
       return
     }
     setKritis(false)
-    const t = window.setTimeout(() => setKritis(true), (sisa - 5) * 1000)
+    const t = window.setTimeout(() => setKritis(true), sisaMs - 5000)
     return () => window.clearTimeout(t)
   }, [kode, sisa])
 
@@ -109,18 +118,15 @@ const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
           >
             {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
           </span>
-          <svg className="totp-lingkaran" viewBox="0 0 36 36" aria-hidden="true">
-            <circle className="jejak" cx="18" cy="18" r="15" />
-            <circle
-              className="isi"
-              cx="18"
-              cy="18"
-              r="15"
-              transform="rotate(-90 18 18)"
-              strokeDasharray={2 * Math.PI * 15}
-              strokeDashoffset={2 * Math.PI * 15 * (1 - Math.max(0, Math.min(30, sisa)) / 30)}
-            />
-          </svg>
+          {/* Cincin hitung mundur: mengalir per bingkai & menebal (Kaka, 28
+              Des 2026). Dulu SVG di sini digambar ulang tiap detik, jadi
+              terlihat seperti jarum jam yang melompat. Sekarang pakai
+              LingkarHitung yang menggerakkan strokeDasharray lewat
+              requestAnimationFrame. */}
+          {/* pembungkus supaya cincinnya bisa disembunyikan di ekstensi */}
+          <span className="totp-cincin">
+            <LingkarHitung ukuran={22} tebal={3.4} angka={false} />
+          </span>
           <span className="totp-sisa">{sisa}s</span>
           <span className="aksi-field">
             <button

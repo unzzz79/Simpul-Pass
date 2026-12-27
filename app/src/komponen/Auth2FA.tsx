@@ -18,7 +18,9 @@ import { Tile } from './Tile'
 function BarisAuth({ item }: { item: Item }) {
   const { kode, sisa, galat } = useTotp(item.totp)
   const teks = kode ? kode.replace(/^(\d{3})(\d{3})$/, '$1 $2') : '••• •••'
-  const merah = !!kode && sisa <= 10
+  /* 5 detik terakhir memerah, dihitung dari jam dinding supaya sama persis
+     dengan cincin di header yang bergerak per bingkai (Kaka, 28 Des 2026). */
+  const merah = !!kode && 30000 - (Date.now() % 30000) <= 5000
 
   return (
     <button

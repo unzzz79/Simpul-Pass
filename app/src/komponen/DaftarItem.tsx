@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { cariKategori } from '../data/kategori'
+import { cariKategori, KATEGORI_BARU } from '../data/kategori'
 import type { Item } from '../hook/useVault'
 import { namaKategori, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
@@ -135,6 +135,30 @@ export function DaftarItem(props: Props) {
                   {saring === p.nilai && <Ikon ikon={IKON.centang} size={14} />}
                 </button>
               ))}
+              {/* Kategori setelah pemisah, sama seperti filter di Android
+                  (Kaka, 28 Des 2026). */}
+              <hr className="saring-garis" />
+              {KATEGORI_BARU.map((k) => {
+                const nilai = `kat:${k.id}` as const
+                return (
+                  <button
+                    key={k.id}
+                    className={saring === nilai ? 'dipilih' : ''}
+                    onClick={() => {
+                      props.onSaring(saring === nilai ? null : nilai)
+                      setBukaSaring(false)
+                    }}
+                  >
+                    <span className="saring-kat-ikon" style={{ color: k.warna }}>
+                      <k.ikon size={15} strokeWidth={1.9} />
+                    </span>
+                    <span>
+                      <strong>{namaKategori(k.id, k.nama)}</strong>
+                    </span>
+                    {saring === nilai && <Ikon ikon={IKON.centang} size={14} />}
+                  </button>
+                )
+              })}
             </div>
           )}
         </div>

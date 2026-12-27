@@ -117,6 +117,7 @@ body {
  * hanya muncul kalau panel detail menampilkan TOTP. Kodenya tetap ada dan tetap
  * bisa disalin; yang hilang hanya detak visualnya.
  */
+.ekst-akar .totp-cincin,
 .ekst-akar .totp-lingkaran,
 .ekst-akar .totp-sisa {
   display: none;
