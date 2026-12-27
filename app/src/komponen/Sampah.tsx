@@ -63,7 +63,6 @@ export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan, onKembal
         <div className="kartu auth-kosong">
           <Ikon ikon={IKON.sampah} size={26} />
           <p>{t('sampah.kosong')}</p>
-          <p className="label">{t('sampah.kosong.ket')}</p>
         </div>
       ) : (
         <div className="kartu kartu-daftar">
