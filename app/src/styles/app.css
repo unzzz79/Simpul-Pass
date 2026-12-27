@@ -2504,13 +2504,6 @@ select.input {
   color: var(--aksen-teks);
 }
 
-/* angka di tengah cincin kecil (18px): 9.5px supaya dua digit tetap terbaca,
-   tanpa menabrak dinding cincin */
-.totp-cincin .lingkar-angka {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-}
 
 .totp-lingkaran {
   width: 15px;

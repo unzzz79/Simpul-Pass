@@ -119,13 +119,14 @@ const BarisTotp = memo(function BarisTotp({ seed }: { seed: string }) {
             {kode ? `${kode.slice(0, 3)} ${kode.slice(3)}` : '••• •••'}
           </span>
           {/* Cincin hitung mundur: garisnya ditebalkan, ukurannya tetap kecil,
-              dan angkanya pindah ke dalam lingkaran (Kaka, 28 Des 2026).
+              dan angkanya kembali di luar lingkaran (Kaka, 28 Des 2026).
               Dulu SVG di sini digambar ulang tiap detik, jadi terlihat seperti
               jarum jam yang melompat; sekarang LingkarHitung menggerakkan
               strokeDasharray per bingkai. */}
           <span className="totp-cincin">
-            <LingkarHitung ukuran={20} tebal={3} />
+            <LingkarHitung ukuran={20} tebal={3} angka={false} />
           </span>
+          <span className="totp-sisa">{sisa}s</span>
           <span className="aksi-field">
             <button
               className="btn-ikon"
