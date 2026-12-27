@@ -1908,12 +1908,13 @@ select.input {
 
 /*
  * Blok kepala kartu (Frasa pemulihan, Hapus brankas): judul menu lalu
- * penjelasan. Jarak bawahnya perlu eksplisit karena `.set-baris` berikutnya
- * punya `border-top` sebagai garis pembatas — tanpa padding bawah, garis itu
- * menempel di baris terakhir teks (Kaka, 27 Des 2026).
+ * penjelasan. Jarak bawahnya 14px — sama dengan padding `.set-baris` di kartu
+ * lain, jadi jarak ke garis pembatas terukur ±15px seperti baris biasa
+ * (Kaka, 27 Des 2026). Angka 12px yang sempat dipakai bikin kartu Frasa
+ * terlihat lebih rapat daripada kartu Keamanan/Tampilan.
  */
 .set-kepala {
-  padding-bottom: 12px;
+  padding-bottom: 14px;
 }
 
 /* pil node otomatis: garis tepi tipis penuh, beda dari "Add tag" yang putus-putus */
@@ -9995,6 +9996,9 @@ html {
     /* padding 12 = sama dengan .set-baris, supaya jarak judul kartu ke
        'judul menu' seragam dengan kartu Tampilan/Impor (14 + 12 = 26px) */
     padding-top: 12px;
+    /* di ponsel baris memakai padding 12px, jadi jarak ke garis pembatas
+       juga 12px — bukan 14px punya desktop (Kaka, 27 Des 2026) */
+    padding-bottom: 12px;
     margin: 0 0 2px;
   }
   .set-kepala .label {
