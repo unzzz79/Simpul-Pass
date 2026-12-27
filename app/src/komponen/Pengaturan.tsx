@@ -83,7 +83,7 @@ function SegmenPilih({
   }, [nilai])
 
   return (
-    <div className="segmen" ref={wadah}>
+    <div className="segmen segmen-geser" ref={wadah}>
       <span
         className="segmen-glid"
         style={{ transform: `translateX(${glid.kiri}px)`, width: glid.lebar }}
