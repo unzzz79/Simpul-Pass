@@ -508,8 +508,10 @@ fn layani(app: &tauri::AppHandle, kondisi: &Kondisi, p: &Permintaan) -> Jawaban 
          */
         "fokus" => {
             if let Some(jendela) = app.get_webview_window("main") {
-                let _ = jendela.unminimize();
                 let _ = jendela.show();
+                /* `unminimize` hanya ada di desktop; di Android cukup show + fokus. */
+                #[cfg(desktop)]
+                let _ = jendela.unminimize();
                 let _ = jendela.set_focus();
             }
             if p.baru {
