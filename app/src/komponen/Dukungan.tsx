@@ -4,6 +4,7 @@ import { t } from '../lib/bahasa'
 import { salin } from '../lib/klip'
 import { bukaTautan } from '../jembatan'
 import { DUKUNGAN } from '../lib/dukungan'
+import logoWarna from '../assets/logo-warna.svg'
 import { Ikon, IKON } from './Ikon'
 
 type Props = {
@@ -59,36 +60,67 @@ export function Dukungan({ onTutup }: Props) {
           </span>
           <div>
             <h3>{t('dukung.judul')}</h3>
-            <p className="label" style={{ margin: '2px 0 0' }}>
-              {t('dukung.pesan')}
-            </p>
           </div>
+        </div>
+
+        {/* Banner ajakan, sama bentuknya dengan versi ponsel (Kaka, 27 Des 2026) */}
+        <div className="dukung-ajak">
+          <span className="dukung-motif" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className="dukung-ajak-teks">
+            <p className="dukung-ajak-atas">{t('dukung.ajak.atas')}</p>
+            <p className="dukung-ajak-judul">{t('dukung.ajak.judul')}</p>
+            <p className="dukung-ajak-ket">{t('dukung.ajak.ket')}</p>
+          </div>
+          <span className="dukung-ajak-logo">
+            <img src={logoWarna} alt="" />
+          </span>
         </div>
 
         <div className="dukungan-baris">
           {DUKUNGAN.map((d) => (
-            <div className="dukungan-kotak" key={d.nama}>
-              <img src={d.qr} alt={t('dukung.qr.alt', { nama: d.nama })} />
-              <div className="dukungan-nama">{d.nama}</div>
-              <div className="dukungan-tautan" title={d.tautan}>
-                {d.tautan}
+            <div className="dukungan-kolom" key={d.nama}>
+              {/*
+                Kotak abu memuat QR, nama, dan tautan sekaligus (Kaka, 27 Des
+                2026). Logo platform digambar besar dan terpotong di sudut
+                sebagai watermark; ikon kecil di tengah QR supaya penanda
+                platformnya langsung terbaca tanpa melihat teks di bawahnya.
+              */}
+              <div className="dukungan-qr">
+                <img className="dukungan-logo-besar" src={d.logo} alt="" aria-hidden="true" />
+                <div className="dukungan-pelat">
+                  <img
+                    className="dukungan-qr-gambar"
+                    src={d.qr}
+                    alt={t('dukung.qr.alt', { nama: d.nama })}
+                  />
+                  <span className="dukungan-qr-ikon" aria-hidden="true">
+                    <img src={d.logo} alt="" />
+                  </span>
+                </div>
+                <div className="dukungan-nama">{d.nama}</div>
+                <div className="dukungan-tautan" title={d.tautan}>
+                  {d.tautan.replace(/^https?:\/\//, '')}
+                </div>
               </div>
               <div className="dukungan-aksi">
                 <button
-                  className="btn btn-sekunder btn-kecil"
-                  type="button"
-                  title={t('dukung.buka')}
-                  onClick={() => void bukaTautan(d.tautan)}
-                >
-                  <Ikon ikon={IKON.bagikan} size={13} />
-                </button>
-                <button
-                  className="btn btn-sekunder btn-kecil"
+                  className="btn btn-sekunder dukungan-tombol"
                   type="button"
                   onClick={() => void salinTautan(d.nama, d.tautan)}
                 >
-                  <Ikon ikon={IKON.salin} size={13} />
-                  {tersalin === d.nama ? t('dukung.tersalin') : t('umum.salin')}
+                  <Ikon ikon={IKON.salin} size={14} />
+                  {tersalin === d.nama ? t('dukung.tersalin') : t('dukung.salin')}
+                </button>
+                <button
+                  className="btn btn-utama dukungan-tombol"
+                  type="button"
+                  onClick={() => void bukaTautan(d.tautan)}
+                >
+                  <Ikon ikon={IKON.dukung} size={14} /> {t('dukung.donasi')}
                 </button>
               </div>
             </div>
