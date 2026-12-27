@@ -149,7 +149,7 @@ export function DaftarItem(props: Props) {
                       setBukaSaring(false)
                     }}
                   >
-                    <span className="saring-kat-ikon" style={{ color: k.warna }}>
+                    <span className="saring-kat-ikon">
                       <k.ikon size={15} strokeWidth={1.9} />
                     </span>
                     <span>
