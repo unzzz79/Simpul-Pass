@@ -29,6 +29,7 @@ import { MasukanTeks } from './komponen/MasukanTeks'
 import { PilihAkun } from './komponen/PilihAkun'
 import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
+import { Dukungan } from './komponen/Dukungan'
 import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
 import { BilahJendela } from './komponen/BilahJendela'
@@ -84,6 +85,8 @@ export default function App() {
   )
   const { bahasa, ganti: gantiBahasa } = useBahasa()
   const [layar, setLayar] = useState<Layar>('brankas')
+  /* Kartu dukungan dibuka dari menu mengambang, bukan sebagai halaman. */
+  const [dukunganBuka, setDukunganBuka] = useState(false)
   /* Sampah dibuka dari menu Monitor: back kembali ke Monitor, bukan Brankas */
   const [sampahDariMonitor, setSampahDariMonitor] = useState(false)
   /* Animasi Monitor jalan tiap tab Monitor dibuka, tetapi TIDAK saat kembali
@@ -1408,7 +1411,7 @@ export default function App() {
                 <span className="ikon-kat"><Ikon ikon={IKON.sampah} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.sampah')}</span></span>
               </button>
-              <button className={'nav-item' + (layar === 'dukungan' ? ' aktif' : '')} onClick={() => { setSampahDariMonitor(false); setLayar('dukungan') }}>
+              <button className={'nav-item' + (dukunganBuka ? ' aktif' : '')} onClick={() => setDukunganBuka(true)}>
                 <span className="ikon-kat"><Ikon ikon={IKON.dukung} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.dukung')}</span></span>
               </button>
@@ -1750,6 +1753,7 @@ export default function App() {
         />
       )}
 
+      {dukunganBuka && <Dukungan onTutup={() => setDukunganBuka(false)} />}
       <Kabar />
 
       {pilihAkun && (
