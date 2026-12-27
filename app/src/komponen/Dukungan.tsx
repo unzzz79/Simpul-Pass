@@ -54,15 +54,8 @@ export function Dukungan({ onTutup }: Props) {
         aria-modal="true"
         aria-label={t('dukung.judul')}
       >
-        <div className="kk-kepala">
-          <span className="kk-lambang dukungan-lambang">
-            <Ikon ikon={IKON.dukung} size={18} />
-          </span>
-          <div>
-            <h3>{t('dukung.judul')}</h3>
-          </div>
-        </div>
-
+        {/* Kepala dan tombol "Tutup" dibuang (Kaka, 28 Des 2026): kartu
+            ditutup lewat klik latar atau Esc, sama seperti kartu lain. */}
         {/* Banner ajakan, sama bentuknya dengan versi ponsel (Kaka, 27 Des 2026) */}
         <div className="dukung-ajak">
           <span className="dukung-motif" aria-hidden="true">
@@ -125,12 +118,6 @@ export function Dukungan({ onTutup }: Props) {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="kb-kaki">
-          <button className="btn btn-utama" type="button" onClick={tutup}>
-            {t('umum.tutup')}
-          </button>
         </div>
       </div>
     </div>,

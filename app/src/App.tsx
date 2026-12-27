@@ -1408,6 +1408,10 @@ export default function App() {
                 <span className="ikon-kat"><Ikon ikon={IKON.sampah} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.sampah')}</span></span>
               </button>
+              <button className={'nav-item' + (layar === 'dukungan' ? ' aktif' : '')} onClick={() => { setSampahDariMonitor(false); setLayar('dukungan') }}>
+                <span className="ikon-kat"><Ikon ikon={IKON.dukung} size={15} /></span>
+                <span className="nav-teks"><span className="nav-nama">{t('nav.dukung')}</span></span>
+              </button>
               <button className="nav-item" onClick={() => void vault.kunci()}>
                 <span className="ikon-kat"><Ikon ikon={IKON.kunci} size={15} /></span>
                 <span className="nav-teks"><span className="nav-nama">{t('nav.kunci')}</span></span>
