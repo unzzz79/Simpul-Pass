@@ -840,12 +840,12 @@ const TEKS: Record<string, Empat> = {
   'pulih.memulihkan': ['Memulihkan…', 'Restoring…', '復元中…', '恢复中…'],
 
   /* ---------- impor ---------- */
-  'impor.judul': ['Impor dari peramban', 'Import from a browser', 'ブラウザから読み込み', '从浏览器导入'],
+  'impor.judul': ['Impor berkas', 'Import a file', 'ファイルを読み込む', '导入文件'],
   'impor.ket': [
-    'Masukkan sandi dari Chrome, Edge, Brave, atau Firefox lewat berkas CSV.',
-    'Bring in passwords from Chrome, Edge, Brave or Firefox with a CSV file.',
-    'Chrome・Edge・Brave・Firefox のパスワードを CSV から取り込みます。',
-    '通过 CSV 文件导入 Chrome、Edge、Brave 或 Firefox 的密码。',
+    'Pilih berkas brankas format CSV. Masukkan sandi dari browser atau layanan penyedia penyimpanan sandi platform lain yang mendukung format .csv',
+    'Choose a vault file in CSV format. Bring in passwords from a browser or another password manager that supports the .csv format.',
+    'CSV 形式の保管庫ファイルを選びます。ブラウザや、.csv 形式に対応した他のパスワード管理サービスからパスワードを取り込めます。',
+    '选择 CSV 格式的保险库文件。可导入浏览器或支持 .csv 格式的其他密码管理服务中的密码。',
   ],
   'impor.pilih': ['Pilih berkas CSV', 'Choose a CSV file', 'CSV ファイルを選ぶ', '选择 CSV 文件'],
   'impor.belum': ['Belum ada berkas dipilih', 'No file chosen yet', 'まだファイルが選ばれていません', '尚未选择文件'],
