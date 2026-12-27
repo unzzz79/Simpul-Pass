@@ -4140,24 +4140,6 @@ svg.lucide {
   background: color-mix(in srgb, var(--bahaya) 10%, transparent);
 }
 
-.sampah-kosong {
-  display: flex;
-  align-items: center;
-  gap: var(--jarak-3);
-  padding: 26px 22px;
-}
-
-.sampah-kosong-lambang {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--sudut-panel);
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: var(--surface-2);
-  color: var(--teks-3);
-}
-
 /* angka kecil di samping judul halaman, dibungkus pil supaya tidak menempel */
 .halaman-jumlah {
   display: inline-block;
@@ -10764,6 +10746,14 @@ html {
 .auth-kosong p {
   margin: 0;
   font-size: 14px;
+}
+
+/* keterangan kedua (mis. "Item yang dibuang akan tampil di sini…") lebih
+   kecil dari baris utamanya, sama seperti di kartu lain */
+.auth-kosong p.label {
+  font-size: var(--huruf-kecil);
+  line-height: 1.45;
+  max-width: 34ch;
 }
 
 /* halaman Dikecualikan dari Monitor: tanpa garis pembatas antar baris

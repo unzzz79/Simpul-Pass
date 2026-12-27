@@ -55,14 +55,15 @@ export function Sampah({ isi, onPulihkan, onHapusPermanen, onKosongkan, onKembal
       </div>
 
       {isi.length === 0 ? (
-        <div className="kartu sampah-kosong">
-          <span className="sampah-kosong-lambang">
-            <Ikon ikon={IKON.sampah} size={22} />
-          </span>
-          <div>
-            <div className="set-label">{t('sampah.kosong')}</div>
-            <div className="label">{t('sampah.kosong.ket')}</div>
-          </div>
+        /*
+         * Keadaan kosong disamakan dengan 2FA Authenticator (Kaka, 27 Des
+         * 2026): ikon di atas, teks di tengah, satu kolom. Dulu berbentuk
+         * baris mendatar dengan kotak lambang di kiri.
+         */
+        <div className="kartu auth-kosong">
+          <Ikon ikon={IKON.sampah} size={26} />
+          <p>{t('sampah.kosong')}</p>
+          <p className="label">{t('sampah.kosong.ket')}</p>
         </div>
       ) : (
         <div className="kartu kartu-daftar">
