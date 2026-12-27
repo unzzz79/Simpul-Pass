@@ -434,6 +434,12 @@ export function Pengaturan({
       </div>
       )}
 
+      {/*
+        Kartu Data hanya untuk aplikasi. Di ekstensi Kaka hanya mau tiga kartu:
+        Keamanan, Tampilan, Tentang (27 Des 2026). Lokasi berkas brankas juga
+        tidak berguna di popup — berkasnya dipegang aplikasi, bukan browser.
+      */}
+      {!ringkas && (
       <div className="kartu">
         <h4>
           <Ikon ikon={IKON.dokumen} size={18} /> {t('setelan.data')}
@@ -557,6 +563,7 @@ export function Pengaturan({
         </form>
         )}
       </div>
+      )}
 
       {!ringkas && (
       <div className="kartu kartu-bahaya">
