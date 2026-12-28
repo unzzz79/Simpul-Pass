@@ -16,7 +16,7 @@ Categories, vaults, TOTP, pinned items, security monitor and backups — on Wind
 </table>
 
 <p>
-  <img alt="version 1.0.4" src="https://img.shields.io/badge/version-1.0.4-1f4fd8?style=flat-square">
+  <img alt="version 1.0.5" src="https://img.shields.io/badge/version-1.0.5-1f4fd8?style=flat-square">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20%C2%B7%20Android%20arm64-232326?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-232326?style=flat-square">
   <img alt="no account, no ads" src="https://img.shields.io/badge/privacy-no%20account%20%C2%B7%20no%20ads-2c8a5b?style=flat-square">
@@ -25,7 +25,7 @@ Categories, vaults, TOTP, pinned items, security monitor and backups — on Wind
 <p align="center">
   <a href="https://github.com/unzzz79/Simpul-Pass/releases"><img alt="GitHub Releases" src="docs/readme/btn-releases.png" height="52"></a>
   <a href="https://unzzz79.github.io/Simpul-Pass/"><img alt="Website" src="docs/readme/btn-website.png" height="52"></a>
-  <a href="https://github.com/unzzz79/Simpul-Pass/releases/download/v1.0.4/SIMPUL-Pass-1.0.4-arm64.apk"><img alt="Download for Android" src="docs/readme/btn-android.png" height="52"></a>
+  <a href="https://github.com/unzzz79/Simpul-Pass/releases/download/v1.0.5/SIMPUL-Pass-1.0.5-arm64.apk"><img alt="Download for Android" src="docs/readme/btn-android.png" height="52"></a>
 </p>
 
 | | | |
@@ -44,14 +44,14 @@ Categories, vaults, TOTP, pinned items, security monitor and backups — on Wind
 
 ### Install (Windows)
 
-Download `SIMPUL.Pass_1.0.4_x64-setup.exe` from
+Download `SIMPUL.Pass_1.0.5_x64-setup.exe` from
 [Releases](https://github.com/unzzz79/Simpul-Pass/releases), run it, and follow
 the steps. The installer works per user, so no administrator rights are needed.
 Windows 10/11 64-bit; WebView2 is installed automatically when missing.
 
 ### Install (Android)
 
-Download `SIMPUL-Pass-1.0.4-arm64.apk` from
+Download `SIMPUL-Pass-1.0.5-arm64.apk` from
 [Releases](https://github.com/unzzz79/Simpul-Pass/releases) and open it. Because
 the build is not from an app store, Android asks you to allow installs from this
 source the first time. Android 7.0 or newer, arm64.
@@ -69,7 +69,7 @@ Before choosing **More info → Run anyway**, check that the file is the one tha
 was published. Every release page lists its SHA-256. In PowerShell:
 
 ```powershell
-Get-FileHash "SIMPUL.Pass_1.0.4_x64-setup.exe" -Algorithm SHA256
+Get-FileHash "SIMPUL.Pass_1.0.5_x64-setup.exe" -Algorithm SHA256
 ```
 
 If the hash matches the release page, the file has not been altered. A
