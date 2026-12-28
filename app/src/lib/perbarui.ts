@@ -34,14 +34,12 @@ export function bisaPeriksa(): boolean {
  */
 export async function periksaPembaruan(): Promise<HasilPeriksa> {
   if (!bisaPeriksa()) return { versi: '', catatan: '' }
-  /* ponytail: jalan pintas untuk menguji rupa kartu tanpa menerbitkan rilis
-   * sungguhan — set `localStorage['simpul:uji-versi'] = '9.9.9'` lalu buka
-   * ulang. Hapus kalau suatu saat terasa berisiko. */
-  try {
+  /* Jalan pintas menguji rupa kartu tanpa menerbitkan rilis: hanya ada di
+   * build pengembangan (`import.meta.env.DEV`), dan dibuang Vite saat build
+   * rilis sehingga tidak bisa dipakai untuk memunculkan kartu palsu. */
+  if (import.meta.env.DEV) {
     const uji = localStorage.getItem('simpul:uji-versi')
     if (uji) return { versi: uji, catatan: 'Catatan uji.' }
-  } catch {
-    /* penyimpanan diblokir: lanjut ke pemeriksaan sungguhan */
   }
   try {
     const { check } = await import('@tauri-apps/plugin-updater')
