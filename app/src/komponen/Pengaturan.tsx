@@ -33,6 +33,10 @@ type Props = {
   onKembali: () => void
   /** tanggal frasa pemulihan terakhir (YYYY-MM-DD); kosong = belum pernah */
   frasaDibuat?: string
+  /** versi baru yang tersedia; kosong = tidak ada pembaruan */
+  versiBaru?: string
+  /** unduh + pasang pembaruan (desktop), atau buka halaman rilis (Android) */
+  onPerbarui?: () => void
   /**
    * Mode ringkas untuk jendela ekstensi (26 Des 2026).
    *
@@ -121,6 +125,8 @@ function opsiKlip() {
 /** Halaman Setelan: keamanan, tampilan, data, dan tentang. */
 export function Pengaturan({
   frasaDibuat,
+  versiBaru,
+  onPerbarui,
   ringkas = false,
   pengaturan,
   ubah,
@@ -612,8 +618,23 @@ export function Pengaturan({
         </h4>
         <div className="baris-meta">
           <span className="label-meta">{t('setelan.versi')}</span>
-          <span className="nilai-meta ada">{__APP_VERSI__}</span>
+          <span className="nilai-meta ada">
+            {__APP_VERSI__}
+            {versiBaru && onPerbarui && (
+              <button className="btn btn-utama btn-perbarui" onClick={onPerbarui}>
+                {t('setelan.perbarui.tombol')}
+              </button>
+            )}
+          </span>
         </div>
+        {versiBaru && (
+          <div className="baris-meta baris-pembaruan">
+            <span className="label-meta" />
+            <span className="nilai-meta ada ket-pembaruan">
+              {t('setelan.perbarui.tersedia', { v: versiBaru })}
+            </span>
+          </div>
+        )}
         <div className="baris-meta">
           <span className="label-meta">{t('setelan.build')}</span>
           <span className="nilai-meta ada">{__BUILD_COMMIT__}</span>

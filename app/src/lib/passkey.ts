@@ -59,11 +59,14 @@ export function cocokDenganLogin(item: Item, rpId: string, akun: string): boolea
 /**
  * Cari item Login yang pantas menerima passkey baru.
  *
- * Urutan: (1) domain + akun sama, (2) kalau di domain itu cuma ada satu item
- * Login, pakai itu — situs sering mengirim `user.name` berupa username pendek
- * ("aca") sedangkan item menyimpan email lengkap, jadi mencocokkan akun saja
- * terlalu kaku dan bikin baris ganda. Kalau di domain itu ada beberapa akun
- * dan tidak satu pun cocok, kembalikan null (biar pemanggil bikin baru).
+ * Urutan: (1) domain + akun sama, (2) domain sama dan situs tidak menyebut
+ * akun sama sekali (`akun` kosong) — barulah item tunggal di domain itu
+ * dipakai. Kalau situs MENYEBUT akun tetapi tidak ada yang cocok, kembalikan
+ * null supaya pemanggil membuat baris login baru.
+ *
+ * Aturan kedua dulu tidak memeriksa akun, dan akibatnya passkey akun
+ * cacabluehope menempel ke baris uzumakirizky saat domain itu hanya punya
+ * satu item (Kaka, 28 Des 2026).
  */
 export function cariLoginPasangan(
   items: Item[],
@@ -73,6 +76,7 @@ export function cariLoginPasangan(
   const kena = items.filter((i) => cocokDenganLogin(i, rpId, akun))
   if (kena.length) return kena[0]
 
+  if ((akun || '').trim()) return null
   const rp = (rpId || '').trim().toLowerCase()
   if (!rp) return null
   const sedomain = items.filter(
@@ -113,14 +117,26 @@ export function cariPasskey(
     const kena = semua.find((x) => allowIds.includes(x.pk.id))
     if (kena) return kena
   }
+  /* Situs menyebut kredensial tertentu tetapi tidak ada yang cocok: berhenti.
+   * Dulu di sini ada cadangan "passkey apa pun yang domainnya sama", dan
+   * itulah yang membuat login sebagai cacabluehope bisa memakai passkey
+   * uzumakirizky (Kaka, 28 Des 2026). */
+  if (credId || (allowIds && allowIds.length)) return null
+  return null
+}
+
+/**
+ * Kandidat passkey untuk satu domain, dipakai pemilih akun ketika situs tidak
+ * menyebut kredensial apa pun (Google kadang mengirim daftar kosong).
+ */
+export function kandidatPasskey(
+  items: Item[],
+  rpId: string,
+): { item: Item; pk: Passkey }[] {
   const rp = (rpId || '').trim().toLowerCase()
-  if (!rp) return null
-  return (
-    semua.find(
-      (x) =>
-        x.pk.rp_id.toLowerCase() === rp ||
-        x.pk.rp_id.toLowerCase().endsWith('.' + rp) ||
-        rp.endsWith('.' + x.pk.rp_id.toLowerCase()),
-    ) ?? null
-  )
+  if (!rp) return []
+  return semuaPasskey(items).filter((x) => {
+    const milik = x.pk.rp_id.toLowerCase()
+    return milik === rp || milik.endsWith('.' + rp) || rp.endsWith('.' + milik)
+  })
 }
