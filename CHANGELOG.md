@@ -5,6 +5,38 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] — 2026-12-28
+
+### Added
+
+- **Pembaruan aplikasi.** Kartu "Pembaruan tersedia" muncul di pojok kanan
+  bawah setiap kali brankas dibuka dan ada versi lebih baru. Tombol Abaikan
+  menutupnya untuk sesi itu saja; centang "Jangan tampilkan lagi sampai
+  pembaruan berikutnya" menyimpan versi yang diabaikan sehingga versi
+  berikutnya tetap muncul. Baris Versi di Setelan > Tentang jadi rumah
+  utamanya, lengkap dengan tombol Perbarui dan keterangan versi yang tersedia.
+  Pemeriksaan memakai plugin updater Tauri: `latest.json` dibaca dari GitHub
+  Releases, unduhan diverifikasi tanda tangan minisign.
+- Halaman rilis untuk Android: tombol Perbarui membuka halaman unduhan karena
+  APK dipasang manual.
+
+### Fixed
+
+- **Passkey akun tertukar.** Login sebagai akun B bisa memakai passkey akun A
+  bila keduanya berada di domain yang sama. Dua cadangan yang mengabaikan akun
+  dicabut: `cariPasskey` tidak lagi jatuh ke "passkey apa pun yang domainnya
+  cocok" ketika situs menyebut kredensial tertentu (atau daftar kosong yang
+  tetap berarti permintaan spesifik), dan `cariLoginPasangan` tidak lagi
+  menempelkan passkey baru ke item tunggal di domain itu ketika situs menyebut
+  akun yang tidak cocok. Kasus daftar benar-benar kosong kini jatuh ke tebakan
+  domain hanya bila kandidatnya tepat satu; lebih dari satu berarti ambigu dan
+  permintaan ditolak dengan pesan jelas alih-alih menebak.
+
+### Changed
+
+- Tombol "Tampilan node" dicabut dari kepala jendela desktop; kanvas tetap ada
+  di kode tetapi tidak punya jalan masuk dari antarmuka. 
+
 ## [1.0.3] — 2026-12-14
 
 ### Changed

@@ -6,6 +6,7 @@ import { PratinjauLampiran } from './komponen/PratinjauLampiran'
 import '@fontsource-variable/inter/wght.css'
 import './styles/tokens.css'
 import './styles/app.css'
+import './styles/kartu-up.css'
 import './styles/pratinjau.css'
 
 /*

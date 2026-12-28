@@ -9,6 +9,8 @@ node_modules
 dist*.tsbuildinfo
 src-tauri/gen
 app/dist
+# berkas rilis pembaruan: diunggah ke GitHub Releases, bukan repo
+latest.json
 
 # --- rahasia: jangan pernah ikut commit ---
 .env
@@ -31,3 +33,4 @@ client_secret*.json
 
 # arsip native lama: tidak masuk repo, simpan di disk saja
 archive/
+tsbuildinfo

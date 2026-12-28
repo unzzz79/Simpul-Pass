@@ -14,8 +14,9 @@ import * as jb from './jembatan'
 import { jumlahItem, t } from './lib/bahasa'
 import { kabar } from './lib/kabar'
 import { hariSejak } from './lib/format'
-import { bacaPasskey, cariLoginPasangan, cariPasskey, punyaPasskey, semuaPasskey } from './lib/passkey'
+import { bacaPasskey, cariLoginPasangan, cariPasskey, kandidatPasskey, punyaPasskey, semuaPasskey } from './lib/passkey'
 import { ikonBrankas } from './lib/brankas-ikon'
+import { bukaHalamanRilis, diAndroid, disembunyikan, periksaPembaruan } from './lib/perbarui'
 import { DaftarItem, type Saring } from './komponen/DaftarItem'
 import { KartuItem } from './komponen/KartuItem'
 import { bacaLampiran, pindahkanLampiran } from './komponen/Lampiran'
@@ -30,6 +31,7 @@ import { PilihAkun } from './komponen/PilihAkun'
 import { MenuKecil } from './komponen/MenuKecil'
 import { ModalBrankas } from './komponen/ModalBrankas'
 import { Dukungan } from './komponen/Dukungan'
+import { KartuPembaruan } from './komponen/KartuPembaruan'
 import { Sampah } from './komponen/Sampah'
 import { Kepala } from './komponen/Kepala'
 import { BilahJendela } from './komponen/BilahJendela'
@@ -87,6 +89,13 @@ export default function App() {
   const [layar, setLayar] = useState<Layar>('brankas')
   /* Kartu dukungan dibuka dari menu mengambang, bukan sebagai halaman. */
   const [dukunganBuka, setDukunganBuka] = useState(false)
+  /* Pembaruan: versi baru yang tersedia, kosong bila tidak ada.
+   * `pembaruan` = data versi (dipakai baris Setelan), `kartuUp` = apakah
+   * kartu pojok kanan bawah sedang tampil. Dua state terpisah supaya
+   * "Abaikan" hanya menyembunyikan kartu, bukan membuang info versinya. */
+  const [pembaruan, setPembaruan] = useState<{ versi: string; catatan: string } | null>(null)
+  const [kartuUp, setKartuUp] = useState(false)
+  const cekPembaruan = useRef(0)
   /* Sampah dibuka dari menu Monitor: back kembali ke Monitor, bukan Brankas */
   const [sampahDariMonitor, setSampahDariMonitor] = useState(false)
   /* Animasi Monitor jalan tiap tab Monitor dibuka, tetapi TIDAK saat kembali
@@ -110,6 +119,24 @@ export default function App() {
   /* status tombol sidik jari mengikuti penyimpanan native, disegarkan tiap gerbang berubah */
   useEffect(() => {
     setSidikNyala(sidikSiap())
+  }, [vault.gerbang])
+
+  /*
+   * Periksa pembaruan tiap kali brankas berhasil dibuka (28 Des 2026).
+   * Satu pemeriksaan per sesi buka-kunci: `cekPembaruan` dihitung supaya
+   * render ulang tidak memicu permintaan jaringan berulang. Kegagalan
+   * diabaikan — aplikasi ini tetap harus bisa dipakai tanpa internet.
+   */
+  useEffect(() => {
+    if (vault.gerbang !== null) return
+    const nomor = ++cekPembaruan.current
+    void (async () => {
+      const hasil = await periksaPembaruan()
+      if (nomor !== cekPembaruan.current) return
+      if (!hasil.versi) return
+      setPembaruan(hasil)
+      if (!disembunyikan(hasil.versi)) setKartuUp(true)
+    })()
   }, [vault.gerbang])
   /* fade singkat setiap ganti halaman; kelas dilepas setelah animasi selesai */
   useEffect(() => {
@@ -789,10 +816,24 @@ export default function App() {
           kabar(t('passkey.kabar.buat', { s: rp.id }), 'aman')
         } else {
           const rpId = q.rpId ?? ''
-          const ketemu = cariPasskey(vault.items, rpId, p.credId, p.allowIds ?? [])
+          const allowIds = p.allowIds ?? []
+          let ketemu = cariPasskey(vault.items, rpId, p.credId, allowIds)
+          /* Situs tidak menyebut kredensial apa pun (Google kadang mengirim
+           * daftar kosong). Baru di kasus itu tebakan domain boleh dipakai,
+           * dan hanya kalau kandidatnya tepat satu — lebih dari satu berarti
+           * ambigu, dan menebak adalah cara bug akun tertukar terjadi. */
+          if (!ketemu && !p.credId && !allowIds.length) {
+            const kandidat = kandidatPasskey(vault.items, rpId)
+            if (kandidat.length > 1) {
+              throw new Error(
+                'Ada beberapa passkey untuk domain ini. Pilih akun lewat panel SIMPUL.',
+              )
+            }
+            ketemu = kandidat[0] ?? null
+          }
           const item = ketemu?.item
           const pk = ketemu?.pk
-          if (!item || !pk) throw new Error('passkey tidak ditemukan')
+          if (!item || !pk) throw new Error('passkey untuk akun ini tidak ada di SIMPUL')
           const setuju = await tanyaKonfirmasi(
             t('passkey.judul.pakai'),
             t('passkey.pesan.pakai', {
@@ -1328,7 +1369,6 @@ export default function App() {
         cari={cari}
         onCari={setCari}
         onBuat={tombolBuat}
-        onNode={jb.DI_EKSTENSI ? undefined : () => ubah({ tampilan: 'node' })}
         kecil={
           <>
             <MenuKecil ikon={IKON.kotakEmpat} label={t('nav.brankas')} lebar={272} kelas="brankas">
@@ -1622,6 +1662,16 @@ export default function App() {
               onCadangkan={cadangkan}
               onHapus={hapusBrankas}
               onGantiSandi={gantiSandiUtama}
+              versiBaru={pembaruan?.versi}
+              onPerbarui={() => {
+                /* Android tidak punya plugin updater: APK dipasang manual. */
+                if (diAndroid()) {
+                  void bukaHalamanRilis()
+                  return
+                }
+                /* Desktop: kartu yang memegang tombol pasang dan progresnya. */
+                setKartuUp(true)
+              }}
               sidikTersedia={sidikTersedia()}
               sidikAktif={sidikNyala}
               onSidikUbah={async (aktif) => {
@@ -1754,6 +1804,13 @@ export default function App() {
       )}
 
       {dukunganBuka && <Dukungan onTutup={() => setDukunganBuka(false)} />}
+      {kartuUp && pembaruan && (
+        <KartuPembaruan
+          versi={pembaruan.versi}
+          catatan={pembaruan.catatan}
+          onTutup={() => setKartuUp(false)}
+        />
+      )}
       <Kabar />
 
       {pilihAkun && (

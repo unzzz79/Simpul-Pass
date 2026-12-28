@@ -75,7 +75,13 @@ pub fn run_dengan(baru: bool) {
     }
 
     MINTA_BARU.store(baru, std::sync::atomic::Ordering::SeqCst);
-    tauri::Builder::default()
+    let mut bangun = tauri::Builder::default();
+    /* Plugin updater hanya untuk desktop: di Android APK dipasang manual. */
+    #[cfg(desktop)]
+    {
+        bangun = bangun.plugin(tauri_plugin_updater::Builder::new().build());
+    }
+    bangun
         .setup(|app| {
             /*
              * Lokasi brankas ditentukan di sini, bukan lewat `Default`.

@@ -10,15 +10,12 @@ type Props = {
   /** tombol Buat. Kosong = tidak ditampilkan (ekstensi hanya membaca,
    *  26 Des 2026) */
   onBuat?: () => void
-  /** pindah ke tampilan node (kanvas). Kosong = tombolnya tidak ditampilkan
-   *  (jendela ekstensi, 26 Des 2026) */
-  onNode?: () => void
   /** dua tombol pengganti sidebar, hanya tampil di bawah 900px */
   kecil?: ReactNode
 }
 
 /** Header: merek, pencarian, tombol tampilan node, dan Buat. */
-export function Kepala({ cari, onCari, onBuat, onNode, kecil }: Props) {
+export function Kepala({ cari, onCari, onBuat, kecil }: Props) {
   /*
    * `deep` = seluruh kepala bisa dipakai menyeret jendela, kecuali elemen yang
    * memang bisa diklik (input, tombol). Tauri sendiri yang memeriksa itu,
@@ -46,11 +43,6 @@ export function Kepala({ cari, onCari, onBuat, onNode, kecil }: Props) {
       </div>
 
       <div className="aksi">
-        {onNode && (
-          <button className="btn btn-sekunder" onClick={onNode} title={t('kepala.node')}>
-            <Ikon ikon={IKON.simpul} size={14} /> {t('kepala.node')}
-          </button>
-        )}
         {onBuat && (
           <button className="btn btn-utama" onClick={onBuat}>
             <Ikon ikon={IKON.tambah} size={14} /> {t('umum.buat')}
