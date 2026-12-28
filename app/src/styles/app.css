@@ -9000,6 +9000,24 @@ textarea.galat-medan:focus {
   .isi.ganti > * {
     animation: halaman-masuk 340ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
+  /*
+   * Satu lapis fade saja saat berpindah tab (28 Des 2026, Kaka: "dari halaman
+   * donate ke monitor atau setting animasinya kasar").
+   *
+   * Sebelumnya tiga lapis fade bertumpuk pada elemen bersarang: `.kolom-penuh`
+   * (340ms), `.halaman` di dalamnya (`muncul` 200ms, plus translateY 4px), dan
+   * di halaman Dukung setiap anak `.pon-lembar-isi` juga (340ms). Opacity anak
+   * dikalikan opacity induk, jadi terangnya naik dua-tiga kali dengan laju
+   * berbeda dan kurvanya patah - itulah yang terasa kasar. Halaman daftar
+   * hanya kena satu lapis, makanya terasa halus.
+   *
+   * Karena `.ganti` hanya dipasang saat pindah halaman, mematikan lapis
+   * dalam di sini tidak menghilangkan animasi masuk lembar detail.
+   */
+  .isi.ganti .kolom-penuh > .halaman,
+  .isi.ganti .pon-lembar-isi > * {
+    animation: none;
+  }
   .pon-lembar-penuh,
   .pon-lembar-isi > * {
     animation: halaman-masuk 340ms cubic-bezier(0.4, 0, 0.2, 1) both;

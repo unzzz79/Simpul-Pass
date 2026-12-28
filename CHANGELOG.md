@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] — 2026-12-28
+
+### Fixed
+
+- **Animasi pindah tab di Android terasa kasar saat berpindah antara Dukung,
+  Monitor, dan Setelan.** Sebabnya fade bertumpuk tiga lapis pada elemen
+  bersarang: `.kolom-penuh` (340 ms), `.halaman` di dalamnya (`muncul` 200 ms
+  plus `translateY` 4px), dan di halaman Dukung setiap anak `.pon-lembar-isi`
+  ikut beranimasi 340 ms. Opacity anak dikalikan opacity induk, jadi terangnya
+  naik dua-tiga kali dengan laju berbeda dan kurvanya patah. Halaman daftar
+  hanya kena satu lapis, itulah sebabnya transisi dari daftar terasa halus.
+  Sekarang saat `.ganti` aktif hanya lapis terluar yang beranimasi; animasi
+  masuk lembar detail tidak terpengaruh karena `.ganti` hanya dipasang saat
+  pindah halaman.
+
 ## [1.0.4] — 2026-12-28
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name = "simpul"
-version = "1.0.4"
+version = "1.0.5"
 license = "MIT"
 description = "SIMPUL — password manager lokal"
 edition = "2021"
