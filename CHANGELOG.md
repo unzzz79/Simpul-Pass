@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.6] — 2026-12-28
+
+### Fixed
+
+- **Animasi tab ponsel tetap terasa patah setelah 1.0.5.** Dua sebab di sisi
+  JavaScript, bukan CSS: (1) kelas `.ganti` dipasang lewat `useEffect`, yang
+  berjalan SETELAH bingkai pertama dilukis, jadi halaman baru sempat tampil
+  penuh lalu melompat ke opacity 0 untuk memulai animasi; (2) kalau tab
+  ditekan lagi sebelum 340 ms habis, kelasnya masih terpasang dan menambahkannya
+  kembali tidak memulai animasi baru, sehingga halaman muncul tanpa fade.
+  Sekarang kelas dipasang di `useLayoutEffect` (sebelum bingkai pertama) dan
+  selalu dilepas lalu dipasang lagi dengan paksaan reflow.
+  Terukur: tiap perpindahan punya `halaman-masuk:running` dengan
+  `currentTime 0`, termasuk saat dua tab ditekan berurutan dalam 100 ms.
+
 ## [1.0.5] — 2026-12-28
 
 ### Fixed

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBahasa } from './hook/useBahasa'
 import { usePengaturan } from './hook/usePengaturan'
 import { useGulirLembut } from './hook/useGulirLembut'
@@ -138,12 +138,30 @@ export default function App() {
       if (!disembunyikan(hasil.versi)) setKartuUp(true)
     })()
   }, [vault.gerbang])
-  /* fade singkat setiap ganti halaman; kelas dilepas setelah animasi selesai */
-  useEffect(() => {
+  /*
+   * Fade singkat setiap ganti halaman; kelas dilepas setelah animasi selesai.
+   *
+   * Wajib `useLayoutEffect`, bukan `useEffect`: `useEffect` jalan SETELAH
+   * bingkai pertama dilukis, jadi halaman baru sempat tampil penuh lalu
+   * melompat ke opacity 0 untuk memulai animasi. Di ponsel lompatan satu-dua
+   * bingkai itu terbaca sebagai kedip (Kaka, 28 Des 2026: "malah rusak").
+   */
+  useLayoutEffect(() => {
     if (jb.DI_EKSTENSI) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const wadah = document.querySelector('.isi')
     if (!wadah) return
+    /*
+     * Lepas lalu pasang lagi supaya animasinya SELALU diulang.
+     *
+     * Kalau tab ditekan lagi sebelum 340 ms habis, kelas `.ganti` masih
+     * terpasang dan menambahkannya kembali tidak memulai animasi baru -
+     * halaman baru langsung muncul tanpa fade, terasa seperti patah. Membaca
+     * `offsetWidth` memaksa peramban menghitung ulang gaya sehingga kelas
+     * yang dipasang sesudahnya benar-benar memulai animasi dari awal.
+     */
+    wadah.classList.remove('ganti')
+    void (wadah as HTMLElement).offsetWidth
     wadah.classList.add('ganti')
     const t = window.setTimeout(() => wadah.classList.remove('ganti'), 340)
     return () => window.clearTimeout(t)
