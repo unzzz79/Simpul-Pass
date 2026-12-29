@@ -77,6 +77,38 @@ fn periksa_simpan_mengenali_tiga_keadaan() {
     assert_eq!(j["perbarui"], serde_json::json!(true));
 }
 
+/// AWS mengisi kolom nama pengguna dengan ID akun (573385377795-root-…) padahal
+/// brankas menyimpan emailnya. Dulu nama yang tak cocok membuat kartu
+/// menawarkan "baru" untuk akun yang sama; sekarang domain dengan tepat satu
+/// akun dipakai apa adanya.
+#[test]
+fn nama_pengguna_beda_tetapi_domain_tunggal_tetap_menyatu() {
+    let kondisi = siapkan("aws");
+    let id = perintah::tambah_inti(
+        &kondisi,
+        item("AWS Amazon", "aws.amazon.com", "kaka@contoh.id", "sandi-aws"),
+    )
+    .unwrap();
+
+    let j = periksa(&kondisi, "signup.aws.amazon.com", "573385377795-root-abc", "sandi-aws");
+    assert_eq!(j["ada"], serde_json::json!(true), "akun yang sama harus dikenali: {j}");
+    assert_eq!(j["sama"], serde_json::json!(true), "sandi sama: tidak perlu memperbarui");
+    assert_eq!(j["id"], serde_json::json!(id));
+    assert_eq!(j["penggunaLama"], serde_json::json!("kaka@contoh.id"));
+}
+
+/// Domain dengan dua akun dan nama yang tak satupun cocok tetap dianggap baru:
+/// menebak di sini bisa menimpa akun orang lain.
+#[test]
+fn domain_dengan_dua_akun_tidak_ditebak() {
+    let kondisi = siapkan("dua");
+    perintah::tambah_inti(&kondisi, item("A", "contoh.id", "a@contoh.id", "satu")).unwrap();
+    perintah::tambah_inti(&kondisi, item("B", "contoh.id", "b@contoh.id", "dua")).unwrap();
+
+    let j = periksa(&kondisi, "contoh.id", "id-tidak-dikenal", "tiga");
+    assert_eq!(j["ada"], serde_json::json!(false), "ambigu: jangan menebak: {j}");
+}
+
 #[test]
 fn periksa_simpan_tidak_membocorkan_sandi() {
     let kondisi = siapkan("bocor");

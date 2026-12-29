@@ -355,8 +355,15 @@ fn minta_passkey(app: &tauri::AppHandle, _kondisi: &Kondisi, muatan: Value) -> J
  * Dipisah dari `layani` supaya bisa diuji tanpa brankas: masukannya daftar
  * item apa adanya, keluarannya tanda. Aturannya:
  *   · utamakan akun dengan domain DAN nama pengguna yang sama
- *   · kalau nama pengguna baru (belum pernah ada), tapi domainnya sudah punya
- *     akun, tetap dianggap "baru" — dua akun di satu situs itu wajar
+ *   · bila tak ada yang cocok namanya tetapi domain itu hanya punya SATU akun,
+ *     akun itu yang dipakai — AWS mengisi kolom nama pengguna dengan ID akun
+ *     (573385377795-root-…) padahal brankas menyimpan emailnya, jadi
+ *     pencocokan nama tak pernah berhasil dan kartu menawarkan "baru" untuk
+ *     akun yang sama (Kaka, 29 Des 2026). Risiko tertukar kecil karena hanya
+ *     berlaku saat domain itu punya tepat satu akun; sandi tetap jadi penentu
+ *     sama/beda sebelum apa pun ditimpa.
+ *   · domain dengan lebih dari satu akun dan tak satupun namanya cocok tetap
+ *     dianggap "baru" — dua akun di satu situs itu wajar
  *   · sandi hanya dipakai untuk memutuskan sama/beda, tidak pernah keluar
  */
 fn putuskan_simpan(
@@ -366,22 +373,34 @@ fn putuskan_simpan(
     sandi: &str,
 ) -> Option<(String, bool, String)> {
     let cari = pengguna.trim().to_lowercase();
-    daftar
+    let di_domain: Vec<&(String, vault_core::Item)> = daftar
         .iter()
         .filter(|(_, item)| item.domains.iter().any(|d| domain_cocok(d, domain)))
-        .find_map(|(id, item)| {
-            let email = teks_field(item, "email")
-                .or_else(|| teks_field(item, "pengguna"))
-                .unwrap_or_default();
-            /* nama pengguna kosong: halaman tidak menyediakan kolomnya, jadi
-             * domain saja yang jadi patokan */
-            if !cari.is_empty() && email.trim().to_lowercase() != cari {
-                return None;
-            }
-            let sandi_lama = teks_field(item, "sandi").unwrap_or_default();
-            let sama = sandi_lama == sandi;
-            Some((id.clone(), sama, email))
-        })
+        .collect();
+
+    let nama = |item: &vault_core::Item| {
+        teks_field(item, "email")
+            .or_else(|| teks_field(item, "pengguna"))
+            .unwrap_or_default()
+    };
+    let jawab = |(id, item): &(String, vault_core::Item)| {
+        let email = nama(item);
+        let sama = teks_field(item, "sandi").unwrap_or_default() == sandi;
+        (id.clone(), sama, email)
+    };
+
+    let cocok_nama = di_domain.iter().find(|(_, item)| {
+        /* nama pengguna kosong: halaman tidak menyediakan kolomnya, jadi
+         * domain saja yang jadi patokan */
+        cari.is_empty() || nama(item).trim().to_lowercase() == cari
+    });
+    if let Some(hit) = cocok_nama {
+        return Some(jawab(hit));
+    }
+    if di_domain.len() == 1 {
+        return Some(jawab(di_domain[0]));
+    }
+    None
 }
 
 /// Jawaban `periksa_simpan`: `{ada, id, sama, perbarui, penggunaLama}`.
