@@ -82,6 +82,17 @@ pub fn run_dengan(baru: bool) {
         bangun = bangun.plugin(tauri_plugin_updater::Builder::new().build());
     }
     bangun
+        /*
+         * Izin kamera untuk pemindai QR 2FA.
+         *
+         * Tanpa ini WebView2 menjawab permintaan `getUserMedia` dengan tolak,
+         * pratinjau kamera hitam dan tidak ada galat yang menjelaskan sebabnya.
+         * Hanya kamera yang dibuka; mikrofon dan lokasi tetap ditolak.
+         */
+        .on_permission_request(|_jendela, jenis| match jenis {
+            tauri::webview::PermissionKind::Camera => tauri::webview::PermissionResponse::Allow,
+            _ => tauri::webview::PermissionResponse::Default,
+        })
         .setup(|app| {
             /*
              * Lokasi brankas ditentukan di sini, bukan lewat `Default`.

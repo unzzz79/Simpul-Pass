@@ -401,6 +401,32 @@ const TEKS: Record<string, Empat> = {
   'form.situs': ['Situs web (pisahkan dengan koma)', 'Websites (comma separated)', 'ウェブサイト（カンマ区切り）', '网址（逗号分隔）'],
   'form.seed': ['Seed 2FA (base32, opsional)', '2FA seed (base32, optional)', '2FA シード（base32・任意）', '2FA 密钥（base32，可选）'],
   'form.catatan': ['Catatan', 'Notes', 'メモ', '备注'],
+  'pindai.judul': ['Pindai QR 2FA', 'Scan 2FA QR', '2FA QR をスキャン', '扫描 2FA 二维码'],
+  'pindai.ket': [
+    'Arahkan kamera ke kode QR dari situs yang memberi seed 2FA.',
+    'Point the camera at the QR code from the site giving you the 2FA seed.',
+    '2FA シードを表示しているサイトの QR コードにカメラを向けてください。',
+    '将摄像头对准提供 2FA 密钥的网站二维码。',
+  ],
+  'pindai.petunjuk': [
+    'Kode terbaca otomatis. Tidak ada gambar yang dikirim ke mana pun.',
+    'The code is read automatically. No image is sent anywhere.',
+    'コードは自動で読み取られます。画像はどこにも送信されません。',
+    '二维码会自动读取，图像不会发送到任何地方。',
+  ],
+  'pindai.memulai': ['Menyalakan kamera…', 'Starting the camera…', 'カメラを起動中…', '正在启动摄像头…'],
+  'pindai.galat.izin': [
+    'Izin kamera ditolak. Beri izin kamera untuk SIMPUL di pengaturan sistem, lalu coba lagi.',
+    'Camera permission denied. Allow camera access for SIMPUL in system settings, then try again.',
+    'カメラの許可が拒否されました。システム設定で SIMPUL にカメラを許可してから再試行してください。',
+    '摄像头权限被拒绝。请在系统设置中允许 SIMPUL 使用摄像头后重试。',
+  ],
+  'pindai.galat.umum': [
+    'Kamera tidak bisa dibuka.',
+    'The camera could not be opened.',
+    'カメラを開けませんでした。',
+    '无法打开摄像头。',
+  ],
   'form.kustom.sensor.hidup': [
     'Sembunyikan isi kolom ini',
     'Hide this column',

@@ -29,7 +29,21 @@ export function PulihkanCadangan({ onSelesai, onTutup }: Props) {
     setInfo(null)
     setNama(f.name)
     try {
-      const isi = await f.text()
+      /*
+       * Dibaca sebagai byte lalu di-decode UTF-8 sendiri.
+       *
+       * `File.text()` mengandalkan sistem menebak penyandi; di WebView Android
+       * berkas dengan ekstensi tak dikenal bisa terbaca kosong sehingga
+       * pemeriksaan cadangan gagal tanpa sebab yang jelas. `TextDecoder`
+       * memberi hasil yang sama di semua platform.
+       */
+      const buf = await f.arrayBuffer()
+      const isi = new TextDecoder('utf-8', { fatal: false }).decode(buf)
+      if (!isi.trim()) {
+        setTeks('')
+        setGalat('Berkas kosong atau tidak bisa dibaca.')
+        return
+      }
       setTeks(isi)
       setInfo(await jb.periksaCadangan(isi))
     } catch (e) {
@@ -80,7 +94,12 @@ export function PulihkanCadangan({ onSelesai, onTutup }: Props) {
           <input
             ref={berkas}
             type="file"
-            accept=".simpul,.txt,.json"
+            /* Android memfilter berkas menurut MIME, dan `.simpul` tidak punya
+               MIME terdaftar - akibatnya berkas cadangan tidak muncul sama
+               sekali di pemilih berkas. Semua tipe diterima, lalu isinya yang
+               diperiksa (Kaka, 29 Des 2026: "pemulihan ga bisa baca file
+               .simpul di android"). */
+            accept="*/*"
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0]

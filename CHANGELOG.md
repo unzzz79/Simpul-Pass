@@ -5,6 +5,27 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-30
+
+### Added
+
+- **Scan a 2FA QR code with the camera.** The seed field now has a camera button
+  that opens a live preview; the `otpauth://` QR is decoded in the page with
+  `jsQR` and only the `secret` parameter lands in the field. Nothing is uploaded:
+  frames are drawn to a 480 px canvas, decoded in memory, and the camera stops
+  the moment a code is read. Desktop grants camera permission through Tauri's
+  permission handler; Android declares `CAMERA` in the manifest. Four languages
+  included.
+
+### Fixed
+
+- **Restoring a `.simpul` backup failed on Android.** The file input filtered by
+  extension, and Android picks files by MIME type — `.simpul` has none, so the
+  backup never appeared in the picker and could not be chosen at all. The picker
+  now accepts any file and the contents are validated instead. Reading also goes
+  through `TextDecoder` rather than `File.text()`, whose encoding guess is not
+  reliable in the Android WebView.
+
 ## [1.0.4] — 2026-12-28
 
 ### Added

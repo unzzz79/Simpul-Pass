@@ -12,6 +12,7 @@ import { bagianMedan, contoh, labelMedan, namaKategori, t } from '../lib/bahasa'
 import { Ikon, IKON } from './Ikon'
 import { LampiranMedan } from './Lampiran'
 import { GeneratorSandi } from './GeneratorSandi'
+import { PindaiQr } from './PindaiQr'
 import { Tile } from './Tile'
 import { AWALAN_KUSTOM, bacaKustom, tulisKustom, type KolomKustom } from '../lib/kustom'
 
@@ -61,6 +62,7 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
   const [ikon, setIkon] = useState(awal.ikon)
   const [sibuk, setSibuk] = useState(false)
   const [tampilSandi, setTampilSandi] = useState(false)
+  const [pindai, setPindai] = useState(false)
   /* kolom kustom bersensor yang sedang dibuka, disimpan per indeks */
   const [bukaKustom, setBukaKustom] = useState<Set<number>>(new Set())
   const tukarBukaKustom = (i: number) =>
@@ -383,13 +385,37 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {umum.has('totp') && (
         <>
           <Label teks={t('form.seed')} kunci="totp" />
-          <input
-            className={kelas('input mono', 'totp')}
-            value={f.totp}
-            onChange={ubah('totp')}
-            placeholder={contoh('JBSWY3DPEHPK3PXP')}
-          />
+          {/* Tombol kamera di samping kolom: memindai QR otpauth:// dari situs
+              yang sedang mendaftarkan 2FA. Hanya aplikasi yang punya jendela
+              sendiri yang bisa membuka kamera. */}
+          <div className="input-pil">
+            <input
+              className={kelas('input mono', 'totp')}
+              value={f.totp}
+              onChange={ubah('totp')}
+              placeholder={contoh('JBSWY3DPEHPK3PXP')}
+            />
+            <button
+              type="button"
+              className="btn-ikon btn-kamera"
+              title={t('pindai.judul')}
+              aria-label={t('pindai.judul')}
+              onClick={() => setPindai(true)}
+            >
+              <Ikon ikon={IKON.kamera} size={17} />
+            </button>
+          </div>
         </>
+      )}
+
+      {pindai && (
+        <PindaiQr
+          onHasil={(seed) => {
+            setF((p) => ({ ...p, totp: seed }))
+            setPindai(false)
+          }}
+          onTutup={() => setPindai(false)}
+        />
       )}
 
       <LampiranMedan nilai={tambahan['lampiran']} onChange={(json) => ubahTambahan('lampiran', json)} />

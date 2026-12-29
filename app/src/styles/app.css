@@ -11206,3 +11206,87 @@ html {
     animation-duration: 1ms;
   }
 }
+
+
+/* ---------- pemindai QR 2FA ---------- */
+.pindai-kartu {
+  width: 100%;
+  max-width: 460px;
+  background: var(--kartu);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayang-kartu);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pindai-kartu.masuk {
+  animation: kb-naik 180ms ease both;
+}
+
+.pindai-kartu.keluar {
+  animation: kb-naik 180ms ease reverse both;
+}
+
+.pindai-bingkai {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1220;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+
+.pindai-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pindai-bingkai[data-siap='0'] .pindai-video {
+  opacity: 0;
+}
+
+.pindai-bidik {
+  position: absolute;
+  inset: 14%;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(8, 12, 22, 0.34);
+  pointer-events: none;
+}
+
+.pindai-tunggu {
+  position: absolute;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pindai-kartu.masuk,
+  .pindai-kartu.keluar {
+    animation-duration: 1ms;
+  }
+}
+
+/* tombol kamera di kolom seed 2FA: menempel di kanan, sama seperti tombol mata */
+.input-pil .btn-kamera {
+  position: absolute;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sudut-pil);
+  color: var(--teks-2);
+}
+
+.input-pil .btn-kamera:hover {
+  color: var(--teks);
+  background: var(--surface-2);
+}
+
+.input-pil:has(.btn-kamera) .input {
+  padding-right: 46px;
+}
