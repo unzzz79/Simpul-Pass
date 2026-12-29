@@ -31,7 +31,15 @@ type Keadaan = 'memeriksa' | 'siap' | 'terkunci' | 'mati'
  */
 let pernahTerbuka = false
 
-function BilahEkstensi({ keadaan, jumlah }: { keadaan: Keadaan; jumlah: number }) {
+function BilahEkstensi({
+  keadaan,
+  jumlah,
+  sebab,
+}: {
+  keadaan: Keadaan
+  jumlah: number
+  sebab: string
+}) {
   const [pasKey, setPasKey] = useState<{ didukung: boolean; aktif: boolean }>({
     didukung: false,
     aktif: false,
@@ -75,7 +83,7 @@ function BilahEkstensi({ keadaan, jumlah }: { keadaan: Keadaan; jumlah: number }
 
   const teks =
     keadaan === 'mati'
-      ? 'Aplikasi SIMPUL tidak berjalan'
+      ? sebab || 'Aplikasi SIMPUL tidak berjalan'
       : keadaan === 'terkunci'
         ? 'Brankas terkunci'
         : keadaan === 'memeriksa'
@@ -132,6 +140,10 @@ function Ekstensi() {
   const [jumlah, setJumlah] = useState(0)
   const [siap, setSiap] = useState(false)
   const [gagal, setGagal] = useState(0)
+  /* Sebab sebenarnya kalau status gagal dibaca. Dulu popup hanya bisa menulis
+     "Aplikasi SIMPUL tidak berjalan" untuk semua kegagalan; sekarang kalimat
+     dari host ditampilkan apa adanya supaya ketahuan mana yang putus. */
+  const [sebab, setSebab] = useState('')
   /* penanda modul: begitu pernah siap, layar kunci tidak boleh muncul lagi */
   const [pernahSiap] = useState(() => pernahTerbuka)
 
@@ -147,16 +159,24 @@ function Ekstensi() {
   const periksa = () => {
     chrome.runtime.sendMessage({ sumber: 'simpul-keadaan' }, (jawab) => {
       if (!jawab) {
-        /* Dua jawaban hilang berturut-turut baru dianggap mati: satu jawaban
-         * bisa hilang saat service worker ekstensi baru bangun. */
+        /*
+         * Empat jawaban hilang berturut-turut (8 detik) baru dianggap mati.
+         *
+         * Dua terlalu cepat: begitu popup dibuka, service worker ekstensi
+         * sering masih bangun dan panggilan native pertama tidak dijawab,
+         * sehingga popup sempat berkata "Aplikasi SIMPUL tidak berjalan"
+         * padahal aplikasinya hidup (Kaka, 29 Des 2026: "layanan ga aktif
+         * mulu").
+         */
         setGagal((n) => {
           const baru = n + 1
-          if (baru >= 2) setKeadaan('mati')
+          if (baru >= 4) setKeadaan('mati')
           return baru
         })
         return
       }
       setGagal(0)
+      setSebab(jawab.galat ?? '')
       setJumlah(jawab.jumlah ?? 0)
       if (jawab.terbuka) {
         pernahTerbuka = true
@@ -244,7 +264,7 @@ function Ekstensi() {
             Buka Simpul
           </button>
         </div>
-        <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
+        <BilahEkstensi keadaan={keadaan} jumlah={jumlah} sebab={sebab} />
       </div>
     )
   }
@@ -254,7 +274,7 @@ function Ekstensi() {
       <div className="ekst-aplikasi">
         <AppModul />
       </div>
-      <BilahEkstensi keadaan={keadaan} jumlah={jumlah} />
+      <BilahEkstensi keadaan={keadaan} jumlah={jumlah} sebab={sebab} />
     </div>
   )
 }

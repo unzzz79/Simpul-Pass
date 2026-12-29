@@ -147,7 +147,16 @@ chrome.runtime.onMessage.addListener((pesan, _pengirim, balas) => {
   if (pesan.sumber === 'simpul-keadaan') {
     chrome.runtime.sendNativeMessage(HOST, { aksi: 'status' }, (status) => {
       if (chrome.runtime.lastError || !status?.ok) {
-        balas({ terbuka: false, jumlah: 0 })
+        /* Sebabnya diteruskan ke popup. Dulu semua kegagalan dijawab
+           { terbuka: false } saja, jadi popup hanya bisa menulis "Aplikasi
+           SIMPUL tidak berjalan" walau sebabnya lain - host belum terdaftar,
+           brankas terkunci, atau aplikasi baru saja ditutup saat build
+           (Kaka, 29 Des 2026: "layanan ga aktif mulu"). */
+        balas({
+          terbuka: false,
+          jumlah: 0,
+          galat: chrome.runtime.lastError?.message || status?.galat || 'Tidak ada jawaban dari SIMPUL.',
+        })
         return
       }
       if (!status.data?.terbuka) {
