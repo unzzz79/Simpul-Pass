@@ -489,6 +489,14 @@ export function PanelDetail({
         </div>
         )}
 
+        {/*
+          Urutan kartu detail mengikuti permintaan Kaka (29 Des 2026):
+          nama pengguna, email, kata sandi, 2FA, situs web, catatan,
+          kolom custom, lampiran - lampiran paling bawah.
+        */}
+        {/* 2FA tepat setelah kata sandi (Kaka, 29 Des 2026). */}
+        {item.totp && <BarisTotp seed={item.totp} />}
+
         {[...new Set(medanKategori(item.kategori).map((m) => m.bagian ?? ''))].map((bagian) => {
           const isi = medanKategori(item.kategori)
             .filter((m) => (m.bagian ?? '') === bagian)
@@ -531,12 +539,6 @@ export function PanelDetail({
           )
         })}
 
-        {bacaLampiran(item.tambahan['lampiran']).length > 0 && (
-          <div className="bagian-detail">
-            <LampiranDaftar nilai={item.tambahan['lampiran']} />
-          </div>
-        )}
-
         {umum.has('domain') && item.domain.length > 0 && (
         <div className="field">
           <span className="ikon-field">
@@ -576,11 +578,19 @@ export function PanelDetail({
         </div>
         )}
 
-        {item.totp && <BarisTotp seed={item.totp} />}
+        {item.catatan ? (
+          <div className="field">
+            <span className="ikon-field">
+              <Ikon ikon={IKON.dokumen} size={17} />
+            </span>
+            <div className="isi-field">
+              <div className="label">{t('detail.catatan')}</div>
+              <div className="kotak-catatan">{item.catatan}</div>
+            </div>
+          </div>
+        ) : null}
 
-        {/* Kolom buatan sendiri: ditaruh tepat di atas catatan, memakai
-            bentuk baris yang sama dengan medan template supaya bergaris
-            pemisah dan tidak terlihat sebagai sisipan lepas. */}
+        {/* Kolom buatan sendiri: setelah catatan (Kaka, 29 Des 2026). */}
         {bacaKustom(item.tambahan).length > 0 && (
           <div className="bagian-detail bagian-kustom">
             {bacaKustom(item.tambahan).map((k) => (
@@ -620,17 +630,11 @@ export function PanelDetail({
           </div>
         )}
 
-        {item.catatan ? (
-          <div className="field">
-            <span className="ikon-field">
-              <Ikon ikon={IKON.dokumen} size={17} />
-            </span>
-            <div className="isi-field">
-              <div className="label">{t('detail.catatan')}</div>
-              <div className="kotak-catatan">{item.catatan}</div>
-            </div>
+        {bacaLampiran(item.tambahan['lampiran']).length > 0 && (
+          <div className="bagian-detail">
+            <LampiranDaftar nilai={item.tambahan['lampiran']} />
           </div>
-        ) : null}
+        )}
       </div>
 
       <div className="kartu">
