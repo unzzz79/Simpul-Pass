@@ -20,6 +20,7 @@ import '@fontsource-variable/inter/wght.css'
 import '../styles/tokens.css'
 import '../styles/app.css'
 import '../styles/ekstensi.css'
+import '../styles/pindai.css'
 
 type Keadaan = 'memeriksa' | 'siap' | 'terkunci' | 'mati'
 

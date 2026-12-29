@@ -1,0 +1,276 @@
+/* ---------- pemindai QR 2FA ----------
+   Satu perilaku, dua wajah: kartu di tengah untuk desktop dan ekstensi,
+   lembar naik dari bawah untuk ponsel. Tirai gelap di belakang keduanya. */
+
+.pindai-tirai {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  /* hitam transparan, bukan warna tema: gambar kamera harus tetap terbaca
+     sebagai gambar, bukan sebagai permukaan aplikasi */
+  background: rgba(8, 11, 18, 0.62);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.pindai-tirai.masuk {
+  animation: pindai-tirai-masuk 180ms ease both;
+}
+
+.pindai-tirai.keluar {
+  animation: pindai-tirai-masuk 180ms ease reverse both;
+}
+
+@keyframes pindai-tirai-masuk {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- kartu: desktop + ekstensi ---- */
+.pindai-kartu {
+  width: 100%;
+  max-width: 340px;
+  background: var(--surface);
+  border-radius: var(--radius-kartu);
+  border: 1px solid var(--garis-halus);
+  /* bayangan dalam seperti menu mengambang, bukan bayang-kartu halaman */
+  box-shadow: 0 24px 60px rgba(8, 11, 18, 0.45), 0 2px 6px rgba(8, 11, 18, 0.3);
+  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pindai-kartu.masuk {
+  animation: pindai-kartu-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.pindai-kartu.keluar {
+  animation: pindai-kartu-masuk 180ms ease reverse both;
+}
+
+@keyframes pindai-kartu-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- lembar: ponsel ---- */
+.pindai-lembar {
+  width: 100%;
+  max-width: 560px;
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid var(--garis-halus);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06), 0 -18px 48px rgba(0, 0, 0, 0.28);
+  padding: 6px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pindai-lembar.masuk {
+  animation: pindai-lembar-masuk 240ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.pindai-lembar.keluar {
+  animation: pindai-lembar-masuk 200ms ease reverse both;
+}
+
+@keyframes pindai-lembar-masuk {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.pindai-pegangan {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  margin: 3px auto 4px;
+  flex: none;
+}
+
+/* ---- isi ---- */
+.pindai-kepala h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  color: var(--teks);
+}
+
+.pindai-kepala p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--teks-2);
+}
+
+.pindai-lembar .pindai-kepala h3 {
+  font-size: 16px;
+}
+
+.pindai-lembar .pindai-kepala p {
+  font-size: 12.5px;
+}
+
+.pindai-bingkai {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b1220;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+}
+
+/* Persegi di ponsel: QR dari layar lain sering lebih tinggi daripada lebar
+   bingkai 4:3, dan bingkai persegi memberi ruang bidik sama ke segala arah. */
+.pindai-lembar .pindai-bingkai {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+}
+
+.pindai-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pindai-bingkai[data-siap='0'] .pindai-video {
+  opacity: 0;
+}
+
+/* Hanya tepi yang digelapkan: tidak ada kotak putih yang menutupi gambar
+   kamera, sesuai pilihan Kaka (30 Des 2026). */
+.pindai-gelap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    115% 115% at 50% 50%,
+    transparent 40%,
+    rgba(6, 10, 16, 0.52) 82%
+  );
+}
+
+.pindai-garis {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(120, 170, 255, 0.95), transparent);
+  box-shadow: 0 0 14px rgba(120, 170, 255, 0.8);
+  animation: pindai-sapu 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes pindai-sapu {
+  from {
+    top: 18%;
+  }
+  to {
+    top: 80%;
+  }
+}
+
+.pindai-tunggu {
+  position: absolute;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.pindai-petunjuk {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--teks-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pindai-lembar .pindai-petunjuk {
+  justify-content: center;
+}
+
+.pindai-titik {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aksen);
+  flex: none;
+}
+
+.pindai-galat {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--bahaya);
+}
+
+/* Tombol Batal: satu-satunya jalan keluar tertulis, jadi tidak ada X di pojok. */
+.pindai-batal {
+  width: 100%;
+  height: 38px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--teks);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.pindai-batal:hover {
+  background: var(--surface-3);
+}
+
+.pindai-lembar .pindai-batal {
+  height: 44px;
+  border-radius: 13px;
+  font-size: 14px;
+  margin-top: 1px;
+}
+
+@media (max-width: 700px) {
+  .pindai-tirai {
+    align-items: flex-end;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pindai-tirai.masuk,
+  .pindai-tirai.keluar,
+  .pindai-kartu.masuk,
+  .pindai-kartu.keluar,
+  .pindai-lembar.masuk,
+  .pindai-lembar.keluar,
+  .pindai-garis {
+    animation-duration: 1ms;
+  }
+}

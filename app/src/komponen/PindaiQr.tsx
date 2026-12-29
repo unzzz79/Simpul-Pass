@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import jsQR from 'jsqr'
 import { Ikon, IKON } from './Ikon'
 import { t } from '../lib/bahasa'
+import { useSempit } from '../hook/useSempit'
 
 /**
  * Pindai QR 2FA lewat kamera.
  *
- * Kenapa di aplikasi, bukan di ekstensi: membuka kamera hanya masuk akal di
- * aplikasi yang punya jendela sendiri. Ekstensi tetap memakai jalur lama.
+ * Dua wajah, satu perilaku:
+ *   - desktop dan ekstensi: kartu putih di tengah di atas tirai gelap
+ *   - ponsel: lembar naik dari bawah (bottom sheet)
  *
  * Yang dibaca hanya teks QR. Kalau isinya `otpauth://`, parameter `secret`
  * yang diambil; selain itu teksnya dipakai apa adanya kalau bentuknya base32.
- * Tidak ada gambar yang dikirim ke mana pun - semuanya diproses di memori
+ * Tidak ada gambar yang dikirim ke mana pun — semuanya diproses di memori
  * halaman ini dan berhenti begitu kode terbaca.
  */
 
@@ -45,11 +47,12 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
   const [galat, setGalat] = useState('')
   const [siap, setSiap] = useState(false)
   const [keluar, setKeluar] = useState(false)
+  const sempit = useSempit()
 
   const tutup = () => {
     henti.current?.()
     setKeluar(true)
-    window.setTimeout(onTutup, 160)
+    window.setTimeout(onTutup, 180)
   }
 
   useEffect(() => {
@@ -126,29 +129,61 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
     }
   }, [onHasil])
 
+  /* ESC menutup — kebiasaan desktop, tidak mengganggu ponsel. */
+  useEffect(() => {
+    const dengar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') tutup()
+    }
+    window.addEventListener('keydown', dengar)
+    return () => window.removeEventListener('keydown', dengar)
+  }, [])
+
+  /*
+   * Tidak ada tombol X di pojok: tombol Batal di bawah sudah menutup kartu,
+   * dan dua jalan keluar di satu kartu kecil membuat kepala sesak (Kaka,
+   * 30 Des 2026). Tirai juga bisa diketuk di desktop.
+   */
   return (
-    <div className={'tirai-brankas ' + (keluar ? 'keluar' : 'masuk')} onMouseDown={tutup}>
-      <div className={'pindai-kartu ' + (keluar ? 'keluar' : 'masuk')} onMouseDown={(e) => e.stopPropagation()}>
-        <div className="kb-kepala">
-          <div>
-            <h3>{t('pindai.judul')}</h3>
-            <p className="label" style={{ margin: 0 }}>
-              {t('pindai.ket')}
-            </p>
-          </div>
-          <button className="btn-ikon" type="button" onClick={tutup} aria-label={t('umum.tutup')}>
-            <Ikon ikon={IKON.silang} size={16} />
-          </button>
+    <div
+      className={'pindai-tirai ' + (keluar ? 'keluar' : 'masuk')}
+      onMouseDown={sempit ? undefined : tutup}
+    >
+      <div
+        className={
+          (sempit ? 'pindai-lembar' : 'pindai-kartu') + ' ' + (keluar ? 'keluar' : 'masuk')
+        }
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('pindai.judul')}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {sempit && <div className="pindai-pegangan" aria-hidden="true" />}
+
+        <div className="pindai-kepala">
+          <h3>{t('pindai.judul')}</h3>
+          <p>{t('pindai.ket')}</p>
         </div>
 
         <div className="pindai-bingkai" data-siap={siap ? '1' : '0'}>
           <video ref={video} className="pindai-video" playsInline muted />
-          <div className="pindai-bidik" aria-hidden="true" />
+          {/* Penanda: hanya gelap di tepi, tanpa kotak putih di tengah. */}
+          <div className="pindai-gelap" aria-hidden="true" />
+          <div className="pindai-garis" aria-hidden="true" />
           {!siap && !galat && <div className="pindai-tunggu">{t('pindai.memulai')}</div>}
         </div>
 
-        {galat && <p className="kb-galat">{galat}</p>}
-        <p className="label">{t('pindai.petunjuk')}</p>
+        {galat ? (
+          <p className="pindai-galat">{galat}</p>
+        ) : (
+          <p className="pindai-petunjuk">
+            <span className="pindai-titik" aria-hidden="true" />
+            {t('pindai.petunjuk')}
+          </p>
+        )}
+
+        <button className="pindai-batal" type="button" onClick={tutup}>
+          {t('umum.batal')}
+        </button>
       </div>
     </div>
   )

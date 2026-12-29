@@ -8,6 +8,7 @@ import './styles/tokens.css'
 import './styles/app.css'
 import './styles/kartu-up.css'
 import './styles/pratinjau.css'
+import './styles/pindai.css'
 
 /*
  * Satu bundel dipakai dua jenis jendela.

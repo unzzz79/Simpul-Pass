@@ -409,10 +409,10 @@ const TEKS: Record<string, Empat> = {
     '将摄像头对准提供 2FA 密钥的网站二维码。',
   ],
   'pindai.petunjuk': [
-    'Kode terbaca otomatis. Tidak ada gambar yang dikirim ke mana pun.',
-    'The code is read automatically. No image is sent anywhere.',
-    'コードは自動で読み取られます。画像はどこにも送信されません。',
-    '二维码会自动读取，图像不会发送到任何地方。',
+    'Kode terbaca dan tertulis otomatis',
+    'The code is read and filled in automatically',
+    'コードは自動で読み取られ、入力されます',
+    '二维码会自动读取并填入',
   ],
   'pindai.memulai': ['Menyalakan kamera…', 'Starting the camera…', 'カメラを起動中…', '正在启动摄像头…'],
   'pindai.galat.izin': [
