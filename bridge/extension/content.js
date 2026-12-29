@@ -61,6 +61,38 @@ function kolomPengguna(sandi) {
   return email.length ? email[email.length - 1] : daftar[daftar.length - 1]
 }
 
+/**
+ * Teks label yang menempel pada kolom: label[for], aria-label,
+ * aria-labelledby, placeholder, atau teks pembungkus terdekat.
+ *
+ * Pixiv memakai kolom "E-mail address or pixiv ID" dengan name/id yang tidak
+ * mengandung kata email/user/login, sehingga pengenal di bawah tidak
+ * menemukannya dan ikon SIMPUL tidak pernah muncul di kolom itu
+ * (Kaka, 29 Des 2026).
+ */
+function teksLabel(el) {
+  const bagian = [
+    el.getAttribute('aria-label') ?? '',
+    el.placeholder ?? '',
+    el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent ?? '' : '',
+  ]
+  const labelled = el.getAttribute('aria-labelledby')
+  if (labelled) {
+    for (const id of labelled.split(/\s+/)) {
+      bagian.push(document.getElementById(id)?.textContent ?? '')
+    }
+  }
+  const bungkus = el.closest('label')
+  if (bungkus) bagian.push(bungkus.textContent ?? '')
+  /* teks pembungkus terdekat: banyak situs tidak memakai <label> sama sekali */
+  const induk = el.parentElement?.parentElement
+  if (induk && (induk.textContent ?? '').trim().length <= 60) bagian.push(induk.textContent)
+  return bagian.join(' ').toLowerCase()
+}
+
+/** Kata kunci label yang menandakan kolom nama pengguna atau email. */
+const POLA_LABEL_MASUK = /(e-?mail|nama pengguna|username|user id|userid|pixiv id|akun|account|log ?in|masuk)/i
+
 /** Kolom yang jelas untuk nama pengguna/email, walau kolom sandi belum muncul. */
 function kolomPenggunaSendiri() {
   const penanda = [
@@ -78,6 +110,16 @@ function kolomPenggunaSendiri() {
   for (const pola of penanda) {
     for (const el of document.querySelectorAll(pola)) {
       if (siap(el) && !hasil.includes(el)) hasil.push(el)
+    }
+  }
+  /* cadangan: kolom teks tanpa tipe yang LABEL-nya menyebut email atau login.
+     Dibatasi hanya bila halaman memang punya kolom sandi - tanpa syarat itu
+     setiap kolom pencarian berlabel "cari email" ikut dapat ikon. */
+  if (!hasil.length && document.querySelector('input[type="password"]')) {
+    for (const el of document.querySelectorAll('input[type="text"], input:not([type])')) {
+      if (!siap(el) || hasil.includes(el)) continue
+      if (el.type === 'search' || el.inputMode === 'search') continue
+      if (POLA_LABEL_MASUK.test(teksLabel(el))) hasil.push(el)
     }
   }
   return hasil
