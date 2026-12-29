@@ -47,10 +47,10 @@ try {
   process.exit(1)
 }
 
-/* Nama berkas asli dipakai apa adanya (spasi jadi %20): GitHub menyimpan
- * nama unggahan persis, dan URL yang diubah tidak akan ditemukan. */
-const nama = exe
-const urlBerkas = encodeURIComponent(exe)
+/* GitHub mengganti spasi pada nama aset menjadi titik, jadi URL harus
+ * memakai bentuk yang sama — kalau tidak, unduhan 404. */
+const nama = exe.replace(/ /g, '.')
+const urlBerkas = nama
 const isi = {
   version: versi,
   notes: `SIMPUL Pass ${versi}`,
