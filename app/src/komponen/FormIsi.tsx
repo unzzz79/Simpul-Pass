@@ -411,8 +411,10 @@ export function IsiForm({ awal, brankasList, onTutup, onSimpan, onKotor, nonakti
       {pindai && (
         <PindaiQr
           onHasil={(seed) => {
+            /* Hanya isi kolomnya. Pemindai menutup dirinya sendiri lewat
+               animasi, baru `onTutup` melepasnya — kalau di sini langsung
+               `setPindai(false)`, ia hilang seketika tanpa animasi. */
             setF((p) => ({ ...p, totp: seed }))
-            setPindai(false)
           }}
           onTutup={() => setPindai(false)}
         />

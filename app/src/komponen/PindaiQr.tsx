@@ -1,21 +1,26 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import jsQR from 'jsqr'
 import { Ikon, IKON } from './Ikon'
 import { t } from '../lib/bahasa'
 import { useSempit } from '../hook/useSempit'
+import { useRiwayatLapis } from '../hook/useRiwayatLapis'
 
 /**
  * Pindai QR 2FA lewat kamera.
  *
  * Dua wajah, satu perilaku:
  *   - desktop dan ekstensi: kartu putih di tengah di atas tirai gelap
- *   - ponsel: lembar naik dari bawah (bottom sheet)
+ *   - ponsel: lembar naik dari bawah
  *
  * Yang dibaca hanya teks QR. Kalau isinya `otpauth://`, parameter `secret`
  * yang diambil; selain itu teksnya dipakai apa adanya kalau bentuknya base32.
  * Tidak ada gambar yang dikirim ke mana pun — semuanya diproses di memori
  * halaman ini dan berhenti begitu kode terbaca.
  */
+
+/** Lama transisi masuk/keluar; harus sama dengan `pindai.css`. */
+const DURASI = 340
 
 /** Ambil seed dari isi QR. Mengembalikan null bila tidak ada yang masuk akal. */
 export function seedDariQr(teks: string): string | null {
@@ -44,16 +49,57 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
   const video = useRef<HTMLVideoElement>(null)
   const kanvas = useRef<HTMLCanvasElement | null>(null)
   const henti = useRef<(() => void) | null>(null)
+  const sudahTutup = useRef(false)
+  /*
+   * `onHasil` dari induk adalah panah inline, jadi identitasnya berubah tiap
+   * render. Kalau dipakai sebagai dependensi efek kamera, setiap render
+   * menghentikan kamera lalu menyalakannya lagi — di HP itu terlihat seperti
+   * pratinjau yang berkedip. Disimpan di ref supaya efeknya hanya jalan sekali.
+   */
+  const hasilRef = useRef(onHasil)
+  hasilRef.current = onHasil
   const [galat, setGalat] = useState('')
   const [siap, setSiap] = useState(false)
-  const [keluar, setKeluar] = useState(false)
+  /* `tampil` memulai dari false lalu dinyalakan satu bingkai kemudian, supaya
+     transisi pertama benar-benar dijalankan peramban. */
+  const [tampil, setTampil] = useState(false)
   const sempit = useSempit()
 
-  const tutup = () => {
+  useEffect(() => {
+    const r = requestAnimationFrame(() => setTampil(true))
+    return () => cancelAnimationFrame(r)
+  }, [])
+
+  /*
+   * Penutupan.
+   *
+   * Dulu memakai `animation` dan mengganti nama keyframes saat menutup. Di
+   * WebView Android itu tidak jalan: elemen yang animasinya sudah selesai tidak
+   * memulai animasi baru saat nama keyframes ditukar (terukur: `opacity` tetap
+   * 1 setelah kelas `keluar` dipasang), jadi kartunya hilang seketika. Sekarang
+   * memakai `transition` dengan satu keadaan `tampil`; mematikannya selalu
+   * dianimasikan dan `transitionend` yang melepas komponen.
+   */
+  const tutup = useCallback(() => {
     henti.current?.()
-    setKeluar(true)
-    window.setTimeout(onTutup, 180)
-  }
+    setTampil(false)
+  }, [])
+
+  const lepas = useCallback(() => {
+    if (sudahTutup.current) return
+    sudahTutup.current = true
+    onTutup()
+  }, [onTutup])
+
+  /* Jaring pengaman: kalau `transitionend` tidak datang (transisi dimatikan
+     sistem), komponen tetap dilepas. */
+  useEffect(() => {
+    if (tampil) return
+    const jd = window.setTimeout(lepas, DURASI + 160)
+    return () => window.clearTimeout(jd)
+  }, [tampil, lepas])
+
+  useRiwayatLapis({ buka: true, onTutup: tutup })
 
   useEffect(() => {
     let hidup = true
@@ -61,7 +107,7 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
     const mulai = async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error('Kamera tidak tersedia di perangkat ini.')
+          throw new Error(t('pindai.galat.umum'))
         }
         const aliran = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment' },
@@ -102,7 +148,7 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
           if (!seed) return
           hidup = false
           henti.current?.()
-          onHasil(seed)
+          hasilRef.current(seed)
           tutup()
         }
         jam = window.requestAnimationFrame(pindai)
@@ -127,7 +173,7 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
       window.cancelAnimationFrame(jam)
       henti.current?.()
     }
-  }, [onHasil])
+  }, [tutup])
 
   /* ESC menutup — kebiasaan desktop, tidak mengganggu ponsel. */
   useEffect(() => {
@@ -136,26 +182,38 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
     }
     window.addEventListener('keydown', dengar)
     return () => window.removeEventListener('keydown', dengar)
-  }, [])
+  }, [tutup])
 
   /*
-   * Tidak ada tombol X di pojok: tombol Batal di bawah sudah menutup kartu,
-   * dan dua jalan keluar di satu kartu kecil membuat kepala sesak (Kaka,
-   * 30 Des 2026). Tirai juga bisa diketuk di desktop.
+   * Digambar langsung di <body>, bukan di dalam formulir.
+   *
+   * Lembar sunting punya `transform` (tarikan `--tarik-ujung`), dan menurut
+   * aturan CSS itu menjadikannya acuan bagi anak yang `position: fixed`.
+   * Akibatnya tirai dan kartunya terkurung di dalam kartu sunting, bukan
+   * menutupi layar. Portal mengeluarkannya dari pohon itu tanpa memindahkan
+   * state formulir, jadi isian yang sudah diketik tetap utuh.
+   *
+   * Tidak ada tombol X: tombol Batal di bawah sudah menutup kartu, dan dua
+   * jalan keluar di satu kartu kecil membuat kepala sesak.
    */
-  return (
+  return createPortal(
     <div
-      className={'pindai-tirai ' + (keluar ? 'keluar' : 'masuk')}
-      onMouseDown={sempit ? undefined : tutup}
+      className={'pindai-tirai' + (tampil ? ' tampil' : '')}
+      onPointerDown={tutup}
     >
       <div
         className={
-          (sempit ? 'pindai-lembar' : 'pindai-kartu') + ' ' + (keluar ? 'keluar' : 'masuk')
+          (sempit ? 'pindai-lembar' : 'pindai-kartu') + (tampil ? ' tampil' : '')
         }
         role="dialog"
         aria-modal="true"
         aria-label={t('pindai.judul')}
-        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onTransitionEnd={(e) => {
+          /* Hanya transisi milik elemen ini (bukan anak-anaknya) yang melepas,
+             dan hanya saat menutup. */
+          if (e.target === e.currentTarget && !tampil) lepas()
+        }}
       >
         {sempit && <div className="pindai-pegangan" aria-hidden="true" />}
 
@@ -166,9 +224,7 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
 
         <div className="pindai-bingkai" data-siap={siap ? '1' : '0'}>
           <video ref={video} className="pindai-video" playsInline muted />
-          {/* Penanda: hanya gelap di tepi, tanpa kotak putih di tengah. */}
           <div className="pindai-gelap" aria-hidden="true" />
-          <div className="pindai-garis" aria-hidden="true" />
           {!siap && !galat && <div className="pindai-tunggu">{t('pindai.memulai')}</div>}
         </div>
 
@@ -185,6 +241,7 @@ export function PindaiQr({ onHasil, onTutup }: Props) {
           {t('umum.batal')}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

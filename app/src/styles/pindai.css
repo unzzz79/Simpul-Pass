@@ -1,6 +1,13 @@
 /* ---------- pemindai QR 2FA ----------
    Satu perilaku, dua wajah: kartu di tengah untuk desktop dan ekstensi,
-   lembar naik dari bawah untuk ponsel. Tirai gelap di belakang keduanya. */
+   lembar naik dari bawah untuk ponsel.
+
+   Kenapa `transition`, bukan `animation`: saat elemen sudah selesai
+   menjalankan satu `animation`, menukar nama keyframes menjadi `keluar` TIDAK
+   memulai animasi baru di WebView Android — terukur `opacity` tetap 1 — jadi
+   kartunya hilang seketika tanpa sempat terlihat turun. Dengan `transition`
+   pada satu keadaan `tampil`, mematikan keadaan itu selalu dianimasikan, dan
+   `transitionend` yang melepas komponen. */
 
 .pindai-tirai {
   position: fixed;
@@ -10,28 +17,13 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  /* hitam transparan, bukan warna tema: gambar kamera harus tetap terbaca
-     sebagai gambar, bukan sebagai permukaan aplikasi */
-  background: rgba(8, 11, 18, 0.62);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(8, 11, 18, 0.28);
+  opacity: 0;
+  transition: opacity 340ms ease-in-out;
 }
 
-.pindai-tirai.masuk {
-  animation: pindai-tirai-masuk 180ms ease both;
-}
-
-.pindai-tirai.keluar {
-  animation: pindai-tirai-masuk 180ms ease reverse both;
-}
-
-@keyframes pindai-tirai-masuk {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.pindai-tirai.tampil {
+  opacity: 1;
 }
 
 /* ---- kartu: desktop + ekstensi ---- */
@@ -41,31 +33,21 @@
   background: var(--surface);
   border-radius: var(--radius-kartu);
   border: 1px solid var(--garis-halus);
-  /* bayangan dalam seperti menu mengambang, bukan bayang-kartu halaman */
   box-shadow: 0 24px 60px rgba(8, 11, 18, 0.45), 0 2px 6px rgba(8, 11, 18, 0.3);
   padding: 16px 16px 14px;
   display: flex;
   flex-direction: column;
   gap: 11px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 340ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 340ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.pindai-kartu.masuk {
-  animation: pindai-kartu-masuk 200ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
-}
-
-.pindai-kartu.keluar {
-  animation: pindai-kartu-masuk 180ms ease reverse both;
-}
-
-@keyframes pindai-kartu-masuk {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.pindai-kartu.tampil {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ---- lembar: ponsel ---- */
@@ -80,23 +62,16 @@
   display: flex;
   flex-direction: column;
   gap: 11px;
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    opacity 340ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 340ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.pindai-lembar.masuk {
-  animation: pindai-lembar-masuk 240ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
-}
-
-.pindai-lembar.keluar {
-  animation: pindai-lembar-masuk 200ms ease reverse both;
-}
-
-@keyframes pindai-lembar-masuk {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: none;
-  }
+.pindai-lembar.tampil {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .pindai-pegangan {
@@ -142,8 +117,6 @@
   place-items: center;
 }
 
-/* Persegi di ponsel: QR dari layar lain sering lebih tinggi daripada lebar
-   bingkai 4:3, dan bingkai persegi memberi ruang bidik sama ke segala arah. */
 .pindai-lembar .pindai-bingkai {
   aspect-ratio: 1 / 1;
   border-radius: 14px;
@@ -173,27 +146,6 @@
     transparent 40%,
     rgba(6, 10, 16, 0.52) 82%
   );
-}
-
-.pindai-garis {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  height: 2px;
-  border-radius: 2px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(120, 170, 255, 0.95), transparent);
-  box-shadow: 0 0 14px rgba(120, 170, 255, 0.8);
-  animation: pindai-sapu 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes pindai-sapu {
-  from {
-    top: 18%;
-  }
-  to {
-    top: 80%;
-  }
 }
 
 .pindai-tunggu {
@@ -264,13 +216,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pindai-tirai.masuk,
-  .pindai-tirai.keluar,
-  .pindai-kartu.masuk,
-  .pindai-kartu.keluar,
-  .pindai-lembar.masuk,
-  .pindai-lembar.keluar,
-  .pindai-garis {
-    animation-duration: 1ms;
+  .pindai-tirai,
+  .pindai-kartu,
+  .pindai-lembar {
+    transition-duration: 1ms;
   }
 }
