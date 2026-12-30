@@ -5,6 +5,36 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] — 2026-12-30
+
+### Fixed
+
+- **The 2FA camera scanner could close before it was seen.** The overlay swapped
+  animation names to play its closing keyframe, and Android's WebView does not
+  start a new animation on an element that has already finished animating, so
+  the card disappeared the moment it was removed. It now uses a single visible
+  state with CSS transitions, and releases the component on `transitionend`
+  with a timer only as a fallback.
+- **The scanner was confined to the edit sheet.** That sheet carries a
+  transform for its pull gesture, which makes it the reference box for any
+  fixed-position child. The overlay is now rendered through a portal on the
+  body, so the scrim covers the window while the form keeps its state.
+- **Back closed the edit page instead of the scanner.** The overlay now
+  registers with the layer history used by every other sheet.
+- **Tapping the dimmed area did nothing on the phone.** It listened for mouse
+  events only, and touch does not always produce them; it now uses pointer
+  events on every surface.
+- The camera restarted on every render because the parent passes an inline
+  callback; the handler is held in a ref.
+
+### Changed
+
+- The backdrop blur, the sweeping scan line and the viewfinder box are gone —
+  only the edges are darkened. The blur forced the browser to recompute
+  everything behind the overlay each frame, which made the transition heavy.
+- Scrim and card both run 340 ms on a single curve, entering and leaving. Entry
+  fades and slides up, exit fades and slides down.
+
 ## [1.1.0] — 2026-12-30
 
 ### Added
