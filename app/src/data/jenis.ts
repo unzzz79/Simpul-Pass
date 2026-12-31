@@ -125,8 +125,9 @@ export const MEDAN: Record<string, Medan[]> = {
 
   crypto: [
     { kunci: 'nama_dompet', label: 'Nama dompet', placeholder: 'Dompet Utama' },
-    { kunci: 'alamat', label: 'Alamat', placeholder: 'Jl. Melati No. 5' },
-    { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum / Solana' },
+    /* Wallet memakai alamat jaringan, bukan alamat rumah (Kaka, 30 Des 2026). */
+    { kunci: 'alamat', label: 'Alamat', placeholder: '0x7a3f…9c2e atau bnb1qxy…' },
+    { kunci: 'jaringan', label: 'Jaringan', placeholder: 'Bitcoin / Ethereum / BNB Chain / Solana' },
     { kunci: 'kunci_privat', label: 'Kunci pribadi', rahasia: true, panjang: true, placeholder: '0xabc123…' },
     { kunci: 'frasa', label: 'Frasa pemulihan (12/24 kata)', rahasia: true, panjang: true, seed: true, placeholder: '12 atau 24 kata, dipisah spasi' },
   ],

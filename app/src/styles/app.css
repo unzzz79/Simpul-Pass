@@ -1166,6 +1166,18 @@ input[type='password']::-webkit-textfield-decoration-container {
   border-top: 1px solid var(--garis-halus);
 }
 
+/*
+ * Garis pemisah setelah 2FA (dan setelah medan mana pun yang diikuti blok
+ * bersambung). `.field + .field` hanya kena kalau dua medan bersebelahan;
+ * di kategori seperti Wallet crypto, medan berikutnya dibungkus
+ * `.bagian-detail`, jadi garisnya hilang — terlihat pada item yang 2FA-nya
+ * langsung disusul "Nama dompet" (Kaka, 30 Des 2026). Garis dipasang pada
+ * medan pertama di dalam blok itu supaya jaraknya sama dengan baris lain.
+ */
+.field + .bagian-detail > .field:first-child {
+  border-top: 1px solid var(--garis-halus);
+}
+
 .field .ikon-field {
   color: var(--ikon);
   flex: none;
@@ -5681,19 +5693,22 @@ a.lampiran-nama:hover {
   border-bottom-color: var(--aksen-teks);
 }
 
-/* isian diberi ruang kanan supaya teks tidak menempel tombol aksi */
+/* Isian diberi ruang kanan supaya teks tidak menempel tombol aksi.
+   Angkanya mengikuti `.input-pil .tombol-mata` (kanan 10px, lebar 34px) supaya
+   gembok dan mata di kolom kustom duduk sejajar dengan mata di kolom sandi —
+   dulu 4px sehingga terlihat menempel tepi (Kaka, 30 Des 2026). */
 .medan-satu .input-pil .input {
-  padding-right: 38px;
+  padding-right: 44px;
 }
 
-/* dua atau tiga tombol aksi di ujung kanan isian kustom */
+/* dua tombol di ujung kanan isian kustom: 10 + 30 + 2 + 30 + 10 */
 .medan-satu .input-pil.ada-sensor .input {
-  padding-right: 72px;
+  padding-right: 82px;
 }
 
 .kustom-aksi {
   position: absolute;
-  right: 4px;
+  right: 10px;
   display: flex;
   align-items: center;
   gap: 2px;
